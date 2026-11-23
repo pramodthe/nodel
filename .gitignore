@@ -1,0 +1,30 @@
+# Build
+.gradle/
+build/
+*/build/
+.kotlin/
+captures/
+*.apk
+*.aab
+
+# Local / machine-specific
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+
+# Benchmark raw outputs pulled from device (summaries are committed)
+bench/results/**/raw/
+
+# Tool logs
+*.log
+
+# Private submission drafts (stored locally, not published)
+docs/devpost.md
+docs/video-script.md
+segments.zip
+
+# Native build output (CMake)
+.cxx/
+*/.cxx/

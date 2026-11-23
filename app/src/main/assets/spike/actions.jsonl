@@ -1,0 +1,10 @@
+{"id":"a01","request":"Remind me to call Daniel Thursday at 6","tool":"add_action","text_has":["call","daniel"],"due":"2026-11-26T18:00","person":"Daniel"}
+{"id":"a02","request":"Remind me to send Carol the money for Mum's lunch by Friday","tool":"add_action","text_has":["carol","money"],"due":"2026-11-27T09:00"}
+{"id":"a03","request":"Add a to-do to book the flat inventory check","tool":"add_action","text_has":["inventory"],"due":null}
+{"id":"a04","request":"Remind me tomorrow at 8am to take the Keppra refill to the pharmacy","tool":"add_action","text_has":["keppra"],"due":"2026-11-23T08:00"}
+{"id":"a05","request":"Make a note that the boiler was serviced today","tool":"create_note","text_has":["boiler"]}
+{"id":"a06","request":"Note that Priya's book club moved to December","tool":"create_note","text_has":["book club","december"]}
+{"id":"a07","request":"I've paid Priya back for the concert","tool":"complete_action","target_action":"Pay Priya back £40 for the concert"}
+{"id":"a08","request":"Mark the Leeds deck as done","tool":"complete_action","target_action":"Finish the Leeds deck for Tom"}
+{"id":"a09","request":"Move the Leeds deck to Monday at 10","tool":"set_due_date","target_action":"Finish the Leeds deck for Tom","due":"2026-11-23T10:00"}
+{"id":"a10","request":"Remind me on the 29th to visit Mum","tool":"add_action","text_has":["visit","mum"],"due":"2026-11-29T09:00"}

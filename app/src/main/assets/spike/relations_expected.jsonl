@@ -1,0 +1,23 @@
+{"note": "n11", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "Need to talk to Mum"}
+{"note": "n11", "subject": "Leeds studio", "predicate": "part_of", "qualifier": null, "object": "Northlight", "quote": "Northlight is opening a Leeds studio"}
+{"note": "n12", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "rang mum about leeds"}
+{"note": "n12", "subject": "Aunt Carol", "predicate": "family_of", "qualifier": "aunt", "object": "me", "quote": "aunt carol was there"}
+{"note": "n01", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "the trip back to see Mum"}
+{"note": "n15", "subject": "Aunt Carol", "predicate": "family_of", "qualifier": "aunt", "object": "me", "quote": "Aunt Carol"}
+{"note": "n15", "subject": "Aunt Carol", "predicate": "family_of", "qualifier": "sister", "object": "Mum", "quote": "Aunt Carol, Mum's younger sister"}
+{"note": "n15", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "throw Mum a surprise lunch"}
+{"note": "n15", "subject": "Aunt Carol", "predicate": "lives_in", "qualifier": null, "object": "Hove", "quote": "at her house in Hove"}
+{"note": "n16", "subject": "Halcyon", "predicate": "client_of", "qualifier": null, "object": "me", "quote": "Signed my first freelance contract with Halcyon"}
+{"note": "n16", "subject": "Gemma", "predicate": "works_at", "qualifier": null, "object": "Halcyon", "quote": "My contact there is Gemma"}
+{"note": "n02", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "Mum says it was probably a seizure"}
+{"note": "n03", "subject": "Priya", "predicate": "ex_partner_of", "qualifier": null, "object": "Sam", "quote": "her breakup with Sam"}
+{"note": "n22", "subject": "Pri", "predicate": "owns", "qualifier": null, "object": "The Overstory", "quote": "her copy of The Overstory"}
+{"note": "n07", "subject": "Daniel", "predicate": "friend_of", "qualifier": null, "object": "Priya", "quote": "Her friend Daniel joined us"}
+{"note": "n26", "subject": "Rosa", "predicate": "family_of", "qualifier": "sister", "object": "Daniel", "quote": "His sister is called Rosa"}
+{"note": "n29", "subject": "Priya", "predicate": "friend_of", "qualifier": null, "object": "me", "quote": "living with my best friend"}
+{"note": "n08", "subject": "Lighthouse Home Store", "predicate": "located_in", "qualifier": null, "object": "Brighton", "quote": "LIGHTHOUSE HOME STORE\n42 Western Road, Brighton"}
+{"note": "n09", "subject": "Priya", "predicate": "owns", "qualifier": null, "object": "The Overstory", "quote": "return her copy of The Overstory"}
+{"note": "n34", "subject": "Aunt Carol", "predicate": "family_of", "qualifier": "aunt", "object": "me", "quote": "aunt carol rang"}
+{"note": "n34", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "mum's sixtieth"}
+{"note": "n34", "subject": "Aunt Carol", "predicate": "lives_in", "qualifier": null, "object": "Hove", "quote": "at hers in hove"}
+{"note": "n10", "subject": "Mum", "predicate": "family_of", "qualifier": "mother", "object": "me", "quote": "promised Mum I'd visit"}

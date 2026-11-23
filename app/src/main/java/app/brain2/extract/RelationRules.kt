@@ -1,0 +1,78 @@
+package app.brain2.extract
+
+import app.brain2.graph.Ontology
+
+/**
+ * Code checks what the model proposes (B10.1 found the model inventing relationships: 6.5% precision).
+ *  1. [supported]: a model relationship is accepted only if its quote contains the ontology's evidence wording for that
+ *     predicate, and its endpoint classes fit the predicate's domain and range (graph/Ontology.kt).
+ *  2. [extract]: deterministic, high-precision patterns over the note text ("Mum", "X's sister is called Y",
+ *     "my friend X", "X, my manager", "my contact there is X"), source = rule.
+ */
+object RelationRules {
+    const val VERSION = "relrules.v4"
+
+    private val FIRST_PERSON = Regex("\\b(my|me|i|i'm|mine|our|we)\\b")
+
+    /** "younger sister" → "sister", "big brother" → "brother". */
+    fun normalizeQualifier(q: String?): String? = q?.lowercase()?.trim()
+        ?.replace(Regex("^(younger|older|little|big|elder|baby|half|step)[- ]"), "")?.takeIf { it.isNotEmpty() && it != "null" }
+        ?.let { Ontology.FAMILY_ROLES[it] ?: it }
+
+    /** Relationship words that are entity names themselves (Mum, Dad) — only family_of may touch them, as the subject. */
+    private val RELATIVE_NAMES = mapOf("mum" to "mother", "mom" to "mother", "mother" to "mother", "dad" to "father", "father" to "father")
+
+    fun supported(predicate: String, quote: String, subject: String, subjectType: String, obj: String, objectType: String): Boolean {
+        val q = quote.lowercase()
+        val rel = Ontology.rel(predicate) ?: return false
+        if (!rel.cue.containsMatchIn(q)) return false                       // the evidence must say it
+        if (!Ontology.allows(predicate, subjectType, objectType)) return false  // domain / range ("unknown" passes)
+        val s = subject.lowercase(); val o = obj.lowercase()
+        if ((s != Validator.ME && Validator.isStopEntity(s)) || (o != Validator.ME && Validator.isStopEntity(o))) return false
+        if ((s in RELATIVE_NAMES || o in RELATIVE_NAMES) && predicate != "family_of") return false
+        if (o in RELATIVE_NAMES && s == Validator.ME) return false       // "me family_of Mum" is backwards; rules add the right one
+        // A relationship to the writer needs first-person wording ("her friend Daniel" is not "my friend").
+        if ((s == Validator.ME || o == Validator.ME) && s !in RELATIVE_NAMES && !FIRST_PERSON.containsMatchIn(q)) return false
+        return true
+    }
+
+    data class RuleRelation(val subject: String, val predicate: String, val qualifier: String?, val obj: String, val quote: String, val start: Int, val end: Int)
+
+    /** Deterministic relationships from the note text. [people] are person names present in the note (as written). */
+    fun extract(text: String, people: Collection<String>): List<RuleRelation> {
+        val out = mutableListOf<RuleRelation>()
+        fun add(s: String, p: String, q: String?, o: String, m: MatchResult) =
+            out.add(RuleRelation(s, p, q, o, text.substring(m.range.first, m.range.last + 1), m.range.first, m.range.last + 1))
+
+        // "Mum" / "Dad" mentioned → family_of(mother/father) → me
+        Regex("\\b(Mum|Mom|Dad)\\b", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+            val role = RELATIVE_NAMES.getValue(m.value.lowercase())
+            add(m.value.replaceFirstChar { it.uppercase() }.let { if (it == "Mom") "Mum" else it }, "family_of", role, Validator.ME, m)
+        }
+        // "Aunt Carol" / "Uncle Ben" → family_of(aunt/uncle) → me
+        Regex("\\b(aunt|auntie|uncle) ([a-z]{2,})\\b", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+            val role = if (m.groupValues[1].lowercase().startsWith("aunt")) "Aunt" else "Uncle"
+            add("$role ${m.groupValues[2].replaceFirstChar { it.uppercase() }}", "family_of", role.lowercase(), Validator.ME, m)
+        }
+        val names = people.filter { it.length >= 2 && it.lowercase() !in RELATIVE_NAMES }.sortedByDescending { it.length }
+        val roleRx = "(sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband)"
+        for (a in names) for (b in names) if (a != b) {
+            val ea = Regex.escape(a); val eb = Regex.escape(b)
+            // "<A>'s sister is called <B>" / "<A>'s sister <B>" / "<B>, <A>'s sister"
+            Regex("\\b$ea[’']s $roleRx(?: is called| is| named)? $eb\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "family_of", it.groupValues[1].lowercase(), a, it) }
+            Regex("\\b$eb, $ea[’']s $roleRx\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "family_of", it.groupValues[1].lowercase(), a, it) }
+            // "<A>'s friend <B>" / "her friend <B>" handled below
+            Regex("\\b$ea[’']s friend $eb\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "friend_of", null, a, it) }
+        }
+        for (b in names) {
+            val eb = Regex.escape(b)
+            Regex("\\bmy (?:best )?friend $eb\\b|\\b$eb, my (?:best )?friend\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "friend_of", null, Validator.ME, it) }
+            Regex("\\b$eb, my (?:line )?manager\\b|\\bmy (?:line )?manager,? $eb\\b|\\bmy boss,? $eb\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "manages", null, Validator.ME, it) }
+            Regex("\\bmy $roleRx,? $eb\\b|\\b$eb, my $roleRx\\b", RegexOption.IGNORE_CASE).find(text)?.let {
+                val role = it.groupValues.drop(1).firstOrNull { g -> g.isNotEmpty() }?.lowercase()
+                add(b, "family_of", role, Validator.ME, it)
+            }
+        }
+        return out.distinctBy { "${it.subject.lowercase()}|${it.predicate}|${it.obj.lowercase()}" }
+    }
+}
