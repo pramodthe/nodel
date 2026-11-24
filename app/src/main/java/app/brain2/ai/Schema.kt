@@ -41,6 +41,9 @@ object Schema {
 
     // ---------------------------------------------------------------- grammar
 
+    /** Bumped when the grammar's shape changes (recorded with bench runs). */
+    const val GRAMMAR_VERSION = "gbnf.v2"
+
     private val grammars = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun grammar(d: SerialDescriptor): String = grammars.getOrPut(d.serialName) {
@@ -53,7 +56,10 @@ object Schema {
             appendLine("""int ::= "-"? [0-9]{1,12}""")
             appendLine("""num ::= "-"? [0-9]{1,12} ( "." [0-9]{1,6} )?""")
             appendLine("""bool ::= "true" | "false"""")
-            appendLine("""ws ::= [ \t\n]{0,3}""")
+            // Room for a newline plus the indentation the model prefers (it pretty-prints with 2–4 spaces per level).
+            // At {0,3} the first element of a nested list didn't fit, and an empty list (two ws slots) always did, so
+            // the model was steered into [] for every entity list. Still bounded, so whitespace can't run away.
+            appendLine("""ws ::= [ \t\n]{0,12}""")
         }
     }
 

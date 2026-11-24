@@ -95,3 +95,11 @@ set can't drift from the golden relationships. Run it again after editing those.
 
 `direction` is relative to the walk (`out`: from the current node, `in`: towards it, `any`: symmetric predicates).
 Mirrored at `app/src/main/assets/spike/graph_queries.jsonl`.
+
+## `heldout/` (8 notes, 13 relationships)
+
+Held-out notes for live relationship extraction (B10.2, `--es spike b10-live:held`): new people, places and wording,
+written **before** any prompt or rule tuning and never used for it, so they measure whether a change generalises
+rather than fits the 40 notes above. Same formats as `notes.jsonl` and `relations_expected.jsonl`; mirrored at
+`app/src/main/assets/spike/heldout_notes.jsonl` and `heldout_relations.jsonl`.
+

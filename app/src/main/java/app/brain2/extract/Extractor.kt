@@ -53,7 +53,12 @@ class Extractor(private val ai: AiClient) {
 
     suspend fun run(noteDate: String, text: String): Output =
         app.brain2.trace.Tracing.span("extract_note", input = mapOf("note_date" to noteDate, "text" to text)) { s ->
-            runImpl(noteDate, text).also { s.output("output" to it.toString().take(4_000)) }
+            runImpl(noteDate, text).also { o ->
+                val r = o.result
+                s.output("entities" to r.entities.map { "${it.name} (${it.type})" },
+                    "relations" to r.relations.map { "${it.subject} -${it.predicate}${it.qualifier?.let { q -> "($q)" } ?: ""}-> ${it.obj} « ${it.quote} »" },
+                    "facts" to r.facts.size, "dropped" to r.dropped)
+            }
         }
 
     private suspend fun runImpl(noteDate: String, text: String): Output {

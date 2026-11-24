@@ -48,6 +48,7 @@ line up row by row), each run of it is a trace with every step, and its scores s
 adb shell am start -n app.brain2/.MainActivity --es spike b14-pipeline   # also b14-needle, b14-llm, b14-held, b14 (all)
 adb shell am start -n app.brain2/.MainActivity --es spike b15            # graph traversal by hop depth
 adb shell am start -n app.brain2/.MainActivity --es spike b10            # relation extraction (no model calls)
+adb shell am start -n app.brain2/.MainActivity --es spike b10-live:held  # live extraction, held-out notes (no writes; also b10-live, b10-live:n03,n16)
 adb shell am start -n app.brain2/.MainActivity --es spike b2             # retrieval, 5 ranker configurations (20 Qwen parses)
 adb shell am start -n app.brain2/.MainActivity --es spike b3             # answers (25 full Qwen turns, ~5 min on the NPU)
 ```
@@ -56,6 +57,7 @@ adb shell am start -n app.brain2/.MainActivity --es spike b3             # answe
 |---|---|---|
 | B14 device actions and routing | `b14-device`, `b14-negatives`, `b14-held-out`, `b14-held-out-negatives` | `exact`, `tool_correct`, `args_correct`, `route_correct`, `no_device_leak` (each with the reason when it fails) |
 | B10.1 relation extraction | `b10-relations` (one case per golden note) | per note `edge_precision`, `edge_recall`, `exact` (extras and misses listed); run `precision`, `recall` |
+| B10.2 live extraction (Qwen + validator, nothing written) | `b10-live`, `b10-live-heldout` | per note `edge_precision`, `edge_recall`, `exact`; the trace has Qwen's raw JSON and every relationship the validator dropped, with why; run `precision`, `recall`; metadata records prompt hash and grammar version |
 | B2 retrieval | `b2-retrieval` (one experiment per ranker configuration) | per question `hit@5`, `reciprocal_rank` (top notes and parse in the output); run `recall_at_5`, `mrr` |
 | B3 answers | `b3-answers` (each question is a full memory-agent trace) | `answered`, `key_points` (missing ones as the reason), `citation_valid`, `refused` (unanswerable questions), `on_device`; run `key_point_coverage`, `citation_validity`, `refusal_rate` |
 | B15 graph traversal by hop depth (`--es spike b15`, no model calls, seconds) | `graph-hops` | `correct`, `hop0…hop5.correct`, `resolve/relation/chain/path.correct`, `sound` (0 only for a wrong answer, not a missing one), `recall`, `precision`, `path_exact`, `hops_match`, `edges_in_gold`, `alias_merged`; traces tagged `cause:ok/missing_node/missing_edge/wrong_answer` |

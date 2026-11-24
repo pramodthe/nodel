@@ -95,6 +95,10 @@ fun SpikeLab(
 private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, day1: Day1Spikes) {
     scope.launch {
         try {
+            if (spike.startsWith("b10-live")) {   // live extraction (no writes) vs golden relationships; "b10-live:n03,n16" for a subset
+                app.brain2.spike.GraphBench(day1.context, day1.log).b10live(spike.substringAfter(':', "").split(',').map { it.trim() }.filter { it.isNotEmpty() })
+                return@launch
+            }
             if (spike.startsWith("undo:")) {   // debug: undo an agent action by audit id (cleans up test actions)
                 spike.removePrefix("undo:").split(',').mapNotNull { it.trim().toLongOrNull() }.forEach { id ->
                     Log.i("Brain2", "undo $id → ${app.brain2.AppGraph.get(day1.context).agent.undo(id)}")

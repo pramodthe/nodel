@@ -86,4 +86,61 @@ class GraphBench(private val context: Context, private val log: (String) -> Unit
         exp.summary(mapOf("precision" to precision / 100, "recall" to recall / 100))
         return precision to recall
     }
+
+    /**
+     * B10.2 — live relationship extraction: runs the extractor (Qwen + validator + rules) on golden notes **without
+     * writing anything**, and scores its relationships against the golden ones. Unlike [b10relations] (what is stored),
+     * this measures the current prompt and rules, so a change can be tried on a few notes before re-extracting the brain.
+     * [only]: golden note ids (default: every note with a golden relationship), or `held` for the held-out notes
+     * (testdata/maya/heldout: written before any prompt tuning, never used to tune it). ~25–45 s of NPU per note.
+     * With Opik: experiment on `b10-live`, each note's trace holds Qwen's raw JSON, the validated relationships and
+     * everything the validator dropped (with why).
+     */
+    suspend fun b10live(only: List<String> = emptyList()) {
+        val g = AppGraph.get(context)
+        val held = only == listOf("held")
+        val lenient = Json { ignoreUnknownKeys = true }
+        fun lines(name: String) = context.assets.open("spike/$name").bufferedReader().readLines().filter { it.isNotBlank() }
+        val gold = lines(if (held) "heldout_relations.jsonl" else "relations_expected.jsonl").map { lenient.decodeFromString(Gold.serializer(), it) }
+        val notes = if (held) lines("heldout_notes.jsonl").map { lenient.decodeFromString(SpikeNote.serializer(), it) }
+            else SpikeNotes.load(context).filter { n -> if (only.isNotEmpty()) n.id in only else gold.any { it.note == n.id } }
+        fun norm(s: String) = EntityResolver.normalize(s).removePrefix("dr ").removePrefix("aunt ").removePrefix("uncle ")
+            .let { if (it in setOf("me", "you", "i")) "me" else it }
+        fun qual(q: String?) = app.brain2.extract.RelationRules.normalizeQualifier(q)?.let { r -> familyRoleGroups.firstOrNull { r in it }?.first() ?: r }
+        fun key(s: String, p: String, o: String, q: String?): String {
+            val (a, b) = if (p in symmetric && norm(s) > norm(o)) norm(o) to norm(s) else norm(s) to norm(o)
+            return "$a -$p${if (p == "family_of") qual(q)?.let { "($it)" } ?: "" else ""}-> $b"
+        }
+        log("B10.2 live extraction over ${notes.size} notes (${g.ai.onDeviceModelName()}, ${app.brain2.ai.Prompts.EXTRACT_VERSION}, ${app.brain2.extract.RelationRules.VERSION})")
+        val exp = Experiment.start(if (held) "b10-live-heldout" else "b10-live", if (held) "held-out extraction" else "live extraction", mapOf("bench" to "B10.2", "extract_prompt" to app.brain2.ai.Prompts.EXTRACT_VERSION,
+            "relation_rules" to app.brain2.extract.RelationRules.VERSION, "grammar" to app.brain2.ai.Schema.GRAMMAR_VERSION,
+            "prompt_sha" to java.security.MessageDigest.getInstance("SHA-256").digest(app.brain2.ai.Prompts.extract("D", "T").toByteArray())
+                .take(4).joinToString("") { "%02x".format(it) }, "ontology" to app.brain2.graph.Ontology.VERSION, "llm" to g.ai.onDeviceModelName(),
+            "notes" to notes.map { it.id }, "device" to android.os.Build.MODEL, "app_version" to app.brain2.BuildConfig.VERSION_NAME),
+            notes.map { n -> n.id to mapOf("note" to n.id, "date" to n.date, "text" to n.text,
+                "gold" to gold.filter { it.note == n.id }.map { key(it.subject, it.predicate, it.`object`, it.qualifier) }.distinct()) })
+        var tp = 0; var predicted = 0; var golden = 0
+        val extractor = app.brain2.extract.Extractor(g.ai)
+        for (n in notes) exp.case(n.id, mapOf("note" to n.id, "date" to n.date, "text" to n.text)) { s ->
+            val gk = gold.filter { it.note == n.id }.map { key(it.subject, it.predicate, it.`object`, it.qualifier) }.toSet()
+            val out = runCatching { extractor.run(n.date, n.text) }.getOrElse { e -> log("  ${n.id} FAILED ${e.message}"); s.meta("failed" to e.toString()); null }
+                ?: return@case
+            val pk = out.result.relations.map { key(it.subject, it.predicate, it.obj, it.qualifier) }.toSet()
+            val hit = pk.intersect(gk).size
+            tp += hit; predicted += pk.size; golden += gk.size
+            val relDrops = out.result.dropped.filter { it.startsWith("relation") }
+            s.output("gold" to gk, "extracted" to pk, "extra" to (pk - gk), "missed" to (gk - pk), "relations_dropped" to relDrops,
+                "entities" to out.result.entities.map { "${it.name} (${it.type})" })
+            if (pk.isNotEmpty()) s.score("edge_precision", hit.toDouble() / pk.size, (pk - gk).takeIf { it.isNotEmpty() }?.joinToString { "extra $it" })
+            if (gk.isNotEmpty()) s.score("edge_recall", hit.toDouble() / gk.size, (gk - pk).takeIf { it.isNotEmpty() }?.joinToString { "missed $it" })
+            s.score("exact", if (pk == gk) 1.0 else 0.0)
+            log("  ${n.id} ${out.latencyMs} ms · gold ${gk.size} · extracted ${pk.size} · correct $hit" +
+                (gk - pk).joinToString("") { "\n     missed $it" } + (pk - gk).joinToString("") { "\n     extra  $it" } +
+                relDrops.joinToString("") { "\n     dropped $it" })
+        }
+        val p = if (predicted == 0) 0.0 else tp.toDouble() / predicted; val r = if (golden == 0) 0.0 else tp.toDouble() / golden
+        exp.summary(mapOf("precision" to p, "recall" to r))
+        log("B10.2 live: precision ${"%.1f".format(100 * p)}% ($tp/$predicted) · recall ${"%.1f".format(100 * r)}% ($tp/$golden)")
+        Log.i("Brain2Bench", "b10.2 precision=$p recall=$r tp=$tp predicted=$predicted gold=$golden")
+    }
 }
