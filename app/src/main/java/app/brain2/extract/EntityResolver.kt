@@ -57,9 +57,11 @@ class EntityResolver(
                 val maxEdits = if (n.length >= 8) 2 else 1
                 // typo, e.g. "Okafur" ~ "Okafor"
                 levenshtein(n, a.normalized) <= maxEdits ||
-                    // surname/first-name only, e.g. "okafor" ⊂ "dr okafor", "priya" ⊂ "priya shah"
-                    (tokens.size == 1 && tokens[0].length >= 4 && tokens[0] in other) ||
-                    (other.size == 1 && other[0].length >= 4 && other[0] in tokens)
+                    // surname/first-name only, e.g. "okafor" ⊂ "dr okafor", "priya" ⊂ "priya shah" — people only: for places
+                    // and organisations a shared word is not the same thing ("brighton" ⊄ "42 western road brighton",
+                    // "leeds" ⊄ "leeds studio").
+                    (a.type == "person" && ((tokens.size == 1 && tokens[0].length >= 4 && tokens[0] in other) ||
+                        (other.size == 1 && other[0].length >= 4 && other[0] in tokens)))
             }
     }
 

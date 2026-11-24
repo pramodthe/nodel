@@ -68,4 +68,12 @@ class EntityResolverTest {
         val r = EntityResolver(listOf(Alias(5, "person", "tom")))
         assertTrue(r.resolve("Tim", "person") is Resolution.New)
     }
+
+    @Test fun sharedWordDoesNotMergePlacesOrOrganisations() {
+        val r = EntityResolver(listOf(EntityResolver.Alias(1, "place", "42 western road brighton"), EntityResolver.Alias(2, "thing", "leeds studio"),
+            EntityResolver.Alias(3, "person", "dr okafor")))
+        assertTrue(r.resolve("Brighton", "place") is EntityResolver.Resolution.New)
+        assertTrue(r.resolve("Leeds", "place") is EntityResolver.Resolution.New)
+        assertTrue(r.resolve("Okafor", "person") is EntityResolver.Resolution.Fuzzy)   // surname-only still links people
+    }
 }

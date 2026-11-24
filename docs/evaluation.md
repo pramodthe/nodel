@@ -1,0 +1,238 @@
+# Evaluating Brain2: why the memory is a graph, and what we measured
+
+Brain2 keeps a private second brain on an Android phone. Its memory is a **context graph in an embedded Relate by Neo4j
+database**, built on the phone from the user's own notes. This page records the research behind that choice: the
+questions a personal memory has to answer, how we measured each part of the system, what the numbers show, and where
+it still falls short.
+
+Everything here was measured on one phone (realme GT 7 Pro, Snapdragon 8 Elite) on 2026-11-24, with every step traced
+into a self-hosted [Opik](https://github.com/comet-ml/opik) on the developer's laptop. The data is the synthetic
+"Maya" dataset in [`testdata/maya`](../testdata/maya); nothing here is real personal data.
+
+## Summary
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Does Relate return the right answer when the graph holds the facts? | **Yes, always.** Every answer returned was correct (precision 1.0), every path had the golden length, no invented connections. | B15, 46 queries, 0–5 hops |
+| Is it fast enough on a phone? | **Yes.** Single traversals take 1–15 ms, a two-hop neighbourhood about 20–60 ms, inside a turn that takes seconds. | Traces; [Relate on Android](../bench/results/relate/relate-on-android.md) |
+| Does the graph answer what text search can't? | **Yes.** "How is Tom connected to Rosa?" spans notes seven months apart; the answer is the cited typed path, written with **no model call**. | Trace of that turn |
+| Does the graph help retrieval? | **Yes, as a signal.** Graph-only retrieval finds the right note in the top 5 for 75% of questions, with no text matching; adding it to keywords raises MRR from 0.637 to 0.665. | B2 |
+| What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created; stored relationships are 93.3% precise but only 60.9% complete. Fixes found through the traces raise live extraction to 94.1% / 69.6% on the same notes. | B15 failure causes, B10.1, B10.2 |
+
+## 1. The use case: what a personal memory has to answer
+
+People ask their memory questions about **people and how they connect**, not only about words:
+
+| Kind | Example (Maya's data) | What answering needs |
+|---|---|---|
+| Who is someone | "Who is Daniel?" | Typed relationships with the quote that states them |
+| Connection | "How is Tom connected to Rosa?" | A path across notes: Tom appears in March, Rosa in October; **no note mentions both** |
+| Multi-hop | "Where does Mum's sister live?", "What's the phone number for Daniel's sister?" | Follow a relationship, then look up the other person |
+| What changed, and why | "Did I end up taking the Kemp Town flat, and with whom?" | Facts that replace earlier ones, decisions with their reasons |
+
+Keyword or vector search retrieves passages that *contain* the right words. It has no notion of "Rosa is Daniel's
+sister" as a fact that can be followed, so connection and multi-hop questions fall apart across notes. A graph stores
+exactly that, and Cypher can follow it: `shortestPath` for connections, typed patterns for "Mum's sister's town".
+
+**Why embedded, on the phone.** The notes hold diagnoses, money and other people's secrets, so the graph has to live
+where the notes are. A phone can't run a database server; Relate runs in-process as a single file (`brain2.rl`), which
+also makes the whole memory one file the user can export and open on a laptop (`relate`, or read-only over MCP).
+Relate ships no Android build; Brain2 cross-compiles its Rust engine for `arm64-v8a` with no engine changes (README,
+"Built on Relate by Neo4j").
+
+## 2. How we measured
+
+```mermaid
+flowchart LR
+    G[Golden data<br/>testdata/maya] --> B[Bench on the phone<br/>--es spike …]
+    B --> T[Every step traced<br/>router · agents · Qwen / Needle · Cypher]
+    T -->|USB only<br/>adb reverse| O[Opik on the laptop<br/>experiments + scores]
+```
+
+- **Golden data** (synthetic): 40 notes; 25 questions with the notes that hold each answer and the key points a
+  correct answer must contain (5 are unanswerable); 23 relationships, each with the quote that states it; 46 graph
+  queries at 0–5 hops **generated** from those relationships by
+  [`scripts/make_graph_queries.py`](../scripts/make_graph_queries.py), so they can't drift from them; 8 **held-out**
+  notes (13 relationships), written before any tuning and never used for it; 100 device-agent requests.
+- **Tracing.** Debug builds record every turn as a tree of spans (router decision, each agent, every model call with
+  prompt, output, tokens and latency, every graph traversal down to its Cypher) and send it to `127.0.0.1` on the phone,
+  which reaches the laptop only through the USB cable. Release builds never trace. See [`tracing.md`](tracing.md).
+- **Experiments.** Each bench run is an Opik experiment: one trace per test case, scored, with the reason when a case
+  fails, and the run's configuration (models, thresholds, prompt and grammar versions) in its metadata, so runs can be
+  compared case by case.
+
+| Bench | Measures | Model calls |
+|---|---|---|
+| **B15** graph traversal | Relate traversals by hop depth over the live graph: entity lookup, relationships, typed patterns, shortest paths, negatives | none |
+| **B10.1** stored relationships | Relationships in the phone's record vs the golden ones | none |
+| **B10.2** live extraction | The current extractor on golden or held-out notes, nothing written | Qwen per note |
+| **B2** retrieval | Recall@5 and MRR, five ranker configurations | Qwen question parse |
+| **B3** answers | Key points, citation validity, refusals, end to end | Qwen parse + answer |
+| **B14** device agent | Routing, tool choice and arguments; nothing is executed | rules → Needle → Qwen |
+
+## 3. Results
+
+### 3.1 Relate's traversals are exact (B15)
+
+46 queries over the phone's live graph. Each failure is classified: the graph **lacks** the node or edge, or the graph
+**returned something wrong**.
+
+| Hops | 0 (find the entity) | 1 | 2 | 3 | 4 | 5 | no path expected |
+|---|---|---|---|---|---|---|---|
+| Correct | 6/8 | 6/13 | 6/14 | 3/6 | 1/2 | 0/1 | 2/2 |
+
+| Score | Value |
+|---|---|
+| Precision of returned answers (chains) | **1.0** |
+| Paths with the golden hop count / edges all golden | **1.0 / 1.0** |
+| False paths on the negatives | **0** |
+| Failures caused by a missing node / missing edge / wrong answer | 9 / 12 / **1** |
+
+The one "wrong answer" is entity resolution, not traversal: the nickname "Pri" became a separate place instead of
+Priya. Accuracy falls with depth only because a longer route needs more edges, so it is likelier that one of them was
+never extracted. Relate itself did not return a wrong result.
+
+### 3.2 The graph answers connection questions without a model (traces)
+
+"How is Tom connected to Rosa?", one turn on the phone (7.7 s):
+
+| Step | Time |
+|---|---|
+| Router (rules) | 7 ms |
+| Qwen parses the question on the NPU | 7,457 ms |
+| Retrieval, including the graph's two-hop neighbourhood | 104 ms (two-hop: 47 ms) |
+| Graph context: relationships + `shortestPath` | 43 ms (path: 2 ms) |
+| Answer | written from the path, **no model call** |
+
+> Tom is connected to Rosa in 4 steps: you and Tom are colleagues [1]; you and Priya are friends [3]; Daniel and Priya
+> are friends [4]; Rosa is Daniel's sister [2].
+
+Every step is a cited relationship with its quote. Compare "Who is Daniel?", where the on-device model writes the
+answer: the graph context said correctly "Rosa is Daniel's sister", and the model wrote "Daniel is also the sister of
+Rosa". When the graph holds the answer, writing it from the graph is both faster and more reliable than a small model.
+
+### 3.3 The graph as a retrieval signal (B2)
+
+20 answerable questions, top 20 results:
+
+| Ranker | Recall@5 | MRR |
+|---|---|---|
+| Keyword only | **85%** | 0.637 |
+| Graph only | 75% | 0.511 |
+| Keyword + graph | 80% | **0.665** |
+| Hybrid (keyword + graph + vector) | 80% | 0.665 |
+| Vector only | 0% | 0 |
+
+Graph-only retrieval, which matches no text at all, still puts the right note in the top 5 for three questions in
+four. Combined with keywords it ranks the right note higher on average (MRR +0.028), though it pushed one question out
+of the top 5. Vector scores are 0 because no embedding model was installed on the phone during these runs, so
+"hybrid" equals keyword + graph here.
+
+### 3.4 End to end (B3)
+
+25 questions, all answered on the phone:
+
+| Score | Value |
+|---|---|
+| Citation validity (an answer cites a note that holds the evidence) | **100%** |
+| Key-point coverage | 59.4% |
+| Correct refusals (unanswerable questions) | 4/5 |
+| Answered / p50 latency | 17 of 20 answerable / 10.0 s |
+
+Failures, from the traces: one wrong date; one unanswerable question answered from a related note; "Who is Gemma?"
+found nothing because the relationship Gemma works_at Halcyon was never extracted; and "What's the phone number for
+Daniel's sister?" found nothing although the graph holds *Rosa family_of(sister) Daniel*: the answer pipeline doesn't
+yet take the second hop from Daniel to Rosa's notes. Key points are matched as exact text, so "November 26" misses
+"26 november"; the scorer is strict on purpose, to stay comparable across runs.
+
+### 3.5 Building the graph is the bottleneck (B10.1, B10.2)
+
+The phone's stored relationships against the golden 23: **precision 93.3%, recall 60.9%**. The one extra edge is
+"You colleague_of Tom"; the nine missing ones (places someone lives, works_at, client_of, owns, ex_partner_of,
+part_of, a shop's town) are exactly the gaps B15 traced its failures to.
+
+The traces made the causes visible:
+
+- **A grammar bug, found and fixed.** The on-device model's JSON is grammar-constrained. The grammar allowed 3
+  whitespace characters before a list's first item but 6 for an empty list, and the model indents by 4, so every
+  entity list came out empty: places like Hove never became nodes. Raising the limit fixed it (`gbnf.v2`); the device
+  agent bench was unchanged (53/54).
+- **Relationship recall.** With the fix, live extraction (B10.2) is precise (100% on what it returns) but finds 31%
+  of the held-out relationships. Where it fails, the model usually never proposes the relationship. The validator's
+  evidence checks mostly drop wrong proposals; where they dropped correct ones ("Bea, who runs the print studio at
+  Halcyon"), the evidence wording was widened.
+- **A full re-extraction was not better.** Re-extracting all 40 notes with the current pipeline lowered B15 from 24/46
+  to 17/46 (it lost "her friend Daniel", which carried most multi-hop paths) and B10.1 to 81%/57%. The stored graph was
+  restored; extraction improvements are now checked note by note with B10.2 and the held-out set before the stored
+  graph is rebuilt.
+
+**Fixes, measured before touching the stored graph.** The traces of that re-extraction pointed at four causes, each
+fixed with unit tests on sentences outside the bench notes:
+
+| Cause (from the traces) | Fix |
+|---|---|
+| Entity resolution merged "Brighton" into "42 Western Road, Brighton" (a shared word) | Surname-only matching applies to people only |
+| "Her friend Daniel joined us": the model linked Daniel to the writer, which the validator rightly dropped | Rule: "her/his friend X", "his sister is called X" link X to the one person named just before, and say nothing when there are several |
+| "Aunt Carol, Mum's younger sister" came out as "Carol is Mum's aunt" | A family role must be the one the quote states, and a role stated relative to the relationship's object wins ("Mum's … sister") |
+| Filled entity lists made the JSON longer, and one note hit the 900-token output limit and was cut off | Limit raised to 1,500 tokens |
+
+One fix needed fixing: the first version of the role check *corrected* a mismatched role to whatever role word the
+quote held, which turned "Mum's younger sister" into "Mum is my sister". It now drops such a relationship instead,
+which lets the rule's correct one through; B10.2 caught it on the phone before anything was written.
+
+| Live extraction (B10.2), nothing written | Precision | Recall |
+|---|---|---|
+| Stored graph, the 15 notes with golden relationships | 93.3% (14/15) | 60.9% (14/23) |
+| **Current code, same 15 notes** | **94.1% (16/17)** | **69.6% (16/23)** |
+| Held-out notes, before the fixes | 100% (4/4) | 30.8% (4/13) |
+| **Held-out notes, current code** | 71.4% (5/7) | **38.5% (5/13)** |
+
+The current code recovers "Daniel friend_of Priya", the edge most multi-hop paths run through, and Carol's role. The
+two held-out extras are borderline rather than invented ("Leila family_of(wife) Marcus" where the golden label is
+partner_of; "Bea works_at the print studio" where it is Halcyon). The gains are 2 edges of 23 and 1 of 13, and live
+extraction scores only the notes that have golden relationships, so false relationships elsewhere are not counted;
+places someone lives, client_of, owns and part_of are still never proposed by the model.
+
+### 3.6 The device agent (B14)
+
+54 phone requests and 20 messages that must not reach the device agent; nothing is executed. Exact tool and arguments
+**53/54**, wrongly routed **0/20**. Traces explain the miss: for "Make it louder" the router's small model chose the
+right meaning with confidence 0.009, so the request escalated to Qwen, which read "louder" as "maximum". The fix is a
+rule, not a model change.
+
+## 4. What this shows
+
+1. **The graph is the right structure for this use case.** Connection and multi-hop questions cross notes written
+   months apart; a typed graph answers them with a cited path, and Relate's traversals were exact in every case
+   measured.
+2. **Relate makes it possible on the phone.** An embedded, single-file graph with Cypher runs in milliseconds next to
+   a model that takes seconds, keeps the memory on the device, and exports as one file.
+3. **Quality now depends on what goes into the graph.** Querying is solved; extraction recall is the limit (60.9%
+   stored, 69.6% with the current fixes), and the evaluation setup measures each improvement before it touches the
+   user's memory.
+
+## 5. Limits
+
+- **Small, synthetic data, one person, one phone.** 13–54 cases per bench; differences of one or two cases are noise.
+- **We wrote the golden data.** The held-out notes reduce the risk of tuning to the test, but don't remove it.
+  Public long-term-memory benchmarks (e.g. LoCoMo, LongMemEval) would be a stronger, independent test; they are
+  future work.
+- **No embedding model** was installed during these runs, so vector retrieval is untested here.
+- Timings are single runs on a warm process.
+
+## 6. Reproduce
+
+```bash
+# Laptop: Opik (usage reporting off)
+git clone --depth 1 https://github.com/comet-ml/opik.git && cd opik && OPIK_USAGE_REPORT_ENABLED=false ./opik.sh
+# Phone (debug build) over USB
+adb reverse tcp:5173 tcp:5173
+adb shell am start -n app.brain2/.MainActivity --es spike b15            # graph traversal (seconds, no model)
+adb shell am start -n app.brain2/.MainActivity --es spike b10            # stored relationships (no model)
+adb shell am start -n app.brain2/.MainActivity --es spike b2             # retrieval
+adb shell am start -n app.brain2/.MainActivity --es spike b3             # answers (~5 min on the NPU)
+adb shell am start -n app.brain2/.MainActivity --es spike b14-pipeline   # device agent
+adb shell am start -n app.brain2/.MainActivity --es spike b10-live:held  # live extraction, held-out notes
+```
+
+Results: **http://localhost:5173 → Experiments** (compare runs case by case) and **Projects → brain2** (every trace).

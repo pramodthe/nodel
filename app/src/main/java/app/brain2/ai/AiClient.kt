@@ -72,7 +72,7 @@ class AiClient(context: Context) {
     private fun localEngine() = "Qwen on the ${local.unit.ifEmpty { "npu" }.uppercase()}"
 
     suspend fun extract(noteDate: String, text: String): AiResult<Extraction> =
-        structured("extract", Extraction.serializer(), Prompts.extract(noteDate, text), 900)
+        structured("extract", Extraction.serializer(), Prompts.extract(noteDate, text), 1_500)   // 900 truncated notes once entity lists were filled
 
     /** Question → ParsedQuery (raw question: on the device only). */
     suspend fun parse(today: String, question: String): AiResult<ParsedQuery> =

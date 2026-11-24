@@ -142,11 +142,15 @@ object Validator {
             if (!RelationRules.supported(pred, noteText.substring(span.start, span.end), s, typeOf(s), o, typeOf(o))) {
                 dropped += "relation(unsupported):$s-$pred-$o"; return@mapNotNull null
             }
+            // A family role must be the one the quote states ("Mum's younger sister" is a sister, not an aunt).
+            val q = if (pred != "family_of") qual else RelationRules.qualifierFromQuote(noteText.substring(span.start, span.end), qual, o)
+                ?: run { dropped += "relation(qualifier):$s-$pred($qual)-$o"; return@mapNotNull null }
+            if (q != qual) dropped += "corrected(qualifier $qual→$q):$s-$pred-$o"
             // Make sure both endpoints exist as entities with a sensible type.
             listOf(s to subjectType(pred), o to objectType(pred)).forEach { (name, type) ->
                 if (name != ME && allEntities.none { norm(it.name) == norm(name) }) allEntities += ValidEntity(name, type, null)
             }
-            ValidRelation(s, pred, qual, o, noteText.substring(span.start, span.end), span)
+            ValidRelation(s, pred, q, o, noteText.substring(span.start, span.end), span)
         }
         // Deterministic rule relationships from the note text (high precision; complements the model).
         val people = allEntities.filter { it.type == "person" }.map { it.name }

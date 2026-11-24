@@ -356,6 +356,8 @@ The UI is native Jetpack Compose with one set of tokens (`ui/Theme.kt`), shared 
 Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Android 17) with the stack above: Qwen3.5-4B (Q4_0) on the NPU through
 GenieX, Cactus Needle 3 on the CPU, Relate by Neo4j for the graph. Data: [`testdata/maya`](testdata/maya), synthetic.
 Harnesses: `--es spike extract5` (B1), `--es spike b14-<part>` (B14), `--es spike graph-real` (graph).
+**Full evaluation** (graph traversal by hop depth, retrieval, answers, relationship extraction, every step traced in
+Opik), and why the memory is a graph: [`docs/evaluation.md`](docs/evaluation.md).
 
 | Benchmark | Result |
 |---|---|
@@ -373,8 +375,8 @@ Harnesses: `--es spike extract5` (B1), `--es spike b14-<part>` (B14), `--es spik
   and pauses when the phone is warm. A shorter output format is the next speed-up.
 - Exact-quote evidence is lower than the grounding rate because Qwen sometimes changes case or punctuation in a quote;
   Brain2's validator accepts those against the note text (and drops anything it cannot find).
-- The longer harnesses written for the previous stack (B2 retrieval, B3 answers, B10 relationships, B13 screens,
-  B16 documents) have not been re-run on this stack yet.
+- B2 retrieval, B3 answers, B10 relationships and the new B15 graph-traversal bench have been re-run on this stack:
+  see [`docs/evaluation.md`](docs/evaluation.md). B13 screens and B16 documents have not been re-run yet.
 
 ## Privacy model and honest limits
 

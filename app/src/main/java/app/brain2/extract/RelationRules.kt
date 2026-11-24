@@ -10,7 +10,7 @@ import app.brain2.graph.Ontology
  *     "my friend X", "X, my manager", a receipt's shop and town), source = rule.
  */
 object RelationRules {
-    const val VERSION = "relrules.v5"
+    const val VERSION = "relrules.v6"
 
     private val FIRST_PERSON = Regex("\\b(my|me|i|i'm|mine|our|we)\\b")
 
@@ -91,6 +91,43 @@ object RelationRules {
                 out.add(RuleRelation(shop, "located_in", null, town, quote, start, start + quote.length, subjectType = "org", objectType = "place"))
             }
         }
+        // "her friend <B>" / "his sister is called <B>": the owner is the one other person named in this sentence or the
+        // previous one; with none or several candidates the rule says nothing.
+        for (b in names) {
+            Regex("\\b(?:her|his) (friend|$ROLE_WORDS)(?: is called| is| named|,)? ${Regex.escape(b)}\\b", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+                val window = text.substring(0, m.range.first).split(Regex("(?<=[.!?])\\s+")).takeLast(2).joinToString(" ")
+                val owner = names.filter { it != b && Regex("\\b${Regex.escape(it)}\\b", RegexOption.IGNORE_CASE).containsMatchIn(window) }
+                    .distinctBy { it.lowercase() }.singleOrNull() ?: return@let
+                val word = m.groupValues[1].lowercase()
+                if (word == "friend") add(b, "friend_of", null, owner, m) else add(b, "family_of", word, owner, m)
+            }
+        }
         return out.distinctBy { "${it.subject.lowercase()}|${it.predicate}|${it.obj.lowercase()}" }
+    }
+
+    private const val ROLE_WORDS = "sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband"
+
+    /**
+     * The family role a quote actually states, checked against the model's [qualifier]. When the quote names the role
+     * relative to the relationship's [obj] ("<obj>'s younger sister", or "my sister" when obj is the writer), that role
+     * wins: in "Aunt Carol, Mum's younger sister" Carol is Mum's sister, and "aunt" is her role to the writer. Otherwise
+     * the qualifier stands only if the quote states it (a missing one is filled when the quote has exactly one role
+     * word); a qualifier the quote doesn't state means the model misread the sentence, so null (drop): correcting it to
+     * whatever role word is there turned "Mum's younger sister" into "Mum is my sister". A possessive names the other
+     * person, not the role.
+     */
+    fun qualifierFromQuote(quote: String, qualifier: String?, obj: String? = null): String? {
+        if (obj != null) {
+            val owner = if (obj == Validator.ME) "\\bmy" else "\\b${Regex.escape(obj.trim())}[’']s"
+            // the role is the next word, or the one after an adjective ("my cousin", "Mum's younger sister")
+            Regex("$owner ([a-z]+)(?: ([a-z]+))?\\b", RegexOption.IGNORE_CASE).find(quote)
+                ?.let { m -> m.groupValues.drop(1).firstNotNullOfOrNull { Ontology.FAMILY_ROLES[it.lowercase()] } }?.let { return it }
+        }
+        val roles = Regex("\\b([a-z]+)\\b(?![’']s)").findAll(quote.lowercase()).mapNotNull { Ontology.FAMILY_ROLES[it.groupValues[1]] }.toSet()
+        return when {
+            qualifier != null -> qualifier.takeIf { it in roles }
+            roles.size == 1 -> roles.single()
+            else -> null
+        }
     }
 }

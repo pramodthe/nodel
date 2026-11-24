@@ -1,6 +1,7 @@
 package app.brain2.extract
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,5 +80,34 @@ class RelationRulesTest {
         assertTrue(RelationRules.supported("works_at", "Raj, who runs the kitchen at Olive & Co", "Raj", "person", "Olive & Co", "org"))
         assertTrue(RelationRules.supported("works_at", "Sol heads the legal team at Arden", "Sol", "person", "Arden", "org"))
         assertFalse(RelationRules.supported("works_at", "Raj and I had coffee near Olive & Co", "Raj", "person", "Olive & Co", "org"))
+    }
+
+    // ---- relrules.v6: possessive pronoun with a single antecedent; qualifier must be what the quote states
+
+    @Test fun pronounFriendAndSiblingLinkToTheOnePersonNamedBefore() {
+        val r = RelationRules.extract("Lunch with Omar at the market. His sister Lina came too.", listOf("Omar", "Lina"))
+        assertTrue(r.any { it.subject == "Lina" && it.predicate == "family_of" && it.qualifier == "sister" && it.obj == "Omar" })
+        val f = RelationRules.extract("Walked the dog with Tess. Her friend Ben joined us at the park.", listOf("Tess", "Ben"))
+        assertTrue(f.any { it.subject == "Ben" && it.predicate == "friend_of" && it.obj == "Tess" })
+    }
+
+    @Test fun pronounRuleSaysNothingWhenTheOwnerIsAmbiguousOrMissing() {
+        assertTrue(RelationRules.extract("Drinks with Omar and Kofi. His friend Ben joined later.", listOf("Omar", "Kofi", "Ben"))
+            .none { it.subject == "Ben" })
+        assertTrue(RelationRules.extract("Her friend Ben joined later.", listOf("Ben")).none { it.subject == "Ben" })
+    }
+
+    @Test fun qualifierMustBeTheRoleTheQuoteStates() {
+        assertEquals("brother", RelationRules.qualifierFromQuote("Omar's older brother", "uncle", "Omar"))   // stated relative to the object
+        assertNull(RelationRules.qualifierFromQuote("Omar's older brother", "uncle"))                // not stated, not about the object: drop
+        assertNull(RelationRules.qualifierFromQuote("Mum's younger sister", "mother", Validator.ME))   // seen on device: must not become "sister"
+        assertEquals("sister", RelationRules.qualifierFromQuote("Omar's sister", null))                 // a missing role is filled
+        assertEquals("aunt", RelationRules.qualifierFromQuote("Aunt Jo", "aunt"))
+        assertEquals("mother", RelationRules.qualifierFromQuote("Mum", "mother"))
+        assertNull(RelationRules.qualifierFromQuote("my mum and her sister", "aunt"))                  // two roles, neither is aunt
+        // the role relative to the object wins over a title: Jo is Dad's sister, and "aunt" is her role to the writer
+        assertEquals("sister", RelationRules.qualifierFromQuote("Aunt Jo, Dad's older sister", "aunt", "Dad"))
+        assertEquals("cousin", RelationRules.qualifierFromQuote("my cousin Ines", "sister", Validator.ME))
+        assertEquals("aunt", RelationRules.qualifierFromQuote("Aunt Jo", "aunt", Validator.ME))
     }
 }
