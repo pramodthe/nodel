@@ -24,6 +24,16 @@ class Experiment private constructor(private val id: String?, private val datase
             block(s)
         }
 
+    /**
+     * Scores for the run as a whole (e.g. micro precision/recall, Recall@5, MRR), shown on the experiment next to the
+     * per-case averages Opik computes itself.
+     */
+    suspend fun summary(scores: Map<String, Double>) {
+        if (id == null || scores.isEmpty()) return
+        val code = Tracing.call("PATCH", "/experiments/$id", Tracing.obj("experiment_scores" to scores.map { (k, v) -> mapOf("name" to k, "value" to v) }))
+        if (code !in 200..299) Log.w(TAG, "experiment scores → HTTP $code")
+    }
+
     companion object {
         private const val TAG = "Brain2Trace"
 

@@ -144,7 +144,7 @@ object Tracing {
         try {
             outputStream.use { it.write(body.toByteArray()) }
             val code = responseCode
-            if (code !in 200..299) Log.w(TAG, (errorStream?.bufferedReader()?.readText() ?: "").take(300))
+            if (code !in 200..299 && code != 409) Log.w(TAG, (errorStream?.bufferedReader()?.readText() ?: "").take(300))   // 409: dataset exists
             code
         } finally { disconnect() }
     }

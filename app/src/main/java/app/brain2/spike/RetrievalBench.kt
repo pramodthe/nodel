@@ -5,6 +5,7 @@ import android.util.Log
 import app.brain2.AppGraph
 import app.brain2.retrieval.AskOutcome
 import app.brain2.retrieval.HybridRanker
+import app.brain2.trace.Experiment
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -15,6 +16,9 @@ import java.time.format.DateTimeFormatter
 /**
  * B2 (retrieval) and B3 (answers) over the golden set (design.md §12.2). Uses the app's real database:
  * golden note ids are mapped to database ids by exact text, so other notes the user has stay as noise.
+ * With Opik running: B2 is one experiment per ranker configuration on `b2-retrieval` (per question `hit@5`,
+ * `reciprocal_rank`; the run's Recall@5 and MRR as experiment scores), B3 one experiment on `b3-answers` where each
+ * question is a full memory-agent trace (`key_points`, `citation_valid`, `answered` / `refused`, `on_device`).
  */
 class RetrievalBench(private val context: Context, private val log: (String) -> Unit) {
 
@@ -32,6 +36,12 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
     private val g get() = AppGraph.get(context)
     private val today = LocalDate.of(2026, 11, 22)   // fixed "today" so recency is reproducible
+
+    private fun meta(bench: String, extra: Map<String, Any?> = emptyMap()) = mapOf("bench" to bench, "today" to today.toString(),
+        "llm" to g.ai.onDeviceModelName(), "extract_prompt" to app.brain2.ai.Prompts.EXTRACT_VERSION,
+        "device" to android.os.Build.MODEL, "app_version" to app.brain2.BuildConfig.VERSION_NAME) + extra
+    private fun item(q: Question) = q.id to mapOf("question" to q.question, "answerable" to q.answerable,
+        "expected_notes" to q.expected_notes, "key_points" to q.key_points, "type" to q.type)
 
     private fun questions(): List<Question> = context.assets.open("spike/questions.jsonl").bufferedReader().readLines()
         .filter { it.isNotBlank() }.map { json.decodeFromString(Question.serializer(), it) }
@@ -61,7 +71,8 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
         val rows = configs.map { (name, sig) ->
             var hit5 = 0; var rr = 0.0
             val per = LinkedHashMap<String, Int?>()
-            for (q in qs) {
+            val exp = Experiment.start("b2-retrieval", name, meta("B2", mapOf("vector" to sig.vector, "lexical" to sig.lexical, "graph" to sig.graph)), qs.map(::item))
+            for (q in qs) exp.case(q.id, mapOf("question" to q.question, "expected_notes" to q.expected_notes, "config" to name)) { s ->
                 val parsed = parsedById.getValue(q.id)
                 val ranked = g.ranker.rank(parsed, k = 20, signals = sig, today = today)
                 val notesInOrder = ranked.map { back[it.noteId] }.distinct()
@@ -69,7 +80,12 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
                 per[q.id] = firstRank
                 if (firstRank != null && firstRank <= 5) hit5++
                 if (firstRank != null) rr += 1.0 / firstRank
+                s.output("top_notes" to notesInOrder.take(10).map { it ?: "(not golden)" }, "first_expected_rank" to firstRank,
+                    "parsed" to mapOf("entities" to parsed.entities, "keywords" to parsed.keywords, "intent" to parsed.intent))
+                s.score("hit@5", if (firstRank != null && firstRank <= 5) 1.0 else 0.0, firstRank?.let { "first expected note at rank $it" } ?: "no expected note in the top 20")
+                s.score("reciprocal_rank", firstRank?.let { 1.0 / it } ?: 0.0)
             }
+            exp.summary(mapOf("recall_at_5" to hit5.toDouble() / qs.size, "mrr" to rr / qs.size))
             B2Row(name, pct(hit5, qs.size), Math.round(1000 * rr / qs.size) / 1000.0, per).also {
                 log("B2 %-14s Recall@5 %5.1f%%  MRR %.3f".format(name, it.recallAt5, it.mrr))
                 Log.i(BENCH, "b2 $name recall5=${it.recallAt5} mrr=${it.mrr} per=${it.perQuestion}")
@@ -81,7 +97,9 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
 
     suspend fun b3(): B3Summary {
         val ids = idMap(); val back = ids.entries.associate { it.value to it.key }
-        val items = questions().map { q ->
+        val all = questions()
+        val exp = Experiment.start("b3-answers", "answers", meta("B3"), all.map(::item))
+        val items = all.map { q -> exp.case(q.id, mapOf("question" to q.question, "answerable" to q.answerable, "key_points" to q.key_points)) { s ->
             val t0 = System.currentTimeMillis()
             val o = g.ask.ask(q.question, today)
             val ms = System.currentTimeMillis() - t0
@@ -101,8 +119,19 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
                 is AskOutcome.Documents -> B3Item(q.id, q.answerable, "documents", null, "", 0, q.key_points.size, o.docs.mapNotNull { back[it.noteId] }, false, ms)
             }
             log("${q.id} ${item.outcome} kp=${item.keyPointHits}/${item.keyPoints} cites=${item.citedNotes} ${ms}ms — ${item.text.take(90)}")
+            s.output("outcome" to item.outcome, "answer" to item.text, "cited_notes" to item.citedNotes, "source" to item.source)
+            if (q.answerable) {
+                s.score("answered", if (item.outcome == "answer") 1.0 else 0.0, item.outcome.takeIf { it != "answer" })
+                if (item.keyPoints > 0) s.score("key_points", item.keyPointHits.toDouble() / item.keyPoints,
+                    q.key_points.filter { normalize(it) !in normalize(item.text) }.takeIf { it.isNotEmpty() }?.let { "missing: $it" })
+                if (item.outcome == "answer") s.score("citation_valid", if (item.citedNotes.any { it in q.expected_notes }) 1.0 else 0.0,
+                    "cited ${item.citedNotes}, expected ${q.expected_notes}")
+            } else {
+                s.score("refused", if (item.outcome == "not_found") 1.0 else 0.0, if (item.outcome != "not_found") "answered: ${item.text.take(120)}" else null)
+            }
+            if (item.outcome == "answer") s.score("on_device", if (item.source == "ON_DEVICE") 1.0 else 0.0)
             item
-        }
+        } }
         val answerable = items.filter { it.answerable }
         val answered = answerable.filter { it.outcome == "answer" }
         val coverage = pct(answerable.sumOf { it.keyPointHits }, answerable.sumOf { it.keyPoints })
@@ -113,6 +142,8 @@ class RetrievalBench(private val context: Context, private val log: (String) -> 
         val sorted = items.map { it.ms }.sorted()
         val s = B3Summary(coverage, pct(validCites, answered.size), "$refusals/${items.count { !it.answerable }}",
             items.count { it.source == "ON_DEVICE" }, answered.size, sorted[sorted.size / 2], items)
+        exp.summary(mapOf("key_point_coverage" to s.keyPointCoverage / 100, "citation_validity" to s.citationValidity / 100,
+            "refusal_rate" to refusals.toDouble() / items.count { !it.answerable }.coerceAtLeast(1), "answered" to s.answered.toDouble()))
         log("B3 key-point coverage ${s.keyPointCoverage}% · citation validity ${s.citationValidity}% · refusals ${s.refusals} · on-device ${s.onDevice} · p50 ${s.p50Ms} ms")
         Log.i(BENCH, "b3 coverage=${s.keyPointCoverage} citations=${s.citationValidity} refusals=${s.refusals} onDevice=${s.onDevice} answered=${s.answered} p50=${s.p50Ms}")
         write("b3", json.encodeToString(B3Summary.serializer(), s))

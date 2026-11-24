@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import app.brain2.AppGraph
 import app.brain2.extract.EntityResolver
+import app.brain2.trace.Experiment
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -11,6 +12,9 @@ import kotlinx.serialization.json.Json
  * B10.1 — relationship extraction precision / recall against testdata/maya/relations_expected.jsonl.
  * A predicted edge matches a golden one when note, predicate, both endpoints (normalised; "me" = the user) and,
  * for family_of, the qualifier agree. Direction matters except for symmetric predicates.
+ * With Opik running it is also an experiment on `b10-relations`: one case per golden note (its text, golden and
+ * extracted edges, extras and misses), scored `edge_precision`, `edge_recall` and `exact`, plus the run's micro
+ * `precision` / `recall` as experiment scores.
  */
 class GraphBench(private val context: Context, private val log: (String) -> Unit) {
     @Serializable data class Gold(val note: String, val subject: String, val predicate: String, val qualifier: String? = null,
@@ -23,7 +27,8 @@ class GraphBench(private val context: Context, private val log: (String) -> Unit
         val g = AppGraph.get(context)
         val gold = context.assets.open("spike/relations_expected.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
             .map { Json { ignoreUnknownKeys = true }.decodeFromString(Gold.serializer(), it) }
-        val noteIds = SpikeNotes.load(context).mapNotNull { n -> g.db.notes().idWithText(n.text.trim())?.let { n.id to it } }.toMap()
+        val spikeNotes = SpikeNotes.load(context)
+        val noteIds = spikeNotes.mapNotNull { n -> g.db.notes().idWithText(n.text.trim())?.let { n.id to it } }.toMap()
         val back = noteIds.entries.associate { it.value to it.key }
 
         fun norm(s: String) = EntityResolver.normalize(s).removePrefix("dr ").removePrefix("aunt ").removePrefix("uncle ")
@@ -61,6 +66,24 @@ class GraphBench(private val context: Context, private val log: (String) -> Unit
         (predicted - goldKeys).take(12).forEach { log("  extra: ${it.note} ${it.s} -${it.p}${it.q?.let { q -> "($q)" } ?: ""}-> ${it.o}") }
         (goldKeys - predicted).take(12).forEach { log("  missed: ${it.note} ${it.s} -${it.p}${it.q?.let { q -> "($q)" } ?: ""}-> ${it.o}") }
         Log.i("Brain2Bench", "b10.1 precision=$precision recall=$recall tp=$tp predicted=${predicted.size} gold=${goldKeys.size}")
+
+        // Per note, as an Opik experiment (no model calls: this reads what extraction already stored).
+        fun fmt(k: Key) = "${k.s} -${k.p}${k.q?.let { q -> "($q)" } ?: ""}-> ${k.o}"
+        val present = spikeNotes.filter { it.id in noteIds }
+        val exp = Experiment.start("b10-relations", "relation extraction", mapOf("bench" to "B10.1",
+            "extract_prompt" to app.brain2.ai.Prompts.EXTRACT_VERSION, "ontology" to app.brain2.graph.Ontology.VERSION,
+            "llm" to g.ai.onDeviceModelName(), "device" to android.os.Build.MODEL, "app_version" to app.brain2.BuildConfig.VERSION_NAME),
+            present.map { n -> n.id to mapOf("note" to n.id, "date" to n.date, "text" to n.text,
+                "gold" to goldKeys.filter { it.note == n.id }.map(::fmt)) })
+        for (n in present) exp.case(n.id, mapOf("note" to n.id, "date" to n.date, "text" to n.text)) { s ->
+            val gk = goldKeys.filter { it.note == n.id }.toSet(); val pk = predicted.filter { it.note == n.id }.toSet()
+            val hit = pk.intersect(gk).size
+            s.output("gold" to gk.map(::fmt), "extracted" to pk.map(::fmt), "extra" to (pk - gk).map(::fmt), "missed" to (gk - pk).map(::fmt))
+            if (pk.isNotEmpty()) s.score("edge_precision", hit.toDouble() / pk.size, (pk - gk).takeIf { it.isNotEmpty() }?.joinToString { "extra " + fmt(it) })
+            if (gk.isNotEmpty()) s.score("edge_recall", hit.toDouble() / gk.size, (gk - pk).takeIf { it.isNotEmpty() }?.joinToString { "missed " + fmt(it) })
+            s.score("exact", if (pk == gk) 1.0 else 0.0)
+        }
+        exp.summary(mapOf("precision" to precision / 100, "recall" to recall / 100))
         return precision to recall
     }
 }
