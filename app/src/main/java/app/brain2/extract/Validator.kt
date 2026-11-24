@@ -153,8 +153,8 @@ object Validator {
         val ruled = RelationRules.extract(noteText, people)
             .filter { r -> relations.none { norm(it.subject) == norm(r.subject) && it.predicate == r.predicate && norm(it.obj) == norm(r.obj) } }
             .map { r ->
-                listOf(r.subject, r.obj).filter { it != ME && allEntities.none { e -> norm(e.name) == norm(it) } }
-                    .forEach { allEntities += ValidEntity(it, "person", null) }
+                listOf(r.subject to r.subjectType, r.obj to r.objectType).filter { (n, _) -> n != ME && allEntities.none { e -> norm(e.name) == norm(n) } }
+                    .forEach { (n, type) -> allEntities += ValidEntity(n, type, null) }
                 ValidRelation(r.subject, r.predicate, r.qualifier, r.obj, r.quote, Span(r.start, r.end, true))
             }
         return Result(facts, allEntities, dropped, relations + ruled)

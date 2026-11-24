@@ -7,10 +7,10 @@ import app.brain2.graph.Ontology
  *  1. [supported]: a model relationship is accepted only if its quote contains the ontology's evidence wording for that
  *     predicate, and its endpoint classes fit the predicate's domain and range (graph/Ontology.kt).
  *  2. [extract]: deterministic, high-precision patterns over the note text ("Mum", "X's sister is called Y",
- *     "my friend X", "X, my manager", "my contact there is X"), source = rule.
+ *     "my friend X", "X, my manager", a receipt's shop and town), source = rule.
  */
 object RelationRules {
-    const val VERSION = "relrules.v4"
+    const val VERSION = "relrules.v5"
 
     private val FIRST_PERSON = Regex("\\b(my|me|i|i'm|mine|our|we)\\b")
 
@@ -36,7 +36,17 @@ object RelationRules {
         return true
     }
 
-    data class RuleRelation(val subject: String, val predicate: String, val qualifier: String?, val obj: String, val quote: String, val start: Int, val end: Int)
+    /** [subjectType]/[objectType]: the entity type to create an endpoint with when the model didn't name it. */
+    data class RuleRelation(val subject: String, val predicate: String, val qualifier: String?, val obj: String, val quote: String, val start: Int, val end: Int,
+                            val subjectType: String = "person", val objectType: String = "person")
+
+    private const val STREET = "(?:street|st|road|rd|lane|ln|avenue|ave|way|place|pl|square|sq|parade|terrace|hill|row|close|drive|dr|gardens|crescent|walk|quay|market)"
+    /**
+     * A receipt's header: the shop's name on the first line, then its street address ending in the town
+     * ("42 Western Road, Brighton"). Anchored to the start of the note, so an address mentioned in prose doesn't match.
+     */
+    private val RECEIPT_HEADER = Regex("\\A\\s*([A-Za-z0-9&'’. -]{3,40}?)\\s*\\n\\s*\\d+[A-Za-z]?,? [A-Za-z'’. -]{2,40}? $STREET\\.?,\\s*([A-Za-z][A-Za-z'’ -]{1,30}?)\\s*(?:\\n|\\z)",
+        RegexOption.IGNORE_CASE)
 
     /** Deterministic relationships from the note text. [people] are person names present in the note (as written). */
     fun extract(text: String, people: Collection<String>): List<RuleRelation> {
@@ -71,6 +81,14 @@ object RelationRules {
             Regex("\\bmy $roleRx,? $eb\\b|\\b$eb, my $roleRx\\b", RegexOption.IGNORE_CASE).find(text)?.let {
                 val role = it.groupValues.drop(1).firstOrNull { g -> g.isNotEmpty() }?.lowercase()
                 add(b, "family_of", role, Validator.ME, it)
+            }
+        }
+        RECEIPT_HEADER.find(text)?.let { m ->
+            val shop = m.groupValues[1].trim(); val town = m.groupValues[2].trim()
+            if (shop.any { it.isLetter() } && town.lowercase() != shop.lowercase())
+            {
+                val quote = m.value.trim(); val start = text.indexOf(quote, m.range.first)
+                out.add(RuleRelation(shop, "located_in", null, town, quote, start, start + quote.length, subjectType = "org", objectType = "place"))
             }
         }
         return out.distinctBy { "${it.subject.lowercase()}|${it.predicate}|${it.obj.lowercase()}" }

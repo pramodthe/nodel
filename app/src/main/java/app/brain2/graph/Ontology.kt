@@ -94,7 +94,8 @@ object Ontology {
             synonyms = setOf("boss_of", "manager_of", "supervises"), inverseSynonyms = setOf("reports_to", "managed_by")),
         Rel("works_at", P, setOf(Cls.ORGANIZATION, Cls.PROJECT, Cls.THING, Cls.PLACE), "schema:worksFor",
             "Subject is employed by or works for the object.",
-            Regex("\\b(works? (at|for)|working (at|for)|job (at|with)|contact (there|at)|employed|employee|joined|staff at|my company)\\b"),
+            Regex("\\b(works? (at|for)|working (at|for)|job (at|with)|contact (there|at)|employed|employee|joined|staff at|my company|" +
+                "started (at|with)|runs?|running|heads?|leads?|head of|based at)\\b"),
             functional = true, synonyms = setOf("works_for", "employed_by", "employee_of", "contact_at", "works_in")),
         Rel("client_of", setOf(Cls.ORGANIZATION, Cls.PERSON), P, "schema:customer (inverse)",
             "Subject buys services from the object (e.g. a company that hired the writer).",

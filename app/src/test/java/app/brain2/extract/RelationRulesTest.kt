@@ -48,4 +48,36 @@ class RelationRulesTest {
         assertTrue(r.any { it.subject == "Aunt Carol" && it.qualifier == "aunt" && it.obj == Validator.ME })
         assertEquals("sister", RelationRules.normalizeQualifier("younger sister"))
     }
+
+    // ---- relrules.v5: receipt header → located_in; wider works_at evidence (examples outside the bench notes)
+
+    @Test fun receiptHeaderGivesShopLocatedInTown() {
+        val text = "CORNER BOOKS\n15 Kings Parade, Cambridge\n02/12/2026 16:05\nPaperback   £9.99\nTOTAL   £9.99"
+        val r = RelationRules.extract(text, emptyList()).single { it.predicate == "located_in" }
+        assertEquals("CORNER BOOKS", r.subject); assertEquals("Cambridge", r.obj)
+        assertEquals("org", r.subjectType); assertEquals("place", r.objectType)
+        assertEquals(r.quote, text.substring(r.start, r.end))
+    }
+
+    @Test fun addressInProseIsNotAReceipt() {
+        val text = "Met Sam for lunch.\n12 Bond Street, Brighton was packed."
+        assertTrue(RelationRules.extract(text, listOf("Sam")).none { it.predicate == "located_in" })
+        assertTrue(RelationRules.extract("Lunch at 12 Bond Street, Brighton with Sam", listOf("Sam")).none { it.predicate == "located_in" })
+    }
+
+    @Test fun ruleEndpointsKeepTheirTypes() {
+        val note = "CORNER BOOKS\n15 Kings Parade, Cambridge\nTOTAL £9.99"
+        val v = Validator.validate(note, "2026-12-02", app.brain2.ai.Extraction(facts = listOf(
+            app.brain2.ai.XFact(type = "Purchase", summary = "Bought a paperback", quote = "TOTAL £9.99", confidence = "high"))))
+        assertEquals("org", v.entities.single { it.name == "CORNER BOOKS" }.type)
+        assertEquals("place", v.entities.single { it.name == "Cambridge" }.type)
+        assertTrue(v.relations.any { it.subject == "CORNER BOOKS" && it.predicate == "located_in" && it.obj == "Cambridge" })
+    }
+
+    @Test fun worksAtAcceptsStartedAtAndRuns() {
+        assertTrue(RelationRules.supported("works_at", "Jo has just started at Fenwick Labs", "Jo", "person", "Fenwick Labs", "org"))
+        assertTrue(RelationRules.supported("works_at", "Raj, who runs the kitchen at Olive & Co", "Raj", "person", "Olive & Co", "org"))
+        assertTrue(RelationRules.supported("works_at", "Sol heads the legal team at Arden", "Sol", "person", "Arden", "org"))
+        assertFalse(RelationRules.supported("works_at", "Raj and I had coffee near Olive & Co", "Raj", "person", "Olive & Co", "org"))
+    }
 }
