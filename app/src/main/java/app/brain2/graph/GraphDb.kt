@@ -1,5 +1,7 @@
 package app.brain2.graph
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import android.content.Context
 import android.util.Log
 import ai.relatedb.Database
@@ -33,20 +35,28 @@ class GraphDb(context: Context) {
     }
 
     /** Executes a statement (DDL or write). */
-    suspend fun exec(cypher: String, params: Map<String, Any?> = emptyMap()) = withContext(Dispatchers.IO) {
-        lock.withLock { run(open(), cypher, params); Unit }
+    suspend fun exec(cypher: String, params: Map<String, Any?> = emptyMap()) = cypherSpan(cypher, params) {
+        withContext(Dispatchers.IO) { lock.withLock { run(open(), cypher, params); Unit } }
     }
 
     /** Runs a query and returns rows of plain Kotlin values (String, Long, Double, Boolean, LocalDate, List, null). */
-    suspend fun rows(cypher: String, params: Map<String, Any?> = emptyMap()): List<List<Any?>> = withContext(Dispatchers.IO) {
-        lock.withLock { run(open(), cypher, params) }
+    suspend fun rows(cypher: String, params: Map<String, Any?> = emptyMap()): List<List<Any?>> = cypherSpan(cypher, params) {
+        withContext(Dispatchers.IO) { lock.withLock { run(open(), cypher, params) } }
     }
+
+    /** Debug traces: each Cypher statement as a tool span (only inside a trace), with its row count. */
+    private suspend fun <T> cypherSpan(cypher: String, params: Map<String, Any?>, block: suspend () -> T): T =
+        Tracing.span("cypher", SpanType.TOOL, mapOf("cypher" to cypher.trim(), "params" to params), onlyInTrace = true) { s ->
+            block().also { r -> if (r is List<*>) s.output("rows" to r.size, "first" to r.take(5)) }
+        }
 
     /**
      * Several statements in one lock hold and **one Relate transaction** (used by the per-note sync): a note's
      * facts, entities and edges land together or not at all.
      */
-    suspend fun batch(block: suspend Batch.() -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun batch(block: suspend Batch.() -> Unit) = Tracing.span("relate.transaction", SpanType.TOOL, onlyInTrace = true) { batchImpl(block) }
+
+    private suspend fun batchImpl(block: suspend Batch.() -> Unit) = withContext(Dispatchers.IO) {
         lock.withLock {
             val c = open()
             c.begin()

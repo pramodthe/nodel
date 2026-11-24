@@ -1,5 +1,7 @@
 package app.brain2.agent
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import app.brain2.agent.device.DeviceRules
 import app.brain2.ai.AiClient
 import app.brain2.data.Brain2Database
@@ -44,7 +46,11 @@ object RouterRules {
 class Router(private val db: Brain2Database, private val ai: AiClient) {
     data class Decision(val intent: Intent, val by: String)
 
-    suspend fun route(text: String): Decision {
+    suspend fun route(text: String): Decision = Tracing.span("router", input = mapOf("text" to text)) { s ->
+        routeImpl(text).also { s.output("intent" to it.intent, "by" to it.by).tag("route:${it.by}") }
+    }
+
+    private suspend fun routeImpl(text: String): Decision {
         val names = db.retrieval().aliases().filter { it.type != "thing" }.map { it.alias.lowercase() }.distinct()
         RouterRules.quick(text, names)?.let { return Decision(it, "rules") }
         val r = runCatching { ai.route(text) }.getOrNull() ?: return Decision(Intent.MEMORY, "default")

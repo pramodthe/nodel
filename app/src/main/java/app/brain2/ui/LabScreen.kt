@@ -125,6 +125,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "b13" -> app.brain2.spike.GenUiBench(day1.context, day1.log).b13()
                 "b14" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14()
                 "b14-pipeline", "b14-needle", "b14-llm", "b14-held" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14(spike.removePrefix("b14-"))
+                "b15" -> app.brain2.spike.GraphHopBench(day1.context, day1.log).b15()
                 "b16" -> app.brain2.spike.DocBench(day1.context, day1.log).b16()
                 "b16-fresh" -> app.brain2.spike.DocBench(day1.context, day1.log).b16(fresh = true)
                 "graph-real" -> app.brain2.spike.GraphSpike(day1.context, day1.log).real(app.brain2.AppGraph.get(day1.context))

@@ -1,5 +1,7 @@
 package app.brain2.agent.device
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import android.content.Context
 import android.util.Log
 import app.brain2.agent.Agent
@@ -42,8 +44,13 @@ class DeviceAgent(
     val canUseCloud get() = ai.isCloudConfigured
 
     suspend fun understand(request: String, now: LocalDateTime = LocalDateTime.now(), useRules: Boolean = true,
-                           useNeedle: Boolean = true): Understanding {
-        if (useRules) DeviceRules.parse(request)?.let { return DeviceValidator.validate(it, now) }
+                           useNeedle: Boolean = true): Understanding =
+        Tracing.span("device_agent.understand", input = mapOf("request" to request, "rules" to useRules, "needle" to useNeedle)) { s ->
+            understandImpl(request, now, useRules, useNeedle).also { s.output("understanding" to it.toString()) }
+        }
+
+    private suspend fun understandImpl(request: String, now: LocalDateTime, useRules: Boolean, useNeedle: Boolean): Understanding {
+        if (useRules) DeviceRules.parse(request)?.let { Tracing.current()?.meta("engine" to "rules"); return DeviceValidator.validate(it, now) }
         if (useNeedle) {
             runCatching { ai.deviceCall(request) }.onFailure { Log.w("Brain2Device", "Needle failed", it) }.getOrNull()?.let { r ->
                 val tool = DeviceTool.of(r.value.first)
@@ -64,7 +71,12 @@ class DeviceAgent(
     }
 
     /** Cloud fallback, only on the user's tap: native function calling over the redacted request, logged in the ledger. */
-    suspend fun understandInCloud(request: String, now: LocalDateTime = LocalDateTime.now()): Understanding {
+    suspend fun understandInCloud(request: String, now: LocalDateTime = LocalDateTime.now()): Understanding =
+        Tracing.span("device_agent.cloud", input = mapOf("request" to request)) { s ->
+            understandInCloudImpl(request, now).also { s.output("understanding" to it.toString()) }
+        }
+
+    private suspend fun understandInCloudImpl(request: String, now: LocalDateTime): Understanding {
         val scope = Redactor.scopeFrom(db.retrieval().aliases())
         val outcome = CloudPayload.seal("Request: $request", scope, ConsentLevel.ONE_ITEM)
         val payload = (outcome as? CloudPayload.Outcome.Sealed)?.payload ?: run {
@@ -88,7 +100,12 @@ class DeviceAgent(
     }
 
     /** Runs a plan and writes the audit entry (with an undo payload when Android allows one). */
-    suspend fun run(plan: DevicePlan, fallback: Boolean = false): Pair<DeviceResult, Long?> {
+    suspend fun run(plan: DevicePlan, fallback: Boolean = false): Pair<DeviceResult, Long?> =
+        Tracing.span("device_agent.run", SpanType.TOOL, mapOf("plan" to plan.toString(), "fallback" to fallback)) { s ->
+            runImpl(plan, fallback).also { s.output("result" to it.first.toString(), "audit_id" to it.second) }
+        }
+
+    private suspend fun runImpl(plan: DevicePlan, fallback: Boolean): Pair<DeviceResult, Long?> {
         if (plan.asReminder) {
             val label = plan.text["label"] ?: "Alarm"
             val id = agent.execute(AgentOutcome.Preview(UUID.randomUUID().toString(), Tool.ADD_ACTION, PlanArgs(text = label, dueAt = plan.at.toString()),

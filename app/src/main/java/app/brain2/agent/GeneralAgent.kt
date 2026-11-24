@@ -1,5 +1,7 @@
 package app.brain2.agent
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import app.brain2.ai.AiClient
 import app.brain2.ai.AiException
 import app.brain2.ai.Prompts
@@ -29,12 +31,22 @@ class GeneralAgent(private val db: Brain2Database, private val ai: AiClient) {
     /** Last two exchanges, so "and in French?" works. */
     private fun history(h: List<Pair<String, String>>) = h.takeLast(2).joinToString("\n") { (q, a) -> "User: $q\nBrain2: ${a.take(400)}" }
 
-    suspend fun answer(message: String, recent: List<Pair<String, String>> = emptyList()): Reply = try {
+    suspend fun answer(message: String, recent: List<Pair<String, String>> = emptyList()): Reply =
+        Tracing.span("general_agent", input = mapOf("message" to message, "history_turns" to recent.size)) { s ->
+            answerImpl(message, recent).also { s.output("reply" to it.toString()) }
+        }
+
+    private suspend fun answerImpl(message: String, recent: List<Pair<String, String>>): Reply = try {
         val r = ai.general(Prompts.general(message, today(), history(recent)))
         if (r.value.isBlank()) Reply.Failed("The on-device model didn't answer") else Reply.Text(r.value, cloud = false)
     } catch (e: AiException) { Reply.Failed("The on-device model is ${e.failure.name.lowercase().replace('_', ' ')} right now") }
 
-    suspend fun answerInCloud(message: String, recent: List<Pair<String, String>> = emptyList()): Reply {
+    suspend fun answerInCloud(message: String, recent: List<Pair<String, String>> = emptyList()): Reply =
+        Tracing.span("general_agent.cloud", input = mapOf("message" to message)) { s ->
+            answerInCloudImpl(message, recent).also { s.output("reply" to it.toString()) }
+        }
+
+    private suspend fun answerInCloudImpl(message: String, recent: List<Pair<String, String>>): Reply {
         val scope = Redactor.scopeFrom(db.retrieval().aliases())
         val outcome = CloudPayload.seal(Prompts.general(message, today(), history(recent)), scope, ConsentLevel.ONE_ITEM)
         val payload = (outcome as? CloudPayload.Outcome.Sealed)?.payload ?: run {

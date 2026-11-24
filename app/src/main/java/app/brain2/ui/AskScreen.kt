@@ -193,45 +193,47 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
         val request = if (forced == app.brain2.agent.Intent.DEVICE && waiting != null && force == null) "${waiting.request} $question" else question
         val turn = Turn(question); turns += turn; draft = ""
         val genui = app.brain2.genui.GenUiEngine(graph)
-        graph.scope.launch(Dispatchers.Main) {
+        graph.scope.launch(Dispatchers.Main) { app.brain2.trace.Tracing.span("turn", input = mapOf("question" to question, "forced" to forced, "request" to request)) { span ->
+            val traced = app.brain2.trace.Tracing.context()   // so the screens launched below nest under this turn
             turn.status = "Working out what you need, on this phone"
             val route = forced?.let { app.brain2.agent.Router.Decision(it, "user") } ?: graph.router.route(question)
             android.util.Log.i("Brain2Router", "\"$question\" → ${route.intent} (${route.by})")
+            span.output("intent" to route.intent, "by" to route.by)
             when (route.intent) {
                 app.brain2.agent.Intent.DEVICE -> {
                     turn.status = "Understanding the request on this phone"
                     val d = DeviceTurn(request); turn.device = d
                     showDevice(d, graph.device.understand(request))
-                    turn.busy = false; return@launch
+                    turn.busy = false; return@span
                 }
                 app.brain2.agent.Intent.GENERAL -> {
                     turn.status = "Thinking on this phone"
                     val g = GeneralTurn(question); turn.general = g
                     g.reply = graph.general.answer(question, history(turn))
-                    turn.busy = false; return@launch
+                    turn.busy = false; return@span
                 }
                 else -> {}
             }
             if (route.intent == app.brain2.agent.Intent.BRAIN2_ACTION) {
                 turn.status = "Understanding the request on this phone"
                 val a = try { graph.agent.plan(question) } catch (e: Exception) { AgentOutcome.Failed(e.message ?: "error") }
-                if (a is AgentOutcome.Navigate && a.tool == Tool.LIST_ACTIONS) { turn.busy = false; onOpenActions(); return@launch }
+                if (a is AgentOutcome.Navigate && a.tool == Tool.LIST_ACTIONS) { turn.busy = false; onOpenActions(); return@span }
                 val p = a as? AgentOutcome.Preview
                 turn.status = "Designing the form"
                 val s = runCatching { genui.screen(app.brain2.retrieval.Query(question, entities = listOfNotNull(p?.args?.personName)), p) }.getOrNull()
-                if (s != null && s.hasForm) { turn.screen = s; turn.busy = false; return@launch }
-                if (a !is AgentOutcome.Navigate) { turn.agent = a; turn.busy = false; return@launch }
+                if (s != null && s.hasForm) { turn.screen = s; turn.busy = false; return@span }
+                if (a !is AgentOutcome.Navigate) { turn.agent = a; turn.busy = false; return@span }
             }
             turn.outcome = try {
                 graph.ask.ask(question, onParsed = { pq ->
                     turn.status = "Designing the answer"
                     // Progressive: the on-device screen at once; the cloud-written one replaces it when it arrives.
-                    graph.scope.launch(Dispatchers.Main) { runCatching { genui.screen(pq, useCloud = false) }.getOrNull()?.let { if (turn.screen == null) turn.screen = it } }
-                    graph.scope.launch(Dispatchers.Main) { runCatching { genui.screen(pq) }.getOrNull()?.takeIf { it.source == "cloud" }?.let { turn.screen = it } }
+                    graph.scope.launch(Dispatchers.Main + traced) { runCatching { app.brain2.trace.Tracing.span("genui", input = mapOf("cloud" to false)) { genui.screen(pq, useCloud = false) } }.getOrNull()?.let { if (turn.screen == null) turn.screen = it } }
+                    graph.scope.launch(Dispatchers.Main + traced) { runCatching { app.brain2.trace.Tracing.span("genui", input = mapOf("cloud" to true)) { genui.screen(pq) } }.getOrNull()?.takeIf { it.source == "cloud" }?.let { turn.screen = it } }
                 })
             } catch (e: Exception) { AskOutcome.Failed(e.message ?: "error", emptyList(), emptyMap()) }
             turn.busy = false
-        }
+        } }
     }
     sendVoice = { text -> ask(text) }
     LaunchedEffect(voiceError) { voiceError?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_SHORT).show(); voiceError = null } }

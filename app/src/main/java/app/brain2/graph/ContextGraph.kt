@@ -1,5 +1,7 @@
 package app.brain2.graph
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import android.util.Log
 import app.brain2.data.FactDepth
 import app.brain2.data.Brain2Database
@@ -32,7 +34,10 @@ interface ContextGraph {
 
 class RelateContextGraph(private val g: GraphDb, private val db: Brain2Database, private val version: String) : ContextGraph {
 
-    override suspend fun syncNote(noteId: Long) {
+    override suspend fun syncNote(noteId: Long) =
+        Tracing.span("graph.sync_note", SpanType.TOOL, mapOf("note" to noteId), onlyInTrace = true) { syncImpl(noteId) }
+
+    private suspend fun syncImpl(noteId: Long) {
         val note = db.notes().get(noteId)
         val facts = if (note == null || note.trashedAt != null) emptyList()
             else db.graph().factsForNoteOnce(noteId).filter { it.state == "accepted" || it.state == "review" }
@@ -125,7 +130,12 @@ class RelateContextGraph(private val g: GraphDb, private val db: Brain2Database,
         return notes.size
     }
 
-    override suspend fun twoHopFacts(seeds: List<Long>): List<FactDepth> {
+    override suspend fun twoHopFacts(seeds: List<Long>): List<FactDepth> =
+        Tracing.span("graph.two_hop", SpanType.TOOL, mapOf("seeds" to seeds), onlyInTrace = true) { s ->
+            twoHopImpl(seeds).also { r -> s.output("facts" to r.size, "by_depth" to r.groupingBy { it.depth }.eachCount().mapKeys { "hop_${it.key}" }) }
+        }
+
+    private suspend fun twoHopImpl(seeds: List<Long>): List<FactDepth> {
         if (seeds.isEmpty()) return emptyList()
         val rows = g.rows(
             """
@@ -142,6 +152,11 @@ class RelateContextGraph(private val g: GraphDb, private val db: Brain2Database,
     }
 
     override suspend fun relations(entityId: Long): List<Relation> =
+        Tracing.span("graph.relations", SpanType.TOOL, mapOf("entity" to entityId), onlyInTrace = true) { s ->
+            relationsImpl(entityId).also { r -> s.output("relations" to r.map { "${if (it.outgoing) "→" else "←"} ${it.predicate}${it.qualifier?.let { q -> "($q)" } ?: ""} ${it.other}" }) }
+        }
+
+    private suspend fun relationsImpl(entityId: Long): List<Relation> =
         g.rows(
             "MATCH (a:$E)-[r:$R]->(b) WHERE a.id = \$id RETURN $REL_COLS, true AS outgoing, $REL_TAIL " +
                 "UNION ALL MATCH (a:$E)<-[r:$R]-(b) WHERE a.id = \$id RETURN $REL_COLS, false AS outgoing, $REL_TAIL",
@@ -152,7 +167,12 @@ class RelateContextGraph(private val g: GraphDb, private val db: Brain2Database,
         }.sortedBy { it.validFrom }   // one edge per supporting note (provenance); show each relationship once, earliest first
             .distinctBy { listOf(it.otherId, it.predicate, it.qualifier, it.outgoing) }
 
-    override suspend fun pathBetween(a: Long, b: Long): List<PathStep> {
+    override suspend fun pathBetween(a: Long, b: Long): List<PathStep> =
+        Tracing.span("graph.path", SpanType.TOOL, mapOf("from" to a, "to" to b), onlyInTrace = true) { s ->
+            pathImpl(a, b).also { p -> s.output("hops" to (p.count { it.kind == "entity" } - 1).coerceAtLeast(0), "path" to p.map { "${it.kind}: ${it.label}" + (it.via?.let { v -> " via $v" } ?: "") }) }
+        }
+
+    private suspend fun pathImpl(a: Long, b: Long): List<PathStep> {
         val q = "MATCH (x:$E {id: \$a}), (y:$E {id: \$b}) MATCH p = shortestPath((x)-[:$R|INVOLVES*1..10]-(y)) " +
             "RETURN [n IN nodes(p) | n.name], [n IN nodes(p) | n.summary], [r IN relationships(p) | type(r)] LIMIT 1"
         val rows = g.rows(q, mapOf("a" to a, "b" to b))

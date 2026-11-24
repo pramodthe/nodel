@@ -51,7 +51,12 @@ object Chunker {
 class Extractor(private val ai: AiClient) {
     data class Output(val result: Validator.Result, val source: Source, val producer: String, val latencyMs: Long)
 
-    suspend fun run(noteDate: String, text: String): Output {
+    suspend fun run(noteDate: String, text: String): Output =
+        app.brain2.trace.Tracing.span("extract_note", input = mapOf("note_date" to noteDate, "text" to text)) { s ->
+            runImpl(noteDate, text).also { s.output("output" to it.toString().take(4_000)) }
+        }
+
+    private suspend fun runImpl(noteDate: String, text: String): Output {
         val pieces = Chunker.chunk(text)
         var latency = 0L
         var source = Source.ON_DEVICE

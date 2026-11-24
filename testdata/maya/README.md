@@ -74,3 +74,24 @@ Precision over recall — deliberately excluded because they are only implied: T
 me works_at Northlight, Jonah lives_in Leeds (n33), Priya partner_of Sam (n28), Rosa owns the
 Kemp Town flat. Symmetric relations are listed in one direction only.
 Mirrored at `app/src/main/assets/spike/relations_expected.jsonl`.
+
+## `graph_queries.jsonl` (46 lines)
+
+Graph traversal by hop depth (B15). **Generated, not hand-written:** `python3 scripts/make_graph_queries.py .`
+computes every expected answer and shortest path from `relations_expected.jsonl` (with `Pri` = `Priya`), so the
+set can't drift from the golden relationships. Run it again after editing those.
+
+| `kind` | `hops` | Checks | Count |
+|---|---|---|---|
+| `resolve` | 0 | `name` finds exactly one node of `expect_class`; a nickname finds the same node as `expect` | 8 |
+| `relation` | 1 | `from` has the golden `predicate` (+ `qualifier`, `direction`) to `to` | 13 |
+| `chain` | 2–3 | the typed pattern `steps` from `from` returns exactly `expect` | 9 |
+| `path` | 2–5 | the typed shortest path `from` → `to` is one of `expect_paths` | 14 |
+| `path` | `null` | negatives: nothing in the notes links them, so there must be no typed path | 2 |
+
+```json
+{"id":"g22","kind":"chain","hops":2,"question":"Where does Mum's sister live?","from":"Mum","steps":[{"predicate":"family_of","qualifier":"sister","direction":"in"},{"predicate":"lives_in","direction":"out"}],"expect":["Hove"],"notes":[]}
+```
+
+`direction` is relative to the walk (`out`: from the current node, `in`: towards it, `any`: symmetric predicates).
+Mirrored at `app/src/main/assets/spike/graph_queries.jsonl`.

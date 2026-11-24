@@ -1,5 +1,7 @@
 package app.brain2.agent
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import androidx.room.withTransaction
 import app.brain2.ai.AgentCall
 import app.brain2.ai.AiClient
@@ -66,7 +68,12 @@ class Agent(
     var deviceUndo: (suspend (AuditLog) -> Boolean)? = null
     private val fmt = DateTimeFormatter.ofPattern("EEE d MMM 'at' HH:mm")
 
-    suspend fun plan(request: String, now: LocalDateTime = LocalDateTime.now()): AgentOutcome {
+    suspend fun plan(request: String, now: LocalDateTime = LocalDateTime.now()): AgentOutcome =
+        Tracing.span("actions_agent.plan", input = mapOf("request" to request)) { s ->
+            planImpl(request, now).also { s.output("outcome" to it.toString()) }
+        }
+
+    private suspend fun planImpl(request: String, now: LocalDateTime): AgentOutcome {
         val r = try { ai.agentCall(request) } catch (e: AiException) {
             // the model can fail on a harmless request; fall back to the rule-based reading below.
             // Simple completions have a deterministic on-device fallback; it goes through the same validation + preview.
@@ -79,7 +86,12 @@ class Agent(
     }
 
     /** design.md §9.2 ToolValidator. Pure with respect to the model: everything here is deterministic. */
-    suspend fun validate(c: AgentCall, now: LocalDateTime, source: String = "ON_DEVICE"): AgentOutcome {
+    suspend fun validate(c: AgentCall, now: LocalDateTime, source: String = "ON_DEVICE"): AgentOutcome =
+        Tracing.span("actions_agent.validate", input = mapOf("call" to c.toString(), "source" to source)) { s ->
+            validateImpl(c, now, source).also { s.output("outcome" to it.toString(), "kind" to it.javaClass.simpleName) }
+        }
+
+    private suspend fun validateImpl(c: AgentCall, now: LocalDateTime, source: String): AgentOutcome {
         c.clarification?.takeIf { it.isNotBlank() && it.trim().lowercase() != "null" }?.let { return AgentOutcome.Clarify(it) }
         val tool = Tool.of(c.tool) ?: return if (c.tool.trim() == "none") AgentOutcome.Clarify("I'm not sure what to do — could you rephrase?")
             else AgentOutcome.Failed("tool '${c.tool}' is not allowed")
@@ -131,7 +143,12 @@ class Agent(
     }
 
     /** Executes a confirmed preview in one transaction and writes the audit entry with its undo payload. Returns the audit id. */
-    suspend fun execute(p: AgentOutcome.Preview): Long {
+    suspend fun execute(p: AgentOutcome.Preview): Long =
+        Tracing.span("actions_agent.execute", SpanType.TOOL, mapOf("preview" to p.toString())) { s ->
+            executeImpl(p).also { s.output("audit_id" to it) }
+        }
+
+    private suspend fun executeImpl(p: AgentOutcome.Preview): Long {
         val a = p.args
         var scheduled: ActionItem? = null
         val auditId = db.withTransaction {

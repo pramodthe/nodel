@@ -1,5 +1,7 @@
 package app.brain2.retrieval
 
+import app.brain2.trace.Tracing
+import app.brain2.trace.Tracing.SpanType
 import android.util.Log
 import app.brain2.ai.AiClient
 import app.brain2.ai.AiException
@@ -53,7 +55,14 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
     }
 
     suspend fun ask(question: String, today: LocalDate = LocalDate.now(), onParsed: (Query) -> Unit = {}): AskOutcome =
-        askInternal(question, today, onParsed).also { o ->
+        Tracing.span("memory_agent", input = mapOf("question" to question, "today" to today.toString())) { s ->
+            askInternal(question, today, onParsed).also { o ->
+                s.output("kind" to o.javaClass.simpleName, "answer" to (o as? AskOutcome.Answer)?.text,
+                    "cited" to (o as? AskOutcome.Answer)?.cited?.sorted(),
+                    "sources" to o.citations.map { mapOf("n" to it.n, "note" to it.result.noteId, "line" to it.line.take(300)) })
+                    .meta("timings_ms" to o.timings)
+            }
+        }.also { o ->
             val head = when (o) {
                 is AskOutcome.Answer -> "ANSWER[${o.source}] cited=${o.cited} ${o.text}"
                 is AskOutcome.NotFound -> "NOT_FOUND"; is AskOutcome.Found -> "FOUND"; is AskOutcome.Documents -> "DOCS ${o.query.types}${o.query.kinds} about=${o.query.about} ${o.query.from}..${o.query.to} → ${o.docs.map { it.noteId }}"; is AskOutcome.Blocked -> "BLOCKED ${o.reasons}"; is AskOutcome.Failed -> "FAILED ${o.message}"
@@ -76,10 +85,17 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         lastQuery = q
         onParsed(q)
         t0 = System.currentTimeMillis()
-        val results = ranker.rank(q, k = 12, today = today); t["retrieve"] = System.currentTimeMillis() - t0
+        val results = Tracing.span("retrieve", SpanType.TOOL, mapOf("entities" to q.entities, "keywords" to q.keywords, "from" to q.start?.toString(), "to" to q.end?.toString(), "intent" to q.intent)) { s ->
+            ranker.rank(q, k = 12, today = today).also { r ->
+                s.output("results" to r.map { mapOf("note" to it.noteId, "ref" to it.ref.toString(), "ranks" to it.trace.ranks, "graph_depth" to it.trace.graphDepth, "entity_path" to it.trace.entityPath, "score" to it.trace.score) })
+            }
+        }; t["retrieve"] = System.currentTimeMillis() - t0
         // Context packet (§7.4): typed relationships (≤ 20% of the budget) as numbered sources, then the notes.
         t0 = System.currentTimeMillis()
-        val packet = graph?.let { runCatching { ContextPacket(db, it).build(q, contextChars() / 5) }.onFailure { e -> Log.w(TAG, "context packet failed", e) }.getOrNull() }
+        val packet = graph?.let { cg -> Tracing.span("graph_context", SpanType.TOOL, mapOf("entities" to q.entities, "budget_chars" to contextChars() / 5)) { s ->
+            runCatching { ContextPacket(db, cg).build(q, contextChars() / 5) }.onFailure { e -> Log.w(TAG, "context packet failed", e); s.meta("failed" to e.toString()) }.getOrNull()
+                ?.also { p -> s.output("lines" to p.citations.map { it.line }, "path_answer" to p.pathAnswer, "path_cites" to p.pathCites) }
+        } }
         t["graph"] = System.currentTimeMillis() - t0
         val graphCites = packet?.citations.orEmpty()
         val superseded = runCatching { db.graph().supersededFacts().associate { it.factId to it.changedOn.take(10) } }.getOrDefault(emptyMap())

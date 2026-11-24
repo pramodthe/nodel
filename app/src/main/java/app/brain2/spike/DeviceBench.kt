@@ -6,6 +6,7 @@ import app.brain2.agent.Intent
 import app.brain2.agent.device.DevicePlan
 import app.brain2.agent.device.DeviceTool
 import app.brain2.agent.device.Understanding
+import app.brain2.trace.Experiment
 import kotlinx.coroutines.delay
 import java.io.File
 import java.time.LocalDateTime
@@ -18,18 +19,23 @@ import java.time.LocalDateTime
  *    than a missed one).
  * Three configurations: the full pipeline (rules first), Needle + LLM without rules, and the on-device LLM alone, so
  * each engine's own accuracy is visible.
+ *
+ * With Opik running (debug build, `adb reverse tcp:5173 tcp:5173`, docs/tracing.md) each configuration is also an Opik
+ * experiment: one trace per case (router, Needle/Qwen calls, validator), scored `exact`, `tool_correct`, `args_correct`,
+ * `route_correct` and, for negatives, `no_device_leak`.
  */
 class DeviceBench(private val context: Context, private val log: (String) -> Unit) {
-    /** [check] gets the plan; returns null when right, else what was wrong. */
-    private data class Case(val request: String, val tool: DeviceTool?, val check: (DevicePlan) -> String? = { null })
+    /** An argument check: [f] gets the plan and returns null when right, else what was wrong; [desc] is shown in Opik. */
+    private class Check(val desc: String, val f: (DevicePlan) -> String?)
+    private data class Case(val request: String, val tool: DeviceTool?, val check: Check = Check("") { null })
 
-    private fun has(key: String, want: String): (DevicePlan) -> String? = { p ->
+    private fun has(key: String, want: String) = Check("$key ~ '$want'") { p ->
         val v = p.text[key].orEmpty()
         if (v.contains(want, ignoreCase = true)) null else "$key='$v' (want ~'$want')"
     }
-    private fun at(h: Int, m: Int = 0): (DevicePlan) -> String? = { p -> if (p.at?.hour == h && p.at.minute == m) null else "at=${p.at} (want $h:${"%02d".format(m)})" }
-    private fun secs(s: Int): (DevicePlan) -> String? = { p -> if (p.seconds == s) null else "seconds=${p.seconds} (want $s)" }
-    private fun both(vararg cs: (DevicePlan) -> String?): (DevicePlan) -> String? = { p -> cs.firstNotNullOfOrNull { it(p) } }
+    private fun at(h: Int, m: Int = 0) = Check("at $h:${"%02d".format(m)}") { p -> if (p.at?.hour == h && p.at.minute == m) null else "at=${p.at} (want $h:${"%02d".format(m)})" }
+    private fun secs(s: Int) = Check("seconds = $s") { p -> if (p.seconds == s) null else "seconds=${p.seconds} (want $s)" }
+    private fun both(vararg cs: Check) = Check(cs.joinToString(", ") { it.desc }) { p -> cs.firstNotNullOfOrNull { it.f(p) } }
 
     private val device = listOf(
         Case("Turn on the flashlight", DeviceTool.FLASHLIGHT_ON),
@@ -137,24 +143,50 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
         line("---- B14 part=$part at $now")
         line("B14 device actions — ${device.size} device requests, ${negatives.size} negatives · Needle installed: ${g.ai.needle.isInstalled()} · LLM installed: ${g.ai.local.isInstalled()}")
 
-        suspend fun score(label: String, rulesOn: Boolean, needleOn: Boolean, subset: List<Case>) {
+        fun meta(rulesOn: Boolean, needleOn: Boolean) = mapOf("bench" to "B14", "rules" to rulesOn, "needle" to needleOn,
+            "needle_threshold" to app.brain2.ai.Needle.CONFIDENT, "needle_installed" to g.ai.needle.isInstalled(),
+            "llm" to g.ai.onDeviceModelName(), "device" to android.os.Build.MODEL, "app_version" to app.brain2.BuildConfig.VERSION_NAME)
+
+        suspend fun score(label: String, dataset: String, rulesOn: Boolean, needleOn: Boolean, subset: List<Case>) {
             var right = 0; var wrongTool = 0; var wrongArgs = 0; var clarify = 0; var missed = 0; var routeMiss = 0
             val lat = mutableListOf<Long>()
-            for (c in subset) {
+            val exp = Experiment.start(dataset, label, meta(rulesOn, needleOn),
+                subset.map { it.request to mapOf("request" to it.request, "expected_tool" to it.tool?.id, "expected_args" to it.check.desc.ifEmpty { null }) })
+            for (c in subset) exp.case(c.request, mapOf("request" to c.request, "expected_tool" to c.tool?.id, "expected_args" to c.check.desc.ifEmpty { null }, "config" to label)) { s ->
                 val route = g.router.route(c.request)
-                if (rulesOn && route.intent != Intent.DEVICE) { routeMiss++; line("  [$label] ROUTE ${route.intent}/${route.by}: ${c.request}"); continue }
+                if (rulesOn) s.score("route_correct", if (route.intent == Intent.DEVICE) 1.0 else 0.0, "${route.intent} by ${route.by}")
+                if (rulesOn && route.intent != Intent.DEVICE) {
+                    routeMiss++; line("  [$label] ROUTE ${route.intent}/${route.by}: ${c.request}")
+                    s.output("outcome" to "routed elsewhere", "intent" to route.intent, "by" to route.by)
+                    s.score("exact", 0.0, "routed to ${route.intent} by ${route.by}")
+                    return@case
+                }
                 val t0 = System.currentTimeMillis()
                 val u = g.device.understand(c.request, now, useRules = rulesOn, useNeedle = needleOn)
                 lat += System.currentTimeMillis() - t0
+                s.meta("understand_ms" to lat.last())
                 when (u) {
                     is Understanding.Ready -> {
                         val p = u.plan
-                        val err = if (p.tool != c.tool) "tool ${p.tool.id}" else c.check(p)
+                        val err = if (p.tool != c.tool) "tool ${p.tool.id}" else c.check.f(p)
+                        s.output("outcome" to if (err == null) "right" else if (p.tool != c.tool) "wrong tool" else "wrong args",
+                            "tool" to p.tool.id, "args" to p.text, "at" to p.at?.toString(), "seconds" to p.seconds, "engine" to p.engine).tag("engine:${p.engine}")
+                        s.score("tool_correct", if (p.tool == c.tool) 1.0 else 0.0, if (p.tool != c.tool) "got ${p.tool.id}" else null)
+                        if (p.tool == c.tool) s.score("args_correct", if (err == null) 1.0 else 0.0, err)
+                        s.score("exact", if (err == null) 1.0 else 0.0, err)
                         when { err == null -> right++; p.tool != c.tool -> { wrongTool++; line("  [$label] WRONG TOOL ${p.tool.id} (${p.engine}): ${c.request}") }
                             else -> { wrongArgs++; line("  [$label] WRONG ARGS $err (${p.engine}): ${c.request}") } }
                     }
-                    is Understanding.Clarify -> { clarify++; line("  [$label] CLARIFY \"${u.question}\" (${u.engine}): ${c.request}") }
-                    is Understanding.NotUnderstood -> { missed++; line("  [$label] MISSED ${u.reason}: ${c.request}") }
+                    is Understanding.Clarify -> {
+                        clarify++; line("  [$label] CLARIFY \"${u.question}\" (${u.engine}): ${c.request}")
+                        s.output("outcome" to "asked", "question" to u.question, "engine" to u.engine).tag("engine:${u.engine}")
+                        s.score("tool_correct", 0.0, "asked instead"); s.score("exact", 0.0, "asked: ${u.question}")
+                    }
+                    is Understanding.NotUnderstood -> {
+                        missed++; line("  [$label] MISSED ${u.reason}: ${c.request}")
+                        s.output("outcome" to "not understood", "reason" to u.reason)
+                        s.score("tool_correct", 0.0, "not understood"); s.score("exact", 0.0, u.reason)
+                    }
                 }
             }
             val n = subset.size
@@ -163,27 +195,30 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
                 (if (rulesOn) " · routed elsewhere $routeMiss" else "") + " · understand p50 ${sorted.getOrNull(sorted.size / 2)} ms p90 ${sorted.getOrNull(sorted.size * 9 / 10)} ms")
         }
 
+        /** Router only: none of [qs] may reach the device agent. Returns how many did. */
+        suspend fun leaks(label: String, dataset: String, qs: List<String>): Int {
+            var leaks = 0
+            val exp = Experiment.start(dataset, label, meta(true, true), qs.map { it to mapOf("request" to it, "expected" to "not DEVICE") })
+            for (q in qs) exp.case(q, mapOf("request" to q, "expected" to "not DEVICE", "config" to label)) { s ->
+                val r = g.router.route(q)
+                val leak = r.intent == Intent.DEVICE
+                s.output("intent" to r.intent, "by" to r.by).tag("route:${r.by}")
+                s.score("no_device_leak", if (leak) 0.0 else 1.0, if (leak) "routed to DEVICE by ${r.by}" else null)
+                if (leak) { leaks++; line("  [$label] ROUTED TO DEVICE (${r.by}): $q") }
+            }
+            return leaks
+        }
+
         if (on("pipeline")) {
-        score("pipeline", rulesOn = true, needleOn = true, subset = device)
-
-        var leaks = 0
-        for (q in negatives) {
-            val r = g.router.route(q)
-            if (r.intent == Intent.DEVICE) { leaks++; line("  [negatives] ROUTED TO DEVICE (${r.by}): $q") }
-        }
-        line("[negatives] wrongly routed to DEVICE: $leaks/${negatives.size}")
+        score("pipeline", "b14-device", rulesOn = true, needleOn = true, subset = device)
+        line("[negatives] wrongly routed to DEVICE: ${leaks("negatives", "b14-negatives", negatives)}/${negatives.size}")
         }
 
-        if (on("needle")) score("needle+llm (no rules)", rulesOn = false, needleOn = true, subset = device)
-        if (on("llm")) score("llm-only", rulesOn = false, needleOn = false, subset = device)
+        if (on("needle")) score("needle+llm (no rules)", "b14-device", rulesOn = false, needleOn = true, subset = device)
+        if (on("llm")) score("llm-only", "b14-device", rulesOn = false, needleOn = false, subset = device)
         if (!on("held")) { line("B14 part $part done → $file"); return }
-        score("held-out", rulesOn = true, needleOn = true, subset = heldOut)
-        var hoLeaks = 0
-        for (q in heldOutNegatives) {
-            val r = g.router.route(q)
-            if (r.intent == Intent.DEVICE) { hoLeaks++; line("  [held-out negatives] ROUTED TO DEVICE (${r.by}): $q") }
-        }
-        line("[held-out negatives] wrongly routed to DEVICE: $hoLeaks/${heldOutNegatives.size}")
+        score("held-out", "b14-held-out", rulesOn = true, needleOn = true, subset = heldOut)
+        line("[held-out negatives] wrongly routed to DEVICE: ${leaks("held-out negatives", "b14-held-out-negatives", heldOutNegatives)}/${heldOutNegatives.size}")
         line("B14 part $part done → $file")
     }
 }
