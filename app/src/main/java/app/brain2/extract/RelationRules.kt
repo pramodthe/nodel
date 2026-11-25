@@ -10,7 +10,7 @@ import app.brain2.graph.Ontology
  *     "my friend X", "X, my manager", a receipt's shop and town), source = rule.
  */
 object RelationRules {
-    const val VERSION = "relrules.v7"
+    const val VERSION = "relrules.v8"
 
     private val FIRST_PERSON = Regex("\\b(my|me|i|i'm|mine|our|we)\\b")
 
@@ -31,8 +31,10 @@ object RelationRules {
         if ((s != Validator.ME && Validator.isStopEntity(s)) || (o != Validator.ME && Validator.isStopEntity(o))) return false
         if ((s in RELATIVE_NAMES || o in RELATIVE_NAMES) && predicate != "family_of") return false
         if (o in RELATIVE_NAMES && s == Validator.ME) return false       // "me family_of Mum" is backwards; rules add the right one
-        // A relationship to the writer needs first-person wording ("her friend Daniel" is not "my friend").
-        if ((s == Validator.ME || o == Validator.ME) && s !in RELATIVE_NAMES && !FIRST_PERSON.containsMatchIn(q)) return false
+        // A relationship to the writer needs first-person wording ("her friend Daniel" is not "my friend"), except a
+        // family title the writer uses as a name: "Aunt Carol" in their own diary is their aunt.
+        if ((s == Validator.ME || o == Validator.ME) && s !in RELATIVE_NAMES && !FIRST_PERSON.containsMatchIn(q) &&
+            !(predicate == "family_of" && o == Validator.ME && titled(q, s))) return false
         return true
     }
 
@@ -105,6 +107,14 @@ object RelationRules {
             }
         }
         return out.distinctBy { "${it.subject.lowercase()}|${it.predicate}|${it.obj.lowercase()}" }
+    }
+
+    private val TITLE = "aunt|auntie|uncle|grandma|grandpa|granny|grandad|gran|nan|nana"
+
+    /** "Aunt Carol" / "uncle ben": the quote calls [name] by a family title. */
+    private fun titled(quote: String, name: String): Boolean {
+        val bare = name.trim().replace(Regex("^(?:$TITLE)\\s+", RegexOption.IGNORE_CASE), "")
+        return Regex("\\b(?:$TITLE)\\s+${Regex.escape(bare)}\\b", RegexOption.IGNORE_CASE).containsMatchIn(quote)
     }
 
     private const val ROLE_WORDS = "sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband"

@@ -32,8 +32,11 @@ object RelationMaintenance {
             }
             // Rule-based relationships from each note's text.
             val aliases = db.retrieval().aliases()
-            fun idFor(name: String) = EntityResolver.normalize(name).let { n ->
-                aliases.firstOrNull { it.normalizedAlias == n || it.normalizedAlias == "rel:$n" || EntityResolver.normalize(it.canonicalName) == n }?.entityId
+            fun idFor(name: String): Long? {
+                fun find(n: String) = aliases.firstOrNull { it.normalizedAlias == n || it.normalizedAlias == "rel:$n" || EntityResolver.normalize(it.canonicalName) == n }?.entityId
+                val n = EntityResolver.normalize(name)
+                // "Aunt Carol" from a rule is stored as "carol" when the notes call her that.
+                return find(n) ?: find(n.replace(Regex("^(?:aunt|auntie|uncle) "), ""))
             }
             var selfId = g.selfEntity()?.id
             suspend fun self(date: String): Long = selfId ?: g.insertEntity(GraphEntity(type = "person", canonicalName = "You",

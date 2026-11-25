@@ -35,6 +35,14 @@ class RelationRulesTest {
         assertTrue("Mum is never the subject of a sibling rule", r.none { it.subject == "Mum" && it.qualifier == "sister" })
     }
 
+    @Test fun familyTitleCountsAsTheWritersOwn() {
+        // Stored relations from "aunt carol rang" were deleted by maintenance for lacking "my".
+        assertTrue(RelationRules.supported("family_of", "aunt carol", "carol", "person", Validator.ME, "person"))
+        assertTrue(RelationRules.supported("family_of", "Aunt Carol", "Aunt Carol", "person", Validator.ME, "person"))
+        assertFalse("another person's aunt", RelationRules.supported("family_of", "her aunt", "Carol", "person", Validator.ME, "person"))
+        assertFalse("only family_of", RelationRules.supported("friend_of", "Aunt Carol", "Carol", "person", Validator.ME, "person"))
+    }
+
     @Test fun nearQuote() {
         val t = "Tom wanted an answer by Friday. Reasons — all my friends are here. Pri came over. She lent me her copy."
         fun near(q: String, n: String) = t.indexOf(q).let { RelationRules.nearQuote(t, it, it + q.length, n) }

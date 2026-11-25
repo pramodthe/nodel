@@ -17,7 +17,7 @@ into a self-hosted [Opik](https://github.com/comet-ml/opik) on the developer's l
 | Is it fast enough on a phone? | **Yes.** Single traversals take 1–15 ms, a two-hop neighbourhood about 20–60 ms, inside a turn that takes seconds. | Traces; [Relate on Android](../bench/results/relate/relate-on-android.md) |
 | Does the graph answer what text search can't? | **Yes.** "How is Tom connected to Rosa?" spans notes seven months apart; the answer is the cited typed path, written with **no model call**. | Trace of that turn |
 | Does the graph help retrieval? | **Yes, as a signal.** Graph-only retrieval finds the right note in the top 5 for 75% of questions, with no text matching; adding it to keywords raises MRR from 0.637 to 0.665. | B2 |
-| What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created; stored relationships are 93.3% precise but only 60.9% complete. Fixes found through the traces raise live extraction to 100% / 73.9% on the same notes, at half the time per note. | B15 failure causes, B10.1, B10.2 |
+| What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created. Fixes found through the traces took the stored relationships from 93.3% / 60.9% (precision / recall) to 100% / 73.9% and B15 from 24/46 to 30/46, at half the extraction time per note. | B15 failure causes, B10.1, B10.2, 3.7 |
 
 ## 1. The use case: what a personal memory has to answer
 
@@ -77,16 +77,17 @@ flowchart LR
 46 queries over the phone's live graph. Each failure is classified: the graph **lacks** the node or edge, or the graph
 **returned something wrong**.
 
-| Hops | 0 (find the entity) | 1 | 2 | 3 | 4 | 5 | no path expected |
-|---|---|---|---|---|---|---|---|
-| Correct | 6/8 | 6/13 | 6/14 | 3/6 | 1/2 | 0/1 | 2/2 |
+| Hops | 0 (find the entity) | 1 | 2 | 3 | 4 | 5 | no path expected | All |
+|---|---|---|---|---|---|---|---|---|
+| Correct, first graph | 6/8 | 6/13 | 6/14 | 3/6 | 1/2 | 0/1 | 2/2 | 24/46 |
+| **Correct, rebuilt graph (3.7)** | **7/8** | **9/13** | **7/14** | **4/6** | 1/2 | 0/1 | 2/2 | **30/46** |
 
 | Score | Value |
 |---|---|
 | Precision of returned answers (chains) | **1.0** |
 | Paths with the golden hop count / edges all golden | **1.0 / 1.0** |
 | False paths on the negatives | **0** |
-| Failures caused by a missing node / missing edge / wrong answer | 9 / 12 / **1** |
+| Failures caused by a missing node / missing edge / wrong answer | 9 / 12 / **1** (rebuilt graph: 1 / 14 / **1**) |
 
 The one "wrong answer" is entity resolution, not traversal: the nickname "Pri" became a separate place instead of
 Priya. Accuracy falls with depth only because a longer route needs more edges, so it is likelier that one of them was
@@ -227,7 +228,28 @@ holds for 35 of the 36 golden relationships, and the 36th comes from the receipt
 adjectives and Mum or Dad as the owner. With those, precision and recall both rose (table in 3.5). The device agent
 bench, which uses the same grammar, was unchanged: 53/54, 0/20.
 
-### 3.7 The device agent (B14)
+### 3.7 Rebuilding the stored graph
+
+With the fixes measured live (3.5, 3.6), the phone's 40 notes were re-extracted (`extract.v5`), with the phone awake
+and the app in front. It took **26 minutes** for 39 notes (one note's extraction failed long before this and has no
+facts in either graph), with the phone at most 44 °C. The new graph was compared with the old one before deciding
+which to retain:
+
+| Stored graph | B10.1 precision | B10.1 recall | B15 | Facts |
+|---|---|---|---|---|
+| First graph | 93.3% (14/15) | 60.9% (14/23) | 24/46 | 91 |
+| **Rebuilt** | **100% (17/17)** | **73.9% (17/23)** | **30/46** | 140 |
+
+Hove and Brighton are now nodes (the grammar fix), and "Priya ex_partner_of Sam" and "Gemma works_at Halcyon" are
+edges. The 16 remaining B15 failures are the same gaps as before: places someone lives, client_of, owns, part_of, and
+the nickname "Pri". The one wrong answer is still that nickname.
+
+One slip on the way, caught by comparing backups: raising the rules version runs a one-time check over stored
+relationships, and that check deleted three correct "Aunt Carol family_of(aunt) me" edges, because the quote "Aunt
+Carol" has no "my". A family title the writer uses as a name now counts as the writer's own relative (`relrules.v8`),
+and the first graph was restored and re-measured unchanged before the rebuild.
+
+### 3.8 The device agent (B14)
 
 54 phone requests and 20 messages that must not reach the device agent; nothing is executed. Exact tool and arguments
 **53/54**, wrongly routed **0/20**. Traces explain the miss: for "Make it louder" the router's small model chose the
@@ -241,8 +263,8 @@ rule, not a model change.
    measured.
 2. **Relate makes it possible on the phone.** An embedded, single-file graph with Cypher runs in milliseconds next to
    a model that takes seconds, keeps the memory on the device, and exports as one file.
-3. **Quality now depends on what goes into the graph.** Querying is solved; extraction recall is the limit (60.9%
-   stored, 73.9% with the current fixes), and the evaluation setup measures each improvement before it touches the
+3. **Quality now depends on what goes into the graph.** Querying is solved; extraction recall is the limit (73.9%
+   of the golden relationships in the rebuilt graph, from 60.9%), and the evaluation setup measures each improvement before it touches the
    user's memory.
 
 ## 5. Limits
@@ -252,10 +274,10 @@ rule, not a model change.
   Public long-term-memory benchmarks (e.g. LoCoMo, LongMemEval) would be a stronger, independent test; they are
   future work.
 - **No embedding model** was installed during these runs, so vector retrieval is untested here.
-- **The extraction fixes aren't in the stored graph yet.** They were measured live (B10.2), without writing. Rebuilding
-  the stored graph re-extracts all 40 notes (about 15 minutes on the NPU since 3.6, plus cool-down pauses), and Brain2
-  extracts only while the app is open, so it needs the phone awake and the app in front for that time; an unattended
-  attempt (before 3.6) stopped at 9 notes when the screen went to sleep, and the stored graph was restored.
+- **B2 and B3 were measured on the first graph**, before the rebuild (3.7).
+- **Rebuilding needs the user present.** Brain2 extracts only while the app is open, so a rebuild needs the phone
+  awake and the app in front (26 minutes for 40 notes); an unattended attempt before 3.6 stopped at 9 notes when the
+  screen went to sleep.
 - **The phone's thermal protection ends long runs.** One bench run was stopped by the phone at 51 °C after 14 notes;
   benches now run in batches of five with a cool-down to 34.5 °C between them.
 - Timings are single runs on a warm process.

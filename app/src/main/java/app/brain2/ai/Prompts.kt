@@ -2,7 +2,8 @@ package app.brain2.ai
 
 /** Versioned prompts (design.md §6.5). */
 object Prompts {
-    const val EXTRACT_VERSION = "extract.v4"
+    /** v5: same prompt, re-extracted with grammar gbnf.v3 (one-line JSON) and the validator/rules of relrules.v8. */
+    const val EXTRACT_VERSION = "extract.v5"
 
     /**
      * v2 changes (after Day-1 spike): examples use placeholders instead of persona names (the model
