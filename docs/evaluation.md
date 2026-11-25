@@ -17,7 +17,7 @@ into a self-hosted [Opik](https://github.com/comet-ml/opik) on the developer's l
 | Is it fast enough on a phone? | **Yes.** Single traversals take 1–15 ms, a two-hop neighbourhood about 20–60 ms, inside a turn that takes seconds. | Traces; [Relate on Android](../bench/results/relate/relate-on-android.md) |
 | Does the graph answer what text search can't? | **Yes.** "How is Tom connected to Rosa?" spans notes seven months apart; the answer is the cited typed path, written with **no model call**. | Trace of that turn |
 | Does the graph help retrieval? | **Yes, as a signal.** Graph-only retrieval finds the right note in the top 5 for 75% of questions, with no text matching; adding it to keywords raises MRR from 0.637 to 0.665. | B2 |
-| What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created; stored relationships are 93.3% precise but only 60.9% complete. Fixes found through the traces raise live extraction to 94.1% / 69.6% on the same notes. | B15 failure causes, B10.1, B10.2 |
+| What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created; stored relationships are 93.3% precise but only 60.9% complete. Fixes found through the traces raise live extraction to 100% / 73.9% on the same notes, at half the time per note. | B15 failure causes, B10.1, B10.2 |
 
 ## 1. The use case: what a personal memory has to answer
 
@@ -183,17 +183,51 @@ which lets the rule's correct one through; B10.2 caught it on the phone before a
 | Live extraction (B10.2), nothing written | Precision | Recall |
 |---|---|---|
 | Stored graph, the 15 notes with golden relationships | 93.3% (14/15) | 60.9% (14/23) |
-| **Current code, same 15 notes** | **94.1% (16/17)** | **69.6% (16/23)** |
+| After the fixes above, same 15 notes | 94.1% (16/17) | 69.6% (16/23) |
+| **After the speed changes (3.6), same 15 notes** | **100% (17/17)** | **73.9% (17/23)** |
 | Held-out notes, before the fixes | 100% (4/4) | 30.8% (4/13) |
-| **Held-out notes, current code** | 71.4% (5/7) | **38.5% (5/13)** |
+| Held-out notes, after the fixes above | 71.4% (5/7) | 38.5% (5/13) |
+| **Held-out notes, after the speed changes** | **83.3% (5/6)** | **38.5% (5/13)** |
 
-The current code recovers "Daniel friend_of Priya", the edge most multi-hop paths run through, and Carol's role. The
-two held-out extras are borderline rather than invented ("Leila family_of(wife) Marcus" where the golden label is
+The fixes recover "Daniel friend_of Priya", the edge most multi-hop paths run through, and Carol's role. The
+two held-out extras after the first fixes are borderline rather than invented ("Leila family_of(wife) Marcus" where the golden label is
 partner_of; "Bea works_at the print studio" where it is Halcyon). The gains are 2 edges of 23 and 1 of 13, and live
 extraction scores only the notes that have golden relationships, so false relationships elsewhere are not counted;
 places someone lives, client_of, owns and part_of are still never proposed by the model.
 
-### 3.6 The device agent (B14)
+### 3.6 Extraction speed: the model writes, the graph waits
+
+Extraction was slow enough to matter: about 40 seconds a note, so rebuilding the graph from 40 notes took most of an
+hour of NPU time, and the phone's thermal protection can stop the app before that. The traces (105 extraction calls)
+showed where the time went:
+
+- **It is all model output.** Qwen on the NPU writes a steady **14.5 tokens/s** (13.8–15.0 over every run, so no
+  thermal throttling); reading the ~1,350-token prompt takes about 3 s. Time grows in a straight line with output
+  length. Validation, entity resolution and the Relate transaction take milliseconds.
+- **A quarter of the output carried nothing.** The model pretty-printed its JSON: newlines and indentation were 13% of
+  the tokens. Empty optional fields (`"due": null`, `"reason": null`, about 9.5 per note) were another ~10%.
+- **One call stalled for 27 minutes** in the runtime, with no time limit to stop it.
+
+Changes (`gbnf.v3`): the grammar admits one-line JSON only (at most one space between tokens) and lets the model leave
+out an optional field instead of writing null; null stays allowed, so the model is never forced to make up a value.
+Each model call now has a time limit (30 s plus 0.15 s per allowed token; 255 s for extraction) after which the
+runtime's stop call ends it and the drainer retries the note.
+
+| Live extraction, same notes | Output tokens per note (median) | Seconds per note (median) |
+|---|---|---|
+| Pretty-printed JSON | 634 | 46.5 |
+| **One-line JSON, optional fields omitted** | **259** | **19.7** (slowest 33 s) |
+
+The shorter output first cost precision (83.3% on the 15 golden notes), and the traces showed why: different wording
+from the model exposed three gaps in the validator, not a worse model. "Rosa family_of(sister) His" used a pronoun as
+an endpoint; "Tom friend_of me" came from "all my friends are here", a sentence that doesn't name Tom; and "Carol,
+Mum's younger sister" slipped past the rule because of "younger". The validator now rejects pronoun endpoints, needs
+each named side in the quote's sentence (or, when that sentence has a pronoun, in one of the two before it: the rule
+holds for 35 of the 36 golden relationships, and the 36th comes from the receipt rule), and the rule takes
+adjectives and Mum or Dad as the owner. With those, precision and recall both rose (table in 3.5). The device agent
+bench, which uses the same grammar, was unchanged: 53/54, 0/20.
+
+### 3.7 The device agent (B14)
 
 54 phone requests and 20 messages that must not reach the device agent; nothing is executed. Exact tool and arguments
 **53/54**, wrongly routed **0/20**. Traces explain the miss: for "Make it louder" the router's small model chose the
@@ -208,7 +242,7 @@ rule, not a model change.
 2. **Relate makes it possible on the phone.** An embedded, single-file graph with Cypher runs in milliseconds next to
    a model that takes seconds, keeps the memory on the device, and exports as one file.
 3. **Quality now depends on what goes into the graph.** Querying is solved; extraction recall is the limit (60.9%
-   stored, 69.6% with the current fixes), and the evaluation setup measures each improvement before it touches the
+   stored, 73.9% with the current fixes), and the evaluation setup measures each improvement before it touches the
    user's memory.
 
 ## 5. Limits
@@ -218,6 +252,12 @@ rule, not a model change.
   Public long-term-memory benchmarks (e.g. LoCoMo, LongMemEval) would be a stronger, independent test; they are
   future work.
 - **No embedding model** was installed during these runs, so vector retrieval is untested here.
+- **The extraction fixes aren't in the stored graph yet.** They were measured live (B10.2), without writing. Rebuilding
+  the stored graph re-extracts all 40 notes (about 15 minutes on the NPU since 3.6, plus cool-down pauses), and Brain2
+  extracts only while the app is open, so it needs the phone awake and the app in front for that time; an unattended
+  attempt (before 3.6) stopped at 9 notes when the screen went to sleep, and the stored graph was restored.
+- **The phone's thermal protection ends long runs.** One bench run was stopped by the phone at 51 °C after 14 notes;
+  benches now run in batches of five with a cool-down to 34.5 °C between them.
 - Timings are single runs on a warm process.
 
 ## 6. Reproduce

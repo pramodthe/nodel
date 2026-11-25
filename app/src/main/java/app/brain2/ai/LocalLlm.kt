@@ -12,11 +12,16 @@ import com.geniex.sdk.bean.LlmStreamResult
 import com.geniex.sdk.bean.ModelConfig
 import com.geniex.sdk.bean.SamplerConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 /**
@@ -42,7 +47,8 @@ class LocalLlm(private val context: Context) {
 
     /**
      * One chat turn. [grammar] (GBNF) constrains the output; [maxTokens] caps it. Thinking is off: the answer is the
-     * output. Throws [AiException] with MODEL_UNAVAILABLE when the model file is missing or fails to load.
+     * output. Throws [AiException] with MODEL_UNAVAILABLE when the model file is missing or fails to load, and with
+     * OTHER when the generation runs past [timeLimitMs] (GenieX occasionally stalls for many minutes; the caller retries).
      */
     suspend fun generate(system: String, user: String, grammar: String? = null, maxTokens: Int = 768): Generation = lock.withLock {
         withContext(Dispatchers.Default) {
@@ -55,13 +61,27 @@ class LocalLlm(private val context: Context) {
             val out = StringBuilder()
             var tps = 0.0; var pIn = 0L; var pOut = 0L
             val t0 = SystemClock.elapsedRealtime()
-            m.generateStreamFlow(templated.formattedText, config = cfg).collect { r ->
-                when (r) {
-                    is LlmStreamResult.Token -> out.append(r.text)
-                    is LlmStreamResult.Completed -> r.profile.let { tps = it.decodingSpeed; pIn = it.promptTokens; pOut = it.generatedTokens }
-                    is LlmStreamResult.Error -> throw AiException(AiFailure.OTHER, r.throwable)
+            val limit = timeLimitMs(maxTokens)
+            val timedOut = AtomicBoolean(false)
+            coroutineScope {
+                // stopStream runs on GenieX's IO dispatcher, not behind the stalled generate call.
+                val watchdog = launch {
+                    delay(limit)
+                    timedOut.set(true)
+                    Log.w(TAG, "generation passed ${limit / 1000} s (${out.length} chars so far): stopping it")
+                    m.stopStream()
                 }
+                try {
+                    m.generateStreamFlow(templated.formattedText, config = cfg).collect { r ->
+                        when (r) {
+                            is LlmStreamResult.Token -> out.append(r.text)
+                            is LlmStreamResult.Completed -> r.profile.let { tps = it.decodingSpeed; pIn = it.promptTokens; pOut = it.generatedTokens }
+                            is LlmStreamResult.Error -> if (!timedOut.get()) throw AiException(AiFailure.OTHER, r.throwable)
+                        }
+                    }
+                } finally { watchdog.cancel() }
             }
+            if (timedOut.get()) throw AiException(AiFailure.OTHER, TimeoutException("generation stopped after ${limit / 1000} s"))
             Generation(out.toString().trim(), SystemClock.elapsedRealtime() - t0, tps, pIn, pOut)
         }
     }
@@ -104,5 +124,11 @@ class LocalLlm(private val context: Context) {
         private const val MIN_BYTES = 2_000_000_000L
         private const val CONTEXT = 4096
         private val UNITS = listOf("npu", "gpu", "cpu")
+
+        /**
+         * How long one generation may run: about 2× its worst case at the measured ~14.5 tokens/s on the NPU
+         * (1,500 tokens → 255 s). The longest healthy extraction took 74 s; the stall this guards against took 27 min.
+         */
+        fun timeLimitMs(maxTokens: Int): Long = 30_000L + 150L * maxTokens
     }
 }

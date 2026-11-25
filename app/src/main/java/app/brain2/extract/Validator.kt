@@ -125,9 +125,10 @@ object Validator {
         val relSeen = HashSet<String>()
         val relations = x.relations.mapNotNull { r ->
             val (pred, qual, swap) = normalizePredicate(r.predicate, r.qualifier) ?: run { dropped += "relation(predicate):${r.predicate}"; return@mapNotNull null }
-            val span = locate(noteText, r.quote) ?: run { dropped += "relation(unlocatable):${r.quote}"; return@mapNotNull null }
+            val span = locate(noteText, r.quote)?.let { withPossessive(noteText, it) } ?: run { dropped += "relation(unlocatable):${r.quote}"; return@mapNotNull null }
             fun endpoint(n: String): String? = when {
                 isMe(n) -> ME
+                n.trim().lowercase() in RelationRules.PRONOUNS -> null   // "Rosa family_of His": the rules resolve "his sister"
                 keepEntity(n, noteText) -> n.trim().replace(Regex("[’']s$"), "")
                 else -> null
             }
@@ -135,6 +136,11 @@ object Validator {
             var o = endpoint(r.obj) ?: run { dropped += "relation(object):${r.obj}"; return@mapNotNull null }
             if (swap) { val t = s; s = o; o = t }
             if (norm(s) == norm(o)) return@mapNotNull null
+            // Each named side must be in the quote's sentence, or a pronoun there must point back to it ("all my friends
+            // are here" doesn't make Tom, named a sentence earlier, a friend).
+            listOf(s, o).firstOrNull { it != ME && !RelationRules.nearQuote(noteText, span.start, span.end, it) }?.let {
+                dropped += "relation(ungrounded $it):$s-$pred-$o"; return@mapNotNull null
+            }
             if (!relSeen.add("${norm(s)}|$pred|${norm(o)}")) return@mapNotNull null
             // Code checks what the model proposes: wording and endpoint types must support the predicate (B10.1).
             fun typeOf(n: String) = if (n == ME) "person" else (x.entities.firstOrNull { norm(it.name) == norm(n) }?.type?.let { normalizeEntityType(it) }
@@ -169,6 +175,12 @@ object Validator {
     private fun objectType(pred: String) = Ontology.inferClass(pred, asSubject = false).code
 
     // ---------- grounding ----------
+
+    /** A quote that stops just after "my"/"our" ("best friend" in "my best friend") takes the word back: it is the evidence. */
+    fun withPossessive(text: String, span: Span): Span {
+        val m = Regex("\\b(my|our)\\s+$", RegexOption.IGNORE_CASE).find(text.substring(maxOf(0, span.start - 6), span.start)) ?: return span
+        return span.copy(start = span.start - m.value.length)
+    }
 
     fun locate(text: String, quote: String): Span? {
         val q = quote.trim().trim('"', '\'', '“', '”')

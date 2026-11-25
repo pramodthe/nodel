@@ -42,7 +42,7 @@ object Schema {
     // ---------------------------------------------------------------- grammar
 
     /** Bumped when the grammar's shape changes (recorded with bench runs). */
-    const val GRAMMAR_VERSION = "gbnf.v2"
+    const val GRAMMAR_VERSION = "gbnf.v3"
 
     private val grammars = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -56,10 +56,10 @@ object Schema {
             appendLine("""int ::= "-"? [0-9]{1,12}""")
             appendLine("""num ::= "-"? [0-9]{1,12} ( "." [0-9]{1,6} )?""")
             appendLine("""bool ::= "true" | "false"""")
-            // Room for a newline plus the indentation the model prefers (it pretty-prints with 2–4 spaces per level).
-            // At {0,3} the first element of a nested list didn't fit, and an empty list (two ws slots) always did, so
-            // the model was steered into [] for every entity list. Still bounded, so whitespace can't run away.
-            appendLine("""ws ::= [ \t\n]{0,12}""")
+            // One line, at most one space between tokens. Pretty-printing cost about 13% of every output in newline
+            // and indent tokens. (A {0,3} cap on [ \t\n] once steered entity lists into []: the model's newline
+            // fitted but its indent didn't. With no newline at all there is no half-indented state to escape from.)
+            appendLine("""ws ::= " "?""")
         }
     }
 
@@ -69,12 +69,28 @@ object Schema {
         val name = "o-" + ruleName(d.serialName)
         if (name in rules) return name
         rules[name] = ""   // reserve (recursion guard)
-        val fields = (0 until d.elementsCount).joinToString(""" "," ws """) { i ->
+        val n = d.elementsCount
+        val field = (0 until n).map { i ->
             "\"\\\"${d.getElementName(i)}\\\":\" ws " + valueRule(d.getElementDescriptor(i), guide(d, i), rules, minItems(d, i))
         }
-        rules[name] = if (d.elementsCount == 0) """"{" ws "}"""" else """"{" ws $fields ws "}""""
+        // Keys stay in declared order; an optional field (nullable with a default) may be left out instead of written
+        // as null, which saved ~10% of extraction output. tail(i): fields i.. after one is written (comma first);
+        // head(i): fields i.. before any is written.
+        fun tail(i: Int): String = (i until n).joinToString("") { j ->
+            if (optional(d, j)) """ ( "," ws ${field[j]} )?""" else """ "," ws ${field[j]}"""
+        }
+        fun head(i: Int): String = when {
+            i == n -> ""
+            !optional(d, i) -> field[i] + tail(i + 1)
+            i == n - 1 -> "( ${field[i]} )?"
+            else -> "( ${field[i]}${tail(i + 1)} | ${head(i + 1)} )"
+        }
+        rules[name] = if (n == 0) """"{" ws "}"""" else """"{" ws ${head(0)} ws "}""""
         return name
     }
+
+    /** A field the model may omit: nullable and defaulted, so decoding fills in null. */
+    private fun optional(d: SerialDescriptor, i: Int) = d.isElementOptional(i) && d.getElementDescriptor(i).isNullable
 
     private fun valueRule(d: SerialDescriptor, guide: String?, rules: MutableMap<String, String>, min: Int = 0): String {
         val inner = when (d.kind) {
@@ -111,8 +127,9 @@ object Schema {
         val title = d.annotations.filterIsInstance<Generable>().firstOrNull()?.description
         appendLine("Answer with ONE JSON object only (no other text)${title?.let { ": $it" } ?: ""}. Fields, in this order:")
         fields(d, "", this)
-        append("Fill every field from the input: include everything it states. Use null only for an optional value the input does not give, " +
-            "and [] only when the input truly has nothing of that kind. Never invent values that are not in the input.")
+        append("Write the JSON compactly on one line. Fill every field from the input: include everything it states. " +
+            "Leave out an optional field when the input does not give it (don't write null), and use [] only when the input " +
+            "truly has nothing of that kind. Never invent values that are not in the input.")
     }
 
     private fun fields(d: SerialDescriptor, indent: String, out: StringBuilder) {
@@ -124,7 +141,7 @@ object Schema {
                 PrimitiveKind.BOOLEAN -> "true/false"
                 PrimitiveKind.INT, PrimitiveKind.LONG -> "integer"
                 else -> "string"
-            } + if (e.isNullable) " or null" else ""
+            } + if (optional(d, i)) ", optional" else if (e.isNullable) " or null" else ""
             out.appendLine("$indent- \"${d.getElementName(i)}\" ($type): ${guide(d, i) ?: ""}".trimEnd())
             when {
                 e.kind == StructureKind.LIST && e.getElementDescriptor(0).kind == StructureKind.CLASS -> fields(e.getElementDescriptor(0), "$indent    ", out)

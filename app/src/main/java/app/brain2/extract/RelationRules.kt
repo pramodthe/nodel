@@ -10,7 +10,7 @@ import app.brain2.graph.Ontology
  *     "my friend X", "X, my manager", a receipt's shop and town), source = rule.
  */
 object RelationRules {
-    const val VERSION = "relrules.v6"
+    const val VERSION = "relrules.v7"
 
     private val FIRST_PERSON = Regex("\\b(my|me|i|i'm|mine|our|we)\\b")
 
@@ -65,10 +65,12 @@ object RelationRules {
             add("$role ${m.groupValues[2].replaceFirstChar { it.uppercase() }}", "family_of", role.lowercase(), Validator.ME, m)
         }
         val names = people.filter { it.length >= 2 && it.lowercase() !in RELATIVE_NAMES }.sortedByDescending { it.length }
-        val roleRx = "(sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband)"
-        for (a in names) for (b in names) if (a != b) {
+        // Mum and Dad can own a relation ("Mum's younger sister") but are never its subject here: their own role comes above.
+        val owners = names + people.filter { it.lowercase() in RELATIVE_NAMES }
+        val roleRx = "(?:(?:younger|older|elder|little|big|baby|twin|half|step) )?(sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband)"
+        for (a in owners) for (b in names) if (a != b) {
             val ea = Regex.escape(a); val eb = Regex.escape(b)
-            // "<A>'s sister is called <B>" / "<A>'s sister <B>" / "<B>, <A>'s sister"
+            // "<A>'s sister is called <B>" / "<A>'s sister <B>" / "<B>, <A>'s (younger) sister"
             Regex("\\b$ea[’']s $roleRx(?: is called| is| named)? $eb\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "family_of", it.groupValues[1].lowercase(), a, it) }
             Regex("\\b$eb, $ea[’']s $roleRx\\b", RegexOption.IGNORE_CASE).find(text)?.let { add(b, "family_of", it.groupValues[1].lowercase(), a, it) }
             // "<A>'s friend <B>" / "her friend <B>" handled below
@@ -106,6 +108,24 @@ object RelationRules {
     }
 
     private const val ROLE_WORDS = "sister|brother|mother|father|aunt|uncle|cousin|daughter|son|niece|nephew|wife|husband"
+
+    val PRONOUNS = setOf("he", "she", "him", "his", "her", "hers", "they", "them", "their", "theirs", "it", "its")
+    private val ANAPHOR = Regex("\\b(he|she|him|his|her|hers|they|them|their|there|it|its)\\b", RegexOption.IGNORE_CASE)
+    private val SENTENCE_END = Regex("(?<=[.!?])\\s+|\\n+")
+
+    /**
+     * Whether [name] is mentioned where the quote [start, end) stands: in the quote or its sentence, or, when that sentence
+     * has a pronoun ("her copy", "his sister", "my contact there"), in one of the two sentences before it.
+     */
+    fun nearQuote(text: String, start: Int, end: Int, name: String): Boolean {
+        val starts = listOf(0) + SENTENCE_END.findAll(text).map { it.range.last + 1 }.filter { it < text.length }
+        val k = starts.indexOfLast { it <= start }.coerceAtLeast(0)
+        fun sentence(j: Int) = text.substring(starts[j], if (j + 1 < starts.size) starts[j + 1] else text.length)
+        val here = sentence(k) + " " + text.substring(start, end)
+        val word = Regex("\\b${Regex.escape(name.trim())}\\b", RegexOption.IGNORE_CASE)
+        if (word.containsMatchIn(here)) return true
+        return ANAPHOR.containsMatchIn(here) && (maxOf(0, k - 2) until k).any { word.containsMatchIn(sentence(it)) }
+    }
 
     /**
      * The family role a quote actually states, checked against the model's [qualifier]. When the quote names the role

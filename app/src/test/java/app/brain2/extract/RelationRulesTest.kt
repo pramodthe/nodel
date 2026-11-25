@@ -29,6 +29,20 @@ class RelationRulesTest {
         r.forEach { assertEquals(it.quote, "Called Daniel about the flat. Daniel's sister is called Rosa. Visit Mum on the 29th. Tom, my manager, wants it.".substring(it.start, it.end)) }
     }
 
+    @Test fun adjectiveRoleWithMumAsOwner() {
+        val r = RelationRules.extract("Aunt Carol, Mum's younger sister, wants to throw Mum a lunch.", listOf("Carol", "Mum"))
+        assertTrue(r.toString(), r.any { it.subject == "Carol" && it.predicate == "family_of" && it.qualifier == "sister" && it.obj == "Mum" })
+        assertTrue("Mum is never the subject of a sibling rule", r.none { it.subject == "Mum" && it.qualifier == "sister" })
+    }
+
+    @Test fun nearQuote() {
+        val t = "Tom wanted an answer by Friday. Reasons — all my friends are here. Pri came over. She lent me her copy."
+        fun near(q: String, n: String) = t.indexOf(q).let { RelationRules.nearQuote(t, it, it + q.length, n) }
+        assertFalse(near("all my friends are here", "Tom"))
+        assertTrue(near("her copy", "Pri"))
+        assertTrue(near("Tom wanted", "Tom"))
+    }
+
     @Test fun myFriendPattern() {
         val r = RelationRules.extract("Coffee with my friend Priya.", listOf("Priya"))
         assertEquals("friend_of", r.single().predicate)
