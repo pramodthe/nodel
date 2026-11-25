@@ -16,7 +16,7 @@ into a self-hosted [Opik](https://github.com/comet-ml/opik) on the developer's l
 | Does Relate return the right answer when the graph holds the facts? | **Yes, always.** Every answer returned was correct (precision 1.0), every path had the golden length, no invented connections. | B15, 46 queries, 0–5 hops |
 | Is it fast enough on a phone? | **Yes.** Single traversals take 1–15 ms, a two-hop neighbourhood about 20–60 ms, inside a turn that takes seconds. | Traces; [Relate on Android](../bench/results/relate/relate-on-android.md) |
 | Does the graph answer what text search can't? | **Yes.** "How is Tom connected to Rosa?" spans notes seven months apart; the answer is the cited typed path, written with **no model call**. | Trace of that turn |
-| Does the graph help retrieval? | **Yes, as a signal.** Graph-only retrieval finds the right note in the top 5 for 75% of questions, with no text matching; adding it to keywords raises MRR from 0.637 to 0.665. | B2 |
+| Does the graph help retrieval? | **Yes, as a signal.** Graph-only retrieval finds the right note in the top 5 for 80–85% of questions, with no text matching; adding it to keywords raises MRR (0.71 → 0.71–0.74). | B2 |
 | What limits answer quality today? | **Building the graph, not querying it.** Every B15 failure is a node or edge extraction never created. Fixes found through the traces took the stored relationships from 93.3% / 60.9% (precision / recall) to 100% / 73.9% and B15 from 24/46 to 30/46, at half the extraction time per note. | B15 failure causes, B10.1, B10.2, 3.7 |
 
 ## 1. The use case: what a personal memory has to answer
@@ -114,37 +114,37 @@ Rosa". When the graph holds the answer, writing it from the graph is both faster
 
 ### 3.3 The graph as a retrieval signal (B2)
 
-20 answerable questions, top 20 results:
+20 answerable questions, top 20 results. "Now" is the rebuilt graph (3.7) with the retrieval fixes below, two runs:
 
-| Ranker | Recall@5 | MRR |
-|---|---|---|
-| Keyword only | **85%** | 0.637 |
-| Graph only | 75% | 0.511 |
-| Keyword + graph | 80% | **0.665** |
-| Hybrid (keyword + graph + vector) | 80% | 0.665 |
-| Vector only | 0% | 0 |
+| Ranker | Recall@5, first graph | MRR, first graph | **Recall@5, now** | **MRR, now** |
+|---|---|---|---|---|
+| Keyword only | 85% | 0.637 | **95%** | 0.710–0.718 |
+| Graph only | 75% | 0.511 | **80–85%** | 0.549–0.586 |
+| Keyword + graph | 80% | 0.665 | **90%** | **0.709–0.743** |
+| Hybrid (keyword + graph + vector) | 80% | 0.665 | 90% | 0.709–0.743 |
+| Vector only | 0% | 0 | 0% | 0 |
 
-Graph-only retrieval, which matches no text at all, still puts the right note in the top 5 for three questions in
-four. Combined with keywords it ranks the right note higher on average (MRR +0.028), though it pushed one question out
-of the top 5. Vector scores are 0 because no embedding model was installed on the phone during these runs, so
-"hybrid" equals keyword + graph here.
+Graph-only retrieval, which matches no text at all, puts the right note in the top 5 for four questions in five.
+Combined with keywords it ranks the right note higher on average, though it can push one question out of the top 5.
+Vector scores are 0 because no embedding model was installed on the phone during these runs, so "hybrid" equals
+keyword + graph here. Repeated runs differ by about one question, because the on-device question parser is not
+perfectly repeatable on the NPU (the same question came back as `recall_fact` in one run and `people` in another).
 
 ### 3.4 End to end (B3)
 
 25 questions, all answered on the phone:
 
-| Score | Value |
-|---|---|
-| Citation validity (an answer cites a note that holds the evidence) | **100%** |
-| Key-point coverage | 59.4% |
-| Correct refusals (unanswerable questions) | 4/5 |
-| Answered / p50 latency | 17 of 20 answerable / 10.0 s |
+| Score | First graph | **Now** (3 runs) |
+|---|---|---|
+| Key-point coverage | 59.4% | **78.1–84.4%** |
+| Citation validity (an answer cites a note that holds the evidence) | 100% | 94.4–94.7% |
+| Correct refusals (unanswerable questions) | 4/5 | 3/5–4/5 |
+| p50 latency | 10.0 s | 8.5–10.3 s |
 
-Failures, from the traces: one wrong date; one unanswerable question answered from a related note; "Who is Gemma?"
-found nothing because the relationship Gemma works_at Halcyon was never extracted; and "What's the phone number for
-Daniel's sister?" found nothing although the graph holds *Rosa family_of(sister) Daniel*: the answer pipeline doesn't
-yet take the second hop from Daniel to Rosa's notes. Key points are matched as exact text, so "November 26" misses
-"26 november"; the scorer is strict on purpose, to stay comparable across runs.
+The refusals counted as misses are prose refusals ("the sources do not state a reason why they broke up [1]"); the
+scorer only accepts the explicit not-found answer. The invalid citations are the model's: it cited the note where the
+user finished *The Overstory* to answer why Priya wanted them to finish it. Key points are matched as exact text, so
+"November 26" misses "26 november"; the scorer is strict on purpose, to stay comparable across runs.
 
 ### 3.5 Building the graph is the bottleneck (B10.1, B10.2)
 
@@ -249,6 +249,18 @@ relationships, and that check deleted three correct "Aunt Carol family_of(aunt) 
 Carol" has no "my". A family title the writer uses as a name now counts as the writer's own relative (`relrules.v8`),
 and the first graph was restored and re-measured unchanged before the rebuild.
 
+**What the rebuild exposed, and fixed.** The first B2/B3 runs on the rebuilt graph were *worse* (keyword 80%, key
+points 43.8%), although its relationships were better. The traces showed four causes, none of them the graph:
+
+| Cause (from the traces) | Fix |
+|---|---|
+| Keyword search scores facts and text chunks, but chunks were written only by the embedding step, and no embedding model was installed: notes were findable only through fact summaries ("Bought a desk lamp for £24.00" doesn't name the shop) | Notes are chunked without a model; embedding waits for one |
+| The question parser, asked for "2 to 6" keywords, padded "Who is Sam?" with "diary" and "identity". The first graph's runs never saw this: the grammar bug (3.5) left every parsed list empty | Parsed keywords and names must appear in the question |
+| With entity lists filled, the model listed "she", "hers", "sister", "8pm", "£60"…; privacy redaction then replaced every "she" with a token | Junk entities are rejected; a one-time cleanup deleted 20 stored ones |
+| "Who is Sam?" was answered "your ex": Sam and Daniel carried a "relationship to the writer" label that belonged to Priya, and "Sam and Priya used to be partners" left room to misread | A label to the writer needs the note to say so; relationships between two others read "Sam is Priya's ex-partner" |
+
+Each fix has unit tests built from the traced case. B10.1 and B15 were unchanged by them.
+
 ### 3.8 The device agent (B14)
 
 54 phone requests and 20 messages that must not reach the device agent; nothing is executed. Exact tool and arguments
@@ -274,7 +286,6 @@ rule, not a model change.
   Public long-term-memory benchmarks (e.g. LoCoMo, LongMemEval) would be a stronger, independent test; they are
   future work.
 - **No embedding model** was installed during these runs, so vector retrieval is untested here.
-- **B2 and B3 were measured on the first graph**, before the rebuild (3.7).
 - **Rebuilding needs the user present.** Brain2 extracts only while the app is open, so a rebuild needs the phone
   awake and the app in front (26 minutes for 40 notes); an unattended attempt before 3.6 stopped at 9 notes when the
   screen went to sleep.

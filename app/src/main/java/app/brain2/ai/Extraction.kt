@@ -67,7 +67,7 @@ data class ParsedQuery(
     val timeEnd: String? = null,
     @Guide(description = "One of: recall_fact, recall_decision, people, commitments, money, period_summary")
     val intent: String = "recall_fact",
-    @Guide(description = "2 to 6 important search words from the question, lowercase")
+    @Guide(description = "Up to 6 important search words copied from the question, lowercase")
     val keywords: List<String> = emptyList(),
 ) {
     companion object

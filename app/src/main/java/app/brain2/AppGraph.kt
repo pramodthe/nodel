@@ -95,6 +95,8 @@ class AppGraph private constructor(val context: Context) {
             reembedIfModelChanged()
             launch {
                 runCatching {
+                    // Entity cleanup changes many notes at once: rebuild the graph from Room (~2 s) instead of note by note.
+                    if (app.brain2.extract.EntityMaintenance.runIfNeeded(context, db)) contextGraph.clear()
                     contextGraph.backfillIfNeeded()
                     app.brain2.extract.RelationMaintenance.runIfNeeded(context, db).forEach { contextGraph.syncNote(it) }
                     app.brain2.extract.SummaryRepair.run(db).forEach { contextGraph.syncNote(it) }
@@ -115,8 +117,8 @@ class AppGraph private constructor(val context: Context) {
             db.retrieval().liveNotes().forEach { queue.enqueueEmbed(it.id, it.text, embedder.modelId) }
         // Prompt upgrade: notes extracted with an older prompt version are queued again (dedupe key includes the version).
         db.retrieval().notesWithOldPrompt(app.brain2.ai.Prompts.EXTRACT_VERSION).forEach { queue.enqueueExtract(it) }
-        // Self-heal: any live note without chunks (e.g. queued while the model was unavailable) gets embedded now.
-        db.retrieval().notesWithoutChunks().forEach { queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture") }
+        // Self-heal: any live note with nothing embedded (e.g. queued while the model was unavailable) gets embedded now.
+        db.retrieval().notesWithoutEmbeddings().forEach { queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture") }
     }
 
     companion object {

@@ -85,6 +85,9 @@ interface GraphDao {
     // ---- entities ----
     @Insert suspend fun insertEntity(e: GraphEntity): Long
     @Update suspend fun updateEntity(e: GraphEntity)
+    @Query("SELECT * FROM Entity") suspend fun allEntities(): List<GraphEntity>
+    /** Cascades to its aliases, fact links and relationships. */
+    @Query("DELETE FROM Entity WHERE id = :id") suspend fun deleteEntity(id: Long)
     @Query(
         """
         SELECT f.id, f.type, f.summary, f.fact_date, f.confidence, f.inference_source,
@@ -431,8 +434,12 @@ interface RetrievalDao {
     )
     suspend fun notesWithOldPrompt(version: String): List<Note>
 
-    @Query("SELECT * FROM Note WHERE trashed_at IS NULL AND text != '' AND id NOT IN (SELECT note_id FROM Chunk)")
-    suspend fun notesWithoutChunks(): List<Note>
+    /** Live notes with no embedded chunk (chunks may exist without a model: they're written for keyword search). */
+    @Query("""
+        SELECT * FROM Note WHERE trashed_at IS NULL AND text != '' AND id NOT IN (
+            SELECT c.note_id FROM Chunk c JOIN Embedding e ON e.owner_kind = 'chunk' AND e.owner_id = c.id)
+    """)
+    suspend fun notesWithoutEmbeddings(): List<Note>
 
     @Query("SELECT canonical_name FROM Entity WHERE type = 'person' ORDER BY last_seen DESC LIMIT :n")
     suspend fun recentPeople(n: Int): List<String>

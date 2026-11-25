@@ -90,6 +90,10 @@ class ContextPacket(private val db: Brain2Database, private val graph: ContextGr
 
         /** A relationship as a plain sentence; "You" is the user. */
         fun sentence(s: String, predicate: String, qualifier: String?, o: String): String {
+            // Between two other people, say whose it is: from "Sam and [PERSON_5] used to be partners" the answer model
+            // told the user Sam was *their* ex. With the user on one side, "You and Priya are friends" is unambiguous.
+            val mutual = mapOf("partner_of" to "partner", "ex_partner_of" to "ex-partner", "friend_of" to "friend", "colleague_of" to "colleague")
+            if (predicate in mutual && s != "You" && o != "You") return "$s is $o's ${mutual.getValue(predicate)}"
             val raw = when (predicate) {
                 "family_of" -> if (qualifier != null) "$s is $o's $qualifier" else "$s is family of $o"
                 "partner_of" -> "$s and $o are partners"

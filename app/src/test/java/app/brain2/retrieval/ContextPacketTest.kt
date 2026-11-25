@@ -9,5 +9,7 @@ class ContextPacketTest {
         assertEquals("Mum is your mother", ContextPacket.sentence("Mum", "family_of", "mother", "You"))
         assertEquals("You and Priya are friends", ContextPacket.sentence("You", "friend_of", null, "Priya"))
         assertEquals("Gemma works at Halcyon", ContextPacket.sentence("Gemma", "works_at", null, "Halcyon"))
+        assertEquals("Sam is Priya's ex-partner", ContextPacket.sentence("Sam", "ex_partner_of", null, "Priya"))
+        assertEquals("You and Sam used to be partners", ContextPacket.sentence("You", "ex_partner_of", null, "Sam"))
     }
 }

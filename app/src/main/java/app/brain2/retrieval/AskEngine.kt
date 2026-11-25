@@ -51,7 +51,7 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         if (start != null && end != null && start.isAfter(end)) { val t = start; start = end; end = t }
         // Only trust a time range when the question actually talks about time.
         if (!TIME_WORDS.containsMatchIn(question.lowercase())) { start = null; end = null }
-        return Query(question, p?.entities.orEmpty(), p?.keywords.orEmpty(), start, end, p?.intent)
+        return Query(question, grounded(p?.entities.orEmpty(), question), grounded(p?.keywords.orEmpty(), question), start, end, p?.intent)
     }
 
     suspend fun ask(question: String, today: LocalDate = LocalDate.now(), onParsed: (Query) -> Unit = {}): AskOutcome =
@@ -275,6 +275,15 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
 
     companion object {
         const val TAG = "Brain2Ask"
+
+        /**
+         * Parser terms the question actually contains: every non-stop word of a term must be a word of the question.
+         * Asked for "2 to 6" keywords, the model padded "Who is Sam?" with "diary" and "identity", which outranked Sam's note.
+         */
+        fun grounded(terms: List<String>, question: String): List<String> {
+            val words = question.lowercase().split(Regex("[^\\p{L}\\p{N}£]+")).toSet()
+            return terms.map { it.trim() }.filter { t -> Lexical.keywords(t).let { ws -> ws.isNotEmpty() && ws.all { it in words } } }.distinct()
+        }
         private val CITE = Regex("\\[(\\d{1,2})]")
         private val TODO = Regex("(?i)\\b(need to|needs to|have to|has to|should|must|still (owe|need|have)|you owe|is due|to do)\\b")
         private val FIND_MORE = Regex("^\\s*(?:i need|i'm looking for|looking for|do i (?:still )?have|have i got|can you find|get me|bring up|dig out|search for)\\b", RegexOption.IGNORE_CASE)

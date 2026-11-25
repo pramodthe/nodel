@@ -25,7 +25,13 @@ class EmbedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         val g = AppGraph.get(applicationContext)
         val db = g.db
-        if (!g.embedder.isAvailable()) { Log.i(TAG, "no embedding model; keyword + graph mode"); return Result.success() }
+        if (!g.embedder.isAvailable()) {
+            // Chunks are plain text and keyword search scores them, so they shouldn't wait for a model: without chunks a
+            // note is only findable through its fact summaries ("Bought a desk lamp" hides the shop the note names).
+            val n = chunkWithoutModel(db)
+            Log.i(TAG, "no embedding model; keyword + graph mode ($n notes chunked, embed jobs wait for a model)")
+            return Result.success()
+        }
         while (true) {
             val job = g.queue.next(Job.Kind.EMBED) ?: break
             try {
@@ -51,6 +57,22 @@ class EmbedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             }
         }
         return Result.success()
+    }
+
+    /** (Re)writes the chunks of every live note whose chunks don't match its text; returns how many changed. */
+    private suspend fun chunkWithoutModel(db: app.brain2.data.Brain2Database): Int {
+        var changed = 0
+        for (note in db.retrieval().liveNotes()) {
+            val pieces = Chunker.chunk(note.text, maxChars = 1_200)
+            if (db.chunks().forNote(note.id).map { it.text } == pieces.map { it.text }) continue
+            db.withTransaction {
+                db.chunks().deleteForNote(note.id)
+                db.chunks().insertAll(pieces.map { Chunk(noteId = note.id, idx = it.idx, text = it.text, start = it.start, end = it.end) })
+                db.graph().deleteOrphanEmbeddings()
+            }
+            changed++
+        }
+        return changed
     }
 
     private fun emb(kind: String, id: Long, model: String, v: FloatArray) =

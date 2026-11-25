@@ -88,7 +88,7 @@ object Validator {
         val entities = x.entities
             .filter { e -> keepEntity(e.name, noteText).also { if (!it) dropped += "entity:${e.name}" } }
             .distinctBy { norm(it.name) }
-            .map { ValidEntity(it.name.trim(), normalizeEntityType(it.type), it.relationship?.takeIf { r -> r.isNotBlank() }) }
+            .map { ValidEntity(it.name.trim(), normalizeEntityType(it.type), groundedRole(it.name, it.relationship, noteText)) }
 
         val seen = mutableSetOf<String>()
         val facts = x.facts.mapNotNull { f ->
@@ -210,9 +210,51 @@ object Validator {
     fun isStopEntity(name: String) = norm(name) in ENTITY_STOPLIST
 
     private fun keepEntity(name: String, noteText: String): Boolean {
-        val n = norm(name)
-        if (n.length < 2 || n in ENTITY_STOPLIST) return false
+        if (isJunkEntity(name)) return false
         return project(noteText).first.contains(project(name).first.trim())
+    }
+
+    private val MONTH = "january|february|march|april|may|june|july|august|september|october|november|december"
+    private val JUNK = listOf(
+        Regex("^\\d"),   // amounts, times, dates and counts: "£60", "8pm", "26 November", "24 icons"
+        Regex("^(?:(?:early|mid|late|end of|start of|beginning of) )?(?:$MONTH)(?: \\d{1,2})?$"),
+    )
+    private val NOT_NAMES = RelationRules.PRONOUNS + setOf("mine", "yours", "ours", "theirs", "someone", "somebody", "anyone")
+    private val NAME_ROLES = setOf("mum", "mom", "dad", "mother", "father")
+    private val TITLES = setOf("aunt", "auntie", "uncle", "cousin", "grandma", "grandpa", "granny", "grandad", "gran", "nan", "nana")
+
+    /**
+     * Not something to make a node of: a stop word, a pronoun ("she", "hers"), a bare family role ("sister": the person
+     * is the node, Mum and Dad excepted), or a time, date or amount. Once the grammar let entity lists fill, the model
+     * listed all of these, and privacy redaction then replaced every "she" in a note with a [THING_n] token.
+     */
+    fun isJunkEntity(name: String): Boolean {
+        val n = norm(name)
+        if (n.length < 2 || n in ENTITY_STOPLIST || n in NOT_NAMES) return true
+        if (n in Ontology.FAMILY_ROLES && n !in NAME_ROLES) return true
+        return JUNK.any { it.containsMatchIn(n) }
+    }
+
+    /**
+     * The entity's relationship *to the writer*, only when the note says so: a title in the name ("Aunt Carol",
+     * "Dr. Okafor"), Mum or Dad, or "my friend" / "my ex" in a sentence that names them. "Her friend Daniel" and "her
+     * breakup with Sam" are someone else's: labelled "(friend)" and "(ex_partner)", the answer model told the writer Sam
+     * was their ex.
+     */
+    fun groundedRole(name: String, role: String?, noteText: String): String? {
+        val r = role?.trim()?.lowercase()?.removeSuffix("_of")?.replace('_', ' ')?.takeIf { it.isNotBlank() && it != "null" } ?: return null
+        val n = name.trim().lowercase()
+        val first = r.substringBefore(' ')
+        val word = Regex.escape(first)
+        if (n in NAME_ROLES) return r
+        if (n.startsWith("dr") && r in setOf("doctor", "gp", "neurologist", "consultant", "specialist")) return r
+        val text = noteText.lowercase()
+        // A family title used as their name ("aunt carol"), not someone else's ("her aunt carol", "mum's aunt carol").
+        if (first in TITLES && Regex("(?<!her |his |their |['’]s )\\b$word ${Regex.escape(n)}\\b").containsMatchIn(text)) return r
+        val mine = Regex("\\bmy (?:best |old |close |line |new )?$word")
+        return r.takeIf {
+            text.split(Regex("(?<=[.!?])\\s+|\\n+")).any { s -> Regex("\\b${Regex.escape(n)}\\b").containsMatchIn(s) && mine.containsMatchIn(s) }
+        }
     }
 
     // ---------- normalisation ----------
