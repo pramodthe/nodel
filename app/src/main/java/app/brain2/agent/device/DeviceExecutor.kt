@@ -1,7 +1,11 @@
 package app.brain2.agent.device
 
 import android.Manifest
+import android.app.NotificationManager
+import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -9,34 +13,55 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.location.LocationManager
 import android.media.AudioManager
 import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.VibratorManager
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Locale
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.Serializable
 
 data class CalEvent(val title: String, val start: LocalDateTime, val end: LocalDateTime, val allDay: Boolean, val place: String?)
 
 sealed interface DeviceResult {
     /** Brain2 did it. [undo] when Android lets it be reversed. */
     data class Done(val message: String, val undo: DeviceUndo? = null, val events: List<CalEvent>? = null,
-                    val free: List<Pair<LocalDateTime, LocalDateTime>>? = null, val clock: Boolean = false) : DeviceResult
+                    val free: List<Pair<LocalDateTime, LocalDateTime>>? = null, val clock: Boolean = false, val timer: Boolean = false) : DeviceResult
     /** Another app is open, prefilled; the user finishes there (T2, or Brain2's fallback). */
     data class Opened(val message: String) : DeviceResult
     data class NeedsPermission(val permissions: List<String>, val why: String, val skipLabel: String) : DeviceResult
+    /** A switch the user turns on once in system settings ([settingsAction], for Brain2's package), then tries again. */
+    data class NeedsAccess(val why: String, val settingsAction: String, val forPackage: Boolean) : DeviceResult
     data class Failed(val reason: String) : DeviceResult
     /** Open Brain2's own camera capture (the photo becomes a note). */
     data object OpenCamera : DeviceResult
 }
 
-@Serializable data class DeviceUndo(val kind: String, val eventId: Long? = null, val volume: Int? = null, val torchOn: Boolean? = null)
+/**
+ * How to reverse an action, kept in the audit log. [kind] says which; the other fields are what it needs, e.g. the
+ * volume before ([volume], on [stream]), an event's old times ([start], [end]), or a deleted event ([event]).
+ */
+@Serializable data class DeviceUndo(
+    val kind: String, val eventId: Long? = null, val volume: Int? = null, val torchOn: Boolean? = null,
+    val stream: Int? = null, val value: Int? = null, val mode: Int? = null,
+    val start: Long? = null, val end: Long? = null, val event: Map<String, String>? = null,
+)
 
 /** Runs validated plans with Android APIs and intents. Never sends, calls or invites: T2 opens the app prefilled. */
 class DeviceExecutor(private val context: Context) {
@@ -54,7 +79,7 @@ class DeviceExecutor(private val context: Context) {
             DeviceTool.SET_TIMER -> {
                 val i = Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, p.seconds!!).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                 a["label"]?.let { i.putExtra(AlarmClock.EXTRA_MESSAGE, it) }
-                if (start(i)) DeviceResult.Done("Timer set for ${DeviceValidator.duration(p.seconds)}", clock = true)
+                if (start(i)) DeviceResult.Done("Timer set for ${DeviceValidator.duration(p.seconds)}", clock = true, timer = true)
                 else DeviceResult.Failed("No clock app on this phone can set timers.")
             }
             DeviceTool.SET_ALARM -> {
@@ -126,28 +151,103 @@ class DeviceExecutor(private val context: Context) {
                 am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
                 DeviceResult.Done(when (a["action"]) { "play" -> "Playing"; "pause" -> "Paused"; "next" -> "Skipped to the next track"; else -> "Back to the previous track" })
             }
-            DeviceTool.VOLUME -> {
-                val am = context.getSystemService(AudioManager::class.java)
-                val before = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-                when (a["action"]) {
-                    "up" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
-                    "down" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
-                    "mute" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
-                    "unmute" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
-                    else -> am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), AudioManager.FLAG_SHOW_UI)
-                }
-                val now = am.getStreamVolume(AudioManager.STREAM_MUSIC); val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                DeviceResult.Done(if (a["action"] == "mute") "Media muted" else "Media volume ${now * 100 / max.coerceAtLeast(1)}%", DeviceUndo("volume", volume = before))
-            }
+            DeviceTool.VOLUME -> volume(a["action"].orEmpty(), a["sound"] ?: "media")
             DeviceTool.OPEN_APP -> openApp(a["app"].orEmpty())
             DeviceTool.TAKE_PHOTO -> DeviceResult.OpenCamera
+            DeviceTool.OPEN_WEBSITE -> if (view(a["url"].orEmpty(), null, a["browser"])) DeviceResult.Opened("Opened ${a["label"]}")
+                else DeviceResult.Failed("No browser on this phone could open ${a["label"]}.")
+            DeviceTool.SEARCH_APP -> if (view(a["url"].orEmpty(), a["alt"], a["browser"])) DeviceResult.Opened("Opened ${a["label"]} results for ${a["query"]}")
+                else DeviceResult.Failed("Couldn't open ${a["label"]}.")
+            DeviceTool.VIBRATE -> {
+                val v = context.getSystemService(VibratorManager::class.java).defaultVibrator
+                if (!v.hasVibrator()) DeviceResult.Failed("This phone can't vibrate.")
+                else { v.vibrate(VibrationEffect.createOneShot((p.seconds ?: 1) * 1000L, VibrationEffect.DEFAULT_AMPLITUDE)); DeviceResult.Done("Buzzed for ${DeviceValidator.duration(p.seconds ?: 1)}") }
+            }
+            DeviceTool.RING -> PhoneRinger.start(context, 30)?.let { r ->
+                DeviceResult.Done("Ringing for 30 seconds" + if (r.exact) "" else
+                    ". Afterwards your alarm volume will be ${r.volumeAfter}%: Android doesn't let apps set it lower.", DeviceUndo("ring"))
+            } ?: DeviceResult.Failed("No ringtone to play on this phone.")
+            DeviceTool.RINGER_MODE -> ringerMode(a["mode"].orEmpty())
+            DeviceTool.BATTERY -> battery()
+            DeviceTool.DISMISS_ALARM -> {
+                val i = Intent(AlarmClock.ACTION_DISMISS_ALARM)
+                p.at?.let { at -> i.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_TIME)
+                    .putExtra(AlarmClock.EXTRA_HOUR, at.hour).putExtra(AlarmClock.EXTRA_MINUTES, at.minute) }   // 24-hour, so no EXTRA_IS_PM
+                    ?: i.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_NEXT)
+                if (start(i)) DeviceResult.Done("Asked your clock to turn off ${p.at?.let { "the ${it.format(TIME).lowercase()} alarm" } ?: "your next alarm"}", clock = true)
+                else DeviceResult.Failed("Your clock app can't turn alarms off for Brain2. Open your alarms instead.")
+            }
+            DeviceTool.SNOOZE_ALARM -> {
+                val i = Intent(AlarmClock.ACTION_SNOOZE_ALARM)
+                p.seconds?.let { i.putExtra(AlarmClock.EXTRA_ALARM_SNOOZE_DURATION, (it / 60).coerceAtLeast(1)) }
+                // Android can't tell Brain2 whether an alarm is ringing, so this says what was asked, not that it snoozed.
+                if (start(i)) DeviceResult.Opened("Asked your clock to snooze" + (p.seconds?.let { " for ${DeviceValidator.duration(it)}" } ?: "") +
+                    ". If no alarm was ringing, nothing changed.")
+                else DeviceResult.Failed("Your clock app can't snooze alarms for Brain2.")
+            }
+            DeviceTool.RECORD_VIDEO -> if (start(Intent(MediaStore.ACTION_VIDEO_CAPTURE))) DeviceResult.Opened("Opened the camera for a video")
+                else DeviceResult.Failed("No camera app here can record video for Brain2.")
+            DeviceTool.PLAY_MUSIC -> playMusic(a["query"].orEmpty(), a["app"])
+            DeviceTool.SHARE_TEXT -> {
+                val text = a["text"].orEmpty()
+                if (text.isBlank() || text == DeviceValidator.LAST) DeviceResult.Failed("There's nothing to share yet.")
+                else if (start(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share")))
+                    DeviceResult.Opened("Opened the share sheet. Pick the app" + (a["person"]?.let { " and $it" } ?: "") + ", then send.")
+                else DeviceResult.Failed("Nothing on this phone can share text.")
+            }
+            DeviceTool.COPY_TEXT -> {
+                val text = a["text"].orEmpty()
+                if (text.isBlank() || text == DeviceValidator.LAST) DeviceResult.Failed("There's nothing to copy yet.")
+                else withContext(Dispatchers.Main) {
+                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Brain2", text))
+                    DeviceResult.Done("Copied")
+                }
+            }
+            DeviceTool.LOOKUP_CONTACT -> {
+                val who = a["person"].orEmpty()
+                if (!has(Manifest.permission.READ_CONTACTS)) return@withContext if (fallback) DeviceResult.Failed("Brain2 needs contacts access to look up $who.") else needContacts(who)
+                val number = if (a["what"] != "email") lookupPhone(who) else null
+                val email = if (a["what"] != "number") lookupEmail(who) else null
+                if (number == null && email == null) DeviceResult.Failed("I couldn't find ${if (a["what"] == "email") "an email" else if (a["what"] == "number") "a number" else "details"} for $who in your contacts.")
+                else DeviceResult.Done("$who: " + listOfNotNull(number, email).joinToString(" · "))
+            }
+            DeviceTool.FLASHLIGHT_LEVEL -> torchLevel(a["level"].orEmpty())
+            DeviceTool.DO_NOT_DISTURB -> doNotDisturb(a["mode"] == "on", p.at)
+            DeviceTool.BRIGHTNESS -> brightness(a["level"].orEmpty())
+            DeviceTool.AUTO_ROTATE -> autoRotate(a["mode"] == "on")
+            DeviceTool.MOVE_EVENT -> moveEvent(a["title"].orEmpty(), p.at!!, fallback)
+            DeviceTool.DELETE_EVENT -> deleteEvent(a["title"].orEmpty(), p.day, fallback)
+            DeviceTool.SHARE_LOCATION -> shareLocation(a["person"].orEmpty(), fallback)
         }
     }
 
     suspend fun undo(u: DeviceUndo): Boolean = withContext(Dispatchers.IO) {
         when (u.kind) {
             "torch" -> torch(u.torchOn == true) is DeviceResult.Done
-            "volume" -> { context.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, u.volume ?: 0, AudioManager.FLAG_SHOW_UI); true }
+            "volume" -> context.getSystemService(AudioManager::class.java).let { am ->
+                val stream = u.stream ?: AudioManager.STREAM_MUSIC
+                am.setStreamVolume(stream, u.volume ?: 0, AudioManager.FLAG_SHOW_UI)
+                // Android can refuse part of it, e.g. it keeps the alarm volume above a minimum for apps.
+                am.getStreamVolume(stream) == (u.volume ?: 0)
+            }
+            "ring" -> { PhoneRinger.stop(); true }
+            "ringer" -> runCatching { context.getSystemService(AudioManager::class.java).ringerMode = u.mode ?: AudioManager.RINGER_MODE_NORMAL }.isSuccess
+            "dnd" -> context.getSystemService(NotificationManager::class.java).let { nm ->
+                DndOffWorker.schedule(context, null)
+                nm.isNotificationPolicyAccessGranted && runCatching { nm.setInterruptionFilter(u.mode ?: NotificationManager.INTERRUPTION_FILTER_ALL) }.isSuccess }
+            "brightness" -> Settings.System.canWrite(context) && runCatching {
+                Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, u.mode ?: Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                u.value?.let { Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, it) }
+            }.isSuccess
+            "rotate" -> Settings.System.canWrite(context) && runCatching { Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, u.value ?: 1) }.isSuccess
+            "event_move" -> has(Manifest.permission.WRITE_CALENDAR) && context.contentResolver.update(
+                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, u.eventId ?: -1),
+                ContentValues().apply { put(CalendarContract.Events.DTSTART, u.start); put(CalendarContract.Events.DTEND, u.end) }, null, null) > 0
+            "event_restore" -> has(Manifest.permission.WRITE_CALENDAR) && runCatching {
+                context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, ContentValues().apply {
+                    u.event.orEmpty().forEach { (k, v) -> if (k in LONG_COLUMNS) put(k, v.toLong()) else put(k, v) }
+                })
+            }.getOrNull() != null
             "event" -> has(Manifest.permission.WRITE_CALENDAR) &&
                 context.contentResolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, u.eventId ?: -1), null, null) > 0
             else -> false
@@ -155,6 +255,215 @@ class DeviceExecutor(private val context: Context) {
     }
 
     // ------------------------------------------------------------------ actions
+
+    private fun streamOf(sound: String) = when (sound) {
+        "ringtone" -> AudioManager.STREAM_RING; "alarm" -> AudioManager.STREAM_ALARM; "notification" -> AudioManager.STREAM_NOTIFICATION
+        else -> AudioManager.STREAM_MUSIC
+    }
+
+    private fun volume(action: String, sound: String): DeviceResult {
+        val am = context.getSystemService(AudioManager::class.java)
+        val stream = streamOf(sound)
+        val before = am.getStreamVolume(stream)
+        try {
+            when (action) {
+                "up" -> am.adjustStreamVolume(stream, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+                "down" -> am.adjustStreamVolume(stream, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+                "mute" -> am.adjustStreamVolume(stream, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
+                "unmute" -> am.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
+                else -> am.setStreamVolume(stream, am.getStreamMaxVolume(stream), AudioManager.FLAG_SHOW_UI)
+            }
+        } catch (_: SecurityException) {
+            // Silencing the ringtone or notifications is a Do Not Disturb change, which needs its own access.
+            return needsDnd("Turning the $sound sound right down changes Do Not Disturb, which Android lets Brain2 do only after you allow it once.")
+        }
+        val now = am.getStreamVolume(stream); val max = am.getStreamMaxVolume(stream)
+        val name = if (sound == "media") "Media" else sound.replaceFirstChar { it.uppercase() }
+        // Android keeps some sounds above a minimum for apps (the alarm, on recent versions): say so rather than "done".
+        if (action in setOf("down", "mute") && now == before && now > 0)
+            return DeviceResult.Failed("Android doesn't let apps turn the $sound volume lower than ${now * 100 / max.coerceAtLeast(1)}%. Use the volume buttons or Settings.")
+        return DeviceResult.Done(if (action == "mute") "$name muted" else "$name volume ${now * 100 / max.coerceAtLeast(1)}%", DeviceUndo("volume", volume = before, stream = stream))
+    }
+
+    private fun ringerMode(mode: String): DeviceResult {
+        val am = context.getSystemService(AudioManager::class.java)
+        val before = am.ringerMode
+        val target = when (mode) { "vibrate" -> AudioManager.RINGER_MODE_VIBRATE; "silent" -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_NORMAL }
+        return try {
+            am.ringerMode = target
+            DeviceResult.Done(when (mode) { "vibrate" -> "On vibrate"; "silent" -> "On silent"; else -> "Ringer on" }, DeviceUndo("ringer", mode = before))
+        } catch (_: SecurityException) {
+            needsDnd("Silent mode is part of Do Not Disturb, which Android lets Brain2 change only after you allow it once.")
+        }
+    }
+
+    private fun battery(): DeviceResult {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val charging = bm.isCharging
+        val full = if (charging) bm.computeChargeTimeRemaining().takeIf { it > 0 }?.let { (it / 1000).toInt() } else null
+        return DeviceResult.Done("Battery at $level%" + when {
+            full != null -> ", charging: full in about ${DeviceValidator.duration((full / 60).coerceAtLeast(1) * 60)}"
+            charging -> ", charging"
+            else -> ", not charging"
+        })
+    }
+
+    private fun playMusic(query: String, app: String?): DeviceResult {
+        val pkg = app?.let { MUSIC_APPS[it.lowercase().trim().removeSuffix(" app")] }
+        val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).putExtra(SearchManager.QUERY, query)
+            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+        if ((pkg != null && start(Intent(i).setPackage(pkg))) || (pkg == null && start(i)))
+            return DeviceResult.Opened("Playing $query" + (app?.let { " in ${it.replaceFirstChar { c -> c.uppercase() }}" } ?: ""))
+        // The app can't play from a search: show its results instead.
+        val t = WebTargets.search(app ?: "youtube music", query)
+        return if (view(t.url, t.alt, null)) DeviceResult.Opened("Opened ${t.label} results for $query. Tap one to play.") else DeviceResult.Failed("No music app here can play that.")
+    }
+
+    private fun torchLevel(level: String): DeviceResult {
+        if (Build.VERSION.SDK_INT < 33) return DeviceResult.Failed("Changing the flashlight's brightness needs Android 13 or newer.")
+        val cm = context.getSystemService(CameraManager::class.java)
+        val ids = runCatching { cm.cameraIdList.toList() }.getOrDefault(emptyList())
+        val id = ids.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } ?: return DeviceResult.Failed("This phone has no flashlight.")
+        val max = cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+        if (max <= 1) return DeviceResult.Failed("This phone's flashlight has only one brightness.")
+        val current = runCatching { cm.getTorchStrengthLevel(id) }.getOrDefault(max / 2)
+        val step = (max / 4).coerceAtLeast(1)
+        val target = when (level) {
+            "low" -> (max / 5).coerceAtLeast(1); "medium" -> (max / 2).coerceAtLeast(1); "high" -> max
+            "brighter" -> (current + step).coerceAtMost(max); "dimmer" -> (current - step).coerceAtLeast(1)
+            else -> (max * (level.toIntOrNull() ?: 50) / 100).coerceIn(1, max)
+        }
+        return try {
+            cm.turnOnTorchWithStrengthLevel(id, target)
+            DeviceResult.Done("Flashlight at ${target * 100 / max}%", DeviceUndo("torch", torchOn = false))
+        } catch (e: Exception) { DeviceResult.Failed("The camera is busy, so the flashlight can't be changed right now.") }
+    }
+
+    private fun needsDnd(why: String) = DeviceResult.NeedsAccess(why, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, forPackage = false)
+
+    private fun needsWriteSettings(what: String) = DeviceResult.NeedsAccess(
+        "Android lets Brain2 change the $what only after you allow \"Modify system settings\" for Brain2 once.", Settings.ACTION_MANAGE_WRITE_SETTINGS, forPackage = true)
+
+    private fun doNotDisturb(on: Boolean, until: LocalDateTime?): DeviceResult {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) return needsDnd("Android lets Brain2 turn Do Not Disturb on or off only after you allow it once.")
+        val before = nm.currentInterruptionFilter
+        nm.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL)
+        DndOffWorker.schedule(context, if (on) until else null)
+        return DeviceResult.Done(if (!on) "Do Not Disturb off" else "Do Not Disturb on" + (until?.let { " until ${DeviceValidator.whenText(it, LocalDateTime.now())}" } ?: ""),
+            DeviceUndo("dnd", mode = before))
+    }
+
+    private fun brightness(level: String): DeviceResult {
+        if (!Settings.System.canWrite(context)) return needsWriteSettings("screen brightness")
+        val cr = context.contentResolver
+        val mode = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+        val before = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128)
+        val target = when (level) {
+            "up" -> before + 51; "down" -> before - 51; "max" -> 255; "min" -> 5
+            else -> 255 * (level.toIntOrNull() ?: 50) / 100
+        }.coerceIn(5, 255)
+        Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+        Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, target)
+        return DeviceResult.Done("Brightness ${target * 100 / 255}%" + if (mode == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) ", adaptive brightness off" else "",
+            DeviceUndo("brightness", value = before, mode = mode))
+    }
+
+    private fun autoRotate(on: Boolean): DeviceResult {
+        if (!Settings.System.canWrite(context)) return needsWriteSettings("screen rotation")
+        val cr = context.contentResolver
+        val before = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 1)
+        Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
+        return DeviceResult.Done(if (on) "Auto-rotate on" else "Auto-rotate off", DeviceUndo("rotate", value = before))
+    }
+
+    private fun needCalendar(fallback: Boolean): DeviceResult =
+        if (fallback) DeviceResult.Failed("Brain2 needs calendar access to change your calendar.")
+        else DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR),
+            "Brain2 needs calendar access to change the event. Your calendar stays on this phone.", "Not now")
+
+    /** The next event (in the coming 60 days, or on [day]) whose title contains [title]; null if none. Single events only. */
+    private fun findEvent(title: String, day: LocalDate?): Map<String, String>? {
+        val zone = ZoneId.systemDefault()
+        val from = (day?.atStartOfDay(zone) ?: java.time.ZonedDateTime.now(zone)).toInstant().toEpochMilli()
+        val to = (day?.plusDays(1)?.atStartOfDay(zone) ?: java.time.ZonedDateTime.now(zone).plusDays(60)).toInstant().toEpochMilli()
+        // "the dentist appointment" finds "Dentist": the last word only says what kind of thing it is.
+        val key = title.lowercase().trim().removePrefix("the ").removePrefix("my ")
+            .let { k -> k.replace(Regex("\\s+(?:event|appointment|meeting|booking)$"), "").ifBlank { k } }
+        return runCatching {
+            CalendarContract.Instances.query(context.contentResolver, arrayOf(CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.RRULE, CalendarContract.Instances.ALL_DAY), from, to)?.use { c ->
+                val all = buildList { while (c.moveToNext()) add(listOf(c.getLong(0).toString(), c.getString(1).orEmpty(), c.getLong(2).toString(), c.getLong(3).toString(),
+                    c.getString(4).orEmpty(), (c.getInt(5) == 1).toString())) }
+                all.sortedBy { it[2].toLong() }.firstOrNull { it[1].lowercase().contains(key) }
+                    ?.let { mapOf("id" to it[0], "title" to it[1], "begin" to it[2], "end" to it[3], "repeats" to (it[4].isNotBlank()).toString(), "allDay" to it[5]) }
+            }
+        }.getOrNull()
+    }
+
+    private fun moveEvent(title: String, at: LocalDateTime, fallback: Boolean): DeviceResult {
+        if (!(has(Manifest.permission.READ_CALENDAR) && has(Manifest.permission.WRITE_CALENDAR))) return needCalendar(fallback)
+        val e = findEvent(title, null) ?: return DeviceResult.Failed("I couldn't find “$title” in your calendar in the next 60 days.")
+        if (e["repeats"] == "true") return DeviceResult.Failed("“${e["title"]}” repeats, so change it in your calendar app.")
+        // An all-day event is stored as whole days in UTC; giving it a clock time would break it.
+        if (e["allDay"] == "true") return DeviceResult.Failed("“${e["title"]}” is an all-day event, so move it in your calendar app.")
+        val id = e.getValue("id").toLong(); val oldStart = e.getValue("begin").toLong(); val oldEnd = e.getValue("end").toLong()
+        val start = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val n = runCatching { context.contentResolver.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id),
+            ContentValues().apply { put(CalendarContract.Events.DTSTART, start); put(CalendarContract.Events.DTEND, start + (oldEnd - oldStart)) }, null, null) }.getOrDefault(0)
+        return if (n > 0) DeviceResult.Done("Moved “${e["title"]}” to ${DeviceValidator.whenText(at, LocalDateTime.now())}", DeviceUndo("event_move", eventId = id, start = oldStart, end = oldEnd))
+            else DeviceResult.Failed("Your calendar didn't let Brain2 change “${e["title"]}”.")
+    }
+
+    private fun deleteEvent(title: String, day: LocalDate?, fallback: Boolean): DeviceResult {
+        if (!(has(Manifest.permission.READ_CALENDAR) && has(Manifest.permission.WRITE_CALENDAR))) return needCalendar(fallback)
+        val e = findEvent(title, day) ?: return DeviceResult.Failed("I couldn't find “$title” in your calendar.")
+        if (e["repeats"] == "true") return DeviceResult.Failed("“${e["title"]}” repeats, so delete it in your calendar app.")
+        val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, e.getValue("id").toLong())
+        // Everything needed to put it back, for Undo.
+        val saved = runCatching {
+            context.contentResolver.query(uri, RESTORE_COLUMNS, null, null, null)?.use { c ->
+                if (!c.moveToFirst()) null else RESTORE_COLUMNS.withIndex().mapNotNull { (i, col) -> c.getString(i)?.let { col to it } }.toMap()
+            }
+        }.getOrNull()
+        val n = runCatching { context.contentResolver.delete(uri, null, null) }.getOrDefault(0)
+        val whenText = DeviceValidator.whenText(LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.getValue("begin").toLong()), ZoneId.systemDefault()), LocalDateTime.now())
+        return if (n > 0) DeviceResult.Done("Deleted “${e["title"]}” ($whenText)", saved?.let { DeviceUndo("event_restore", event = it) })
+            else DeviceResult.Failed("Your calendar didn't let Brain2 delete “${e["title"]}”.")
+    }
+
+    private suspend fun shareLocation(person: String, fallback: Boolean): DeviceResult {
+        val canLocate = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (!canLocate && !fallback) return DeviceResult.NeedsPermission(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+            "Brain2 reads your location on this phone and puts it in the message. Brain2 doesn't send it anywhere; you send the message.", "Send without location")
+        val where = if (canLocate) currentLocation() else null
+        val text = where?.let { "I'm here: https://maps.google.com/?q=%.5f,%.5f".format(Locale.ROOT, it.latitude, it.longitude) }.orEmpty()
+        var number = numberOf(person)
+        if (number == null && has(Manifest.permission.READ_CONTACTS)) number = lookupPhone(person)
+        start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number.orEmpty()))).putExtra("sms_body", text))
+        return DeviceResult.Opened(when {
+            where == null && canLocate -> "Opened Messages. The phone couldn't find your location just now, so add it yourself."
+            where == null -> "Opened Messages without your location."
+            number == null -> "Opened Messages with your location. Pick $person as the recipient, then send."
+            else -> "Opened Messages with your location for $person. You send it."
+        })
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")   // checked by the caller
+    private suspend fun currentLocation(): android.location.Location? {
+        val lm = context.getSystemService(LocationManager::class.java)
+        val provider = listOf(LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).firstOrNull { lm.isProviderEnabled(it) }
+            ?: return null
+        val fresh = withTimeoutOrNull(10_000) {
+            suspendCancellableCoroutine<android.location.Location?> { cont ->
+                val cancel = android.os.CancellationSignal()
+                cont.invokeOnCancellation { cancel.cancel() }
+                lm.getCurrentLocation(provider, cancel, context.mainExecutor) { cont.resume(it) }
+            }
+        }
+        return fresh ?: lm.getLastKnownLocation(provider)
+    }
 
     private fun torch(on: Boolean): DeviceResult {
         val cm = context.getSystemService(CameraManager::class.java)
@@ -234,6 +543,17 @@ class DeviceExecutor(private val context: Context) {
         return DeviceResult.Done(if (free.isEmpty()) "No free time $dayWord" else "Free $dayWord", free = free)
     }
 
+    private companion object {
+        val TIME: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.UK)
+        val MUSIC_APPS = mapOf("spotify" to "com.spotify.music", "youtube music" to "com.google.android.apps.youtube.music",
+            "yt music" to "com.google.android.apps.youtube.music", "apple music" to "com.apple.android.music", "deezer" to "deezer.android.app",
+            "soundcloud" to "com.soundcloud.android", "amazon music" to "com.amazon.mp3", "tidal" to "com.aspiro.tidal")
+        val RESTORE_COLUMNS = arrayOf(CalendarContract.Events.CALENDAR_ID, CalendarContract.Events.TITLE, CalendarContract.Events.DTSTART,
+            CalendarContract.Events.DTEND, CalendarContract.Events.EVENT_TIMEZONE, CalendarContract.Events.EVENT_LOCATION, CalendarContract.Events.DESCRIPTION,
+            CalendarContract.Events.ALL_DAY)
+        val LONG_COLUMNS = setOf(CalendarContract.Events.CALENDAR_ID, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.ALL_DAY)
+    }
+
     private fun numberOf(s: String) = s.takeIf { Regex("^[+\\d][\\d ()-]{5,}$").matches(it.trim()) }?.replace(Regex("[^+\\d]"), "")
 
     private fun needContacts(who: String) = DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CONTACTS),
@@ -257,6 +577,14 @@ class DeviceExecutor(private val context: Context) {
         }.getOrNull()
     }
 
+    /** Opens a link: in the named browser if it's installed, else wherever Android sends it; [alt] if the first link has no handler. */
+    private fun view(url: String, alt: String?, browser: String?): Boolean {
+        val pkg = WebTargets.browserPackage(browser)
+        fun open(u: String) = (pkg != null && u.startsWith("http") && start(Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage(pkg))) ||
+            start(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+        return open(url) || (alt != null && open(alt))
+    }
+
     private fun openApp(name: String): DeviceResult {
         val pm = context.packageManager
         val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
@@ -264,7 +592,10 @@ class DeviceExecutor(private val context: Context) {
         fun key(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
         val k = key(name)
         val best = apps.firstOrNull { key(it.first) == k } ?: apps.firstOrNull { key(it.first).startsWith(k) }
-            ?: apps.firstOrNull { k.length >= 3 && key(it.first).contains(k) } ?: return DeviceResult.Failed("I couldn't find an app called $name.")
+            ?: apps.firstOrNull { k.length >= 3 && key(it.first).contains(k) }
+            // Not installed, but a well-known site ("open Wikipedia"): open the website instead.
+            ?: return WebTargets.site(name)?.let { t -> if (view(t.url, null, null)) DeviceResult.Opened("${t.label} isn't installed, so I opened its website") else null }
+                ?: DeviceResult.Failed("I couldn't find an app called $name.")
         val i = pm.getLaunchIntentForPackage(best.second) ?: return DeviceResult.Failed("${best.first} can't be opened from here.")
         return if (start(i)) DeviceResult.Opened("Opened ${best.first}") else DeviceResult.Failed("Couldn't open ${best.first}.")
     }

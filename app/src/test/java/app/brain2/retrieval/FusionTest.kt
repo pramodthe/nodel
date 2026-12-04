@@ -8,8 +8,8 @@ import java.time.LocalDate
 
 /** Task 11.5: RRF math, time filter, recency, exclusions-by-construction. */
 class FusionTest {
-    private fun f(id: Long) = SourceRef(SourceRef.Kind.FACT, id)
-    private val w = RankerWeights(vector = 1.0, lexical = 1.0, graph = 1.2, tauDays = 120.0, k = 60)
+    private fun f(id: Long) = SourceRef(SourceRef.Kind.CHUNK, id)
+    private val w = RankerWeights(vector = 1.0, lexical = 1.0, tauDays = 120.0, k = 60)
 
     @Test fun rrfSumsWeightedReciprocalRanks() {
         val out = Fusion.rrf(mapOf(
@@ -21,13 +21,6 @@ class FusionTest {
         assertEquals(1.0 / 62 + 1.0 / 61, s.getValue(f(2)), 1e-12)
         assertEquals(f(2), out.first().ref)   // agreement across signals wins
         assertEquals(mapOf(Fusion.VECTOR to 2, Fusion.LEXICAL to 1), out.first().ranks)
-    }
-
-    @Test fun graphWeightAndDepthBoostApply() {
-        val out = Fusion.rrf(mapOf(Fusion.GRAPH to listOf(Ranked(f(1), Fusion.depthBoost(0)), Ranked(f(2), Fusion.depthBoost(2)))), w)
-        val s = out.associate { it.ref to it.score }
-        assertEquals(1.2 / 61, s.getValue(f(1)), 1e-12)
-        assertEquals(1.2 * 0.5 / 62, s.getValue(f(2)), 1e-12)
     }
 
     @Test fun recencyDecaysAndTimeFilterReplacesIt() {

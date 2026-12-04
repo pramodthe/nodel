@@ -1,12 +1,12 @@
 package app.brain2.retrieval
 
-import app.brain2.data.Note
-import app.brain2.data.NoteDoc.Type
+import app.brain2.core.data.Note
+import app.brain2.core.data.NoteDoc.Type
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class DocQueryTest {
     private val today = LocalDate.of(2026, 11, 22)
@@ -44,4 +44,12 @@ class DocQueryTest {
     }
 
     @Test fun notATypedRequest() = assertNull(p("Why did I turn down the Leeds job?"))
+
+    @Test fun latestMeansNewestFirst() {
+        org.junit.Assert.assertTrue(p("Find my latest receipt")!!.newest)
+        org.junit.Assert.assertTrue(p("show me the most recent bill")!!.newest)
+        org.junit.Assert.assertTrue(p("my last ticket")!!.newest)
+        org.junit.Assert.assertFalse(p("receipts from last week")!!.newest)
+        org.junit.Assert.assertFalse(p("the warranty for the lamp")!!.newest)
+    }
 }

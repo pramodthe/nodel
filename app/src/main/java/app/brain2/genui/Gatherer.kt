@@ -1,16 +1,10 @@
 package app.brain2.genui
 
 import app.brain2.AppGraph
-import app.brain2.agent.AgentOutcome
-import app.brain2.agent.DateResolver
-import app.brain2.agent.Tool
-import app.brain2.data.FactSource
-import app.brain2.extract.Validator
-import app.brain2.graph.Ontology
-import app.brain2.graph.PathStep
-import app.brain2.graph.Relation
-import app.brain2.retrieval.ContextPacket
-import app.brain2.retrieval.Query
+import app.brain2.core.data.NoteDoc
+import app.brain2.core.time.DateResolver
+import app.brain2.memory.MemoryGraph
+import app.brain2.memory.WhoIs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -19,306 +13,392 @@ import kotlinx.serialization.json.put
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Month
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * Step 1 of GenUI: gather everything the request could need into a [Dataset] (on-device, deterministic, from the
- * context graph and Room). Records are only added when the request makes them relevant, so the writer's menu stays short.
+ * Step 1 of generative UI (R30): gathers what a question could need into a [Dataset], on the phone.
+ *
+ * The data comes from memory's graph (people, how they connect, what the user said, as relate-memory learned it)
+ * and from Brain2's own records (to-dos and reminders, receipts, notes). A record is added only when the question makes
+ * it relevant, so the writer's menu stays short. Every record has a `kind` that components accept; the writer only
+ * ever sees the dataset's shape ([Dataset.shape]), never its values.
  */
 class Gatherer(private val g: AppGraph) {
 
-    data class Signals(val entityIds: List<Long>, val wantsMoney: Boolean, val wantsPromises: Boolean, val wantsPeople: Boolean,
-                       val wantsTimeline: Boolean, val wantsPath: Boolean, val prepare: Boolean)
+    /**
+     * What the question asks for, worked out from its words and the people it names.
+     *
+     * @property people The people named, in order of length of name (see [MemoryGraph.peopleIn]).
+     */
+    data class Signals(
+        val people: List<String>, val wantsMoney: Boolean, val wantsPromises: Boolean, val wantsPeople: Boolean,
+        val wantsTimeline: Boolean, val wantsPath: Boolean, val prepare: Boolean, val why: Boolean,
+    ) {
+        /** True if the question asks for something a card shows better than text. */
+        val any get() = people.isNotEmpty() || wantsMoney || wantsPromises || wantsPeople || wantsTimeline || wantsPath || why
+    }
 
-    /** Superseded fact id → date it changed (rows show it struck through with "changed …"). */
-    private var changed: Map<Long, String> = emptyMap()
-
-    suspend fun gather(q: Query, preview: AgentOutcome.Preview? = null, now: LocalDateTime = LocalDateTime.now()): Pair<Dataset, Signals> {
-        changed = runCatching { g.db.graph().supersededFacts().associate { it.factId to it.changedOn.take(10) } }.getOrDefault(emptyMap())
-        val t = q.text.lowercase()
-        val ids = ContextPacket.resolveEntities(g.db, q).filter { id -> g.db.memory().entity(id)?.let { !Validator.isStopEntity(it.canonicalName) } == true }
+    /**
+     * Gathers the records [question] could need.
+     *
+     * @param question As asked, e.g. "Prepare me for Priya".
+     * @param now The phone's time, for "last week", due dates and drafts.
+     * @param mg Memory's graph; read from memory when null.
+     * @return The records and what the question asks for. The dataset is empty when nothing fits.
+     */
+    suspend fun gather(question: String, now: LocalDateTime = LocalDateTime.now(), mg: MemoryGraph? = null): Pair<Dataset, Signals> {
+        val graph = mg ?: g.noteMemory.graph()
+        val t = question.lowercase()
+        val named = graph?.peopleIn(question).orEmpty()
+        val today = now.toLocalDate()
+        val period = period(question, today)
         val sig = Signals(
-            entityIds = ids,
-            wantsMoney = q.intent == "money" || MONEY.containsMatchIn(t),
-            wantsPromises = q.intent == "commitments" || PROMISES.containsMatchIn(t) || PREPARE.containsMatchIn(t),
-            wantsPeople = PEOPLE.containsMatchIn(t) || (q.isPeople && ids.isEmpty()),
-            wantsTimeline = q.start != null && (q.intent == "period_summary" || TIMELINE.containsMatchIn(t)),
-            wantsPath = ids.size >= 2 && ContextPacket.CONNECTED.containsMatchIn(t),
+            people = named.map { graph!!.display(it) },
+            wantsMoney = MONEY.containsMatchIn(t),
+            wantsPromises = PROMISES.containsMatchIn(t) || PREPARE.containsMatchIn(t),
+            wantsPeople = PEOPLE.containsMatchIn(t),
+            wantsTimeline = TIMELINE.containsMatchIn(t) || (period != null && !MONEY.containsMatchIn(t)),
+            wantsPath = named.size >= 2 && CONNECTED.containsMatchIn(t),
             prepare = PREPARE.containsMatchIn(t),
+            why = WHY.containsMatchIn(t),
         )
-        val self = g.db.graph().selfEntity()
         val root = buildJsonObject {
-            ids.take(2).forEachIndexed { i, id -> person(id, self?.id)?.let { put(if (i == 0) "person" else "person2", it) } }
-            if (sig.wantsPath) put("path", path(ids[0], ids[1]))
-            else if (ids.isNotEmpty() && self != null && ids[0] != self.id && (q.isPeople || sig.prepare)) put("path", path(self.id, ids[0]))
-            if (sig.wantsPromises || ids.isNotEmpty()) promises(ids.firstOrNull().takeIf { ids.isNotEmpty() })?.let { put("promises", it) }
-            if (sig.wantsMoney) put("money", money(q.start, q.end, now.toLocalDate()))
-            if (sig.wantsPeople) put("people", people(self?.id))
-            if (sig.wantsTimeline) put("timeline", timeline(q.start!!, q.end ?: q.start, ids.firstOrNull()))
-            drafts(q, preview, ids, now)?.let { put("draft", it) }
-            if (WHY.containsMatchIn(t)) decision(q.text)?.let { put("decision", it) }
+            if (graph != null) named.take(2).forEachIndexed { i, e -> put(if (i == 0) "person" else "person2", person(graph, e, today)) }
+            if (graph != null && sig.wantsPath) path(graph, named[0], named[1])?.let { put("path", it) }
+            if (sig.wantsPromises || named.isNotEmpty()) promises(sig.people.firstOrNull(), today)?.let { put("promises", it) }
+            if (sig.wantsMoney) put("money", money(period, today))
+            if (graph != null && sig.wantsPeople) put("people", people(graph, today))
+            if (sig.wantsTimeline) timeline(graph, period ?: (today.minusDays(6) to today), named.firstOrNull())?.let { put("timeline", it) }
+            drafts(question, sig.people.firstOrNull(), now)?.let { put("draft", it) }
+            if (sig.why) decision(question, graph)?.let { put("decision", it) }
         }
         return Dataset(root) to sig
     }
 
     // ------------------------------------------------------------------ records
 
-    private suspend fun person(id: Long, selfId: Long?): JsonObject? {
-        val e = g.db.memory().entity(id) ?: return null
-        val rels = g.contextGraph.relations(id)
-        val facts = g.db.memory().factsForEntity(id)
-        val toYou = rels.firstOrNull { it.otherId == selfId }
-        val attr = Regex("\"relationship\"\\s*:\\s*\"([^\"]+)\"").find(e.attributesJson)?.groupValues?.get(1)?.takeIf { it.length <= 16 && " who " !in it }
-        // Who they are to *you* first; else their closest typed relationship ("Daniel's sister"); the model's free-text
-        // attribute only when the graph knows nothing (it is often relative to someone else, e.g. "sister").
-        val familyOut = rels.firstOrNull { it.outgoing && it.predicate == "family_of" && it.qualifier != null && it.otherId != selfId }
-        val subtitle = toYou?.let { pill(it).first.removePrefix("Your ").replaceFirstChar { c -> c.uppercase() } }
-            ?: familyOut?.let { "${it.other}'s ${it.qualifier}" }
-            // The model's label is often relative to someone else ("sister" of Daniel): use it only when it isn't a family role.
-            ?: attr?.takeIf { a -> rels.none { it.predicate == "family_of" && it.qualifier?.contains(a, ignoreCase = true) == true } }?.replaceFirstChar { it.uppercase() }
-            ?: Ontology.Cls.of(e.type)?.table ?: e.type
-        val nowMonth = LocalDate.now().withDayOfMonth(1)
+    /** One person: who they are to the user, what's ahead, what memory holds with the user's words, and links. */
+    private fun person(mg: MemoryGraph, e: MemoryGraph.Entity, today: LocalDate): JsonObject {
+        val name = mg.display(e)
+        val facts = mg.factsOf(e)
+        val aliases = mg.aliasesOf(e)
+        val profile = WhoIs.profile(name, listOf(WhoIs.Person(name, aliases)),
+            facts.mapNotNull { f -> WhoIs.Fact(side(mg, f.source) ?: return@mapNotNull null, f.type, side(mg, f.target) ?: f.value ?: return@mapNotNull null, f.quote) })
+        val you = mg.you?.let { mg.same(it) }.orEmpty()
+        // Who they are to the user: what the user calls them, else a fact from them to the user ("Knows you").
+        val subtitle = aliases.firstOrNull()?.let { "Your $it" }
+            ?: facts.firstOrNull { it.target in you }?.let { f -> MemoryGraph.verb(f.type).replaceFirstChar { it.uppercase() } + " you" }
+            ?: "In your memory"
+        val notes = facts.mapNotNull { it.noteId }.distinct().size
+        val since = facts.mapNotNull { it.from }.minOrNull()
         return buildJsonObject {
-            put("kind", "person"); put("about", e.canonicalName); put("id", e.id)
-            put("name", e.canonicalName); put("subtitle", subtitle)
-            put("stats", record("stats", e.canonicalName, listOf(
-                stat("Known since", month(e.firstSeen)), stat("Memories", facts.size.toString()), stat("Last seen", ago(e.lastSeen)),
-            )))
-            put("relations", record("relations", e.canonicalName, rels.take(8).map { r ->
-                val (label, name) = pill(r); buildJsonObject { put("label", label); put("name", name); put("entity", r.otherId) }
-            }))
-            put("recent", record("facts", e.canonicalName, withReplacements(facts.take(6)).sortedByDescending { it.factDate ?: it.noteDate }.take(7).map(::factRow)))
-            put("activity", record("series", e.canonicalName, (5 downTo 0).map { k ->
-                val m = nowMonth.minusMonths(k.toLong())
-                val c = facts.count { (it.factDate ?: it.noteDate).take(7) == m.toString().take(7) }
-                buildJsonObject { put("label", m.format(MON)); put("value", c); put("display", c.toString()) }
-            }, extra = { put("label", "Memories by month") }))
-            put("quotes", record("quotes", e.canonicalName, (rels.mapNotNull { r ->
-                r.quote?.takeIf { it.isNotBlank() }?.let { q -> buildJsonObject { put("quote", q); put("date", r.validFrom?.let { day(it.toString()) } ?: ""); r.noteId?.let { put("note", it) } } }
-            } + facts.take(3).map { f -> buildJsonObject { put("quote", f.quote); put("date", day(f.factDate ?: f.noteDate)); put("note", f.noteId) } })
-                .distinctBy { it["quote"].toString() }.take(4)))
-        }
-    }
-
-    private suspend fun path(a: Long, b: Long): JsonObject {
-        val ea = g.db.memory().entity(a)?.canonicalName ?: "?"; val eb = g.db.memory().entity(b)?.canonicalName ?: "?"
-        val p = g.contextGraph.pathBetween(a, b)
-        return record("path", "$ea and $eb", steps(p), extra = { put("from", ea); put("to", eb) })
-    }
-
-    private suspend fun promises(personId: Long?): JsonObject? {
-        val all = if (personId != null) g.db.memory().factsForEntity(personId).filter { it.type == "Commitment" }
-            else g.db.retrieval().factsOfType("Commitment", 20)
-        // Open = not fulfilled by a later note (fulfils) and not replaced by a newer promise (supersedes).
-        val fulfilled = runCatching { g.db.graph().linkTargets(app.brain2.extract.Traces.FULFILS).map { it.factId }.toSet() }.getOrDefault(emptySet())
-        val facts = all.filter { it.id !in fulfilled && it.id !in changed }
-        val who = personId?.let { g.db.memory().entity(it)?.canonicalName }
-        if (personId != null && all.isEmpty()) return null
-        return record("promises", who ?: "you", facts.take(8).map { f -> factRow(f) }, extra = { put("fulfilled", all.count { it.id in fulfilled }) })
-    }
-
-    private suspend fun money(start: LocalDate?, end: LocalDate?, today: LocalDate): JsonObject {
-        val from = start ?: today.minusDays(90); val to = end ?: today
-        var facts = g.db.retrieval().factsInRange(from.toString(), to.toString()).filter { it.type == "Purchase" }
-        var period = if (start == null) "Last 90 days" else "${day(from.toString())} – ${day(to.toString())}"
-        if (facts.isEmpty() && start == null) { facts = g.db.retrieval().factsOfType("Purchase", 8); period = "Recent" }
-        // Money in is not spending; the same purchase recorded twice (receipt photo + typed note) counts once.
-        val priced = facts.filterNot { INCOME.containsMatchIn(it.summary) }
-            .mapNotNull { f -> amount(f.summary)?.let { f to it } }
-            .sortedBy { it.first.factDate ?: it.first.noteDate }
-            .fold(mutableListOf<Pair<FactSource, Double>>()) { acc, x ->
-                val d = date(x.first)
-                if (acc.none { it.second == x.second && kotlin.math.abs(date(it.first).toEpochDay() - d.toEpochDay()) <= 2 }) acc += x
-                acc
-            }.sortedByDescending { it.first.factDate ?: it.first.noteDate }
-        val sum = priced.sumOf { it.second }
-        val firstWeek = from.with(DayOfWeek.MONDAY)
-        val weeks = (ChronoUnit.WEEKS.between(firstWeek, to) + 1).toInt().coerceIn(1, 26)
-        return buildJsonObject {
-            put("kind", "money"); put("about", period); put("period", period); put("total", gbp(sum))
-            put("stats", record("stats", "spending", listOf(
-                stat("Purchases", priced.size.toString()),
-                stat("Largest", priced.maxOfOrNull { it.second }?.let(::gbp) ?: "—"),
-                stat("Average", if (priced.isEmpty()) "—" else gbp(sum / priced.size)),
-            )))
-            put("byWeek", record("series", "spending", (0 until weeks).map { w ->
-                val ws = firstWeek.plusWeeks(w.toLong())
-                val v = priced.filter { (p, _) -> date(p).let { !it.isBefore(ws) && it.isBefore(ws.plusWeeks(1)) } }.sumOf { it.second }
-                val newMonth = w == 0 || ws.month != ws.minusWeeks(1).month
-                buildJsonObject { put("label", if (newMonth) ws.plusDays(6).format(MON) else ""); put("value", v); put("display", gbp(v)) }
-            }, extra = { put("label", "By week") }))
-            put("purchases", record("purchases", "spending", priced.map { (f, v) ->
-                buildJsonObject { put("date", day(f.factDate ?: f.noteDate)); put("text", stripAmount(f.summary)); put("amount", gbp(v)); put("note", f.noteId) }
+            put("kind", "person"); put("about", name); put("id", name); put("name", name); put("subtitle", subtitle)
+            listOfNotNull(since?.let { "In your notes since ${it.format(MONTH)}" }, "$notes ${if (notes == 1) "note" else "notes"}".takeIf { notes > 0 })
+                .joinToString(" · ").takeIf { it.isNotBlank() }?.let { put("line", it) }
+            put("items", JsonArray(profile?.lines.orEmpty().map { (s, q) -> buildJsonObject { put("text", s); q?.let { put("quote", it) } } }))
+            profile?.more?.takeIf { it > 0 }?.let { put("more", it) }
+            put("next", record("facts", name, facts.filter { it.from?.isBefore(today) == false }.sortedBy { it.from }.take(3).mapNotNull { factRow(mg, it) }))
+            put("recent", record("facts", name, facts.filter { it.from?.isBefore(today) != false }.take(6).mapNotNull { factRow(mg, it) }))
+            put("relations", record("relations", name, facts.filter { f -> f.target != null && f.source !in you && f.target !in you }
+                .mapNotNull { f ->
+                    val other = if (f.source in mg.same(e)) f.target else f.source
+                    val o = mg.entity(other) ?: return@mapNotNull null
+                    buildJsonObject {
+                        put("label", MemoryGraph.verb(f.type).replaceFirstChar { it.uppercase() }); put("name", mg.display(o))
+                        if (o.type == "PERSON") put("entity", mg.display(o))
+                    }
+                }.distinctBy { it.toString() }.take(8)))
+            put("quotes", record("quotes", name, facts.filter { !it.quote.isNullOrBlank() }.distinctBy { it.quote!!.trim().lowercase() }.take(4).map { f ->
+                buildJsonObject { put("quote", f.quote!!.trim()); put("date", f.from?.format(DAY) ?: ""); f.noteId?.let { put("note", it) } }
             }))
         }
     }
 
-    private suspend fun people(selfId: Long?): JsonObject {
-        val people = g.db.retrieval().aliases().filter { it.type == "person" && it.entityId != selfId }.distinctBy { it.entityId }
-            .mapNotNull { g.db.memory().entity(it.entityId) }.filterNot { Validator.isStopEntity(it.canonicalName) }
-            .sortedByDescending { it.lastSeen }
-        return record("people", "everyone", people.map { e ->
-            val toYou = selfId?.let { s -> g.contextGraph.relations(e.id).firstOrNull { it.otherId == s } }
-            val attr = Regex("\"relationship\"\\s*:\\s*\"([^\"]+)\"").find(e.attributesJson)?.groupValues?.get(1)?.takeIf { it.length <= 16 && " who " !in it }
-            val rel = toYou?.let { pill(it).first.removePrefix("Your ") } ?: attr ?: "—"
-            buildJsonObject { put("name", e.canonicalName); put("relationship", rel.replaceFirstChar { it.uppercase() }); put("lastSeen", ago(e.lastSeen)); put("entity", e.id) }
+    private fun side(mg: MemoryGraph, id: String?): String? = mg.entity(id)?.let { if (it.you) "user" else mg.display(it) }
+
+    /** How two people are connected, step by step. */
+    private fun path(mg: MemoryGraph, a: MemoryGraph.Entity, b: MemoryGraph.Entity): JsonObject? {
+        val steps = mg.path(a, b) ?: return null
+        return record("path", "${mg.display(a)} and ${mg.display(b)}", steps.map { (e, how) ->
+            buildJsonObject { put("name", mg.display(e)); if (how.isNotBlank()) put("edge", how) }
+        }, extra = { put("from", mg.display(a)); put("to", mg.display(b)) })
+    }
+
+    /** Open to-dos and reminders, about [person] if one is named (null when they have none). */
+    private suspend fun promises(person: String?, today: LocalDate): JsonObject? {
+        val open = g.db.actions().open()
+        val rows = if (person == null) open else open.filter { a -> Regex("(?i)(?<![\\p{L}])" + Regex.escape(person) + "(?![\\p{L}])").containsMatchIn(a.text) }
+        if (person != null && rows.isEmpty()) return null
+        return record("promises", person ?: "you", rows.take(8).map { a ->
+            buildJsonObject {
+                put("date", java.time.Instant.ofEpochMilli(a.createdAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(DAY))
+                put("text", a.text); put("actionId", a.id)
+                a.dueAt?.let { runCatching { LocalDateTime.parse(it).toLocalDate() }.getOrNull() }?.let { due ->
+                    put("due", due.format(DAY)); if (due.isBefore(today)) put("overdue", true)
+                }
+            }
         })
     }
 
-    private suspend fun timeline(start: LocalDate, end: LocalDate, personId: Long?): JsonObject {
-        val facts = g.db.retrieval().factsInRange(start.toString(), end.toString())
-            .let { fs -> if (personId == null) fs else { val mine = g.db.memory().factsForEntity(personId).map { it.id }.toSet(); fs.filter { it.id in mine } } }
-            .filter { it.type != "Feeling" }.take(12)
-            .let { withReplacements(it) }
-        val period = if (start == end) day(start.toString()) else "${day(start.toString())} – ${day(end.toString())}"
-        return record("facts", period, facts.map(::factRow))
+    /** Spending in [period] (the last 90 days by default): receipts and "spent £…" notes, each purchase once. */
+    private suspend fun money(period: Pair<LocalDate, LocalDate>?, today: LocalDate): JsonObject {
+        val (from, to) = period ?: (today.minusDays(89) to today)
+        val receipts = g.db.docs().stored().filter { it.type == NoteDoc.Type.RECEIPT && amount(it.total.orEmpty()) != null }
+            .mapNotNull { d -> day(d.docDate ?: d.noteDate)?.let { Purchase(it, d.merchant ?: d.title ?: "Receipt", amount(d.total!!)!!, d.noteId) } }
+        val typed = g.db.notes().between(from.toString(), to.toString())
+            .filter { it.kind == app.brain2.core.data.Note.Kind.TEXT || it.kind == app.brain2.core.data.Note.Kind.VOICE }
+            .filter { SPENT.containsMatchIn(it.text) && !INCOME.containsMatchIn(it.text) }
+            .mapNotNull { n -> amount(n.text)?.let { v -> day(n.noteDate)?.let { Purchase(it, item(n.text), v, n.id) } } }
+        var all = merge(receipts.filter { !it.date.isBefore(from) && !it.date.isAfter(to) } + typed)
+        var label = if (period == null) "Last 90 days" else "${from.format(DAY)} – ${to.format(DAY)}"
+        if (all.isEmpty() && period == null) { all = merge(receipts + typed).sortedByDescending { it.date }.take(8); label = "Recent" }
+        val sum = all.sumOf { it.amount }
+        val first = (all.minOfOrNull { it.date } ?: from).let { if (period == null) it else from }.with(DayOfWeek.MONDAY)
+        val last = if (period == null) (all.maxOfOrNull { it.date } ?: to) else to
+        // At most 12 weeks: the newest ones, so the chart never leaves out the latest week the total counts.
+        val weeks = (ChronoUnit.WEEKS.between(first, last.with(DayOfWeek.MONDAY)) + 1).toInt().coerceIn(1, 12)
+        val firstShown = maxOf(first, last.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1L))
+        return buildJsonObject {
+            put("kind", "money"); put("about", label); put("period", label); put("total", gbp(sum))
+            put("stats", record("stats", "spending", listOf(
+                stat("Purchases", all.size.toString()),
+                stat("Largest", all.maxOfOrNull { it.amount }?.let(::gbp) ?: "—"),
+                stat("Average", if (all.isEmpty()) "—" else gbp(sum / all.size)),
+            )))
+            put("byWeek", record("series", "spending", (0 until weeks).map { w ->
+                val ws = firstShown.plusWeeks(w.toLong())
+                val v = all.filter { !it.date.isBefore(ws) && it.date.isBefore(ws.plusWeeks(1)) }.sumOf { it.amount }
+                buildJsonObject { put("label", ws.format(DAY)); put("value", v); put("display", gbp(v)) }
+            }, extra = { put("label", "By week") }))
+            put("purchases", record("purchases", "spending", all.sortedByDescending { it.date }.map { p ->
+                buildJsonObject { put("date", p.date.format(DAY)); put("text", p.what); put("amount", gbp(p.amount)); put("note", p.noteId) }
+            }))
+        }
     }
 
-    /** Editable drafts for forms, pre-filled from the request (the user edits and confirms before anything happens). */
-    private suspend fun drafts(q: Query, preview: AgentOutcome.Preview?, ids: List<Long>, now: LocalDateTime): JsonObject? {
-        val t = q.text
-        val who = ids.firstOrNull()?.let { g.db.memory().entity(it)?.canonicalName }
-        val resolved = DateResolver.resolve(t, now)
-        val whenAt = resolved?.at
-        val out = buildJsonObject {
-            if (preview != null && preview.tool == Tool.ADD_ACTION) put("reminder", buildJsonObject {
-                put("kind", "draft.reminder"); put("about", "a reminder"); put("text", preview.args.text ?: preview.summary)
-                preview.args.dueAt?.let { put("when", it) }; preview.args.personName?.let { put("person", it) }
-            }) else if (REMIND.containsMatchIn(t)) put("reminder", buildJsonObject {
-                put("kind", "draft.reminder"); put("about", "a reminder")
-                put("text", t.replace(REMIND_LEAD, "").replace(WHEN_TAIL, "").trim().trimEnd('.', '?').replaceFirstChar { it.uppercase() })
-                (whenAt ?: now.plusDays(1).withHour(9).withMinute(0)).let { put("when", it.withSecond(0).withNano(0).toString()) }
-            })
-            if (EVENT.containsMatchIn(t)) put("event", buildJsonObject {
-                put("kind", "draft.event"); put("about", "a calendar event")
-                put("title", t.replace(EVENT_LEAD, "").replace(WHEN_TAIL, "").trim().trimEnd('.', '?').replaceFirstChar { it.uppercase() })
-                // No time given: a social plan defaults to the evening, not the resolver's 9 am.
-                val at = when { resolved == null -> now.plusDays(1).withHour(19).withMinute(0); !resolved.hadTime -> resolved.at.withHour(19).withMinute(0); else -> resolved.at }
-                put("when", at.withSecond(0).withNano(0).toString())
-                Regex("\\bat ([A-Z][\\w'’ ]{2,30})").find(t)?.let { put("place", it.groupValues[1].trim()) }
-                who?.let { put("invitee", it) }
-            })
-            if (EXPENSE.containsMatchIn(t)) amount(t)?.let { a ->
-                put("expense", buildJsonObject {
-                    put("kind", "draft.expense"); put("about", "a purchase"); put("amount", "%.2f".format(a))
-                    put("what", t.replace(Regex("(?i)^(i )?(spent|paid|bought)\\s*"), "").replace(Regex("(?i)£\\s?\\d+(\\.\\d{1,2})?( on| for)?\\s*"), "").trim().trimEnd('.'))
-                    put("date", now.toLocalDate().toString())
-                })
-            }
-            if (NOTE.containsMatchIn(t)) put("note", buildJsonObject {
-                put("kind", "draft.note"); put("about", "a new note"); put("text", t.replace(NOTE, "").trim().replaceFirstChar { it.uppercase() })
-            })
+    private data class Purchase(val date: LocalDate, val what: String, val amount: Double, val noteId: Long)
+
+    // The same purchase kept twice (a receipt photo and a typed note) counts once: same amount within two days.
+    private fun merge(ps: List<Purchase>): List<Purchase> = ps.sortedBy { it.date }.fold(mutableListOf<Purchase>()) { acc, p ->
+        if (acc.none { it.amount == p.amount && kotlin.math.abs(it.date.toEpochDay() - p.date.toEpochDay()) <= 2 }) acc += p
+        acc
+    }
+
+    /** Everyone memory knows, with who they are to the user and when they last came up. */
+    private fun people(mg: MemoryGraph, today: LocalDate): JsonObject {
+        val you = mg.you?.let { mg.same(it) }.orEmpty()
+        return record("people", "everyone", mg.people.map { p ->
+            val facts = mg.factsOf(p)
+            val rel = mg.aliasesOf(p).firstOrNull()?.replaceFirstChar { it.uppercase() }
+                ?: facts.firstOrNull { it.source in you || it.target in you }?.let { MemoryGraph.verb(it.type).replaceFirstChar { c -> c.uppercase() } }
+                ?: "—"
+            val last = facts.mapNotNull { it.from }.filter { !it.isAfter(today) }.maxOrNull()
+            Triple(p, rel, last)
+        }.sortedByDescending { it.third ?: LocalDate.MIN }.map { (p, rel, last) ->
+            buildJsonObject { put("name", mg.display(p)); put("relationship", rel); put("lastSeen", last?.let { ago(it, today) } ?: "—"); put("entity", mg.display(p)) }
+        })
+    }
+
+    /** What happened in [period]: memory's dated facts (about [person] if named), else the notes written then. */
+    private suspend fun timeline(mg: MemoryGraph?, period: Pair<LocalDate, LocalDate>, person: MemoryGraph.Entity?): JsonObject? {
+        val (from, to) = period
+        val label = if (from == to) from.format(DAY) else "${from.format(DAY)} – ${to.format(DAY)}"
+        val facts = mg?.let { m -> (person?.let { m.factsOf(it, all = true) } ?: m.facts)
+            .filter { f -> f.from?.let { !it.isBefore(from) && !it.isAfter(to) } == true }.sortedBy { it.from }.mapNotNull { factRow(m, it) } }.orEmpty()
+        val rows = facts.ifEmpty {
+            g.db.notes().between(from.toString(), to.toString()).filter { it.kind != app.brain2.core.data.Note.Kind.DOCUMENT && it.text.isNotBlank() }
+                .map { n -> buildJsonObject { put("date", day(n.noteDate)?.format(DAY) ?: n.noteDate); put("text", firstLine(n.text)); put("note", n.id) } }
         }
-        return out.takeIf { it.isNotEmpty() }
+        return if (rows.isEmpty()) null else record("facts", label, rows.distinctBy { it["text"].toString() }.take(12))
     }
 
     /**
-     * The decision a "why" question is about: the Decision whose summary + recorded reason share the most words with
-     * the question; "first / initially / originally" picks the earliest, otherwise the current (not replaced) one.
+     * Editable drafts for forms, filled from the question. Only for a request to do something ("remind me…",
+     * "plan…", "log £12…", "make a note…"): the user edits and confirms before anything happens.
      */
-    private suspend fun decision(question: String): JsonObject? {
-        val qw = app.brain2.extract.Supersession.words(question)
-        val decisions = g.db.retrieval().factsOfType("Decision", 200)
-        val scored = decisions.map { d -> d to (qw intersect app.brain2.extract.Supersession.words(d.summary + " " + (g.db.graph().factReason(d.id) ?: ""))).size }
-            .filter { it.second > 0 }
-        if (scored.isEmpty()) return null
-        val best = scored.maxOf { it.second }
-        val top = scored.filter { it.second == best }.map { it.first }
-        val d = if (FIRST.containsMatchIn(question)) top.minBy { it.factDate ?: it.noteDate } else top.firstOrNull { it.id !in changed } ?: top.maxBy { it.factDate ?: it.noteDate }
-        val gd = g.db.graph()
-        suspend fun facts(ids: List<Long>) = if (ids.isEmpty()) emptyList() else g.db.retrieval().facts(ids)
-        val because = facts(gd.linksFrom(app.brain2.extract.Traces.BECAUSE, d.id).map { it.toFactId })
-        val ledTo = facts(gd.linksFrom(app.brain2.extract.Traces.LED_TO, d.id).map { it.toFactId })
-        val replacedBy = facts(gd.linksTo(app.brain2.extract.Supersession.LINK, d.id).map { it.fromFactId })
-        val replaces = facts(gd.linksFrom(app.brain2.extract.Supersession.LINK, d.id).map { it.toFactId })
+    private fun drafts(question: String, person: String?, now: LocalDateTime): JsonObject? {
+        val d = Drafts.of(question, person, now) ?: return null
+        return buildJsonObject { d.forEach { (k, v) -> put(k, v) } }
+    }
+
+    /** The decision a "why" question is about: the note that says what was decided, with its reason. */
+    private suspend fun decision(question: String, mg: MemoryGraph?): JsonObject? {
+        val words = words(question) - STOP
+        if (words.isEmpty()) return null
+        val notes = g.db.notes().between(LocalDate.now().minusYears(2).toString(), LocalDate.now().toString())
+            .filter { DECIDED.containsMatchIn(it.text) }
+        val best = notes.map { n -> n to (words intersect words(n.text)).size }.filter { it.second > 0 }.maxByOrNull { it.second }?.first ?: return null
+        val sentences = best.text.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotBlank() }
+        val sentence = sentences.firstOrNull { DECIDED.containsMatchIn(it) } ?: firstLine(best.text)
+        // The reason in the user's words: a "because…" anywhere in the note, else the sentence after the decision.
+        val reason = Regex("(?i)\\b(?:because|since|so that)\\b\\s+([^.!?]+)").find(best.text)?.groupValues?.get(1)?.trim()
+            ?: sentences.getOrNull(sentences.indexOf(sentence) + 1)?.trimEnd('.', '!')
+        val noted = day(best.noteDate)
+        // What it led to: later notes that name at least two of the same people, places or things.
+        val names = proper(best.text)
+        val later = noted?.let { g.db.notes().between(it.plusDays(1).toString(), LocalDate.now().toString()) }.orEmpty()
+            .filter { (proper(it.text) intersect names).size >= 2 }.take(3)
         return buildJsonObject {
-            put("kind", "decision"); put("about", d.summary.take(60)); put("id", d.id)
-            put("date", day(d.factDate ?: d.noteDate)); put("text", d.summary.trimEnd('.')); put("note", d.noteId); put("quote", d.quote)
-            gd.factReason(d.id)?.takeIf { it.isNotBlank() }?.let { put("reason", it.trim().trimEnd('.')) }
-            put("because", JsonArray(because.map(::factRow)))
-            put("ledTo", JsonArray(ledTo.map(::factRow)))
-            put("replacedBy", JsonArray(replacedBy.map(::factRow)))
-            put("replaces", JsonArray(replaces.map(::factRow)))
+            // "about" goes to the writer in the data's shape: it says what the record is, never the note's words.
+            put("kind", "decision"); put("about", "a decision"); put("date", noted?.format(DAY) ?: best.noteDate)
+            put("text", sentence.trimEnd('.')); put("note", best.id); put("quote", sentence)
+            reason?.let { put("reason", it) }
+            put("because", JsonArray(emptyList())); put("replacedBy", JsonArray(emptyList())); put("replaces", JsonArray(emptyList()))
+            put("ledTo", JsonArray(later.map { n -> buildJsonObject { put("date", day(n.noteDate)?.format(DAY) ?: n.noteDate); put("text", firstLine(n.text)); put("note", n.id) } }))
         }
     }
 
     // ------------------------------------------------------------------ helpers
 
-    /** A list that shows a replaced fact also shows what replaced it (what is true now), even if extraction didn't link it. */
-    private suspend fun withReplacements(facts: List<FactSource>): List<FactSource> {
-        if (facts.isEmpty()) return facts
-        val ids = facts.map { it.id }.toSet()
-        val newer = runCatching { g.db.graph().supersedePairs() }.getOrDefault(emptyList())
-            .filter { it.olderId in ids && it.newerId !in ids }.map { it.newerId }.distinct()
-        if (newer.isEmpty()) return facts
-        return (facts + g.db.retrieval().facts(newer)).sortedBy { it.factDate ?: it.noteDate }
+    private fun factRow(mg: MemoryGraph, f: MemoryGraph.Fact): JsonObject? {
+        val text = mg.sentence(f) ?: return null
+        return buildJsonObject {
+            put("date", f.from?.format(DAY) ?: ""); put("text", text); f.noteId?.let { put("note", it) }; put("type", f.type)
+            if (f.replacedBy != null) put("changed", mg.fact(f.replacedBy)?.from?.let { "changed ${it.format(DAY)}" } ?: "changed")
+        }
     }
 
     private fun record(kind: String, about: String, items: List<JsonObject>, extra: JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {
         put("kind", kind); put("about", about); put("items", JsonArray(items)); extra()
     }
 
-    private fun factRow(f: FactSource) = buildJsonObject {
-        put("date", day(f.factDate ?: f.noteDate)); put("text", f.summary.trimEnd('.')); put("note", f.noteId); put("type", f.type)
-        changed[f.id]?.let { put("changed", "changed ${day(it)}") }
-    }
-
-    private fun steps(p: List<PathStep>) = p.map { s -> buildJsonObject { put("name", s.label); s.via?.let { put("edge", it.replace('_', ' ')) } } }
-
     private fun stat(label: String, value: String) = buildJsonObject { put("label", label); put("value", value) }
 
-    /** A relationship as a pill, from this person's side: ("Sister", "Rosa"), ("Friend", "Priya"), ("Your mother", ""). */
-    private fun pill(r: Relation): Pair<String, String> {
-        val label = when (r.predicate) {
-            "family_of" -> r.qualifier ?: "family"
-            "friend_of" -> "friend"; "colleague_of" -> "colleague"; "partner_of" -> "partner"; "ex_partner_of" -> "ex"
-            "manages" -> if (r.outgoing) "manages" else "manager"
-            "works_at" -> if (r.outgoing) "works at" else "colleague"
-            "client_of" -> if (r.outgoing) "client of" else "client"
-            "lives_in" -> if (r.outgoing) "lives in" else "home of"
-            "owns" -> if (r.outgoing) "owns" else "owned by"
-            else -> r.predicate.replace('_', ' ')
-        }
-        if (r.other == "You" && r.outgoing) return "Your ${if (r.predicate == "family_of") label else label.removeSuffix(" of")}" to ""
-        // Outgoing family edge: this person is the other's <role> → "Sister of · Daniel"; incoming: "Sister · Rosa".
-        if (r.predicate == "family_of" && r.outgoing) return "${label.replaceFirstChar { it.uppercase() }} of" to r.other
-        return label.replaceFirstChar { it.uppercase() } to r.other
-    }
-
-    private fun date(f: FactSource) = LocalDate.parse((f.factDate ?: f.noteDate).take(10))
-    private fun day(iso: String): String = runCatching { LocalDate.parse(iso.take(10)).format(DAY) }.getOrDefault(iso)
-    private fun month(iso: String): String = runCatching { LocalDate.parse(iso.take(10)).format(MONTH) }.getOrDefault(iso)
-    private fun ago(iso: String): String = runCatching {
-        val d = ChronoUnit.DAYS.between(LocalDate.parse(iso.take(10)), LocalDate.now())
-        when { d <= 0 -> "Today"; d == 1L -> "Yesterday"; d < 14 -> "$d days ago"; d < 60 -> "${d / 7} weeks ago"; else -> month(iso) }
-    }.getOrDefault(iso)
-    private fun gbp(v: Double) = if (v % 1.0 == 0.0) "£%,.0f".format(v) else "£%,.2f".format(v)
-    private fun amount(text: String): Double? =
-        Regex("£\\s?(\\d+(?:\\.\\d{1,2})?)|(\\d+(?:\\.\\d{1,2})?)\\s?(?:pounds|GBP)", RegexOption.IGNORE_CASE).find(text)
-            ?.let { m -> (m.groupValues[1].ifEmpty { m.groupValues[2] }).toDoubleOrNull() }
-    private fun stripAmount(s: String) = s.replace(Regex("\\s*(for|at|of|costing)?\\s*(£\\s?\\d+(\\.\\d{1,2})?|\\d+(\\.\\d{1,2})?\\s?(pounds|GBP))( each)?", RegexOption.IGNORE_CASE), "")
-        .trim().trimEnd('.', ',').ifBlank { s }
-
     companion object {
-        private val MONEY = Regex("\\b(spend|spent|spending|cost|paid|money|bought|budget)\\b")
+        private val MONEY = Regex("\\b(spend|spent|spending|cost|costs|paid|money|bought|budget|purchases?)\\b")
         private val PROMISES = Regex("\\b(need to do|to-?dos?|promis(e|es|ed)|owe|owed|said i would|said i'd|open loops|commitments?|what do i need|still (holding|owe|need))\\b")
         private val PREPARE = Regex("\\b(prepare me|prep me|before i (see|meet)|catch me up on)\\b")
         private val PEOPLE = Regex("\\b(people in my life|who do i know|my people|everyone i know|list (the )?people|who are the people)\\b")
         private val TIMELINE = Regex("\\b(what happened|summari[sz]e|recap|timeline|what did i do)\\b")
-        private val WHY = Regex("(?i)\\b(why|reason|what made me|how come|what led)\\b")
-        private val FIRST = Regex("(?i)\\b(first|initially|originally|at first|to begin with)\\b")
-        private val REMIND = Regex("(?i)\\b(remind me|reminder|don'?t let me forget)\\b")
-        private val REMIND_LEAD = Regex("(?i)^\\s*(please )?(remind me( to)?|set (a )?reminder( to)?|add (a )?reminder( to)?|don'?t let me forget( to)?)\\s*")
-        private val EVENT = Regex("(?i)\\b(plan|book|schedule|meet( up)?|dinner|lunch|coffee|drinks|invite|catch up|party|visit)\\b")
-        private val EVENT_LEAD = Regex("(?i)^\\s*(please )?(plan|book|schedule|organi[sz]e|set up|arrange|add)( a| an)?\\s*")
-        private val WHEN_TAIL = Regex("(?i)\\s+(on |at |this |next |by )?(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|this week|\\d{1,2}(:\\d{2})?\\s?(am|pm)|\\d{1,2}(st|nd|rd|th)( of \\w+)?).*$")
-        private val EXPENSE = Regex("(?i)\\b(i )?(spent|paid|bought)\\b.*(£\\s?\\d|\\d+\\s?(pounds|GBP))")
-        private val NOTE = Regex("(?i)^\\s*(note( that)?|make a note( that)?|jot down|remember that|write down)[:,]?\\s*")
-        private val INCOME = Regex("\\b(invoice[sd]?|received|earned|paid me|refund(ed)?|income|salary)\\b", RegexOption.IGNORE_CASE)
-        private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.UK)
+        private val CONNECTED = Regex("\\b(connected|connection|related|relationship between|know each other|linked|how (do|does) .+ know)\\b")
+        private val WHY = Regex("\\b(why did i|why do i|reason|what made me|how come|what led)\\b")
+        private val SPENT = Regex("(?i)\\b(spent|paid|bought|cost)\\b")
+        private val INCOME = Regex("(?i)\\b(invoice[sd]?|received|earned|paid me|refund(ed)?|income|salary)\\b")
+        private val DECIDED = Regex("(?i)\\b(decided|decide|chose|choose|went with|picked|switched to|going with|settled on)\\b")
+        private val STOP = setOf("why", "did", "decide", "decided", "what", "made", "the", "and", "for", "with", "how", "come", "reason", "led", "that", "this", "was", "you", "your", "about")
+        private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.UK)
         private val MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM yyyy", Locale.UK)
-        private val MON: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", Locale.US)
+
+        private fun day(iso: String?): LocalDate? = iso?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
+        private fun words(s: String) = s.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }.toSet()
+        // Capitalised words ("Leeds", "Tom"): the names in a note, without words that only start a sentence.
+        internal fun proper(s: String) = Regex("\\b[A-Z][\\p{L}]{2,}\\b").findAll(s).map { it.value }.toSet() - CAPS
+        private val CAPS = setOf("The", "This", "That", "Then", "They", "There", "She", "Her", "His", "And", "But", "Also", "Decided",
+            "Today", "Yesterday", "Tomorrow", "Finally", "Proper", "Just", "Need", "Got", "Had", "Was", "Our", "Its", "What", "When",
+            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        private fun firstLine(s: String) = s.trim().lineSequence().first().let { if (it.length > 120) it.take(117).trimEnd() + "…" else it }
+        private fun gbp(v: Double) = if (v % 1.0 == 0.0) "£%,.0f".format(Locale.UK, v) else "£%,.2f".format(Locale.UK, v)
+
+        /** Returns the first amount in pounds in [text], e.g. 12.5 for "Spent £12.50 on lunch"; null if none. */
+        fun amount(text: String): Double? =
+            Regex("£\\s?(\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?)|(\\d+(?:\\.\\d{1,2})?)\\s?(?:pounds|GBP)", RegexOption.IGNORE_CASE).find(text)
+                ?.let { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.replace(",", "").toDoubleOrNull() }
+
+        /**
+         * Returns what a note's purchase was, from the sentence with the amount: "Lunch at Bond Street café" for
+         * "Spent £12.50 on lunch at Bond Street café.", "Paid Rosa my half of the holding deposit" for "Paid Rosa my
+         * half of the holding deposit, £150." At most 70 characters.
+         */
+        fun item(text: String): String {
+            val s = text.split(Regex("(?<=[.!?])\\s+|\\n")).firstOrNull { amount(it) != null }?.trim() ?: firstLine(text)
+            val spentOn = Regex("(?i)^(?:i )?spent £\\s?[\\d.,]+\\s+(?:on|for)\\s+(.+)$").find(s)?.groupValues?.get(1)
+            val out = (spentOn ?: s.replace(Regex("(?i)[,(]?\\s*(?:for|of|at|costing|cost|was)?\\s*£\\s?\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?\\)?"), ""))
+                .trim().trimEnd('.', ',', '!', ' ').replaceFirstChar { it.uppercase() }.ifBlank { "Purchase" }
+            return if (out.length > 70) out.take(67).trimEnd() + "…" else out
+        }
+
+        /** Returns "Today", "3 days ago", "2 weeks ago" or the month, for when someone last came up. */
+        fun ago(d: LocalDate, today: LocalDate): String {
+            val n = ChronoUnit.DAYS.between(d, today)
+            return when { n <= 0 -> "Today"; n == 1L -> "Yesterday"; n < 14 -> "$n days ago"; n < 60 -> "${n / 7} weeks ago"; else -> d.format(MONTH) }
+        }
+
+        /**
+         * Returns the days a question is about, both included: "today", "yesterday", "this week", "last week",
+         * "this month", "last month", "last 30 days", or a month by name ("in October": the latest October not in
+         * the future). Null if it names no period.
+         */
+        fun period(question: String, today: LocalDate): Pair<LocalDate, LocalDate>? {
+            val t = question.lowercase()
+            Regex("\\b(?:last|past) (\\d{1,3}) days\\b").find(t)?.let { return today.minusDays(it.groupValues[1].toLong() - 1) to today }
+            return when {
+                Regex("\\byesterday\\b").containsMatchIn(t) -> today.minusDays(1) to today.minusDays(1)
+                Regex("\\btoday\\b").containsMatchIn(t) -> today to today
+                Regex("\\blast week\\b").containsMatchIn(t) -> today.with(DayOfWeek.MONDAY).minusWeeks(1).let { it to it.plusDays(6) }
+                Regex("\\bthis week\\b").containsMatchIn(t) -> today.with(DayOfWeek.MONDAY) to today
+                Regex("\\blast month\\b").containsMatchIn(t) -> today.minusMonths(1).withDayOfMonth(1).let { it to it.withDayOfMonth(it.lengthOfMonth()) }
+                Regex("\\bthis month\\b").containsMatchIn(t) -> today.withDayOfMonth(1) to today
+                else -> Month.entries.firstOrNull { m -> Regex("\\b(in|during|for|of) ${m.getDisplayName(TextStyle.FULL, Locale.UK).lowercase()}\\b").containsMatchIn(t) }?.let { m ->
+                    val y = if (m.value > today.monthValue) today.year - 1 else today.year
+                    val start = LocalDate.of(y, m, 1)
+                    start to minOf(start.withDayOfMonth(start.lengthOfMonth()), today)
+                }
+            }
+        }
     }
+}
+
+/**
+ * Drafts for the forms in a card, read from a request to do something. Pure, so it is unit-tested.
+ *
+ * Only clear requests get a draft: "remind me to…", "plan / arrange / book … (with someone, at a time)", "log £12
+ * for lunch", "make a note…". A statement such as "I spent £12 on lunch" is saved as a note by Ask, not drafted.
+ */
+object Drafts {
+    private val REMIND = Regex("(?i)^\\s*(please )?(remind me( to)?|set (a )?reminder( to)?|add (a )?reminder( to)?|don'?t let me forget( to)?)\\s*")
+    private val EVENT = Regex("(?i)^\\s*(please )?(plan|arrange|organi[sz]e|book|schedule)( a| an| my)?\\s+")
+    // "Book club is at Rosa's", "Plan B is to take the train": a statement, not a plan.
+    private val STATEMENT = Regex("(?i)^\\s*\\S+\\s+\\S+\\s+(is|are|was|were|has|had)\\b")
+    // A reminder, alarm, timer, to-do or note is the agent's or the phone's, never a calendar event or an expense.
+    private val NOT_A_FORM = Regex("(?i)\\b(remind(er)?|alarm|timer|to-?do|task|note|wake me)\\b")
+    private val EXPENSE = Regex("(?i)^\\s*(please )?((log|record|track)( an?)?( expense| purchase| spend(ing)?)?( of)?|add (an? )?(expense|purchase)( of)?)\\s*(?=.*(£\\s?\\d|\\d+\\s?(pounds|GBP)))")
+    private val NOTE = Regex("(?i)^\\s*(please )?(make a note( that)?|draft a note( that)?|write a note( that)?|jot down|write down)[:,]?\\s*")
+    private val WHEN_TAIL = Regex("(?i)\\s+(on |at |this |next |by )?(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|this week|\\d{1,2}(:\\d{2})?\\s?(am|pm)|\\d{1,2}(st|nd|rd|th)( of \\w+)?).*$")
+
+    /**
+     * Returns the drafts in [request], keyed "reminder", "event", "expense" or "note", each a record with its kind
+     * ("draft.reminder"…) and fields; null if it isn't a request a form fits.
+     *
+     * @param person The person the request names, for an event's invitee.
+     */
+    fun of(request: String, person: String?, now: LocalDateTime): Map<String, JsonObject>? {
+        val t = request.trim()
+        val resolved = DateResolver.resolve(t, now)
+        val out = LinkedHashMap<String, JsonObject>()
+        when {
+            REMIND.containsMatchIn(t) -> out["reminder"] = buildJsonObject {
+                put("kind", "draft.reminder"); put("about", "a reminder")
+                put("text", clean(t.replace(REMIND, "").replace(WHEN_TAIL, "")))
+                put("when", (resolved?.at ?: now.plusDays(1).withHour(9).withMinute(0)).withSecond(0).withNano(0).toString())
+                person?.let { put("person", it) }
+            }
+            EXPENSE.containsMatchIn(t) && !NOT_A_FORM.containsMatchIn(t) -> Gatherer.amount(t)?.let { a ->
+                out["expense"] = buildJsonObject {
+                    put("kind", "draft.expense"); put("about", "a purchase"); put("amount", "%.2f".format(Locale.UK, a))
+                    put("what", clean(t.replace(EXPENSE, "").replace(Regex("(?i)£\\s?\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?\\s*(on|for)?\\s*"), "")
+                        .replace(Regex("(?i)\\s+(today|yesterday|this (morning|afternoon|evening)|tonight|last night)\\b.*$"), "")).ifBlank { "Purchase" })
+                    put("date", now.toLocalDate().toString())
+                }
+            }
+            NOTE.containsMatchIn(t) -> out["note"] = buildJsonObject {
+                put("kind", "draft.note"); put("about", "a new note"); put("text", clean(t.replace(NOTE, "")))
+            }
+            EVENT.containsMatchIn(t) && !STATEMENT.containsMatchIn(t) && !NOT_A_FORM.containsMatchIn(t) && resolved != null -> out["event"] = buildJsonObject {
+                put("kind", "draft.event"); put("about", "a calendar event")
+                put("title", clean(t.replace(EVENT, "").replace(WHEN_TAIL, "")))
+                // No time given: a social plan goes in the evening, not at the resolver's 9 am.
+                val at = when { resolved == null -> now.plusDays(1).withHour(19).withMinute(0); !resolved.hadTime -> resolved.at.withHour(19).withMinute(0); else -> resolved.at }
+                put("when", at.withSecond(0).withNano(0).toString())
+                Regex("\\bat ([A-Z][\\p{L}\\p{N}'’ ]{2,30})").find(t)?.let { put("place", it.groupValues[1].trim()) }
+                person?.let { put("invitee", it) }
+            }
+        }
+        return out.takeIf { it.isNotEmpty() }
+    }
+
+    private fun clean(s: String) = s.trim().trimEnd('.', '?', '!').replaceFirstChar { it.uppercase() }
 }

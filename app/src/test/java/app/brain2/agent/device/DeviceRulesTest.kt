@@ -112,5 +112,61 @@ class DeviceRulesTest {
         assertFalse(DeviceRules.looksLikeDevice("When did I call Daniel?"))
         assertFalse(DeviceRules.looksLikeDevice("Why did I turn down the Leeds job?"))
         assertFalse(DeviceRules.looksLikeDevice("write a poem about the sea"))
+        // Casual verbs for sending something (found by B14 run 3, where Gemini Nano routed one to memory).
+        assertTrue(DeviceRules.looksLikeDevice("Drop Priya a text about tonight"))
+        assertTrue(DeviceRules.looksLikeDevice("Fire off an email to Tom about the deck"))
+        assertFalse(DeviceRules.looksLikeDevice("I dropped my keys somewhere"))
+    }
+
+    @Test fun websites() {
+        assertEquals(DeviceTool.OPEN_WEBSITE, tool("Go to youtube.com"))
+        assertEquals("bbc.co.uk/news", arg("Visit bbc.co.uk/news", "site"))
+        assertEquals("chrome", arg("Open youtube.com in Chrome", "browser"))
+        assertEquals(DeviceTool.OPEN_WEBSITE, tool("Go to YouTube"))
+        assertEquals(DeviceTool.OPEN_WEBSITE, tool("Open the Wikipedia website"))
+        assertEquals("\"Open YouTube\" is the app", DeviceTool.OPEN_APP, tool("Open YouTube"))
+        assertEquals(DeviceTool.DIRECTIONS, tool("Take me to the station"))
+        assertEquals(DeviceTool.OPEN_SETTINGS, tool("Go to settings"))
+        assertNull(tool("Go to the gym"))
+    }
+
+    @Test fun searchingInsideAnAppOrSite() {
+        assertEquals(DeviceTool.SEARCH_APP, tool("Search YouTube for lo-fi music"))
+        assertEquals("lo-fi music", arg("Search YouTube for lo-fi music", "query"))
+        assertEquals("spotify", arg("Play lo-fi on Spotify", "app"))
+        assertEquals("kettle", arg("Find a kettle on Amazon", "query"))
+        assertEquals("running shoes", arg("Buy running shoes on Amazon", "query"))
+        assertEquals("flights to Rome", arg("Google flights to Rome", "query"))
+        assertEquals("web", arg("Search the web for best ramen in Brighton", "app"))
+        assertEquals(DeviceTool.SEARCH_APP, tool("Look up photosynthesis on Wikipedia"))
+        assertEquals("maps keep their own tool", DeviceTool.SHOW_MAP, tool("Show Brighton Pier on the map"))
+        assertNull("a stored receipt is a memory request", tool("Find the receipt on Amazon"))
+        assertEquals("bare play is still media", DeviceTool.MEDIA, tool("Play some music"))
+    }
+
+    @Test fun severalStepsInOneMessage() {
+        fun tools(s: String) = DeviceRules.steps(s)?.map { it.call.tool }
+        assertEquals(listOf(DeviceTool.FLASHLIGHT_ON, DeviceTool.SET_TIMER), tools("Turn on the flashlight and set a timer for 5 minutes"))
+        assertEquals("\"an hour and a half\" is not split", listOf(DeviceTool.SET_TIMER, DeviceTool.OPEN_APP), tools("Set a timer for an hour and a half and open YouTube"))
+        assertEquals(listOf(DeviceTool.FLASHLIGHT_OFF, DeviceTool.PLAY_MUSIC), tools("Turn off the flashlight, then open Spotify and play lo-fi"))
+        assertEquals(listOf(DeviceTool.FLASHLIGHT_OFF, DeviceTool.SEARCH_APP), tools("Turn off the flashlight, then open YouTube and play lo-fi"))
+        assertEquals(listOf(DeviceTool.CALL, DeviceTool.SEND_MESSAGE), tools("Call mum and text Daniel I'm running late"))
+        assertEquals(listOf(DeviceTool.SET_ALARM, DeviceTool.FLASHLIGHT_ON), tools("Set an alarm for 7 and turn on the flashlight"))
+    }
+
+    @Test fun openingABrowserThenASiteIsOneStep() {
+        val s = DeviceRules.steps("Open Chrome and go to YouTube")!!.single().call
+        assertEquals(DeviceTool.OPEN_WEBSITE, s.tool); assertEquals("YouTube", s.arg("site")); assertEquals("Chrome", s.arg("browser"))
+        val q = DeviceRules.steps("Open YouTube and search for lo-fi music")!!.single().call
+        assertEquals(DeviceTool.SEARCH_APP, q.tool); assertEquals("YouTube", q.arg("app")); assertEquals("lo-fi music", q.arg("query"))
+        val w = DeviceRules.steps("Open Chrome and search for cheap flights to Rome")!!.single().call
+        assertEquals("web", w.arg("app")); assertEquals("Chrome", w.arg("browser"))
+    }
+
+    @Test fun messagesAndEventsWithAndInThemStayWhole() {
+        assertNull(DeviceRules.steps("Text Daniel I'm late and I'll call later"))
+        assertNull(DeviceRules.steps("Add lunch with Priya and Tom to my calendar tomorrow at 1"))
+        assertNull(DeviceRules.steps("Why did I turn down the Leeds job and move to Brighton?"))
+        assertNull(DeviceRules.steps("Call mum and dad"))
     }
 }

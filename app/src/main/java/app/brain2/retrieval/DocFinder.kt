@@ -1,9 +1,9 @@
 package app.brain2.retrieval
 
-import app.brain2.data.DocRow
-import app.brain2.data.Brain2Database
-import app.brain2.data.Note
-import app.brain2.data.NoteDoc.Type
+import app.brain2.core.data.DocRow
+import app.brain2.core.data.Brain2Database
+import app.brain2.core.data.Note
+import app.brain2.core.data.NoteDoc.Type
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -24,8 +24,11 @@ data class DocQuery(
     val label: String = "item",
     /** The type the request names first ("warranty" in "the warranty for the lamp"); ranked above related types. */
     val primary: String? = null,
+    /** "latest", "most recent", "my last receipt": newest first, whatever else matches. */
+    val newest: Boolean = false,
 ) {
     companion object {
+        private val NEWEST = Regex("\\b(?:latest|newest|most recent|recent|last(?! (?:week|month|year|night|weekend|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b))\\b")
         private val TYPE_WORDS: List<Triple<Regex, Set<String>, String>> = listOf(
             Triple(Regex("\\b(?:receipts?|till receipts?|proof of purchase)\\b"), setOf(Type.RECEIPT), "receipt"),
             Triple(Regex("\\b(?:prescriptions?|repeat prescriptions?)\\b"), setOf(Type.PRESCRIPTION, Type.MEDICAL), "prescription"),
@@ -46,7 +49,7 @@ data class DocQuery(
         )
         private val STOP = setOf("find", "show", "me", "my", "the", "a", "an", "for", "from", "of", "about", "with", "where", "where's", "wheres",
             "is", "are", "was", "were", "did", "do", "i", "get", "pull", "up", "open", "look", "bring", "dig", "out", "search", "please", "can", "you",
-            "that", "this", "those", "these", "it", "to", "on", "in", "at", "and", "or", "all", "any", "some", "have", "had", "saved", "saved",
+            "that", "this", "those", "these", "it", "to", "on", "in", "at", "and", "or", "all", "any", "some", "have", "had", "kept", "saved",
             "photo", "picture", "letter", "document", "scan", "copy", "one", "last", "latest", "recent", "recently", "new", "old", "again", "what",
             "need", "needed", "looking", "still", "got", "find", "want", "where", "which", "there")
         private val MONTHS = Month.entries.associateBy { it.name.lowercase() } + Month.entries.associateBy { it.name.lowercase().take(3) }
@@ -54,13 +57,14 @@ data class DocQuery(
         /** null when the request names no type or kind (then it isn't a typed retrieval). */
         fun parse(text: String, today: LocalDate = LocalDate.now()): DocQuery? {
             var t = " " + text.lowercase().replace('’', '\'').replace(Regex("[?!.,;:]"), " ") + " "
+            val newest = NEWEST.containsMatchIn(t)
             val types = linkedSetOf<String>(); val kinds = mutableSetOf<String>(); var label: String? = null; var primary: String? = null
             TYPE_WORDS.forEach { (r, ts, l) -> if (r.containsMatchIn(t)) { if (primary == null) primary = ts.first(); types += ts; if (label == null) label = l; t = r.replace(t, " ") } }
             KIND_WORDS.forEach { (r, ks, l) -> if (r.containsMatchIn(t)) { kinds += ks; if (label == null) label = l; t = r.replace(t, " ") } }
             if (types.isEmpty() && kinds.isEmpty()) return null
             val (from, to, rest) = timeRange(t, today)
             val about = rest.split(Regex("\\s+")).map { it.trim('\'', '"', '(', ')') }.filter { it.length >= 3 && it !in STOP && !it.all(Char::isDigit) }.distinct()
-            return DocQuery(types, kinds, about, from, to, label ?: "item", primary)
+            return DocQuery(types, kinds, about, from, to, label ?: "item", primary, newest)
         }
 
         /** "yesterday", "last week", "this month", "in October", "last year"… → a date range, and the text without it. */
@@ -133,7 +137,8 @@ class DocFinder(private val db: Brain2Database) {
             score(all.filter { inRange(it) && (q.kinds.isEmpty() || it.kind in q.kinds) }, q, rankedNoteIds).filter { it.second.isNotEmpty() }.ifEmpty { scoredStrict }
         else scoredStrict
         // When some items mention the words asked about, show only those (not every other receipt).
-        val shown = if (scored.any { it.second.isNotEmpty() }) scored.filter { it.second.isNotEmpty() } else scored
+        val shown = (if (scored.any { it.second.isNotEmpty() }) scored.filter { it.second.isNotEmpty() } else scored)
+            .let { s -> if (q.newest) s.sortedByDescending { (r, _, _) -> (r.docDate ?: r.noteDate).take(10) + "|" + r.noteId.toString().padStart(9, '0') } else s }
         return shown.take(limit).map { (r, matched, _) -> toFound(r, matched, q) }
     }
 
@@ -153,7 +158,7 @@ class DocFinder(private val db: Brain2Database) {
 
     private fun toFound(r: DocRow, matched: List<String>, q: DocQuery): FoundDoc {
         val date = (r.docDate ?: r.noteDate).take(10)
-        val label = r.type?.let { app.brain2.data.NoteDoc.Type.label(it) } ?: when (r.kind) { Note.Kind.VOICE -> "Voice note"; Note.Kind.DOCUMENT -> "Document"; else -> "Photo" }
+        val label = r.type?.let { app.brain2.core.data.NoteDoc.Type.label(it) } ?: when (r.kind) { Note.Kind.VOICE -> "Voice note"; Note.Kind.DOCUMENT -> "Document"; else -> "Photo" }
         val title = r.title ?: r.text.lines().firstOrNull { it.isNotBlank() }?.take(60) ?: label
         val snippet = snippetOf(r.text, matched)
         val why = buildList {

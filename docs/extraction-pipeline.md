@@ -1,40 +1,41 @@
-# Entity and relationship extraction pipeline
+# How a note becomes memory
 
-How a note becomes nodes and edges in the context graph. Raw note text never leaves the phone: every model call here runs on the device (Qwen3.5-4B on the Snapdragon NPU through Qualcomm GenieX).
+How a note becomes entities and facts in Brain2's memory graph. Memory is [relate-memory](https://github.com/pramodthe/relate-memory) on one embedded Relate graph file (`memory.rl`); Brain2 supplies the models and the privacy steps around it.
 
 ```mermaid
 flowchart TD
   N[Note saved<br/>text · voice · share · photo OCR] --> J[(Durable job queue<br/>Room)]
-  J --> D[ForegroundDrainer<br/>runs while Brain2 is open · heat-aware]
-  D --> C[Chunker<br/>paragraphs, ≤ ~2,500 tokens]
-  C --> X[Qwen on the NPU · extract.v4<br/>grammar from the @Generable schema:<br/>facts · entities · relations]
-  X --> V[Validator]
-  V --> RR[RelationRules<br/>deterministic patterns]
-  RR --> ER[EntityResolver<br/>aliases · nicknames · You]
-  ER --> W[ExtractionWriter<br/>one Room transaction]
-  W --> S[ContextGraph.syncNote<br/>Relate · one transaction]
-  W --> EM[EmbedWorker<br/>EmbeddingGemma 256-d]
-  M[RelationMaintenance<br/>re-check stored edges when rules improve] --> W
+  J --> C[Chunker + EmbeddingGemma<br/>pieces of the note, for Ask]
+  J --> M[MemoryIngest<br/>saves each piece as a message, queues extraction]
+  M --> H{Mentions health,<br/>or cloud organising is off?}
+  H -->|yes| XN[Gemini Nano<br/>ONLY_ON_DEVICE, structured output]
+  H -->|no| NS[Gemini Nano lists the names<br/>+ a rule for capitalised words]
+  NS --> S[CloudPayload.seal<br/>names become tokens · leak assertions]
+  S --> XC[Cloud Gemini<br/>sees tokens only]
+  XC --> NB[Names put back on the phone<br/>in the note's own spelling]
+  XN --> EV[relate-memory<br/>ontology check · evidence quote must be in the message]
+  NB --> EV
+  EV --> G[(Memory graph<br/>Entity · Fact · Message · Preference)]
 ```
 
-| Step | Code | What it does |
+| Step | Where | What it does |
 |---|---|---|
-| Capture and queue | `pipeline/`, `data/Job` | The note is saved first. A job with a dedupe key survives process death. |
-| Foreground drain | `pipeline/ForegroundDrainer.kt` | Extraction runs while the app is open, one note at a time. Before each job it reads Android's thermal status and headroom: it pauses when the phone is warm and leaves a short gap when it is slightly warm. |
-| Chunking | `extract/Extractor.kt` (`Chunker`) | Splits on paragraph boundaries within the on-device token budget. |
-| Model call | `ai/Prompts.kt` (`extract.v4`), `ai/Extraction.kt` | One grammar-constrained call per chunk (`ai/Schema.kt` builds the GBNF from the schema). The model returns `facts[]`, `entities[]` and `relations[{subject, predicate, qualifier, obj, quote}]`, with "me" for the writer. Placeholder examples (`[PERSON_n]`) keep it from copying example names. |
-| Validation | `extract/Validator.kt` | Facts and relations need an **exact quote** found in the note. Types and dates are normalised. Predicates are mapped through the ontology's synonyms and inverses. Stop-list entities are dropped. |
-| Evidence check | `extract/RelationRules.kt` (`supported`) | A model edge is accepted only if the quote contains the predicate's cue words, endpoint classes fit the ontology's domain and range, and edges to "You" use first-person wording. |
-| Rules | `extract/RelationRules.kt` (`extract`) | High-precision patterns add edges the model missed, with `source = rule`: Mum/Dad, Aunt/Uncle X, "X's sister is called Y", "my friend X", "X, my manager". |
-| Entity resolution | `extract/EntityResolver.kt` | Aliases and nicknames (Pri → Priya), merge decisions, and the protected self entity "You". Fuzzy matches go to review. |
-| Write | `extract/Extractor.kt` (`ExtractionWriter`) | One transaction replaces the note's model facts and relations (user edits are never touched), stores evidence spans, and removes orphans. |
-| Graph sync | `graph/ContextGraph.kt` | Mirrors the note into Relate in one transaction: each entity gets its class label plus `Entity`, facts link by `INVOLVES` with a role, relations become typed edges. `Ontology.guard` refuses edges outside the ontology before they are written. |
-| Maintenance | `extract/RelationMaintenance.kt` | When `RelationRules.VERSION` changes, stored edges are re-checked and rule edges added. No model calls are needed. |
+| Save | `memory/MemoryIngest.kt` | Each piece of a note is saved to memory as a message, so it is searchable at once. Extraction is queued and survives the app being closed. |
+| Keep on the phone? | `memory/HealthWords.kt`, `memory/MemoryAdapters.kt` (`OnDeviceOnly`) | A note that mentions health (a wide word list), or a medical or prescription document, is extracted by Gemini Nano only. So is every note when **You → Organise notes with cloud Gemini** is off. |
+| Find the names | `memory/MemoryModel.kt` (`spotNames`), `core/privacy/NameSpotter.kt` | Gemini Nano lists the names in the note; a rule adds capitalised words it missed and drops ordinary words. If the phone can't check a note, it is not sent. |
+| Hide them | `core/privacy/CloudScope.kt`, `core/privacy/Privacy.kt` (`CloudPayload.seal`) | Every name memory knows, and every name ever found in a note, becomes a token (`[NAME_3]`). A person is one token however they are written. Leak assertions block the request if a name is still there. The request is listed in the privacy ledger. |
+| Extract | `memory/MemoryAdapters.kt` (`Brain2ChatModel`) | Cloud Gemini (`memory_cloud_model` in Remote Config, lowest thinking level) or Gemini Nano proposes entities, facts and preferences, each fact with a quote as evidence. |
+| Put names back | `Brain2ChatModel.namesBack` | Tokens become names again on the phone. Where the reply quotes the note, each name is spelt as the note spells it at that place ("Tom", not "Tom Reed"), so the quote can be found. |
+| Check | relate-memory | A fact is kept only if its type is allowed by the library's ontology and its quote is found in the message. A new value of a single-valued fact ends the old one, which stays as history. |
+| Read | `memory/NoteMemory.kt`, `memory/MemoryAgent.kt`, `memory/MemoryQuery.kt` | What a note taught Brain2 (the note page), Ask's answers by the memory library's agent, and Cypher for the graph browser. |
 
-**Design principle: the model proposes, code verifies.** An on-device model proposes relationships freely, and many of them are wrong. Every proposed edge has to pass grounding (an exact quote), the ontology (domain × range) and the evidence check (cue words) before it is stored, and high-precision rules add the edges the model misses.
+**Design principle: the model proposes, code verifies.** Nothing a model says is stored without its quote being found in the user's own words.
 
-**Measuring it.** The gold set is `testdata/maya/relations_expected.jsonl` (23 relationships). Run on the phone with `adb shell am start -n app.brain2/.MainActivity --es spike b10`.
+**Measuring it.** On a 28-message gold set, facts F1 was 0.90 with cloud Gemini and names hidden, 0.37 with Gemini Nano's structured output through Firebase AI Logic, and 0.30 with the library's own Gemini Nano adapter (ML Kit). Run on the phone with `adb shell am start -n app.brain2/.MainActivity --es memory_gold cloud` (or `nano`), debug builds only.
 
-**Known gaps.** Relationships that need reasoning across sentences are still missed: "her house in Hove" (whose?), or "my contact there is Gemma" when the company was named in the previous sentence. Fixing them needs coreference rules or a redacted cloud pass.
+**Known gaps.**
+- Moving a note to the trash removes its messages and the facts only it stated; a fact between entities that other notes still mention can stay.
+- A note Gemini Nano's safety filter refuses is not extracted (it stays searchable as text).
+- On the phone only, accuracy is much lower: Nano misses facts and invents some that fail the quote check.
 
 See also: [ontology.md](ontology.md).

@@ -27,7 +27,7 @@ import kotlin.math.sqrt
 
 /**
  * Records 16 kHz mono 16-bit PCM straight to a WAV file in app storage (R2.1). The same file is what
- * gets transcribed and played back, so the original audio always stays with the note.
+ * gets transcribed and played back, so the original audio is always kept with the note.
  */
 class VoiceRecorder(private val context: Context) {
     @Volatile private var recording = false

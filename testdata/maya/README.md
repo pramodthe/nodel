@@ -1,6 +1,6 @@
 # Maya golden dataset
 
-Benchmark data for Brain2.
+Benchmark data for Brain2 (spec: `spec/design.md` §12.1–12.2, `spec/requirements.md` R23).
 
 **All data is synthetic.** Maya is a fictional persona; every person, note, amount and
 identifier is invented. The phone number (07700 900123, an Ofcom drama-reserved number)
@@ -59,7 +59,7 @@ to the note that states it.
 | Field | Meaning |
 |---|---|
 | `note` | Id of the note that states the relationship |
-| `subject`, `object` | Entity name as written in that note (canonical capitalisation, e.g. `Aunt Carol` for voice-note `aunt carol`; alias `Pri` retained in n22), or `me` for the writer |
+| `subject`, `object` | Entity name as written in that note (canonical capitalisation, e.g. `Aunt Carol` for voice-note `aunt carol`; alias `Pri` kept in n22), or `me` for the writer |
 | `predicate` | One of `family_of`, `partner_of`, `ex_partner_of`, `friend_of`, `colleague_of`, `manages`, `works_at`, `client_of`, `lives_in`, `owns`, `located_in`, `part_of` |
 | `qualifier` | `family_of` only: the subject's role relative to the object (`Rosa` family_of `sister` `Daniel` = Rosa is Daniel's sister); `null` otherwise |
 | `quote` | Exact substring of the note text that states the relationship |
@@ -74,32 +74,3 @@ Precision over recall — deliberately excluded because they are only implied: T
 me works_at Northlight, Jonah lives_in Leeds (n33), Priya partner_of Sam (n28), Rosa owns the
 Kemp Town flat. Symmetric relations are listed in one direction only.
 Mirrored at `app/src/main/assets/spike/relations_expected.jsonl`.
-
-## `graph_queries.jsonl` (46 lines)
-
-Graph traversal by hop depth (B15). **Generated, not hand-written:** `python3 scripts/make_graph_queries.py .`
-computes every expected answer and shortest path from `relations_expected.jsonl` (with `Pri` = `Priya`), so the
-set can't drift from the golden relationships. Run it again after editing those.
-
-| `kind` | `hops` | Checks | Count |
-|---|---|---|---|
-| `resolve` | 0 | `name` finds exactly one node of `expect_class`; a nickname finds the same node as `expect` | 8 |
-| `relation` | 1 | `from` has the golden `predicate` (+ `qualifier`, `direction`) to `to` | 13 |
-| `chain` | 2–3 | the typed pattern `steps` from `from` returns exactly `expect` | 9 |
-| `path` | 2–5 | the typed shortest path `from` → `to` is one of `expect_paths` | 14 |
-| `path` | `null` | negatives: nothing in the notes links them, so there must be no typed path | 2 |
-
-```json
-{"id":"g22","kind":"chain","hops":2,"question":"Where does Mum's sister live?","from":"Mum","steps":[{"predicate":"family_of","qualifier":"sister","direction":"in"},{"predicate":"lives_in","direction":"out"}],"expect":["Hove"],"notes":[]}
-```
-
-`direction` is relative to the walk (`out`: from the current node, `in`: towards it, `any`: symmetric predicates).
-Mirrored at `app/src/main/assets/spike/graph_queries.jsonl`.
-
-## `heldout/` (8 notes, 13 relationships)
-
-Held-out notes for live relationship extraction (B10.2, `--es spike b10-live:held`): new people, places and wording,
-written **before** any prompt or rule tuning and never used for it, so they measure whether a change generalises
-rather than fits the 40 notes above. Same formats as `notes.jsonl` and `relations_expected.jsonl`; mirrored at
-`app/src/main/assets/spike/heldout_notes.jsonl` and `heldout_relations.jsonl`.
-

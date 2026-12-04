@@ -4,7 +4,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The data a generated screen may show (step 1 of the GenUI pipeline, design.md §14.1). Every record is a JSON
@@ -46,8 +45,4 @@ class Dataset(val root: JsonObject) {
         }
     }
 
-    companion object {
-        fun str(o: JsonObject?, key: String) = (o?.get(key) as? JsonPrimitive)?.takeIf { it.isString || it.content != "null" }?.content
-        fun JsonElement.asStringOrNull() = runCatching { jsonPrimitive.content }.getOrNull()
-    }
 }

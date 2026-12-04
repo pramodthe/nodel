@@ -1,14 +1,14 @@
 package app.brain2.agent.device
 
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDateTime
 
 class DeviceValidatorTest {
     private val now = LocalDateTime.of(2026, 11, 22, 18, 0)   // Sunday, 6 pm
-    private fun v(tool: DeviceTool, vararg a: Pair<String, String>, engine: Engine = Engine.LOCAL_LLM) =
+    private fun v(tool: DeviceTool, vararg a: Pair<String, String>, engine: Engine = Engine.NANO) =
         DeviceValidator.validate(DeviceCall(tool, a.toMap(), engine), now)
     private fun plan(u: Understanding) = (u as Understanding.Ready).plan
 
@@ -45,10 +45,10 @@ class DeviceValidatorTest {
         assertTrue(v(DeviceTool.MEDIA, "action" to "dance") is Understanding.Clarify)
     }
 
-    @Test fun eventsAcceptPhrasesAndModelIsoTimes() {
+    @Test fun eventsAcceptPhrasesAndFunctionGemmaIsoTimes() {
         val a = plan(v(DeviceTool.CREATE_EVENT, "title" to "Lunch with Priya", "datetime" to "tomorrow at 1pm", "place" to "Bond Street café"))
         assertEquals(LocalDateTime.of(2026, 11, 23, 13, 0), a.at); assertEquals(LocalDateTime.of(2026, 11, 23, 14, 0), a.end)
-        val b = plan(v(DeviceTool.CREATE_EVENT, "title" to "Team sync", "datetime" to "2026-11-27T14:00:00", engine = Engine.NEEDLE))
+        val b = plan(v(DeviceTool.CREATE_EVENT, "title" to "Team sync", "datetime" to "2026-11-27T14:00:00", engine = Engine.FUNCTION_GEMMA))
         assertEquals(LocalDateTime.of(2026, 11, 27, 14, 0), b.at)
         assertTrue("past", v(DeviceTool.CREATE_EVENT, "title" to "X", "datetime" to "2026-11-20T10:00:00") is Understanding.Clarify)
     }
@@ -63,5 +63,25 @@ class DeviceValidatorTest {
     @Test fun contactNamesSplit() {
         val p = plan(v(DeviceTool.CREATE_CONTACT, "first_name" to "Priya Shah", "phone_number" to "07700 900123"))
         assertEquals("Priya", p.text["first_name"]); assertEquals("Shah", p.text["last_name"])
+    }
+
+    @Test fun websitesAndSearchesResolveToLinks() {
+        fun plan(q: String) = (DeviceValidator.validate(DeviceRules.parse(q)!!) as Understanding.Ready).plan
+        assertEquals("https://youtube.com", plan("Go to youtube.com").text["url"])
+        assertEquals("Open YouTube", plan("Go to YouTube").summary)
+        assertEquals("https://www.youtube.com/results?search_query=lo-fi+music", plan("Search YouTube for lo-fi music").text["url"])
+        assertEquals("spotify:search:lo-fi", plan("Search Spotify for lo-fi").text["url"])
+        assertEquals("Play lo-fi on Spotify", plan("Play lo-fi on Spotify").summary)   // plays it, rather than searching
+        assertEquals("the web link is the fallback when the app isn't installed", "https://open.spotify.com/search/lo-fi", plan("Search Spotify for lo-fi").text["alt"])
+        val shop = plan("Buy running shoes on Amazon")
+        assertEquals("Search Amazon for running shoes", shop.summary)
+        assertEquals("Brain2 never buys", "Brain2 opens the results. You choose and pay.", shop.detail)
+        assertEquals(Tier.T0, shop.tier)
+    }
+
+    @Test fun callingAGroupAsksWho() {
+        val u = DeviceValidator.validate(DeviceRules.parse("Call my parents")!!)
+        assertTrue(u is Understanding.Clarify)
+        assertEquals("the short reply is appended to the request", "Call Mum", (DeviceValidator.validate(DeviceRules.parse("Call my parents mum")!!) as Understanding.Ready).plan.summary)
     }
 }

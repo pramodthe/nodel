@@ -1,0 +1,9 @@
+B14 device actions — 54 device requests, 20 negatives · FunctionGemma installed: false
+[pipeline] exact tool+args 54/54 (100%) · wrong tool 0 · wrong args 0 · asked 0 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 2 ms
+[negatives] wrongly routed to DEVICE: 0/20
+  [nano-only] MISSED Gemini Nano is policy right now: Add lunch with Priya tomorrow at 1pm at Bond Street café to my calendar
+  [nano-only] CLARIFY "What time is "team review"?" (NANO): Put the team review in my calendar for Thursday at 10am
+  [nano-only] CLARIFY "Who should I call?" (NANO): Phone the dentist
+[nano-only] exact tool+args 51/54 (94%) · wrong tool 0 · wrong args 0 · asked 2 · not understood 1 · understand p50 1396 ms p90 1565 ms
+[held-out] exact tool+args 18/18 (100%) · wrong tool 0 · wrong args 0 · asked 0 · not understood 0 · routed elsewhere 0 · understand p50 3 ms p90 1479 ms
+[held-out negatives] wrongly routed to DEVICE: 0/8

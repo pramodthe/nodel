@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brain2's app icon: the whole mascot, horns included, inside the adaptive icon's safe zone (66 dp circle of 108 dp), on the
+     blue-to-violet background. Insets in percent (not a bitmap item size, which some launchers stretch, nor dp, which breaks at other icon sizes) keep it in proportion. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mascot"
+    android:insetLeft="22%" android:insetRight="22%"
+    android:insetTop="21%" android:insetBottom="25%" />

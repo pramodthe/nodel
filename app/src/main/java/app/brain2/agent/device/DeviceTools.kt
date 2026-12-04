@@ -14,8 +14,9 @@ enum class Tier { T0, T1, T2 }
 data class Param(val name: String, val description: String, val required: Boolean = false)
 
 /**
- * The device tool registry: the single definition that the rules, Needle, the on-device LLM, the cloud tier and the
- * validator all read. The same definitions become Needle's tool set and the cloud tier's OpenAI-format tools.
+ * The device tool registry: the single definition that the rules, Qwen, FunctionGemma, the cloud model and the
+ * validator all read. Tool ids and parameters of the seven Mobile Actions tools match Google's FunctionGemma
+ * fine-tune exactly (turn_on_flashlight … create_contact), so that model works unchanged.
  */
 enum class DeviceTool(val id: String, val tier: Tier, val description: String, val label: String, val params: List<Param> = emptyList()) {
     FLASHLIGHT_ON("turn_on_flashlight", Tier.T0, "Turns the flashlight on.", "Flashlight"),
@@ -61,23 +62,72 @@ enum class DeviceTool(val id: String, val tier: Tier, val description: String, v
         Param("panel", "One of: wifi, bluetooth, internet, volume, nfc, battery, display, location, settings.", true))),
     MEDIA("control_media", Tier.T0, "Plays, pauses or skips the music or video that is playing.", "Media", listOf(
         Param("action", "One of: play, pause, next, previous.", true))),
-    VOLUME("set_volume", Tier.T0, "Changes the media volume.", "Volume", listOf(
-        Param("action", "One of: up, down, mute, unmute, max.", true))),
+    VOLUME("set_volume", Tier.T0, "Changes a volume: media, ringtone, alarm or notifications.", "Volume", listOf(
+        Param("action", "One of: up, down, mute, unmute, max.", true),
+        Param("sound", "One of: media, ringtone, alarm, notification. Media if not said."))),
     OPEN_APP("open_app", Tier.T0, "Opens an app on the phone.", "Open app", listOf(
         Param("app", "The app's name.", true))),
-    TAKE_PHOTO("take_photo", Tier.T0, "Takes a photo and keeps it as a note.", "Photo");
+    TAKE_PHOTO("take_photo", Tier.T0, "Takes a photo and keeps it as a note.", "Photo"),
+    OPEN_WEBSITE("open_website", Tier.T0, "Opens a website in the browser.", "Website", listOf(
+        Param("site", "The web address (e.g. 'bbc.co.uk') or the site's name (e.g. 'YouTube').", true),
+        Param("browser", "The browser to use, if said, e.g. 'Chrome'."))),
+    SEARCH_APP("search_in_app", Tier.T0, "Searches inside an app or site (YouTube, Spotify, Amazon, Google, Play Store, Wikipedia…) and shows the results.", "Search", listOf(
+        Param("app", "The app or site to search, e.g. 'YouTube'. 'web' for a web search.", true),
+        Param("query", "What to search for.", true),
+        Param("browser", "The browser to use, if said."))),
+    VIBRATE("vibrate_phone", Tier.T0, "Makes the phone vibrate.", "Vibrate", listOf(
+        Param("duration", "How long, if said, e.g. '3 seconds'. One second if not said."))),
+    RING("ring_phone", Tier.T0, "Rings the phone loudly for 30 seconds so it can be found, even on silent.", "Find my phone"),
+    RINGER_MODE("set_ringer_mode", Tier.T0, "Puts the phone on ring, vibrate or silent.", "Sound mode", listOf(
+        Param("mode", "One of: ring, vibrate, silent.", true))),
+    BATTERY("battery_status", Tier.T0, "Tells how much battery is left and whether it is charging.", "Battery"),
+    DISMISS_ALARM("dismiss_alarm", Tier.T1, "Turns off an alarm.", "Alarm off", listOf(
+        Param("time", "Which alarm, by its time as the user said it, e.g. '6:30'. The next alarm if not said."))),
+    SNOOZE_ALARM("snooze_alarm", Tier.T0, "Snoozes the alarm that is ringing.", "Snooze", listOf(
+        Param("duration", "For how long, if said, e.g. '10 minutes'."))),
+    RECORD_VIDEO("record_video", Tier.T0, "Opens the camera to record a video.", "Video"),
+    PLAY_MUSIC("play_music", Tier.T0, "Plays a song, artist, album or playlist in a music app.", "Play music", listOf(
+        Param("query", "What to play, e.g. 'Coldplay' or 'Bohemian Rhapsody'.", true),
+        Param("app", "The music app, if said, e.g. 'Spotify'."))),
+    SHARE_TEXT("share_text", Tier.T2, "Shares some text through the share sheet; the user picks the app and sends.", "Share", listOf(
+        Param("text", "What to share. 'that' for Brain2's last answer.", true),
+        Param("person", "Who it is for, if said."))),
+    COPY_TEXT("copy_text", Tier.T0, "Copies text to the clipboard.", "Copy", listOf(
+        Param("text", "What to copy. 'that' for Brain2's last answer.", true))),
+    LOOKUP_CONTACT("lookup_contact", Tier.T0, "Looks up a contact's phone number or email on this phone.", "Contact", listOf(
+        Param("person", "Whose details.", true),
+        Param("what", "One of: number, email. Both if not said."))),
+    FLASHLIGHT_LEVEL("set_flashlight_brightness", Tier.T0, "Makes the flashlight brighter or dimmer.", "Flashlight", listOf(
+        Param("level", "One of: low, medium, high, brighter, dimmer, or a percentage like '30%'.", true))),
+    DO_NOT_DISTURB("do_not_disturb", Tier.T0, "Turns Do Not Disturb on or off.", "Do Not Disturb", listOf(
+        Param("mode", "One of: on, off.", true),
+        Param("until", "Until when, as the user said it, e.g. '9am' or 'in 2 hours'. Until turned off if not said."))),
+    BRIGHTNESS("set_brightness", Tier.T0, "Changes the screen brightness.", "Brightness", listOf(
+        Param("level", "One of: up, down, max, min, or a percentage like '40%'.", true))),
+    AUTO_ROTATE("set_auto_rotate", Tier.T0, "Turns auto-rotate of the screen on or off.", "Auto-rotate", listOf(
+        Param("mode", "One of: on, off.", true))),
+    MOVE_EVENT("move_calendar_event", Tier.T1, "Moves an existing calendar event to a new time.", "Calendar", listOf(
+        Param("title", "Which event, by its name, e.g. 'dentist'.", true),
+        Param("datetime", "The new start, as the user said it, e.g. 'Thursday at 4pm'.", true))),
+    DELETE_EVENT("delete_calendar_event", Tier.T1, "Deletes an existing calendar event.", "Calendar", listOf(
+        Param("title", "Which event, by its name.", true),
+        Param("day", "Which day, if said."))),
+    SHARE_LOCATION("share_location", Tier.T2, "Writes a text message with the phone's current location for the user to send.", "Location", listOf(
+        Param("person", "Who to send it to.", true)));
 
     companion object {
         fun of(id: String?) = id?.trim()?.lowercase()?.let { s -> entries.firstOrNull { it.id == s } }
+        /** The seven tools Google's FunctionGemma "Mobile Actions" fine-tune was trained on. */
+        val MOBILE_ACTIONS = setOf(FLASHLIGHT_ON, FLASHLIGHT_OFF, CREATE_EVENT, SHOW_MAP, SEND_EMAIL, CREATE_CONTACT, OPEN_WIFI)
     }
 }
 
 /** Which component understood the request (shown under the result, and recorded in the audit log). */
 enum class Engine(val label: String) {
-    RULES("Understood on this phone by rules"),
-    NEEDLE("Understood on this phone by Cactus Needle"),
-    LOCAL_LLM("Understood on this phone by Qwen on the NPU"),
-    CLOUD("Understood in the cloud (Fireworks) · names hidden"),
+    RULES("Understood instantly on this phone"),
+    FUNCTION_GEMMA("Understood on this phone by FunctionGemma"),
+    NANO("Understood on this phone by Qwen"),
+    CLOUD("Understood by the cloud model · names hidden"),
 }
 
 /** A proposed call, before validation. Argument values are strings exactly as the model or rule produced them. */

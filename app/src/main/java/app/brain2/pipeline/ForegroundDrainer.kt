@@ -3,13 +3,11 @@ package app.brain2.pipeline
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import app.brain2.ai.AiException
-import app.brain2.ai.AiFailure
-import app.brain2.data.Job
-import app.brain2.data.Brain2Database
-import app.brain2.data.Note
-import app.brain2.extract.ExtractionWriter
-import app.brain2.extract.Extractor
+import app.brain2.core.ai.AiException
+import app.brain2.core.ai.AiFailure
+import app.brain2.core.data.Job
+import app.brain2.core.data.Brain2Database
+import app.brain2.core.data.Note
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -30,33 +28,30 @@ data class DrainerStatus(
 )
 
 /**
- * Runs the on-device model's extraction jobs while the app is in the foreground (design.md §5.3), one at a time.
- * Heat-aware: the NPU is the phone's hardest-working part during extraction, so before each job the drainer reads
- * Android's thermal status and headroom; when the phone is warm it pauses (and says so) until it has cooled, and
- * when it is only slightly warm it leaves a short gap between notes. Exponential backoff on BUSY.
+ * Finishes each new note and drives memory's fact extraction, only while the app is in the foreground: AICore
+ * rejected background use of Gemini Nano (BACKGROUND_USE_BLOCKED), the phone's earlier model. Qwen has no such limit,
+ * but the drainer stays foreground-only until background use of the NPU is tested on the phone.
+ * A photo or document is typed and captioned here; then the note is embedded and marked organised, and memory
+ * extracts its facts one message at a time. One job at a time; backoff when Qwen is busy.
  */
 class ForegroundDrainer(
-    private val ai: app.brain2.ai.AiClient,
+    private val ai: app.brain2.core.ai.AiClient,
     private val photoNoteChanged: suspend (Long, String) -> Unit,
     private val db: Brain2Database,
-    private val queue: JobQueue,
-    private val extractor: Extractor,
-    private val writer: ExtractionWriter,
+    private val queue: ProcessingQueue,
     private val embedModelId: () -> String,
     private val scope: CoroutineScope,
-    /** Mirrors a freshly written note into the context graph. */
-    private val onNoteWritten: suspend (Long) -> Unit = {},
-    /** The phone's thermal state, read before each job (null when unavailable, e.g. in tests). */
-    private val thermal: () -> Thermal? = { null },
+    /**
+     * Memory's extraction, one message per call, run when no note is waiting for Brain2's own extraction. Returns 0 if
+     * it handled a message, else when the next one is due (epoch ms; Long.MAX_VALUE if none).
+     */
+    private val memoryStep: suspend () -> Long = { Long.MAX_VALUE },
 ) : DefaultLifecycleObserver {
-
-    /** [status] is PowerManager.THERMAL_STATUS_*; [headroom] is the forecast fraction of the throttling limit (1.0 = throttling). */
-    data class Thermal(val status: Int, val headroom: Float)
 
     private val _status = MutableStateFlow(DrainerStatus())
     val status: StateFlow<DrainerStatus> = _status
     private var loop: kotlinx.coroutines.Job? = null
-    /** BUSY several times in a row across jobs is treated as a longer pause. */
+    /** ErrorCode 9 means "busy" *or* "out of quota"; several in a row across jobs is treated as quota. */
     private var consecutiveBusy = 0
     @Volatile private var pausedUntil = 0L
     private var pauses = 0
@@ -73,22 +68,18 @@ class ForegroundDrainer(
 
     private suspend fun drain() {
         while (scope.isActive) {
-            val pause = pausedUntil - JobQueue.now()
+            val pause = pausedUntil - ProcessingQueue.now()
             if (pause > 0) { kotlinx.coroutines.delay(pause); consecutiveBusy = 0; _status.value = DrainerStatus(); continue }
-            val t = thermal()
-            if (t != null && (t.status >= HOT_STATUS || t.headroom >= HOT_HEADROOM)) {
-                Log.i(TAG, "phone is warm (status ${t.status}, headroom ${"%.2f".format(t.headroom)}) — pausing ${COOL_DOWN_MS / 1000} s")
-                _status.value = DrainerStatus(pausedUntil = JobQueue.now() + COOL_DOWN_MS, lastError = "Phone is warm — Brain2 pauses organising until it cools")
-                kotlinx.coroutines.delay(COOL_DOWN_MS)
-                _status.value = DrainerStatus()
-                continue   // re-check before the next job
-            }
-            if (t != null && (t.status >= WARM_STATUS || t.headroom >= WARM_HEADROOM)) kotlinx.coroutines.delay(BREATHER_MS)
             val job = queue.next(Job.Kind.EXTRACT)
             if (job == null) {
+                val memoryDue = try { memoryStep() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                    Log.w(TAG, "memory step failed", e); Long.MAX_VALUE
+                }
+                if (memoryDue == 0L) continue
                 _status.value = _status.value.copy(running = false, currentNoteId = null)
-                val wait = queue.earliestPending(Job.Kind.EXTRACT)?.let { (it - JobQueue.now()).coerceIn(500, 60_000) } ?: 60_000
-                withTimeoutOrNull(wait) { queue.wake.filter { it == Job.Kind.EXTRACT }.first() }
+                val extractWait = queue.earliestPending(Job.Kind.EXTRACT)?.let { it - ProcessingQueue.now() } ?: 60_000
+                val wait = minOf(extractWait, memoryDue - ProcessingQueue.now()).coerceIn(500, 60_000)
+                withTimeoutOrNull(wait) { queue.wake.filter { it == Job.Kind.EXTRACT || it == MEMORY_WAKE }.first() }
                 continue
             }
             process(job)
@@ -102,21 +93,18 @@ class ForegroundDrainer(
         db.notes().setStatus(note.id, Note.Status.PROCESSING)
         try {
             structurePhoto(note, job)?.let { return }   // photo text changed → a new extract job was queued for it
-            val out = extractor.run(note.noteDate, note.text)
-            val s = writer.write(note.id, note.noteDate, out, note.text) {
-                queue.done(job)
-                queue.enqueueEmbed(note.id, note.text, embedModelId())
-                db.notes().setStatus(note.id, Note.Status.PROCESSED)
-            }
+            // Facts are no longer extracted here: memory extracts them from the saved note (see SourceSync), so this
+            // job only has to finish the note: make it searchable by meaning and mark it organised.
+            queue.done(job)
+            queue.enqueueEmbed(note.id, note.text, embedModelId())
+            db.notes().setStatus(note.id, Note.Status.PROCESSED)
             queue.notifyEmbed()
-            onNoteWritten(note.id)
             consecutiveBusy = 0; pauses = 0
-            Log.i(TAG, "note ${note.id}: ${s.facts} facts (${s.review} review), +${s.newEntities} entities, ${out.latencyMs} ms ${out.source}")
             _status.value = DrainerStatus()
         } catch (e: CancellationException) {
             // App went to background mid-call: put the job back untouched (no attempt penalty).
             withContext(NonCancellable) {
-                db.jobs().finish(job.id, Job.State.PENDING, "interrupted", 0, JobQueue.now())
+                db.jobs().finish(job.id, Job.State.PENDING, "interrupted", 0, ProcessingQueue.now())
                 db.notes().setStatus(note.id, Note.Status.QUEUED)
             }
             throw e
@@ -130,7 +118,7 @@ class ForegroundDrainer(
 
     /**
      * Photos and documents (R13.3): what it *is* and its key details, read on the phone. Rules on the recognised text
-     * guess the type (receipt, medical, ticket…); the on-device model sees the text *and* the image (first page of a PDF) and
+     * guess the type (receipt, medical, ticket…); the phone's model reads the text (first pages of a PDF) and
      * fills in the merchant, total, date, any appointment and a caption. The result is stored as a NoteDoc (typed
      * retrieval filters on it) and a caption line is appended so the item is findable by meaning and by keywords.
      * Returns non-null when the note text changed (a new extract job was queued).
@@ -142,18 +130,18 @@ class ForegroundDrainer(
         val file = java.io.File(note.mediaPath)
         val pages = if (isDoc) runCatching { app.brain2.capture.PdfPages.count(file) }.getOrDefault(1) else 1
         val bmp = if (isDoc) app.brain2.capture.PdfPages.render(file, 0, 1024) else OcrWorker.loadBitmap(file, maxSide = 1024)
-        val guess = app.brain2.extract.DocReader.guess(note.text)
-        // the model can fail on a harmless document: the rules still give a type, a date and any appointment.
-        val r = try { ai.docFields(note.text, bmp).value } catch (e: app.brain2.ai.AiException) {
+        val guess = app.brain2.pipeline.DocReader.guess(note.text)
+        // Nano can refuse a harmless document (ErrorCode 11): the rules still give a type, a date and any appointment.
+        val r = try { ai.docFields(note.text, bmp).value } catch (e: app.brain2.core.ai.AiException) {
             if (e.failure == AiFailure.POLICY || e.failure == AiFailure.OTHER) null else throw e
         }
         fun ok(v: String?) = v?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", true) }
-        val type = app.brain2.extract.DocReader.decide(guess, r?.type, ok(r?.caption))
-        val docDate = ok(r?.date)?.takeIf { runCatching { java.time.LocalDate.parse(it) }.isSuccess } ?: app.brain2.extract.DocReader.printedDate(note.text)
+        val type = app.brain2.pipeline.DocReader.decide(guess, r?.type, ok(r?.caption))
+        val docDate = ok(r?.date)?.takeIf { runCatching { java.time.LocalDate.parse(it) }.isSuccess } ?: app.brain2.pipeline.DocReader.printedDate(note.text)
         val base = docDate?.let { java.time.LocalDate.parse(it) } ?: java.time.LocalDate.parse(note.noteDate)
-        val appt = app.brain2.extract.DocReader.appointment(note.text, base) ?: ok(r?.appointment)?.let { app.brain2.extract.DocReader.appointment(it, base) }
-        val title = app.brain2.extract.DocReader.title(type, ok(r?.caption), ok(r?.merchant), note.text)
-        db.docs().upsert(app.brain2.data.NoteDoc(note.id, type, title, docDate, ok(r?.merchant), ok(r?.total),
+        val appt = app.brain2.pipeline.DocReader.appointment(note.text, base) ?: ok(r?.appointment)?.let { app.brain2.pipeline.DocReader.appointment(it, base) }
+        val title = app.brain2.pipeline.DocReader.title(type, ok(r?.caption), ok(r?.merchant), note.text)
+        db.docs().upsert(app.brain2.core.data.NoteDoc(note.id, type, title, docDate, ok(r?.merchant), ok(r?.total),
             appt?.at?.toString(), appt?.what, pages, System.currentTimeMillis()))
         val line = buildString {
             append(if (isDoc) DOC_MARK else PHOTO_MARK).append(title.trimEnd('.'))
@@ -161,22 +149,21 @@ class ForegroundDrainer(
                 ?.let { append(" — ").append(it.joinToString(", ")) }
             append('.')
         }
-        Log.i(TAG, "note ${note.id} ${note.kind}: type=$type (rules ${guess.type}/${guess.score}${if (guess.confident) "!" else ""}, model ${r?.type}) " +
+        Log.i(TAG, "note ${note.id} ${note.kind}: type=$type (rules ${guess.type}/${guess.score}${if (guess.confident) "!" else ""}, nano ${r?.type}) " +
             "date=$docDate appt=${appt?.at} title=\"$title\"")
         queue.done(job)
         photoNoteChanged(note.id, note.text.trimEnd() + "\n\n" + line)
         return Unit
     }
 
-    private fun receiptLog(id: Long, r: app.brain2.ai.ReceiptFields) = Log.i(TAG, "note $id receipt: $r")
 
     private suspend fun handleFailure(job: Job, note: Note, failure: AiFailure, msg: String) {
-        val now = JobQueue.now()
+        val now = ProcessingQueue.now()
         Log.w(TAG, "note ${note.id} attempt ${job.attempts}: $failure $msg")
         when (failure) {
             AiFailure.BUSY, AiFailure.POLICY -> {
                 if (failure == AiFailure.BUSY && ++consecutiveBusy >= BUSY_AS_QUOTA) {
-                    // Repeated BUSY: back off, escalating 2 → 4 → 8 → 15 min.
+                    // ErrorCode 9 behaves like a burst rate limit on the reference device: escalate 2 → 4 → 8 → 15 min.
                     val pauseMs = (BUSY_PAUSE_MS shl pauses.coerceAtMost(3)).coerceAtMost(QUOTA_PAUSE_MS); pauses++
                     pausedUntil = now + pauseMs
                     queue.retryAt(job, pausedUntil, msg); db.notes().setStatus(note.id, Note.Status.QUEUED)
@@ -186,12 +173,12 @@ class ForegroundDrainer(
                 }
                 val backoff = (2_000L shl (job.attempts - 1).coerceIn(0, 5)).coerceAtMost(60_000)
                 if (failure == AiFailure.POLICY && job.attempts >= MAX_ATTEMPTS) {
-                    // A photo or document the model won't extract facts from (it can refuse medical wording) is still saved, typed and
+                    // A photo or document Nano won't extract facts from (it can refuse medical wording) is still kept, typed and
                     // findable: mark it organised, not failed — retrying a policy refusal doesn't change it.
                     if (note.kind in setOf(Note.Kind.PHOTO, Note.Kind.DOCUMENT) && db.docs().get(note.id) != null) {
                         queue.fail(job, msg); db.notes().setStatus(note.id, Note.Status.PROCESSED)
                         queue.enqueueEmbed(note.id, note.text, embedModelId())
-                        Log.w(TAG, "note ${note.id}: the model declined fact extraction; the document stays typed and findable")
+                        Log.w(TAG, "note ${note.id}: the phone's model declined fact extraction; the document stays typed and findable")
                         return
                     }
                     return fail(job, note, msg)
@@ -222,18 +209,13 @@ class ForegroundDrainer(
 
     companion object {
         const val TAG = "Brain2Pipeline"
+        /** The [ProcessingQueue.wake] kind for new memory extraction work. */
+        const val MEMORY_WAKE = "memory"
         const val PHOTO_MARK = "📷 "
         const val DOC_MARK = "📄 "
         const val MAX_ATTEMPTS = 3
         const val QUOTA_PAUSE_MS = 15 * 60_000L
         const val BUSY_AS_QUOTA = 3
         const val BUSY_PAUSE_MS = 2 * 60_000L
-        /** PowerManager.THERMAL_STATUS_MODERATE / _LIGHT, and forecast headroom (1.0 = the device starts throttling). */
-        const val HOT_STATUS = 2
-        const val WARM_STATUS = 1
-        const val HOT_HEADROOM = 0.9f
-        const val WARM_HEADROOM = 0.75f
-        const val COOL_DOWN_MS = 60_000L
-        const val BREATHER_MS = 8_000L
     }
 }

@@ -9,22 +9,37 @@ captures/
 
 # Local / machine-specific
 local.properties
+keystore.properties
+*.jks
+*.keystore
 .idea/
 *.iml
 .DS_Store
 
+# Firebase config (not secret, but project-specific; see README)
+app/google-services.json
 
 # Benchmark raw outputs pulled from device (summaries are committed)
 bench/results/**/raw/
 
 # Tool logs
+firebase-debug.log
 *.log
 
-# Private submission drafts (stored locally, not published)
+# Private submission drafts (kept locally, not published)
 docs/devpost.md
 docs/video-script.md
 segments.zip
 
-# Native build output (CMake)
-.cxx/
-*/.cxx/
+# Private planning notes (kept locally, not published)
+spec/tasks.md
+spec/strategy.md
+
+# AI coding-tool folders (local setup, not part of the app)
+.agents/
+.claude/
+.qoder/
+skills-lock.json
+
+# Firebase Hosting deploy cache
+.firebase/

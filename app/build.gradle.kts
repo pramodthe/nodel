@@ -1,9 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
+
 
 android {
     namespace = "app.brain2"
@@ -15,24 +18,47 @@ android {
         applicationId = "app.brain2"
         minSdk = 31          // platform on-device SpeechRecognizer
         targetSdk = 37
-        // GenieX, Cactus and Relate (librelate_ffi.so) are shipped for arm64 only: no other ABIs.
+        // Qwen runs on the Snapdragon NPU (GenieX), and the memory library ships Relate for arm64 only: no other ABIs.
         ndk { abiFilters += listOf("arm64-v8a") }
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 5
+        versionName = "0.1.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Needle (Cactus) JNI bridge: app/src/main/cpp, linked against third_party/cactus.
-    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
-    defaultConfig { externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_static" } } }
-    // GenieX loads Hexagon (NPU) libraries from the extracted native-library directory.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    // Your own release key, if you have one: keystore.properties at the project root (never committed) with
+    // storeFile, storePassword, keyAlias and keyPassword. Without it, release builds are signed with the debug key:
+    // fine to install for testing or judging, not for a store.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val keystore: Properties? = if (keystoreFile.exists()) Properties().also { props -> keystoreFile.inputStream().use { props.load(it) } } else null
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = rootProject.file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
 
     buildFeatures {
         compose = true
         buildConfig = true
     }
 
+    packaging {
+        // GenieX loads its plugins and the Hexagon (NPU) libraries from the extracted native-library directory.
+        jniLibs { useLegacyPackaging = true }
+        resources {
+            // Jar metadata that Google's auth libraries (brought in by ADK) each ship; the app doesn't read it.
+            excludes += setOf("META-INF/INDEX.LIST", "META-INF/DEPENDENCIES")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -42,6 +68,19 @@ android {
 kotlin {
     compilerOptions {
         optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
+    }
+}
+
+// relateMemory.coreVersion in local.properties: use that version of relate-memory's core (from relateMemory.coreRepo,
+// see settings.gradle.kts) under the pinned Android and ADK packages, to test a change to the core on a phone.
+val relateMemoryCoreVersion: String? = rootProject.file("local.properties").takeIf { it.exists() }?.readLines()
+    ?.firstOrNull { it.trim().startsWith("relateMemory.coreVersion=") }?.substringAfter('=')?.trim()
+if (relateMemoryCoreVersion != null) configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "io.github.pramodthe" && requested.name == "relate-memory-core") {
+            useVersion(relateMemoryCoreVersion)
+            because("testing a local change to relate-memory's core")
+        }
     }
 }
 
@@ -58,19 +97,27 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    // On-device models: Qwen3.5-4B on the Snapdragon NPU (Qualcomm GenieX, formerly Nexa SDK) and Cactus Needle 3 (JNI, cpp/).
+    // On-device language model: Qwen3.5-4B on the Snapdragon NPU through Qualcomm GenieX (GPU/CPU fallback).
     implementation("com.qualcomm.qti:geniex-android:0.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // On-device STT (ML Kit GenAI, used when available) and embeddings (EmbeddingGemma via MediaPipe)
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")
     implementation("com.google.mediapipe:tasks-text:1.2.3")
-    // Photos: bundled on-device OCR (no model download)
+    // FunctionGemma (on-device function calling for phone actions) runs on LiteRT-LM; the model file is optional.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+    // Health (task 54): steps, active calories, workouts and weight from Health Connect, read on the phone
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    // Photos: bundled on-device OCR, and on-device image labels to tell a meal from a document (no model download)
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:image-labeling:17.0.9")
 
-    // Context graph: Relate by Neo4j, embedded. librelate_ffi.so is cross-compiled for Android
-    // (scripts/build-relate-android.sh); the vendored Java client (ai.relatedb) calls it through JNA.
-    implementation("net.java.dev.jna:jna:5.19.1@aar")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
+    // Memory: relate-memory on an embedded Relate graph file, and its Google ADK memory service (the agent).
+    // Pinned packages from relate-memory's own Maven folder (see settings.gradle.kts to build them from source).
+    implementation("io.github.pramodthe:relate-memory-android:0.2.0")
+    implementation("io.github.pramodthe:relate-memory-adk:0.2.0")
+    // Google ADK for Kotlin, and its OpenAI-compatible model: the optional cloud tier (Fireworks, the user's own key).
+    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations-openai:1.6.0")
 
     // Persistence and background work
     implementation("androidx.room:room-runtime:2.8.5")

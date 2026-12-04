@@ -1,0 +1,22 @@
+✓ Who is Daniel? → PersonCard [cloud, 11041 ms] · fallback: PersonCard + PathView
+✓ Tell me about Priya → PersonCard [cloud, 9299 ms] · fallback: PersonCard
+✓ Who is Aunt Carol? → PersonCard [cloud, 2032 ms] · fallback: PersonCard + PathView
+✓ Prepare me for Priya → PersonCard + PromiseList [cloud, 1766 ms] · fallback: PersonCard + PromiseList + QuoteCard
+✓ Catch me up on Tom → PersonCard + PromiseList [cloud, 1859 ms] · fallback: PersonCard + PromiseList + QuoteCard
+✓ How is Tom connected to Rosa? → PathView [cloud, 1563 ms] · fallback: PathView
+✗ How do I know Rosa? → Heading + QuoteCard + FactList [cloud, 1599 ms] · fallback: PersonCard
+✓ What did I spend money on recently? → MoneySummary + PurchaseList [cloud,repaired, 3153 ms] · fallback: MoneySummary
+✓ How much did I spend in November? → MoneySummary [cloud, 8001 ms] · fallback: MoneySummary
+✓ What do I need to do for Priya? → Heading + PersonHeader + PromiseList [cloud,repaired, 10263 ms] · fallback: PromiseList
+✓ What promises am I still holding? → Heading + PromiseList [cloud, 9900 ms] · fallback: PromiseList
+✓ Who are the people in my life? → PeopleTable [cloud, 7719 ms] · fallback: PeopleTable
+✓ What happened in October? → Timeline [cloud, 1532 ms] · fallback: Timeline
+✓ What did I say about Daniel? → PersonHeader + QuoteCard [cloud, 9342 ms] · fallback: PersonCard
+✓ Remind me to call Daniel tomorrow at 6pm → PersonHeader + ReminderForm [cloud, 1723 ms] · fallback: PersonHeader + ReminderForm
+✓ Plan dinner with Priya next Friday at Bond Street café → PersonHeader + EventForm [cloud, 10324 ms] · fallback: PersonHeader + EventForm
+✓ Schedule coffee with Jonah on Monday → PersonHeader + EventForm [cloud, 1516 ms] · fallback: PersonHeader + EventForm
+✓ I spent £12.50 on lunch → ExpenseForm + MoneySummary [cloud, 1826 ms] · fallback: ExpenseForm
+✓ Note that Gemma prefers email → Heading + NoteForm [cloud, 1450 ms] · fallback: PersonHeader + NoteForm
+✓ Remind me to pay Priya back £40 on Saturday → Heading + PersonHeader + ReminderForm [cloud, 1830 ms] · fallback: PersonHeader + ReminderForm
+
+B13: valid cloud screens 100% · relevant 95% (fallback alone 100%) · repaired 10% · fell back 0% · value leaks into writer input 0 · latency p50 2032 ms, p90 10324 ms

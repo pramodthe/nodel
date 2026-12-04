@@ -1,0 +1,31 @@
+B16 documents — 8 documents (2 PDFs), 18 requests (6 held out)
+pipeline: 0 s until every document was organised · all typed 0 s after starting · Nano declined fact extraction at least once for: clinic
+  argos: type receipt · title "Receipt for a 1.7L stainless steel kettle from Argos" · date 2026-11-22 · ARGOS £32.00
+  lamp: type receipt · title "Receipt for desk lamp and bulb purchase" · date 2026-11-14 · LIGHTHOUSE HOME STORE £28.49
+  warranty: type warranty · title "2-YEAR WARRANTY for a Desk lamp" · date 2026-11-14 · LIGHTHOUSE HOME STORE 
+  waitrose: type receipt · title "Receipt for groceries from WAITROSE & PARTNERS" · date 2026-10-17 · WAITROSE & PARTNERS £10.75
+  clinic: type medical · title "Medical from Fernhill Neurology Clinic" · date 2026-11-18 · Fernhill Neurology Clinic  · appointment 2026-12-04T09:15
+  prescription: type prescription · title "Prescription details for Levetiracetam 500 mg tablets for Maya Hart" · date 2026-11-20 · BOOTS PHARMACY 
+  ticket: type ticket · title "Southern e-ticket for a return journey from Brighton to London Victoria" · date 2026-11-27 · -  · appointment 2026-11-27T08:12
+  octopus: type invoice · title "Invoice for Octopus Energy" · date 2026-11-10 · Octopus Energy £84.20
+[types] 8/8 · [appointments] 2/2
+  ✓ "Show me the receipt for the kettle" → route MEMORY/rules · [receipt][] about=[kettle] → [argos]
+  ✓ "Where's my Argos receipt?" → route MEMORY/rules · [receipt][] about=[argos] → [argos]
+  ✓ "Find the receipt for the desk lamp" → route MEMORY/rules · [receipt][] about=[desk, lamp] → [lamp]
+  ✓ "Find the warranty for the desk lamp" → route MEMORY/rules · [warranty, receipt][] about=[desk, lamp] → [warranty, lamp]
+  ✓ "Find my blood test letter" → route MEMORY/rules · [medical, prescription][] about=[] → [clinic, prescription]
+  ✓ "Show me my medical checkup letter" → route MEMORY/rules · [medical, prescription][] about=[] → [clinic, prescription]
+  ✓ "Find the letter from Dr Okafor's clinic" → route MEMORY/rules · [letter, medical, prescription, invoice, warranty, other][] about=[okafor's, clinic] → [clinic]
+  ✓ "Where's my prescription?" → route MEMORY/rules · [prescription, medical][] about=[] → [prescription, clinic]
+  ✓ "Show me my train ticket" → route MEMORY/rules · [ticket][] about=[train] → [ticket]
+  ✓ "Find my energy bill" → route MEMORY/rules · [invoice][] about=[energy] → [octopus]
+  ✓ "Show me receipts from October" → route MEMORY/rules · [receipt][] about=[] → [waitrose]
+  ✓ "Find the receipt for the groceries" → route MEMORY/rules · [receipt][] about=[groceries] → [waitrose]
+  ✓ [held-out] "I need the receipt for the lamp" → route MEMORY/rules · [receipt][] about=[lamp] → [lamp]
+  ✓ [held-out] "Pull up my Southern rail ticket" → route MEMORY/rules · [ticket][] about=[southern, rail] → [ticket]
+  ✓ [held-out] "Do I have the Octopus invoice?" → route MEMORY/rules · [invoice][] about=[octopus] → [octopus]
+  ✓ [held-out] "Find the hospital letter about my review" → route MEMORY/rules · [medical, prescription][] about=[review] → [clinic]
+  ✓ [held-out] "Show me documents from the clinic" → route MEMORY/rules · [][document, photo] about=[clinic] → [clinic]
+  ✓ [held-out] "Where's the guarantee for my lamp" → route MEMORY/rules · [warranty, receipt][] about=[lamp] → [warranty, lamp]
+[retrieval] top-1 12/12 · top-3 12/12 · routed to memory 12/12
+[held-out] top-1 6/6 · top-3 6/6 · routed to memory 6/6

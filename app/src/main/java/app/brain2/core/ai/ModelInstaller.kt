@@ -1,0 +1,65 @@
+package app.brain2.core.ai
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.RandomAccessFile
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Downloads the on-device language model (Qwen3.5-4B, 2.6 GB) from its public Hugging Face repository, once, with
+ * resume (HTTP Range) and a size check. Nothing about the user is sent: it is a plain file download.
+ */
+object ModelInstaller {
+    /** One model file to download: what to call it on screen, where it comes from, where it goes, its exact size. */
+    data class Spec(val label: String, val url: String, val file: File, val bytes: Long)
+
+    /** Qwen3.5-4B (GGUF, Q4_0) for the NPU. */
+    fun llm(local: LocalLlm) = Spec("Qwen3.5-4B for the NPU (2.6 GB)",
+        "https://huggingface.co/${LocalLlm.MODEL_REPO}/resolve/main/${LocalLlm.MODEL_FILE}", local.modelFile, LLM_BYTES)
+
+    /** Whether [s] is fully downloaded. */
+    fun installed(s: Spec) = s.file.length() == s.bytes
+
+    /**
+     * Downloads [s], resuming a partial file, and moves it into place when complete.
+     *
+     * @param s What to download, e.g. [llm].
+     * @param onProgress Called with 0..1 as the download goes.
+     * @return "ready" once the file is in place (also when it already was).
+     * @throws IllegalStateException If the server answers with an error or the download is incomplete.
+     */
+    suspend fun install(s: Spec, onProgress: (Float) -> Unit): String = withContext(Dispatchers.IO) {
+        if (installed(s)) return@withContext "ready"
+        s.file.parentFile?.mkdirs()
+        val part = File(s.file.path + ".part")
+        var have = part.length()
+        val conn = (URL(s.url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20_000; readTimeout = 60_000; instanceFollowRedirects = true
+            if (have > 0) setRequestProperty("Range", "bytes=$have-")
+        }
+        try {
+            val code = conn.responseCode
+            if (code == 200) have = 0 else if (code != 206) error("HTTP $code")
+            RandomAccessFile(part, "rw").use { out ->
+                out.seek(have)
+                conn.inputStream.use { input ->
+                    val buf = ByteArray(1 shl 16)
+                    var last = 0L
+                    while (true) {
+                        val n = input.read(buf); if (n < 0) break
+                        out.write(buf, 0, n); have += n
+                        if (have - last > 4_000_000) { last = have; onProgress(have.toFloat() / s.bytes) }
+                    }
+                }
+            }
+        } finally { conn.disconnect() }
+        check(part.length() == s.bytes) { "incomplete download: ${part.length()} of ${s.bytes} bytes" }
+        check(part.renameTo(s.file)) { "could not move the model into place" }
+        onProgress(1f)
+        "ready"
+    }
+
+    private const val LLM_BYTES = 2_583_221_408L
+}

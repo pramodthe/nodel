@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press Brain2's icon: straight to the box, to speaking, or to the camera. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="tell" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_tell" android:shortcutLongLabel="@string/sc_tell_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.brain2" android:targetClass="app.brain2.MainActivity">
+            <extra android:name="brain2_action" android:value="ask" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="speak" android:enabled="true" android:icon="@drawable/sc_speak"
+        android:shortcutShortLabel="@string/sc_speak" android:shortcutLongLabel="@string/sc_speak_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.brain2" android:targetClass="app.brain2.MainActivity">
+            <extra android:name="brain2_action" android:value="listen" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="photo" android:enabled="true" android:icon="@drawable/sc_photo"
+        android:shortcutShortLabel="@string/sc_photo" android:shortcutLongLabel="@string/sc_photo_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.brain2" android:targetClass="app.brain2.MainActivity">
+            <extra android:name="brain2_action" android:value="camera" />
+        </intent>
+    </shortcut>
+</shortcuts>
