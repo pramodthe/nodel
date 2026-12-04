@@ -1,5 +1,7 @@
 # Brain2 — Requirements
 
+> **Note (4 Dec 2026):** this spec was written for the Gemini / Firebase AI Logic version of Brain2. The models are now Qwen3.5-4B on the phone's NPU and an optional Fireworks cloud tier with the user's own key; Firebase is gone. The design otherwise holds. See the README's [The models](../README.md#the-models-what-runs-where-and-why) section.
+
 > **Brain2 — Remembers for you. Tells no one.**
 >
 > Spec set: **requirements.md** (what & why) · [design.md](design.md) (how) · [agent-v2.md](agent-v2.md) (how, for R32–R39)

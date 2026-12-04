@@ -1,5 +1,7 @@
 # Brain2 agent architecture
 
+> **Note (4 Dec 2026):** this spec was written for the Gemini / Firebase AI Logic version of Brain2. The models are now Qwen3.5-4B on the phone's NPU and an optional Fireworks cloud tier with the user's own key; Firebase is gone. The design otherwise holds. See the README's [The models](../README.md#the-models-what-runs-where-and-why) section.
+
 > Status: **built** (2026-11-22), except the multi-step planner (§3.4). **Next:** [`agent-v2.md`](agent-v2.md) moves the agents to Google ADK and adds durable jobs that act on events (2026-11-29, proposed). It extends R29 (context-graph agent) and R31 (device actions) in [`requirements.md`](requirements.md). §0 records the decisions; the rest is the design they came from.
 
 ## 0. Decisions (made and built)

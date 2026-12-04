@@ -1,5 +1,7 @@
 # Brain2 agent v2: ADK, context graph and autonomous jobs
 
+> **Note (4 Dec 2026):** this spec was written for the Gemini / Firebase AI Logic version of Brain2. The models are now Qwen3.5-4B on the phone's NPU and an optional Fireworks cloud tier with the user's own key; Firebase is gone. The design otherwise holds. See the README's [The models](../README.md#the-models-what-runs-where-and-why) section.
+
 > Status: **partly built** (2026-11-29, branch `context-graph`): the context graph from notes, documents, calendar and starred contacts (§3.2), and Ask's memory agent on Google ADK with relate-memory's memory service (§3.1). The durable jobs, autonomy levels, health watches and decision traces (§3.3–§3.6) are still proposed. Requirements **R32–R37** in [`requirements.md`](requirements.md); tasks **56–68** in [`tasks.md`](tasks.md) (Phase 8). It replaces the on-device agent loop of R29 and extends R25 (context graph), R27 (nudges) and R31 (device actions). The phone-tool design it builds on is in [`agent-architecture.md`](agent-architecture.md).
 >
 > Phasing follows dependencies, not dates.
