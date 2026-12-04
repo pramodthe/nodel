@@ -128,7 +128,11 @@ class LocalLlm(private val context: Context) {
         const val MODEL_REPO = "unsloth/Qwen3.5-4B-GGUF"
         const val MODEL_PRECISION = "Q4_0"
         private const val MIN_BYTES = 2_000_000_000L
-        private const val CONTEXT = 4096
+        /**
+         * Prompt plus answer, in tokens. relate-memory's extraction prompt with a long note and up to 1,500 tokens of
+         * answer ran past 4,096 ("Context length exceeded", notes that could never be learned), so it is 8,192.
+         */
+        private const val CONTEXT = 8192
         private val UNITS = listOf("npu", "gpu", "cpu")
 
         /**
