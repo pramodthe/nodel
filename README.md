@@ -1,4 +1,4 @@
-<img src="docs/logo/brain2-logo.png" width="88" alt="Brain2 app icon: the furry mascot on a blue-to-violet tile">
+<img src="docs/logo/brain2-logo.png" width="88" alt="Brain2 logo: b2 on a navy tile">
 
 # Brain2 — Remembers for you. Tells no one.
 
@@ -552,7 +552,7 @@ The UI is native Jetpack Compose with one set of tokens (`core/ui/Theme.kt`), sh
 
 ## Benchmarks (reference device, synthetic data)
 
-> **These numbers were measured before the switch to Qwen and Fireworks,** with Gemini Nano on the phone and cloud Gemini; they are kept as a record and have not been re-run on this build yet. On this build, on the same phone: Qwen loads in about 5 s, learns a note in about 35 s and answers "Who is Priya?" from the notes in about 6 s.
+> **These numbers were measured before the switch to Qwen and Fireworks,** with Gemini Nano on the phone and cloud Gemini; they are kept as a record and have not been re-run on this build yet. On this build, on the same phone: Qwen loads in about 5 s, learns a note in about 35 s, answers "Who is Priya?" from the memory graph in under 3 s, and scores **0.52 facts F1** on the 28-message memory gold set (Gemini Nano: 0.37; cloud Gemini with names hidden: 0.90), with entities F1 0.92, 4/4 preferences, 3/6 changed facts recorded as ended and 1 of 7 false facts kept.
 
 Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Gemini Nano 4 Fast via `STABLE`). Golden set: [`testdata/maya`](testdata/maya) — 40 notes, 25 questions, 10 action requests, 5 receipts, 23 gold relationships. Details: [`bench/results`](bench/results).
 
@@ -714,7 +714,7 @@ testdata/maya/           the synthetic golden set
 
 | Area | State |
 |---|---|
-| **Models (this build)** | Qwen3.5-4B on the NPU (GenieX) for everything by default; Fireworks with your own key as an optional cloud tier. Tested on the reference phone on 4 Dec: Qwen loads in about 5 s, learns notes (about 35 s each, also in the background) and answers questions from the notes with citations (about 6 s). **The Fireworks path (cloud organising, the ADK agent, Think ahead, meal photos) is built but not yet tested on the phone.** Rows below marked ‡ were last verified with Gemini, before the switch |
+| **Models (this build)** | Qwen3.5-4B on the NPU (GenieX) for everything by default; Fireworks with your own key as an optional cloud tier. Tested on the reference phone on 4–5 Dec: Qwen loads in about 5 s, learns notes (about 35 s each, also in the background), answers from the memory graph and from the notes with citations, scores 0.52 facts F1 on the memory gold set (Nano: 0.37), and understands phone commands (54/54 with the full pipeline; 17 of the first 18 with Qwen alone). **The Fireworks path (cloud organising, the ADK agent, Think ahead, meal photos) is built but not yet tested on the phone.** Rows below marked ‡ were last verified with Gemini, before the switch |
 | Capture, durable pipeline, memory extraction (on the phone, or in the cloud with names hidden), memory graph, suggestions from documents | Working on the reference device; extraction re-tested with Qwen |
 | ‡ Assistant with cited answers, cards, agent, reminders, privacy ledger | Working on the reference device (answers from notes re-tested with Qwen) |
 | ‡ Router + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device (FunctionGemma path built; needs the model file to run) |
@@ -738,7 +738,7 @@ testdata/maya/           the synthetic golden set
   - MediaPipe Tasks Text (EmbeddingGemma), ML Kit Text Recognition and Image Labeling, kotlinx.serialization;
   - LiteRT-LM (`com.google.ai.edge.litertlm`) for FunctionGemma. The model itself is not bundled: it is subject to the Gemma Terms of Use and added by the user.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
-- The mascot (`app/src/main/res/drawable-nodpi/mascot.png`) was created by the author with an AI image generator. It is also the app icon (`app/src/main/res/drawable/ic_launcher_*.xml`, `docs/logo/brain2-logo.png`), placed on the assistant gradient. The source files are kept out of the repository.
+- The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the app icon (`app/src/main/res/drawable/ic_launcher_*.xml`), on a navy background; the README logo (`docs/logo/brain2-logo.png`) is the "b2" wordmark. The 3D model, its script and renders are kept out of the repository.
 - Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the GenUI writer follows the "writer + gate" approach described by the OpenUI Sports project; the catalog started from the A2UI / Lynx GenUI catalogs.
 - All demo and benchmark data (Maya's notes, questions, receipts) is synthetic. Phone numbers use the UK reserved drama range (07700 900xxx); emails use `example.com`.
 

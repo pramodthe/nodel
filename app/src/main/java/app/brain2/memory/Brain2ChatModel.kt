@@ -85,9 +85,9 @@ class Brain2ChatModel(
         // night. I'm allergic to peanuts." gave only the budget), so it read a message a sentence at a time; Qwen reads
         // whole notes, and one call per sentence made learning about 3 times slower. [SENTENCE_AT_A_TIME] brings it back.
         val out = if (!extraction) models.textOnPhone(if (system.isEmpty()) text else "$system\n\n$text")
-            else if (SENTENCE_AT_A_TIME) JSON.encodeToString(MemExtraction.serializer(),
-                PhoneExtraction.merge(PhoneExtraction.pieces(text).map { models.extractOnPhone("$system\n\n## The message\n$it") }))
-            else JSON.encodeToString(MemExtraction.serializer(), models.extractOnPhone("$system\n\n## The message\n$text"))
+            else if (SENTENCE_AT_A_TIME) ExtractionCleanup.clean(JSON.encodeToString(MemExtraction.serializer(),
+                PhoneExtraction.merge(PhoneExtraction.pieces(text).map { models.extractOnPhone("$system\n\n## The message\n$it") })))
+            else ExtractionCleanup.clean(JSON.encodeToString(MemExtraction.serializer(), models.extractOnPhone("$system\n\n## The message\n$text")))
         lastModel = models.phoneModelName()
         out
     }
@@ -126,7 +126,7 @@ class Brain2ChatModel(
                 ledger.finalize(id, "sent", payload.text, out.length, models.lastCloudModel)
                 lastModel = models.lastCloudModel
                 // So the library's evidence check sees the message's own words.
-                return if (extraction) NamesBack.restore(out, payload.map.tokens, payload.text.substringAfterLast("## The message\n"), text)
+                return if (extraction) ExtractionCleanup.clean(NamesBack.restore(out, payload.map.tokens, payload.text.substringAfterLast("## The message\n"), text))
                     else NamesBack.restore(out, payload.map.tokens)
             } catch (e: AiException) {
                 lastFailure = e.failure

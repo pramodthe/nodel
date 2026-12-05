@@ -31,11 +31,11 @@ flowchart TD
 
 **Design principle: the model proposes, code verifies.** Nothing a model says is stored without its quote being found in the user's own words.
 
-**Measuring it.** On a 28-message gold set, facts F1 was 0.90 with cloud Gemini and names hidden, and 0.37 with Gemini Nano on the phone, both measured before the switch to Qwen. **Qwen's score has not been measured yet.** Run it on the phone with `adb shell am start -n app.brain2/.MainActivity --es memory_gold nano` (the phone's model, now Qwen; about 16 minutes with Brain2 open), or `cloud` with a Fireworks key; debug builds only.
+**Measuring it.** On a 28-message gold set, facts F1 was 0.90 with cloud Gemini and names hidden, and 0.37 with Gemini Nano on the phone, both measured before the switch to Qwen. **Qwen on the phone scores 0.52** (precision 0.52, recall 0.53; entities F1 0.92; 4/4 preferences; 1 of 7 false facts kept), measured on 5 Dec. Its usual mistakes: whose fact it is ("Anna recommended…" stored as the user's), the relation type ("my doctor" as a partner), and a negated fact kept ("I never worked at…"). Run it on the phone with `adb shell am start -n app.brain2/.MainActivity --es memory_gold nano` (the phone's model, now Qwen; about 16 minutes with Brain2 open), or `cloud` with a Fireworks key; debug builds only.
 
 **Known gaps.**
 - Moving a note to the trash removes its messages and the facts only it stated; a fact between entities that other notes still mention can stay.
 - A note whose extraction fails twice is skipped until the app restarts or the note changes (it stays searchable as text).
-- A small model on the phone misses some facts and proposes some the ontology or the quote check rejects (on the reference phone, 0–5 per note were dropped).
+- A small model on the phone misses some facts and proposes some the ontology or the quote check rejects (on the reference phone, 0–5 per note were dropped). Pronouns it gives as names ("she", "her") are dropped in code before memory stores them (`memory/ExtractionCleanup.kt`).
 
 See also: [ontology.md](ontology.md).
