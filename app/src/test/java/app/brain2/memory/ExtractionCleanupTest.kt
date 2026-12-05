@@ -42,3 +42,35 @@ class ExtractionCleanupTest {
         assertEquals("not json", ExtractionCleanup.clean("not json"))
     }
 }
+
+class ExtractionQuoteChecksTest {
+    private fun relations(answer: String) = Json.parseToJsonElement(ExtractionCleanup.clean(answer)).jsonObject["relations"]!!.jsonArray
+        .map { it.jsonObject.let { o -> "${o["source"]!!.jsonPrimitive.content} ${o["type"]!!.jsonPrimitive.content} ${o["target"]!!.jsonPrimitive.content}" } }
+
+    @Test fun aNegatedQuoteDoesNotMakeAFact() {
+        val out = relations("""{"entities":[{"name":"Microsoft","type":"ORGANIZATION"},{"name":"Raj","type":"PERSON"},{"name":"Infosys","type":"ORGANIZATION"}],
+            "relations":[{"source":"user","type":"EMPLOYED_BY","target":"Microsoft","evidence":"I never worked at Microsoft"},
+                         {"source":"Raj","type":"EMPLOYED_BY","target":"Infosys","evidence":"My friend Raj works at Infosys"}]}""")
+        assertEquals(listOf("Raj EMPLOYED_BY Infosys"), out)
+    }
+
+    @Test fun onlyTheClauseWithTheTargetCounts() {
+        val out = relations("""{"entities":[{"name":"Tokyo","type":"LOCATION"},{"name":"Japan","type":"LOCATION"},{"name":"USA","type":"LOCATION"}],
+            "relations":[{"source":"Tokyo","type":"LOCATED_IN","target":"Japan","evidence":"Tokyo is not in the USA, it's in Japan"},
+                         {"source":"Tokyo","type":"LOCATED_IN","target":"USA","evidence":"Tokyo is not in the USA, it's in Japan"}]}""")
+        assertEquals(listOf("Tokyo LOCATED_IN Japan"), out)
+    }
+
+    @Test fun someoneElsesActionIsNotTheUsers() {
+        val out = relations("""{"entities":[{"name":"Anna","type":"PERSON"},{"name":"Hotel Granvia","type":"LOCATION"}],
+            "relations":[{"source":"user","type":"RECOMMENDED","target":"Hotel Granvia","evidence":"Anna recommended Hotel Granvia"},
+                         {"source":"user","type":"SIBLING_OF","target":"Anna","evidence":"My sister Anna"},
+                         {"source":"user","type":"VISITED","target":"Hotel Granvia","evidence":"Anna and I stayed at Hotel Granvia"}]}""")
+        assertEquals(listOf("user SIBLING_OF Anna", "user VISITED Hotel Granvia"), out)
+    }
+
+    @Test fun endedFactsKeepTheirNoLonger() {
+        val answer = """{"entities":[],"relations":[],"ended":[{"source":"user","type":"EMPLOYED_BY","target":"Acme","evidence":"I no longer work at Acme"}]}"""
+        assertEquals(1, Json.parseToJsonElement(ExtractionCleanup.clean(answer)).jsonObject["ended"]!!.jsonArray.size)
+    }
+}

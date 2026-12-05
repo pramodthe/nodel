@@ -15,6 +15,12 @@ import kotlinx.serialization.json.contentOrNull
  * - a pronoun alias is dropped from its entity's aliases;
  * - an entity whose name is a pronoun is dropped, with the relations and ended facts that use it.
  *
+ * Two checks then drop current facts their own quote doesn't support (the model proposes, code verifies; a doubtful
+ * fact is dropped, never rewritten):
+ * - a negated quote: "I never worked at Microsoft" is not a job ([NEGATIONS]);
+ * - someone else's action: a fact about the user whose quote names another entity before the target and has no "I"
+ *   or "we" there ("Anna recommended Hotel Granvia" is not the user recommending it).
+ *
  * Everything else in the answer is left exactly as it was, including fields Brain2 does not know.
  */
 object ExtractionCleanup {
@@ -26,7 +32,40 @@ object ExtractionCleanup {
         "this", "that", "these", "those", "someone", "somebody", "everyone", "anyone",
     )
 
+    /** Words that turn a statement into its opposite, compared as whole words without case ("n't" as an ending). */
+    val NEGATIONS = setOf("not", "never", "no", "neither", "nor", "nobody", "nothing", "cannot", "without")
+
+    /** First-person subjects: before the target, they make a fact the user's own. */
+    private val SUBJECTS = setOf("i", "i'm", "i've", "i'd", "i'll", "we", "we're", "we've", "we'd", "we'll")
+
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    private fun words(text: String) = Regex("[\\p{L}\\p{N}'’]+").findAll(text.lowercase()).map { it.value.replace('’', '\'') }.toList()
+
+    /**
+     * True if [quote] says the opposite of a plain statement, e.g. "I never worked at Microsoft". Only the clause that
+     * names [target] counts, so "Tokyo is not in the USA, it's in Japan" still supports Tokyo being in Japan.
+     */
+    fun isNegated(quote: String, target: String = ""): Boolean {
+        val t = target.trim().lowercase()
+        val clause = quote.split(',', ';', '.', ':', '!', '?').firstOrNull { t.isNotEmpty() && t in it.lowercase() } ?: quote
+        return words(clause).any { it in NEGATIONS || it.endsWith("n't") } || clause.lowercase().contains("no longer")
+    }
+
+    /**
+     * True if [quote] shows someone other than the user doing it: another of [names] comes before [target] and no
+     * first-person subject does, e.g. "Anna recommended Hotel Granvia" for target "Hotel Granvia".
+     */
+    fun isSomeoneElses(quote: String, target: String, names: Collection<String>): Boolean {
+        val q = quote.lowercase()
+        val at = q.indexOf(target.trim().lowercase()).takeIf { it > 0 } ?: return false
+        val before = q.substring(0, at)
+        if (words(before).any { it in SUBJECTS }) return false
+        return names.any { n -> val name = n.trim().lowercase()
+            name.isNotEmpty() && name != target.trim().lowercase() && name != USER && Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(name) + "(?![\\p{L}\\p{N}])").containsMatchIn(before) }
+    }
+
+    private const val USER = "user"
 
     /** True if [word] is only a pronoun, e.g. "Her" or " she ". */
     fun isPronoun(word: String): Boolean = word.trim().lowercase() in PRONOUNS
@@ -61,6 +100,16 @@ object ExtractionCleanup {
         for (key in listOf("relations", "ended")) {
             val list = root[key] as? JsonArray ?: continue
             out[key] = JsonArray(list.filter { it !is JsonObject || !uses(it) })
+        }
+        // The quote checks, on current facts only: an ended fact's quote is meant to say "no longer".
+        val names = entities.mapNotNull { it.str("name") }
+        (out["relations"] as? JsonArray)?.let { list ->
+            out["relations"] = JsonArray(list.filter { f ->
+                val o = f as? JsonObject ?: return@filter true
+                val quote = o.str("evidence") ?: return@filter true
+                val source = o.str("source")?.trim()?.lowercase()
+                !isNegated(quote, o.str("target").orEmpty()) && !(source == USER && isSomeoneElses(quote, o.str("target").orEmpty(), names))
+            })
         }
         return JsonObject(out)
     }
