@@ -105,6 +105,10 @@ dependencies {
     // Photos: on-device image labels to tell a meal from anything else (bundled, no model download). The text in photos
     // is read by LFM3-Omni.
     implementation("com.google.mlkit:image-labeling:17.0.9")
+    // Live mode's camera picture (CameraX: a preview it can take the current picture from).
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
 
     // Memory: relate-memory on an embedded Relate graph file, with its own agent.
     // A pinned package from relate-memory's own Maven folder (see settings.gradle.kts to build it from source).

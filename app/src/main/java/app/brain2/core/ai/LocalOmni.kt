@@ -63,6 +63,31 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
         return parts.joinToString(" ")
     }
 
+    /**
+     * Says [text] out loud in LFM3-Omni's own voice: the engine writes the speech and [onAudio] gets it as it is made,
+     * 16-bit mono PCM at [SPEECH_RATE] Hz, so it can be played before the sentence is finished. Send a sentence or two
+     * at a time: the first sound comes sooner.
+     *
+     * @param onAudio Called with each piece of audio, an even number of bytes; it may throw to stop.
+     * @throws AiException MODEL_UNAVAILABLE if the model isn't on the phone or won't load; OTHER if speaking fails.
+     */
+    suspend fun speak(text: String, onAudio: (ByteArray) -> Unit) {
+        if (text.isBlank()) return
+        val body = buildJsonObject {
+            put("input", text); put("voice", VOICE); put("lang", "en"); put("stream", true); put("response_format", "pcm16")
+        }.toString()
+        withEngine { engine ->
+            var carry: Byte? = null   // a piece can end in the middle of a 16-bit sample
+            val code = engine.stream("/tts", body, SPEAK_TIME_LIMIT_MS) { buf, n ->
+                var bytes = buf.copyOf(n)
+                carry?.let { bytes = byteArrayOf(it) + bytes; carry = null }
+                if (bytes.size % 2 == 1) { carry = bytes.last(); bytes = bytes.copyOf(bytes.size - 1) }
+                if (bytes.isNotEmpty()) onAudio(bytes)
+            }
+            if (code !in 200..299) throw AiException(AiFailure.OTHER, java.io.IOException("speech answered HTTP $code"))
+        }
+    }
+
     companion object {
         const val TAG = "Brain2Omni"
         const val MODEL_FILE = "LFM3-Omni-2B-Q4_0.gguf"
@@ -84,6 +109,10 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
         private const val CHUNK_SECONDS = 30
         private const val RATE = 16_000
         private const val WAV_HEADER = 44
+        /** The sample rate of [speak]'s audio. */
+        const val SPEECH_RATE = 24_000
+        private const val VOICE = "female"
+        private const val SPEAK_TIME_LIMIT_MS = 60_000
     }
 }
 

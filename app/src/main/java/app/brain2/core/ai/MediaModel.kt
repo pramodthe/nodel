@@ -124,6 +124,27 @@ abstract class MediaModel(
         }
     }
 
+    /**
+     * Runs [block] with the engine started, one request at a time like [request]: for calls that aren't a chat
+     * completion, such as speech.
+     *
+     * @throws AiException MODEL_UNAVAILABLE if the model isn't on the phone or won't load; OTHER if the engine can't be reached.
+     */
+    protected suspend fun <T> withEngine(block: suspend (Engine) -> T): T = lock.withLock {
+        withContext(Dispatchers.IO) {
+            idle?.cancel()
+            ensure()
+            try {
+                block(engine)
+            } catch (e: IOException) {
+                ready = false
+                throw AiException(AiFailure.OTHER, e)
+            } finally {
+                stopWhenIdle()
+            }
+        }
+    }
+
     // Stops the engine after IDLE_MS without another request, freeing its memory.
     private fun stopWhenIdle() {
         idle?.cancel()

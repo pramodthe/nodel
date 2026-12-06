@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Mic
@@ -99,7 +100,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOpenNote: (Long) -> Unit, onOpenActions: () -> Unit = {},
               onShowGraph: (Set<Long>) -> Unit = {}, onOpenHealth: () -> Unit = {}, onLedger: () -> Unit = {},
-              attach: Attach? = null, listen: Boolean = false, type: Boolean = false, onConsumed: () -> Unit = {}) {
+              attach: Attach? = null, listen: Boolean = false, type: Boolean = false, onConsumed: () -> Unit = {},
+              onLive: () -> Unit = {}) {
     val chat = viewModel { ChatViewModel(graph) }
     val t = LocalTokens.current
     val ctx = LocalContext.current
@@ -179,7 +181,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
             listOf(androidx.compose.ui.graphics.Color(0xFFE8E4FF), androidx.compose.ui.graphics.Color(0xFFFDE8F1), t.canvas))))
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
             Header(status = turns.lastOrNull()?.takeIf { it.busy }?.status, canClear = turns.isNotEmpty(), onBack = onBack,
-                onClear = { chat.clear()?.let { cleared = it } })
+                onClear = { chat.clear()?.let { cleared = it } }, onLive = onLive)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 if (turns.isEmpty()) item { Welcome(chat.starters) { send(it) } }
                 var day: String? = null
@@ -213,7 +215,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
 
 /** The top bar: back, Brain2 with what it is doing now, and the bin that clears the conversation (with Undo). */
 @Composable
-private fun Header(status: String?, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
+private fun Header(status: String?, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit, onLive: () -> Unit) {
     val t = LocalTokens.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
@@ -223,11 +225,14 @@ private fun Header(status: String?, canClear: Boolean, onBack: () -> Unit, onCle
             Box(Modifier.size(34.dp).clip(CircleShape).background(t.fill), contentAlignment = Alignment.Center) { Mascot(34.dp, glow = false, thinking = status != null) }
             Spacer(Modifier.width(8.dp))
             Column {
-                Text("Brain2", style = MaterialTheme.typography.titleSmall)
+                Text("Nodel", style = MaterialTheme.typography.titleSmall)
                 Text(status ?: "Your notes stay on this phone", style = MaterialTheme.typography.labelSmall, color = if (status != null) t.link else t.muted, maxLines = 1)
             }
         }
         Spacer(Modifier.weight(1f))
+        // Live mode: talk hands-free, with the camera if you like.
+        RoundButton(Icons.Outlined.GraphicEq, "Live mode", onLive)
+        Spacer(Modifier.width(8.dp))
         // One conversation that keeps going (no sessions).
         if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear) else Spacer(Modifier.size(48.dp))
     }

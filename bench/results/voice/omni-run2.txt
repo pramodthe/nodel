@@ -1,0 +1,8 @@
+[voice] 6 clips
+  [voice] call (4.9 s): WER 0.07, real mistakes 0.07 · 3251 ms · "Remind me to call the furnal clinic on Thursday about my blood test results."
+  [voice] gym (5.5 s): WER 0.18, real mistakes 0.00 · 695 ms · "I went to the gym at seven this morning and ran five kilometers in 28 minutes."
+  [voice] mum (4.6 s): WER 0.00, real mistakes 0.00 · 753 ms · "Mum's birthday is on the third of March and she wants the blue scarf from the market."
+  [voice] priya (6.2 s): WER 0.39, real mistakes 0.29 · 733 ms · "This new flat is at 41 Ditchling Rise and the phone number ends in 039."
+  [voice] spent (6.4 s): WER 0.20, real mistakes 0.05 · 825 ms · "I spent 32 pounds at Argos on the new kettle, and the old one goes to the recycling center."
+  [voice] voice-note (14.1 s): WER 0.07, real mistakes 0.00 · 1768 ms · "Quick note before I forget, Dr. Okafor called this afternoon and moved my appointment to Tuesday the third at 10:30. I need to pick up the new prescription from the pharmacy on Western Road before Friday, and remind Priya that I still have her umbrella."
+[voice] 6 clips · WER 0.150 · real mistakes 0.070 · median 825 ms

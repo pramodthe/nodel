@@ -98,6 +98,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 
 - Opens on a pastel hero with the animated mascot: "What should we remember today?", plus suggestion chips built from your own memory (people, to-dos, money, plans).
 - **You** type, tap the mic and speak (LFM3-Omni writes down what you said when you stop, about a second later; nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
+- **Live mode** (the wave button at the top of Ask): talk to Nodel hands-free. It listens until you pause, LFM3-Omni writes down what you said, Nodel answers through the same agents as Ask (memory, phone actions, health…), and LFM3-Omni says the reply out loud in its own voice; then it listens again. Turn the camera on and ask about what it sees ("what is this?", "read this"): LFM3-Omni answers from the camera's picture. Everything you say also appears in Ask, where anything that needs a tap (a confirmation, a meal to log) waits. A first version: you can't talk over Nodel to stop it (tap Stop), it speaks English only, replies are a few sentences, and running three models at once warms the phone.
 - **Each message goes to the right agent** (see [below](#talking-to-nodel-five-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions.
 - **Nodel** answers on the left in white cards:
   1. a **cited reply**, where every `[n]` opens the exact note; a health, lab-report or medicine question also gets a card (see the [catalog](#cards-the-component-catalog));
@@ -449,7 +450,7 @@ More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory m
 | **LFM3-1.7B** | 1.8 GB (Q8_0) | Writes | Names in a message, the fields of a phone action, a document's details, answers from memory and the notes, general and health questions, summaries and translations |
 | **d1-2B** | 1.8 GB (Q8_0) | Decides: answers yes/no and choice questions with a probability each, without writing | Which facts a message states and which have ended; which agent gets a message; which phone action, and its closed choices |
 | **LFM2.5-Embedding-350M** | 380 MB (Q8_0) | Turns text into 1,024 numbers | Finding notes and memories by meaning |
-| **LFM3-Omni-2B** | 1.5 GB with its image and audio part (4-bit Q4_0) | Copies the text in a picture; writes down speech | Photos and PDF pages, voice notes, speaking to Ask |
+| **LFM3-Omni-2B** | 1.5 GB with its image and audio part (4-bit Q4_0) | Copies the text in a picture; writes down speech; speaks | Photos and PDF pages, voice notes, speaking to Ask, Live mode (hearing, the camera's picture, its voice) |
 | **LFM3-VL-2B** | 2 GB with its image part (Q8_0), optional | Looks at a picture | Meal photos |
 
 One Google library remains: ML Kit's bundled image labeller tells a meal photo from anything else (no text, no download). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.

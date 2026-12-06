@@ -39,6 +39,31 @@ class VoiceBench(private val context: Context, private val log: (String) -> Unit
         if (n > 0) log("[voice] $n clips · WER ${"%.3f".format(raw / n)} · real mistakes ${"%.3f".format(lenient / n)} · median ${times.sorted()[times.size / 2]} ms")
     }
 
+    /**
+     * Says one sentence out loud through LFM3-Omni's speech, as Live mode does, and logs how long until the first sound
+     * and until the whole sentence was made, against how long it plays. Started with `--es spike speak`.
+     */
+    suspend fun speak(text: String = "Hello, I'm Nodel. Live mode is ready, and everything stays on this phone.") {
+        val omni = AppGraph.get(context).ai.omni
+        if (!omni.isInstalled()) { log("[speak] LFM3-Omni isn't in files/models/"); return }
+        omni.warmUp()
+        val track = android.media.AudioTrack.Builder()
+            .setAudioFormat(android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(app.brain2.core.ai.LocalOmni.SPEECH_RATE).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(android.media.AudioTrack.MODE_STREAM).build()
+        track.play()
+        val t0 = SystemClock.elapsedRealtime(); var first = -1L; var bytes = 0
+        try {
+            omni.speak(text) { pcm -> if (first < 0) first = SystemClock.elapsedRealtime() - t0; bytes += pcm.size; track.write(pcm, 0, pcm.size) }
+            val made = SystemClock.elapsedRealtime() - t0
+            val seconds = bytes / 2.0 / app.brain2.core.ai.LocalOmni.SPEECH_RATE
+            log("[speak] first sound after $first ms · ${"%.1f".format(seconds)} s of speech made in $made ms")
+            kotlinx.coroutines.delay((seconds * 1000).toLong() + 500)
+        } catch (e: AiException) {
+            log("[speak] FAILED: ${e.failure} ${e.cause?.message?.take(160)}")
+        } finally { track.stop(); track.release() }
+    }
+
     private fun words(t: String) = t.lowercase().replace(Regex("[^a-z0-9' ]"), " ").split(' ').filter { it.isNotBlank() }
 
     // Numbers in words become digits ("twenty eight" → "28", "third" → "3"), and a few spellings are made one.

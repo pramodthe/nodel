@@ -1,0 +1,13 @@
+[vision] 7 photos in /storage/emulated/0/Android/data/app.brain2/files/vision
+VL loaded on NPU in 3748 ms
+  [vision] first photo, engine start included: 15488 ms
+  [vision] ✓ Eq_it_na_pizza_margherita_sep2005_sml → "Margherita pizza" 450 kcal (350-550) · pizza 1 whole pizza, mozzarella cheese 1 cup, basil leaves 2 tablespoons, tomato sauce 3/4 cup · food=true · 15482 ms
+  [vision] ✓ Fried_egg__sunny_side_up → "Fried egg" 100 kcal (60-120) · egg yolk 1 large fried egg, egg white 1 large fried egg · food=true · 8129 ms
+  [vision] ✓ Hamburger__black_bg_ → "Hamburger" 355 kcal (300-450) · hamburger patty 1 large, lettuce 1 cup, bun 1 bun · food=true · 10187 ms
+  [vision] ✓ Oatmeal → "Oatmeal" 100 kcal (70-130) · rolled oats 1 cup, water 1 cup · food=true · 10392 ms
+  [vision] ✓ Salad_platter → "Greek salad with bread" 600 kcal (450-800) · mixed green lettuce 1 cup, feta cheese cubes 1/2 cup, sun-dried tomatoes 1/4 cup, olives 2 tbsp, bread slices 1/2 loaf, tomato 1 medium · food=true · 13820 ms
+  [vision] ✓ Spaghetti_bolognese__hozinja_ → "Spaghetti with meat sauce" 1050 kcal (800-1300) · spaghetti 1 cup, meat sauce (bolognese) 3/4 cup, parmesan cheese 2 tbsp, basil leaf 1 leaf · food=true · 14422 ms
+  [vision] ✓ Sushi_platter → "Sushi platter" 950 kcal (700-1300) · Maki sushi rolls 1 plate, Shrimp nigiri 1/2, Tuna nigiri 1/2, Salmon nigiri 1/2, Shrimp nigiri 1/2, Crab stick 1/2, Eggplant 1/2, Cucumber 1/4 · food=true · 20058 ms
+  [vision] not food: receipt → food=false "Shopping list" 7 kcal · 7550 ms
+  [vision] not food: wall → food=true "Pasta with tomato sauce" 580 kcal · 8125 ms
+[vision] dishes named 7/7 · non-food called food 1/2 · failed 0 · per photo p50 13820 ms (engine warm)

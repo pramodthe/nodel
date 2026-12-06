@@ -102,6 +102,35 @@ enum class Engine(val process: String, val port: Int, private val service: Class
     }
 
     /**
+     * Like [request], but for an answer that is bytes, not text (e.g. speech audio): posts [body] to [path] and hands
+     * each piece of the answer to [onBytes] as it arrives, so it can be played while the rest is still being made.
+     *
+     * @param onBytes Called with a buffer and how many of its bytes are new; it may throw to stop reading.
+     * @return The HTTP status code; when it isn't 2xx nothing is passed to [onBytes].
+     */
+    fun stream(path: String, body: String, timeoutMs: Int, onBytes: (ByteArray, Int) -> Unit): Int {
+        val c = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 2_000
+        c.readTimeout = timeoutMs
+        if (key.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $key")
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/json")
+        c.outputStream.use { it.write(body.toByteArray()) }
+        val code = c.responseCode
+        if (code !in 200..299) { c.errorStream?.close(); return code }
+        c.inputStream.use { input ->
+            val buf = ByteArray(4_800)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (n > 0) onBytes(buf, n)
+            }
+        }
+        return code
+    }
+
+    /**
      * Starts the engine with [args] on the first unit of [units] that loads it, e.g. the NPU, then the CPU. An engine
      * left from an earlier run of Nodel has a key this process doesn't know, so it is stopped first.
      *

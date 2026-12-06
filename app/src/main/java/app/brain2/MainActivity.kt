@@ -159,8 +159,10 @@ class MainActivity : ComponentActivity() {
                                 onOpenHealth = { healthStart = null; screen = "health" }, onLedger = { screen = "ledger" },
                                 attach = pendingAttach, listen = pendingListen, type = pendingType,
                                 onConsumed = { attachRequest.value = null; listenRequest.value = false; typeRequest.value = false },
+                                onLive = { screen = "live" },
                                 )
                         }
+                        "live" -> app.brain2.live.LiveScreen(graph) { back() }
                         "lab" -> DebugHooks.Lab(applicationContext, labLines, log, autoSpike)
                         else -> {
                             val notes by graph.db.notes().timeline().collectAsState(initial = emptyList())
