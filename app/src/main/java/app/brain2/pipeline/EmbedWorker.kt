@@ -13,7 +13,7 @@ import app.brain2.core.data.Chunk
 import app.brain2.core.data.Embedding
 import app.brain2.core.data.Job
 import app.brain2.pipeline.Chunker
-import app.brain2.retrieval.GemmaEmbedder
+import app.brain2.core.ai.Vectors
 
 /**
  * Embeds note chunks and fact summaries (design.md §5.2). Runs in WorkManager — MediaPipe is
@@ -51,7 +51,7 @@ class EmbedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     }
 
     private fun emb(kind: String, id: Long, model: String, v: FloatArray) =
-        Embedding(ownerKind = kind, ownerId = id, modelId = model, dims = v.size, vector = GemmaEmbedder.toBytes(v))
+        Embedding(ownerKind = kind, ownerId = id, modelId = model, dims = v.size, vector = Vectors.toBytes(v))
 
     companion object {
         const val TAG = "Brain2Embed"

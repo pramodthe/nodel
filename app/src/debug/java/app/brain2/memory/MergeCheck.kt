@@ -25,7 +25,7 @@ object MergeCheck {
     suspend fun run(graph: AppGraph) {
         val dir = graph.context.cacheDir
         dir.listFiles { f -> f.name.startsWith("merge-check") }?.forEach { it.deleteRecursively() }
-        val m = Memory.open(java.io.File(dir, "merge-check.rl").path, llm = graph.memoryModel, embedder = GemmaMemoryEmbedder(graph.embedder))
+        val m = Memory.open(java.io.File(dir, "merge-check.rl").path, llm = graph.memoryModel, embedder = MemoryEmbedder(graph.embedder))
         try {
             val st = m.client.shortTerm
             val e = m.client.longTerm.entities

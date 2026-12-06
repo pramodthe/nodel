@@ -107,6 +107,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "bench-load" -> benchLoad(day1)
                 "b14" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14()
                 "b16" -> app.brain2.spike.DocBench(day1.context, day1.log).b16()
+                "router" -> app.brain2.spike.RouterBench(day1.context, day1.log).run()
                 "b16-fresh" -> app.brain2.spike.DocBench(day1.context, day1.log).b16(fresh = true)
                 "b4" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b4()
                 "b6" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b6()

@@ -5,10 +5,6 @@ import android.os.Debug
 import android.os.SystemClock
 import android.util.Log
 import app.brain2.demo.DemoNotes
-import com.google.mediapipe.tasks.text.textembedder.TextEmbedder
-import com.google.mediapipe.tasks.text.textembedder.TextEmbedder.EmbeddingType
-import com.google.mediapipe.tasks.text.textembedder.TextEmbedder.TextFormatContext
-import com.google.mediapipe.tasks.text.textembedder.TextEmbedder.TextRole
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.audio.AudioSource
@@ -206,67 +202,41 @@ class Day1Spikes(val context: Context, val log: (String) -> Unit) {
         return prev[h.size].toDouble() / r.size
     }
 
-    // ---------- 5.3 Embedder: EmbeddingGemma via MediaPipe TextEmbedder ----------
+    // ---------- 5.3 Embedder: the app's own (LFM2.5-Embedding in its engine) ----------
 
-    /** Model is pushed to filesDir/models (never bundled in the APK). */
-    private fun embedderModel(): File? =
-        File(context.filesDir, "models").listFiles()?.firstOrNull { it.name.endsWith(".task") || it.name.endsWith(".litertlm") }
-
+    /** Latency and retrieval on Maya's 10 notes: 8 questions, each with the note that answers it. */
     suspend fun embedderBenchmark() = withContext(Dispatchers.Default) {
-        val model = embedderModel() ?: return@withContext log("Embedder: no model in ${File(context.filesDir, "models")}")
-        log("Embedder: loading ${model.name} (${model.length() / 1_000_000} MB)")
-        val heap0 = Debug.getNativeHeapAllocatedSize()
-        val t0 = SystemClock.elapsedRealtime()
-        val embedder = try { TextEmbedder.createFromFile(context, model) } catch (e: Exception) {
-            return@withContext log("Embedder load FAILED: ${e.javaClass.simpleName}: ${e.message}")
+        val embedder = app.brain2.AppGraph.get(context).embedder
+        if (!embedder.isAvailable()) return@withContext log("Embedder: ${embedder.modelId} is not on this phone")
+        val notes = DemoNotes.load(context)
+        val sample = notes.first().text
+        val times = (1..20).map { val s = SystemClock.elapsedRealtime(); embedder.embedDocument(sample); SystemClock.elapsedRealtime() - s }
+        log("Embedder ${embedder.modelId}: cold=${times.first()} ms (with loading), warm p50=${p(times.drop(1), 50)} ms p95=${p(times.drop(1), 95)} ms")
+        val docs = embedder.embedDocuments(notes.map { it.text })
+        val probes = listOf(
+            "Why did I turn down the Leeds job?" to "n01",
+            "When did I last have a seizure?" to "n02",
+            "What did the neurologist tell me about my dose?" to "n04",
+            "What do I owe Priya or need to give back?" to "n09",
+            "How much was the desk lamp?" to "n08",
+            "Where is Daniel's sister's flat?" to "n07",
+            "What does Tom need from me and by when?" to "n10",
+            "Why was I so tired at work in September?" to "n05",
+        )
+        var hit1 = 0; var hit3 = 0
+        for ((q, want) in probes) {
+            val qv = embedder.embedQuery(q)
+            val ranked = docs.indices.sortedByDescending { dot(qv, docs[it]) }.map { notes[it].id }
+            if (ranked.first() == want) hit1++
+            if (want in ranked.take(3)) hit3++
         }
-        val loadMs = SystemClock.elapsedRealtime() - t0
-        val nativeMb = (Debug.getNativeHeapAllocatedSize() - heap0) / 1_000_000
-        log("Embedder loaded in $loadMs ms (+$nativeMb MB native heap)")
-
-        embedder.use { e ->
-            val doc = { title: String -> TextFormatContext.builder().setTaskType(EmbeddingType.RETRIEVAL_DOCUMENT).setRole(TextRole.DOCUMENT).setTitle(title).build() }
-            val query = TextFormatContext.builder().setTaskType(EmbeddingType.RETRIEVAL_QUERY).setRole(TextRole.QUERY).build()
-            fun vec(text: String, ctx: TextFormatContext) = e.embed(text, ctx).embeddingResult().embeddings().first().floatEmbedding()
-
-            // Latency: 20 runs on a typical chunk (first run = cold).
-            val notes = DemoNotes.load(context)
-            val sample = notes.first().text
-            val times = (1..20).map { val s = SystemClock.elapsedRealtime(); vec(sample, doc("none")); SystemClock.elapsedRealtime() - s }
-            val full = vec(sample, doc("none"))
-            log("Embedder: dims=${full.size}, cold=${times.first()} ms, warm p50=${p(times.drop(1), 50)} ms p95=${p(times.drop(1), 95)} ms")
-
-            // Retrieval sanity on the 10 Maya notes, 256-dim Matryoshka truncation vs full.
-            val docs = notes.map { vec(it.text, doc("none")) }
-            val probes = listOf(
-                "Why did I turn down the Leeds job?" to "n01",
-                "When did I last have a seizure?" to "n02",
-                "What did the neurologist tell me about my dose?" to "n04",
-                "What do I owe Priya or need to give back?" to "n09",
-                "How much was the desk lamp?" to "n08",
-                "Where is Daniel's sister's flat?" to "n07",
-                "What does Tom need from me and by when?" to "n10",
-                "Why was I so tired at work in September?" to "n05",
-            )
-            for (dims in listOf(full.size, 256, 128)) {
-                val dv = docs.map { norm(it.copyOf(dims)) }
-                var hit1 = 0; var hit3 = 0
-                for ((q, want) in probes) {
-                    val qv = norm(vec(q, query).copyOf(dims))
-                    val ranked = dv.indices.sortedByDescending { dot(qv, dv[it]) }.map { notes[it].id }
-                    if (ranked.first() == want) hit1++
-                    if (want in ranked.take(3)) hit3++
-                }
-                log("Embedder retrieval @${dims}d: top1 $hit1/${probes.size}, top3 $hit3/${probes.size}")
-                Log.i(BENCH, "embed dims=$dims top1=$hit1 top3=$hit3 n=${probes.size}")
-            }
-            Log.i(BENCH, "embed model=${model.name} loadMs=$loadMs nativeMb=$nativeMb cold=${times.first()} p50=${p(times.drop(1), 50)} p95=${p(times.drop(1), 95)}")
-        }
+        log("Embedder retrieval @${embedder.dims}d: top1 $hit1/${probes.size}, top3 $hit3/${probes.size}")
+        Log.i(BENCH, "embed model=${embedder.modelId} cold=${times.first()} p50=${p(times.drop(1), 50)} p95=${p(times.drop(1), 95)} top1=$hit1 top3=$hit3 n=${probes.size}")
     }
 
     // ---------- 5.4 Brute-force vector search ----------
 
-    suspend fun vectorBenchmark(n: Int = 10_000, dims: Int = 256, k: Int = 10) = withContext(Dispatchers.Default) {
+    suspend fun vectorBenchmark(n: Int = 10_000, dims: Int = 1024, k: Int = 10) = withContext(Dispatchers.Default) {
         val rnd = Random(42)
         val data = FloatArray(n * dims)
         for (i in 0 until n) {

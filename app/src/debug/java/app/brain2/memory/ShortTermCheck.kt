@@ -39,7 +39,7 @@ object ShortTermCheck {
         dir.listFiles { f -> f.name.startsWith("stm-check") }?.forEach { it.deleteRecursively() }
         val file = java.io.File(dir, "stm-check.rl")
         log("scratch file: ${file.path}")
-        val m = Memory.open(file.path, llm = graph.memoryModel, embedder = GemmaMemoryEmbedder(graph.embedder))
+        val m = Memory.open(file.path, llm = graph.memoryModel, embedder = MemoryEmbedder(graph.embedder))
         try {
             val st = m.client.shortTerm
             for ((session, messages) in SESSIONS) for ((role, text) in messages) {
@@ -49,7 +49,7 @@ object ShortTermCheck {
             }
             nodes(m)
             reads(m)
-            similarity(m, GemmaMemoryEmbedder(graph.embedder), graph.embedder)
+            similarity(m, MemoryEmbedder(graph.embedder), graph.embedder)
             log("memory's minimum score for search: 0.6 (MemoryConfig default; Nodel passes no config)")
             search(m)
         } catch (e: Exception) {
@@ -210,7 +210,7 @@ object ShortTermCheck {
 
     // The embedder alone: each query's raw cosine similarity to every message, highest first. Search drops a message
     // only when its similarity is below memory's minimum score, so this shows whether the embedder can tell apart.
-    private suspend fun similarity(m: Memory, embedder: GemmaMemoryEmbedder, gemma: app.brain2.retrieval.GemmaEmbedder) {
+    private suspend fun similarity(m: Memory, embedder: MemoryEmbedder, raw: app.brain2.core.ai.Embedder) {
         val rows = m.client.db.run("MATCH (x:Message) RETURN x.content AS content, x.embedding AS embedding")
         val messages = rows.mapNotNull { r -> (r["embedding"] as? List<*>)?.map { (it as Number).toDouble() }?.let { r["content"].toString() to it } }
         fun cos(a: List<Double>, b: List<Double>): Double {
@@ -219,8 +219,8 @@ object ShortTermCheck {
             return d / (Math.sqrt(na) * Math.sqrt(nb))
         }
         for (query in QUERIES) {
-            val asDocument = embedder.embedMany(listOf(query)).first().map { it.toDouble() }
-            val asQuery = gemma.embedQuery(query).map { it.toDouble() }
+            val asDocument = embedder.embedMany(listOf(query)).first()
+            val asQuery = raw.embedQuery(query).map { it.toDouble() }
             for ((how, q) in listOf("document prompt" to asDocument, "query prompt" to asQuery))
                 log("cosine ($how) \"$query\": " + messages.map { (c, e) -> c to cos(q, e) }.sortedByDescending { it.second }
                     .joinToString(" | ") { (c, v) -> "%.2f %s".format(v, c.take(24)) })

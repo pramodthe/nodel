@@ -1,5 +1,7 @@
 package app.brain2.retrieval
 
+import app.brain2.core.ai.Vectors
+import app.brain2.core.ai.Embedder
 import app.brain2.core.data.ChunkSource
 import app.brain2.core.data.Embedding
 import app.brain2.core.data.Brain2Database
@@ -10,7 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Exact brute-force vector index over one contiguous FloatArray (design.md §7.5; 10k×256 ≈ 2 ms on device).
+ * Exact brute-force vector index over one contiguous FloatArray (design.md §7.5; 10k×256 ≈ 2 ms on device, so about 8 ms at 1,024).
  * Reloads lazily when the embedding count for the model changes.
  */
 class VectorIndex(private val db: Brain2Database, private val modelId: String, private val dims: Int) {
@@ -26,7 +28,7 @@ class VectorIndex(private val db: Brain2Database, private val modelId: String, p
         if (count == loadedCount) return
         val rows = db.embeddings().all(modelId).filter { it.dims == dims && it.ownerKind == Embedding.Owner.CHUNK }
         val d = FloatArray(rows.size * dims)
-        rows.forEachIndexed { i, e -> app.brain2.retrieval.GemmaEmbedder.fromBytes(e.vector).copyInto(d, i * dims) }
+        rows.forEachIndexed { i, e -> Vectors.fromBytes(e.vector).copyInto(d, i * dims) }
         data = d
         refs = rows.map { SourceRef(SourceRef.Kind.CHUNK, it.ownerId) }.toTypedArray()
         loadedCount = count

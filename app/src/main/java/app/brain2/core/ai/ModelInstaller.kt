@@ -8,7 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Downloads an on-device model (LFM3-1.7B or d1-2B, 1.8 GB each) from Liquid AI's public Hugging Face repositories, once, with
+ * Downloads an on-device model (LFM3-1.7B, d1-2B or LFM2.5-Embedding) from Liquid AI's public Hugging Face repositories, once, with
  * resume (HTTP Range) and a size check. Nothing about the user is sent: it is a plain file download.
  */
 object ModelInstaller {
@@ -22,6 +22,11 @@ object ModelInstaller {
     /** d1-2B (GGUF, Q8_0), the decision model, for the NPU. */
     fun d1(decider: Decider) = Spec("d1-2B decision model (1.8 GB)",
         "https://huggingface.co/${Decider.MODEL_REPO}/resolve/main/${Decider.MODEL_FILE}", decider.modelFile, D1_BYTES)
+
+    /** LFM2.5-Embedding-350M (GGUF, Q8_0): finds notes and memories by meaning. */
+    fun embedder(e: app.brain2.core.ai.LfmEmbedder) = Spec("LFM2.5-Embedding (380 MB)",
+        "https://huggingface.co/${app.brain2.core.ai.LfmEmbedder.MODEL_REPO}/resolve/main/${app.brain2.core.ai.LfmEmbedder.MODEL_FILE}",
+        e.modelFile, EMBED_BYTES)
 
     /** Whether [s] is fully downloaded. */
     fun installed(s: Spec) = s.file.length() == s.bytes
@@ -67,4 +72,5 @@ object ModelInstaller {
 
     private const val LLM_BYTES = 1_846_238_496L   // LFM3-1.7B-Q8_0.gguf
     private const val D1_BYTES = 1_846_240_576L    // d1-2B-Q8_0.gguf
+    private const val EMBED_BYTES = 379_216_640L   // LFM2.5-Embedding-350M-Q8_0.gguf
 }

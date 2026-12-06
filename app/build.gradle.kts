@@ -100,9 +100,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    // On-device STT (ML Kit GenAI, used when available) and embeddings (EmbeddingGemma via MediaPipe)
+    // On-device STT (ML Kit GenAI, used when available)
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")
-    implementation("com.google.mediapipe:tasks-text:1.2.3")
     // FunctionGemma (on-device function calling for phone actions) runs on LiteRT-LM; the model file is optional.
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     // Health (task 54): steps, active calories, workouts and weight from Health Connect, read on the phone

@@ -12,7 +12,7 @@ import app.brain2.pipeline.EmbedWorker
 import app.brain2.pipeline.ForegroundDrainer
 import app.brain2.pipeline.ProcessingQueue
 import app.brain2.retrieval.AskEngine
-import app.brain2.retrieval.GemmaEmbedder
+import app.brain2.core.ai.LfmEmbedder
 import app.brain2.retrieval.HybridRanker
 import app.brain2.retrieval.VectorIndex
 import java.time.LocalDate
@@ -30,7 +30,7 @@ class AppGraph private constructor(val context: Context) {
     /** The language model: LFM3-1.7B on the phone. */
     val ai = AiClient(context)
     val queue = ProcessingQueue(db)
-    val embedder = GemmaEmbedder(context)
+    val embedder = LfmEmbedder(context)
     val recorder = VoiceRecorder(context)
     val transcriber = Transcriber(context)
     val drainer: ForegroundDrainer by lazy {
@@ -56,7 +56,7 @@ class AppGraph private constructor(val context: Context) {
     /** The phone's model as memory's LLM: for learning, summaries and the memory agent's answers. */
     val memoryModel = app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(ai))
     /** The one memory file (relate-memory on Relate). Exactly one per process: Relate allows a single writer. */
-    val memory = app.brain2.memory.Brain2Memory(java.io.File(context.filesDir, "memory.rl"), memoryModel, app.brain2.memory.GemmaMemoryEmbedder(embedder),
+    val memory = app.brain2.memory.Brain2Memory(java.io.File(context.filesDir, "memory.rl"), memoryModel, app.brain2.memory.MemoryEmbedder(embedder),
         ontology = app.brain2.memory.Brain2Ontology.load(context), valueFacts = { app.brain2.memory.MemoryPrefs.valueFacts(context) })
     /** The user's notes and documents, as memory's sources. */
     val notesConnector = app.brain2.memory.sources.NotesConnector(db)
@@ -141,6 +141,8 @@ class AppGraph private constructor(val context: Context) {
             launch { runCatching { app.brain2.agent.loop.Loop.start(context) }.onFailure { android.util.Log.w(app.brain2.agent.loop.Loop.TAG, "start failed", it) } }
             launch { policy.policy.collect { ranker.weights = it.ranker } }
             reembedIfModelChanged()
+            // EmbeddingGemma's model file, from before Nodel's models were Liquid's: nothing reads it any more.
+            java.io.File(context.filesDir, "models/embedding_gemma.task").delete()
             launch(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.addObserver(drainer) }
             // The memory file is closed while the app is in the background: Android can kill the process without warning.
             launch(Dispatchers.Main) {
@@ -206,8 +208,8 @@ class NoteRepository(private val g: AppGraph) {
     }
 
     /**
-     * Chunks are embedded immediately (EmbeddingGemma has no AICore quota), so a note is searchable by meaning
-     * even while the model is busy; fact vectors follow when extraction finishes.
+     * Chunks are embedded immediately (the embedding model has an engine of its own), so a note is searchable by
+     * meaning even while the language model is busy; fact vectors follow when extraction finishes.
      */
     private suspend fun embedNow(id: Long, text: String) {
         g.queue.enqueueEmbed(id, text, g.embedder.modelId + ":capture")

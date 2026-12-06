@@ -92,3 +92,6 @@ class LlmEngineService : EngineService() { override val engine = Engine.LLM }
 
 /** The decision model's engine (d1), in process ":d1". */
 class D1EngineService : EngineService() { override val engine = Engine.D1 }
+
+/** The embedding model's engine (LFM2.5-Embedding), in process ":embed". */
+class EmbedEngineService : EngineService() { override val engine = Engine.EMBED }

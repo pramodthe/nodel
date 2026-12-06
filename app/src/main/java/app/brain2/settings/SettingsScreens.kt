@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.work.WorkManager
 import app.brain2.AppGraph
 import app.brain2.chat.ConversationStore
-import app.brain2.core.ai.ModelDownloader
 import app.brain2.core.ui.Fur
 import app.brain2.core.ui.IconDisc
 import app.brain2.core.ui.InkPill
@@ -123,7 +122,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     }
     fun getSearch() = scope.launch {
         embedProgress = 0f
-        embedder = try { ModelDownloader.download(ctx, onProgress = { embedProgress = it }) } catch (e: Exception) { embedProgress = -1f; "failed: ${e.message}" }
+        embedder = try { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.embedder(graph.embedder)) { embedProgress = it } } catch (e: Exception) { embedProgress = -1f; "failed: ${e.message}" }
         app.brain2.pipeline.EmbedWorker.kick(ctx)
     }
     Column(Modifier.fillMaxSize().pageWash(t, Fur.welcome, 0.26f).systemBarsPadding()) {
@@ -142,7 +141,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
                     searchReady -> "Ready"; embedProgress in 0f..0.999f -> "Downloading… ${(embedProgress * 100).toInt()}%"; embedder.startsWith("failed") -> "Didn't download. Try again."
-                    else -> "A 184 MB download, once"
+                    else -> "A 380 MB download, once"
                 }, searchReady, embedProgress, if (searchReady || embedProgress in 0f..0.999f) null else ("Download" to { getSearch() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Lock, "Nothing leaves this phone", "Nodel's models run here. Only the model downloads come from the internet.", true, -1f, null)
@@ -360,7 +359,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                         }
                     })
                 val embedOk = graph.embedder.isAvailable()
-                YouStatus("EmbeddingGemma", "Finds notes by meaning", when {
+                YouStatus("LFM2.5-Embedding", "Finds notes and memories by meaning", when {
                     embedProgress in 0f..0.999f -> "downloading ${(embedProgress * 100).toInt()}%"
                     embedOk -> "ready"
                     embedFailed -> "download failed"
@@ -374,11 +373,11 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 if (!fgInstalled) YouRow(Icons.Outlined.TaskAlt, t.mint, "Add the FunctionGemma model", "Mobile Actions .litertlm from Hugging Face (Gemma terms). Phone commands work without it.",
                     { fgImport.launch(arrayOf("*/*")) })
                 // Memory and search by meaning both need this model, and onboarding is the only other place it is offered.
-                if (!embedOk && embedProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download EmbeddingGemma",
-                    "184 MB, once. Your memory and finding notes by meaning need it.", {
+                if (!embedOk && embedProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM2.5-Embedding",
+                    "380 MB, once. Your memory and finding notes by meaning need it.", {
                         scope.launch {
                             embedFailed = false; embedProgress = 0f
-                            runCatching { ModelDownloader.download(ctx) { embedProgress = it } }
+                            runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.embedder(graph.embedder)) { embedProgress = it } }
                                 .onSuccess { app.brain2.pipeline.EmbedWorker.kick(ctx) }
                                 .onFailure { embedFailed = true; android.util.Log.w("Brain2Models", "embedder download failed", it) }
                             embedProgress = -1f

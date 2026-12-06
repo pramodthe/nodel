@@ -1,5 +1,6 @@
 package app.brain2.memory
 
+import android.util.Log
 import io.github.pramodthe.relatememory.Memory
 import io.github.pramodthe.relatememory.providers.ChatModel
 import io.github.pramodthe.relatememory.providers.Embedder
@@ -19,7 +20,8 @@ import kotlinx.coroutines.withContext
  *
  * @param file The memory file, e.g. `File(filesDir, "memory.rl")`; created on first use.
  * @param llm Extracts facts from messages.
- * @param embedder Turns text into vectors; the file is tied to it and refuses another one later.
+ * @param embedder Turns text into vectors; the file is tied to it. Opened with another one, the old file is kept as
+ *     `memory-before-<time>.rl` and a new memory starts.
  */
 class Brain2Memory(
     private val file: File, private val llm: ChatModel, private val embedder: Embedder,
@@ -39,8 +41,7 @@ class Brain2Memory(
      * The file stays open at least until [block] returns, so do all the reads and writes of one task inside it.
      * Safe to cancel at any point, also while the file is being opened.
      *
-     * @return What [block] returns.
-     * @throws IllegalArgumentException If the file was made with a different embedder.
+     * @return What [block] returns. A file made with a different embedder is kept beside a new, empty one.
      */
     suspend fun <T> use(block: suspend (Memory) -> T): T {
         val m = gate.withLock {
@@ -48,9 +49,17 @@ class Brain2Memory(
             // opened memory without closing it, and the file would stay locked for the rest of the process, so every
             // later open would fail ("internal error").
             val opened = memory ?: withContext(NonCancellable) {
-                val config = io.github.pramodthe.relatememory.MemoryConfig(databasePath = file.path, valueFacts = valueFacts())
-                if (ontology != null) Memory.open(file.path, llm = llm, embedder = embedder, config = config, ontology = ontology)
-                else Memory.open(file.path, llm = llm, embedder = embedder, config = config)
+                try {
+                    open()
+                } catch (e: IllegalArgumentException) {
+                    if (!file.exists() || e.message?.startsWith(OTHER_EMBEDDER) != true) throw e
+                    // Made with another embedding model, whose vectors can't be compared with this one's: the file is
+                    // kept beside the new one, and memory starts again (notes are its sources: they are learned again).
+                    val kept = File(file.parentFile, file.nameWithoutExtension + "-before-${System.currentTimeMillis()}.rl")
+                    check(file.renameTo(kept)) { "couldn't move ${file.name} aside" }
+                    Log.w(TAG, "${file.name} was made with another embedder: kept as ${kept.name}, starting a new memory")
+                    open()
+                }
             }.also { memory = it }
             users++
             opened
@@ -61,6 +70,12 @@ class Brain2Memory(
         } finally {
             withContext(NonCancellable) { gate.withLock { users--; closeIfIdle() } }
         }
+    }
+
+    private suspend fun open(): Memory {
+        val config = io.github.pramodthe.relatememory.MemoryConfig(databasePath = file.path, valueFacts = valueFacts())
+        return if (ontology != null) Memory.open(file.path, llm = llm, embedder = embedder, config = config, ontology = ontology)
+        else Memory.open(file.path, llm = llm, embedder = embedder, config = config)
     }
 
     /**
@@ -128,5 +143,7 @@ class Brain2Memory(
         const val CHAT = "chat"
         /** The log tag for memory's work. */
         const val TAG = "Brain2Memory"
+        // How relate-memory's refusal of a file made with another embedder begins.
+        private const val OTHER_EMBEDDER = "This memory file was made with the embedder"
     }
 }
