@@ -32,11 +32,10 @@ interface AskAgent {
      * @property text The reply, e.g. "You live in Tokyo, which is in Japan."
      * @property traceId Memory's record of how it was answered, for thumbs up or down; null if not recorded.
      * @property calls The memory tools it called, in order; empty if it answered from what memory gave it up front.
-     * @property onPhone True if Qwen answered on the phone; false for the cloud model.
      * @property seconds How long the answer took.
      * @property savedIds The question and answer as saved in memory's chat.
      */
-    data class Reply(val text: String, val traceId: String?, val calls: List<ToolUse>, val onPhone: Boolean, val seconds: Double,
+    data class Reply(val text: String, val traceId: String?, val calls: List<ToolUse>, val seconds: Double,
                      val savedIds: List<String> = emptyList(),
                      /** The facts memory learned from this turn (their ids); empty for a question, which teaches nothing. */
                      val learned: List<String> = emptyList())
@@ -49,7 +48,7 @@ sealed interface AskOutcome {
     val citations: List<Citation>
     val timings: Map<String, Long>
     data class Answer(val text: String, val source: Source, override val citations: List<Citation>, val cited: Set<Int>,
-                      override val timings: Map<String, Long>, val redactedTokens: Int, val unverified: List<String> = emptyList(),
+                      override val timings: Map<String, Long>, val unverified: List<String> = emptyList(),
                       /** Memory's record of this answer (for thumbs up or down); null if memory was not used. */
                       val traceId: String? = null,
                       /** The memory tools the agent called to find it; empty for an answer from the notes. */
@@ -57,7 +56,6 @@ sealed interface AskOutcome {
                       /** How long the agent took, in seconds; null for an answer from the notes. */
                       val seconds: Double? = null) : AskOutcome
     data class NotFound(override val citations: List<Citation>, override val timings: Map<String, Long>) : AskOutcome
-    data class Blocked(val reasons: List<String>, override val citations: List<Citation>, override val timings: Map<String, Long>) : AskOutcome
     data class Failed(val message: String, override val citations: List<Citation>, override val timings: Map<String, Long>) : AskOutcome
     /** "Find / show me …": no generation, just the best matching notes (R6). */
     data class Found(override val citations: List<Citation>, override val timings: Map<String, Long>) : AskOutcome

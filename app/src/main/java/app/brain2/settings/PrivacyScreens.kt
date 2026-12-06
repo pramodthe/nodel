@@ -36,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,7 +45,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.brain2.AppGraph
 import app.brain2.core.data.LedgerItem
-import app.brain2.core.privacy.leakedChars
 import app.brain2.core.ui.Fur
 import app.brain2.core.ui.GroupTitle
 import app.brain2.core.ui.IconDisc
@@ -64,45 +62,20 @@ import java.util.Date
 @Composable
 fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
     val items by graph.db.ledger().observe().collectAsState(initial = emptyList())
-    val extractions by graph.db.ledger().observeOnDeviceExtractions().collectAsState(initial = 0)
-    val leaked by produceState(0, items) {
-        // Identifying names only: a later-learned "Thing" like "sofa" or "£950" is not a leak of who or where.
-        val aliases = runCatching { graph.cloudScope() }.getOrDefault(emptyList()).filter { it.type in app.brain2.core.privacy.IDENTIFYING_TYPES }.flatMap { it.aliases }
-        // Every payload ever sent, checked against every name: seconds of work, never on the main thread (it froze the
-        // screen into an "app not responding" with a few hundred payloads).
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val parts = app.brain2.core.privacy.Redactor.nameParts(aliases)
-            items.filter { it.status == "sent" }.sumOf { leakedChars(it.payloadText, aliases, parts) }
-        }
-    }
     var open by remember { mutableStateOf<LedgerItem?>(null) }
-    val onDevice = extractions + items.count { it.status == "on_device" }
     val sent = items.count { it.status == "sent" }
-    val blocked = items.count { it.status == "blocked" }
 
     val t = LocalTokens.current
     LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.privacy).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageHeader("What left this phone", "Every request that could have reached the cloud", onBack = onBack) }
-        // The one number that matters, raised: names or contact details that left the phone without being hidden.
+        item { PageHeader("What left this phone", "Every request sent off this phone, word for word", onBack = onBack) }
         item {
-            val clean = leaked == 0
-            Column(Modifier.fillMaxWidth().softCard(t).background(if (clean) t.ok.copy(alpha = 0.08f) else t.amber.copy(alpha = 0.10f)).padding(20.dp),
+            Column(Modifier.fillMaxWidth().softCard(t).background(if (sent == 0) t.ok.copy(alpha = 0.08f) else t.link.copy(alpha = 0.08f)).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Names and contact details sent without hiding", style = MaterialTheme.typography.labelLarge, color = t.muted)
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("$leaked", style = MaterialTheme.typography.displaySmall, color = if (clean) t.ok else t.text)
-                    Text(if (leaked == 1) "  character" else "  characters", style = MaterialTheme.typography.titleMedium, color = t.muted, modifier = Modifier.padding(bottom = 5.dp))
-                }
-                Text("Checked again over everything ever sent, against every name Nodel knows today (people, places, organisations, health items) and against phone numbers, emails, addresses and card or ID numbers.",
+                Text("Requests sent off this phone", style = MaterialTheme.typography.labelLarge, color = t.muted)
+                Text("$sent", style = MaterialTheme.typography.displaySmall, color = if (sent == 0) t.ok else t.text)
+                Text("Nodel's models run on this phone. Anything that does leave it is listed here as it was sent.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Stat("answered on this phone", "$onDevice", Icons.Outlined.Lock, t.ok, Modifier.weight(1f))
-                Stat("sent, names hidden", "$sent", Icons.Outlined.Cloud, t.link, Modifier.weight(1f))
-                Stat("stopped by Nodel", "$blocked", Icons.Outlined.Shield, t.amber, Modifier.weight(1f))
             }
         }
         item { GroupTitle("Every request") }
@@ -140,7 +113,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                     "sent" -> "Exactly what was sent:"
                     "on_device" -> "Answered on this phone. Nothing was sent."
                     "blocked" -> "Nodel stopped this before it left the phone. Nothing was sent."
-                    "failed" -> if (li.payloadText.isNotEmpty()) "Nodel tried to send this, but no answer came back (the cloud may have refused it). What was sent:"
+                    "failed" -> if (li.payloadText.isNotEmpty()) "Nodel tried to send this, but no answer came back. What was sent:"
                         else "Nodel tried to send this, but no answer came back."
                     else -> "Waiting for an answer. What was sent:"
                 }, style = MaterialTheme.typography.labelLarge)
@@ -148,16 +121,6 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(LocalTokens.current.card).padding(14.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color, modifier: Modifier) {
-    val t = LocalTokens.current
-    Column(modifier.flatCard(t).padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Icon(icon, null, Modifier.size(18.dp), tint = tint)
-        Text(value, style = MaterialTheme.typography.headlineSmall)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = t.muted, maxLines = 2)
     }
 }
 

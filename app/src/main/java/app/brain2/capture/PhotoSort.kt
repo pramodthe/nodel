@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * One camera for everything. ML Kit looks at the photo on the phone first ([PhotoKinds]): a meal goes to the health
- * agent (and only then, if the user saved a cloud key, to the cloud model for calories); a receipt, a letter or
+ * agent; a receipt, a letter or
  * anything else is kept as a note and read on the phone. Nothing leaves the phone to decide this.
  */
 object PhotoSort {

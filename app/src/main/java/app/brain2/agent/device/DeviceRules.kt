@@ -2,7 +2,7 @@ package app.brain2.agent.device
 
 /**
  * The fast path: common phone commands understood by rules, with no model call (instant, private, deterministic).
- * Anything these rules don't fully parse goes to FunctionGemma or Qwen.
+ * Anything these rules don't fully parse goes to FunctionGemma or the phone's model.
  */
 object DeviceRules {
 

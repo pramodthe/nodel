@@ -35,12 +35,8 @@ object MemoryDebug {
      * Logs memory's sources (id, kind, parts and how many wait to be learned; never their text), the debug
      * conversation, every fact (current and ended) and preference, and the context block for [question] if given.
      */
-    suspend fun dump(memory: Brain2Memory, index: MemoryIndexDao, sources: app.brain2.memory.sources.SourceSync, question: String?,
-                     scope: suspend () -> List<app.brain2.core.privacy.ScopeEntity> = { emptyList() }) = report("dump") {
-        sources.sources().forEach {
-            Log.i(TAG, "  source: ${it.id} ${it.kind} parts=${it.parts} pending=${it.pending}${if (it.metadata[app.brain2.memory.sources.SourceSync.ON_PHONE] == "true") " on-phone-only" else ""}")
-        }
-        Log.i(TAG, "  names remembered: ${index.names().size}")
+    suspend fun dump(memory: Brain2Memory, sources: app.brain2.memory.sources.SourceSync, question: String?) = report("dump") {
+        sources.sources().forEach { Log.i(TAG, "  source: ${it.id} ${it.kind} parts=${it.parts} pending=${it.pending}") }
         memory.use { m ->
             val messages = m.conversation(Brain2Memory.USER, SESSION)
             Log.i(TAG, "dump: ${messages.size} message(s) in $SESSION")
@@ -49,7 +45,6 @@ object MemoryDebug {
                 Log.i(TAG, "  fact: $it${it.ended?.let { e -> " ($e; now: ${it.replacedBy})" } ?: ""}")
             }
             m.preferences(Brain2Memory.USER, includeHistory = true).forEach { Log.i(TAG, "  preference: $it") }
-            Log.i(TAG, "hidden in cloud requests: " + scope().joinToString(", ") { "${it.canonical} (${it.type})" })
             if (!question.isNullOrBlank()) Log.i(TAG, "context for \"$question\":\n" + m.getContext(question, Brain2Memory.USER, sessionId = "debug-other"))
         }
     }
@@ -92,14 +87,14 @@ object MemoryDebug {
      * Runs the memory library's extraction gold set through Brain2's on-device adapter and saves what memory holds at the end.
      *
      * Each conversation is learned message by message into its own throwaway in-memory graph (the real memory file is
-     * not touched), with Gemini Nano as the extractor. Keep the app in the foreground: Nano refuses background calls.
+     * not touched), with the phone's model as the extractor. Keep the app in the foreground (ColorOS pauses background work).
      *
      * @param gold The gold file, a JSON list of `{"name": "...", "messages": ["...", ...]}`.
      * @param out Where the results go, as `{"<setup>": [{gold, facts, ended, preferences, entities, seconds, errors}]}`,
      *     the format the library's `evals/extractors.py` scores.
-     * @param setup The name of this run in the results, e.g. "brain2-nano" or "brain2-cloud".
-     * @param model Makes a fresh adapter for each conversation, with enough patience to wait out Nano's rate limit,
-     *     e.g. `{ Brain2ChatModel(AiMemoryModels(ai), ledger, scope, patience = 6) }`.
+     * @param setup The name of this run in the results, e.g. "brain2-nano".
+     * @param model Makes a fresh adapter for each conversation, with enough patience to wait out a busy model,
+     *     e.g. `{ Brain2ChatModel(AiMemoryModels(ai), patience = 6) }`.
      */
     suspend fun gold(gold: java.io.File, out: java.io.File, setup: String, model: () -> Brain2ChatModel) = report("gold") {
         val json = kotlinx.serialization.json.Json

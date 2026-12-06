@@ -1,80 +1,41 @@
 package app.brain2.memory
 
 import android.util.Log
-import app.brain2.core.privacy.HealthWords
-import app.brain2.memory.adk.AdkMemoryAgent
 import app.brain2.retrieval.AskAgent
 import app.brain2.retrieval.AskEngine
 import app.brain2.retrieval.ToolUse
 import io.github.pramodthe.relatememory.agent.Agent
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withContext
-import kotlin.coroutines.EmptyCoroutineContext
 
 /**
- * Answers Ask's memory questions.
+ * Answers Ask's memory questions on the phone: relate-memory's own agent, without tools, with the phone's model
+ * answering from what memory picked (preferences, similar past tasks, this chat's older and recent messages). Its
+ * turns are saved; a turn that told memory something is also learned from.
  *
- * Two ways:
- * - in the cloud, with tools: a Google ADK agent with relate-memory as its memory ([AdkMemoryAgent]). The cloud model
- *   sees every name hidden and nothing from health sources; the turn is saved and learned from, and recorded as a
- *   reasoning trace.
- * - on the phone, without tools: Qwen answers from what memory picked (relate-memory's own agent). Used for a
- *   question that mentions health, when the user keeps everything on the phone, and when the cloud agent failed or
- *   found nothing (it can't see health sources, so the phone's model gets a turn with everything memory has). Its
- *   turns are saved, not learned from.
- *
- * @param cloud The cloud agent.
- * @param phone The model for the phone agent: a [Brain2ChatModel] that always runs on the phone.
- * @param names Checks a question's names on the phone before it goes to the cloud (see [Brain2ChatModel.checkNames]).
- * @param healthSessions Returns the memory conversations of sources about health, whose words must not reach the cloud.
- * @param inCloud Read on every question: true if the user lets Brain2 use the cloud model with names hidden.
+ * @param phone The model for the agent: a [Brain2ChatModel].
  */
 class MemoryAgent(
     private val memory: Brain2Memory,
-    private val cloud: AdkMemoryAgent,
     private val phone: Brain2ChatModel,
-    private val names: Brain2ChatModel,
-    private val healthSessions: suspend () -> List<String>,
     /** The memory session the chat writes to now (see MemoryPrefs.chatSession). */
     private val session: () -> String = { Brain2Memory.CHAT },
-    private val inCloud: () -> Boolean,
 ) : AskAgent {
     /**
      * Answers [question] from memory, e.g. "Which country do I live in?".
      *
-     * @return The answer with its trace id and the tool calls that found it (empty on the phone).
-     * @throws io.github.pramodthe.relatememory.providers.LLMException If no model could answer. If the phone couldn't
-     *     check the question's names, nothing was saved; after that point the question is saved, with a failed trace.
+     * @return The answer with its trace id (no tool calls: the agent runs without tools).
+     * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't answer; the question is
+     *     then removed from the chat again.
      */
     override suspend fun ask(question: String): AskAgent.Reply {
         val q = question.trim()
-        if (inCloud() && !HealthWords.matches(q)) {
-            // The answer is most likely in a health note, which the cloud never sees: it would only search in vain.
-            if (privateEvidence(q)) {
-                Log.i(Brain2Memory.TAG, "the closest matches are health sources: answering on the phone from the notes")
-                return AskAgent.Reply("", null, emptyList(), onPhone = true, seconds = 0.0)
-            }
-            val reply = try {
-                inTheCloud(q)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(Brain2Memory.TAG, "cloud agent failed; the phone's model answers instead", e)
-                null
-            }
-            if (reply != null && !AskEngine.declined(reply.text)) return reply
-            // Found nothing: the turn leaves the chat, and the notes answer (the phone's small model, with the same
-            // memory minus nothing the cloud couldn't see, has never found more). Failed: the phone's model answers.
-            if (reply != null) { discard(reply.savedIds); return reply.copy(savedIds = emptyList()) }
-            dropUnanswered(q)
-        }
         val reply = try {
-            run(q, phone, tools = false)
+            run(q)
         } catch (e: Exception) {
             if (e !is CancellationException) dropUnanswered(q)
             throw e
         }
-        // Found nothing either: the turn leaves memory's chat, so "I don't have that" never comes back as context.
+        // Found nothing: the turn leaves memory's chat, so "I don't have that" never comes back as context.
         if (AskEngine.declined(reply.text)) discard(reply.savedIds)
         return reply
     }
@@ -93,91 +54,40 @@ class MemoryAgent(
     }
 
     /**
-     * Returns true if [text] touches the user's health as their notes show it: a health word, a name only health
-     * notes mention (a medicine such as "Keppra"), a line from a health note, or a question whose closest memories
-     * come from health notes. For features that would send [text] to the cloud. Searches memory each time.
-     */
-    suspend fun aboutHealth(text: String): Boolean {
-        if (app.brain2.core.privacy.HealthWords.matches(text)) return true
-        val guard = runCatching { memory.use { m -> HealthGuard.load(m, healthSessions()) } }.getOrDefault(HealthGuard.WORDS_ONLY)
-        return guard.strip(text).isBlank() || privateEvidence(text)
-    }
-
-    // True if one of the messages closest to the question comes from a health source (searched on the phone).
-    private suspend fun privateEvidence(question: String): Boolean = runCatching {
-        val health = healthSessions().toSet()
-        health.isNotEmpty() && memory.use { m -> m.search(question, Brain2Memory.USER, limit = PRIVATE_CHECK) }
-            .messages.take(PRIVATE_CHECK).any { it.sessionId in health }
-    }.onFailure { Log.w(Brain2Memory.TAG, "couldn't check for health matches", it) }.getOrDefault(false)
-
-    /**
-     * Something the user told Brain2 in the chat ("My sister Anna lives in Melbourne"): Brain2 replies, the turn is saved in
+     * Something the user told Nodel in the chat ("My sister Anna lives in Melbourne"): Nodel replies, the turn is saved in
      * the chat session, and memory learns from that chat message, so each fact links to the message that stated it.
-     * About health, it stays on the phone: Qwen replies and learns there.
      *
      * @return The reply, with the ids of the facts learned ([AskAgent.Reply.learned]; empty if nothing new).
-     * @throws io.github.pramodthe.relatememory.providers.LLMException If no model could reply.
+     * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't reply.
      */
-    suspend fun tell(text: String): AskAgent.Reply {
-        val q = text.trim()
-        if (inCloud() && !aboutHealth(q)) {
-            val reply = runCatching { inTheCloud(q, learn = true) }
-                .onFailure { if (it is CancellationException) throw it; Log.w(Brain2Memory.TAG, "cloud agent failed to take what was told; the phone learns it", it) }
-                .getOrNull()
-            if (reply != null) return reply
-            dropUnanswered(q)
-        }
-        return run(q, phone, tools = false, learn = true)
-    }
+    suspend fun tell(text: String): AskAgent.Reply = run(text.trim(), learn = true)
 
     /**
-     * Answer one chat message as Brain2's one agent, the way relate-memory's agent handles a turn.
+     * Answer one chat message as Nodel's one agent, the way relate-memory's agent handles a turn.
      *
-     * Every message comes here, a question or not: the agent reads memory (preferences, similar past tasks, this
-     * chat's older and recent messages), answers, and saves the turn (question and reply) in this chat's session. It
-     * doesn't learn from the turn: the chat does that after the reply is shown (see [record] and [learnFrom]), so the
-     * reply isn't held up. In the cloud, with memory's tools and names hidden; on the phone (Qwen, no tools) for a
-     * message about health, when the user keeps everything on the phone, or if the cloud failed.
+     * Every message comes here, a question or not: the agent reads memory, answers, and saves the turn (question and
+     * reply) in this chat's session. It doesn't learn from the turn: the chat does that after the reply is shown (see
+     * [record] and [learnFrom]), so the reply isn't held up.
      *
      * @param text What the user wrote, e.g. "hi I like apple" or "What book am I reading?".
-     * @return The reply with its trace id and tool calls (none on the phone).
-     * @throws io.github.pramodthe.relatememory.providers.LLMException If no model could answer.
+     * @return The reply with its trace id.
+     * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't answer.
      */
-    suspend fun chat(text: String): AskAgent.Reply {
-        val q = text.trim()
-        if (inCloud() && !aboutHealth(q)) {
-            val reply = runCatching { inTheCloud(q) }
-                .onFailure { if (it is CancellationException) throw it; Log.w(Brain2Memory.TAG, "cloud agent failed; the phone's model answers instead", it) }
-                .getOrNull()
-            if (reply != null) return reply
-            dropUnanswered(q)
-        }
-        return run(q, phone, tools = false)
-    }
+    suspend fun chat(text: String): AskAgent.Reply = run(text.trim())
 
-    private suspend fun inTheCloud(question: String, learn: Boolean = false): AskAgent.Reply {
-        // Before anything is saved or sent: what came from health sources is known, and the phone has checked the names.
-        val health = runCatching { memory.use { m -> HealthGuard.load(m, healthSessions()) } }
-            .onFailure { Log.w(Brain2Memory.TAG, "couldn't read the health notes; leaving out health words only", it) }
-            .getOrDefault(HealthGuard.WORDS_ONLY)
-        names.checkNames(question)
-        return cloud.ask(question, health, session(), learn)
-    }
-
-    private suspend fun run(question: String, llm: Brain2ChatModel, tools: Boolean, learn: Boolean = false): AskAgent.Reply = memory.use { m ->
+    private suspend fun run(question: String, learn: Boolean = false): AskAgent.Reply = memory.use { m ->
         val started = System.nanoTime()
-        // [learn]: the user told Brain2 something, so the agent writes long-term memory from this turn; a question doesn't.
-        // Brain2's ontology, as for every other way memory learns: without it the agent's writer uses the library's own,
+        // [learn]: the user told Nodel something, so the agent writes long-term memory from this turn; a question doesn't.
+        // Nodel's ontology, as for every other way memory learns: without it the agent's writer uses the library's own,
         // which drops the user's work and goals ("I'm an engineer").
-        val turn = Agent(m.client, llm, userId = Brain2Memory.USER, useTools = tools, writeMemory = learn, ontology = memory.ontology)
+        val turn = Agent(m.client, phone, userId = Brain2Memory.USER, useTools = false, writeMemory = learn, ontology = memory.ontology)
             .handleTurn(session(), question)
         val seconds = (System.nanoTime() - started) / 1e9
         val saved = m.client.shortTerm.getLast(Brain2Memory.USER, session(), 2)
             .filter { (it.role == "user" && it.content == question) || (it.role == "assistant" && it.content == turn.reply) }
-        Log.i(Brain2Memory.TAG, "agent (${if (tools) "cloud" else "phone"}, %.1f s): ${turn.toolCalls.size} tool call(s)".format(seconds) +
-            turn.toolCalls.joinToString("") { "; ${it.name}(${it.arguments.take(60)}) -> ${if (it.found) "found" else "nothing"}" })
+        Log.i(Brain2Memory.TAG, "agent (%.1f s)".format(seconds))
         AskAgent.Reply(turn.reply.trim(), turn.traceId, turn.toolCalls.map { ToolUse(it.step, it.name, it.arguments, it.result, it.found) },
-            onPhone = !tools, seconds = seconds, savedIds = saved.map { it.id }, learned = turn.memoryUpdate?.relations?.mapNotNull { it.id }.orEmpty())
+            seconds = seconds, savedIds = saved.map { it.id }, learned = turn.memoryUpdate?.relations?.mapNotNull { it.id }.orEmpty())
     }
 
     /** A chat turn's messages as saved in memory, ready to learn from with [learnFrom]. */
@@ -243,16 +153,12 @@ class MemoryAgent(
      * messages that stated them; preferences come only from the user's message.
      *
      * @param turn The turn, from [record].
-     * @param health True for a turn about health: it is learned on the phone only, never by the cloud model.
      * @return The ids of the facts learned, e.g. to show them; empty if nothing new (or the model call failed, logged).
      */
-    suspend fun learnFrom(turn: SavedTurn, health: Boolean): List<String> {
-        val onPhone = health || aboutHealth(turn.messages.first().content)
-        val update = withContext(if (onPhone) OnDeviceOnly() else EmptyCoroutineContext) {
-            memory.use { m -> memory.learn(m, turn.session, turn.messages) }
-        }
+    suspend fun learnFrom(turn: SavedTurn): List<String> {
+        val update = memory.use { m -> memory.learn(m, turn.session, turn.messages) }
         if (update.errors.isNotEmpty()) Log.w(Brain2Memory.TAG, "learning from a chat turn: ${update.errors.joinToString()}")
-        Log.i(Brain2Memory.TAG, "learned from a chat turn${if (onPhone) " on the phone" else ""}: ${update.relations.size} fact(s), " +
+        Log.i(Brain2Memory.TAG, "learned from a chat turn: ${update.relations.size} fact(s), " +
             "${update.preferenceChanges.size} preference(s), ${update.endedFacts.size} ended")
         // What the rules kept out: facts the ontology doesn't allow, and what had none of the message's words behind it.
         if (update.dropped.isNotEmpty()) Log.i(Brain2Memory.TAG, "not stored, the ontology doesn't allow: ${update.dropped.joinToString()}")
@@ -275,9 +181,6 @@ class MemoryAgent(
     }
 
     internal companion object {
-        // How many of the closest messages are checked for health sources.
-        const val PRIVATE_CHECK = 3
-
         /**
          * Return whether [question] is among [last] as a user message saved at or after [since].
          *

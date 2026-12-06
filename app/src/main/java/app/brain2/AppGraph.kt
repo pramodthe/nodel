@@ -8,7 +8,6 @@ import app.brain2.capture.VoiceRecorder
 import app.brain2.core.ai.AiClient
 import app.brain2.core.data.Brain2Database
 import app.brain2.core.data.Note
-import app.brain2.memory.scope
 import app.brain2.pipeline.EmbedWorker
 import app.brain2.pipeline.ForegroundDrainer
 import app.brain2.pipeline.ProcessingQueue
@@ -28,10 +27,8 @@ class AppGraph private constructor(val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db = Brain2Database.create(context)
     val policy = app.brain2.config.PolicyRepository()
-    /** The language models: Qwen3.5-4B on the phone, and Fireworks in the cloud when the user saved a key. */
+    /** The language model: LFM3-1.7B on the phone. */
     val ai = AiClient(context)
-    /** True while a Fireworks key is saved, so cloud calls are possible (read live). */
-    val cloudConfigured: Boolean get() = ai.cloudConfigured
     val queue = ProcessingQueue(db)
     val embedder = GemmaEmbedder(context)
     val recorder = VoiceRecorder(context)
@@ -50,42 +47,24 @@ class AppGraph private constructor(val context: Context) {
         db.notes().get(id)?.let { queue.enqueueExtract(it); queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture"); queue.notifyEmbed() }
     }
     /** One front door, separate agents (spec/agent-architecture.md): the router picks device, Brain2 action, memory or general. */
-    val router = app.brain2.agent.Router(ai)
-    val general = app.brain2.agent.general.GeneralAgent(db, ai)
-    val textTask = app.brain2.agent.tasks.TextTaskAgent(db, ai)
+    val router = app.brain2.agent.Router(ai) { app.brain2.memory.KnownNames.read(memory) }
+    val general = app.brain2.agent.general.GeneralAgent(ai)
+    val textTask = app.brain2.agent.tasks.TextTaskAgent(ai)
     val labs = app.brain2.health.LabReports(db)
     val medicines = app.brain2.health.Medicines(db)
-    /** Memory's LLM: Qwen on the phone, unless the user chose the cloud model (names hidden first) and saved a key. */
     val memoryIndex = app.brain2.memory.MemoryIndexDatabase.create(context).index()
-    val memoryNames = app.brain2.memory.StoredNameBook(memoryIndex)
-    val memoryModel = app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(ai), db.ledger(),
-        scope = { cloudScope() }, names = memoryNames,
-        // Without a Fireworks key there is no cloud: everything is extracted on the phone.
-        where = { if (cloudConfigured) app.brain2.memory.MemoryPrefs.where(context) else app.brain2.memory.Brain2ChatModel.Where.ON_DEVICE })
-    /** The model behind the agent when it answers on the phone: Qwen, no tools. */
-    private val phoneAgentModel = app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(ai), db.ledger(), scope = { cloudScope() }, names = memoryNames,
-        where = { app.brain2.memory.Brain2ChatModel.Where.ON_DEVICE })
+    /** The phone's model as memory's LLM: for learning, summaries and the memory agent's answers. */
+    val memoryModel = app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(ai))
     /** The one memory file (relate-memory on Relate). Exactly one per process: Relate allows a single writer. */
     val memory = app.brain2.memory.Brain2Memory(java.io.File(context.filesDir, "memory.rl"), memoryModel, app.brain2.memory.GemmaMemoryEmbedder(embedder),
         ontology = app.brain2.memory.Brain2Ontology.load(context), valueFacts = { app.brain2.memory.MemoryPrefs.valueFacts(context) })
-    /**
-     * The names to hide before any cloud call: the people, places and organisations in memory, and every name found
-     * in the user's notes. Throws if memory can't be read, so nothing is sent with names unhidden.
-     */
-    suspend fun cloudScope(): List<app.brain2.core.privacy.ScopeEntity> {
-        val entities = memory.use { m ->
-            m.client.db.run("MATCH (e:Entity {user_id: \$user}) RETURN e.name AS name, e.type AS type, e.aliases AS aliases", "user" to app.brain2.memory.Brain2Memory.USER)
-        }.map { row -> Triple(row["name"]?.toString().orEmpty(), row["type"]?.toString().orEmpty(), (row["aliases"] as? List<*>).orEmpty().map { it.toString() }) }
-        return app.brain2.core.privacy.CloudScope.build(memoryNames.all(), entities)
-    }
-
     /** The user's notes and documents, as memory's sources. */
     val notesConnector = app.brain2.memory.sources.NotesConnector(db)
     /**
      * Keeps memory's sources in step with the user's own things and learns from them, a part at a time (see
      * SourceSync). The context graph: one memory that learns from the chat and from these sources.
      */
-    val sources = app.brain2.memory.sources.SourceSync(memory, memoryModel, memoryNames,
+    val sources = app.brain2.memory.sources.SourceSync(memory, memoryModel,
         connectors = listOf(notesConnector, app.brain2.memory.sources.CalendarConnector(context), app.brain2.memory.sources.ContactsConnector(context)),
         // Notes always; the calendar and starred contacts only when the user switched them on in Settings.
         enabled = { c ->
@@ -98,35 +77,8 @@ class AppGraph private constructor(val context: Context) {
 
     /** What memory learned from each note, for the note page. */
     val noteMemory = app.brain2.memory.NoteMemory(memory, sources)
-    /**
-     * Ask's cloud memory agent: Google ADK with relate-memory as its memory, used only when the user chose the cloud
-     * for memory and saved a Fireworks key. Its model is Fireworks behind Brain2's privacy rules (PrivateModel), so
-     * names are hidden; Brain2's own tool finds documents.
-     */
-    private val adkMemoryAgent = app.brain2.memory.adk.AdkMemoryAgent(memory,
-        model = { health ->
-            app.brain2.memory.adk.PrivateModel.fireworks(ai.fireworks, db.ledger(), scope = { cloudScope() }, guard = health)
-        },
-        otherTools = { listOf(app.brain2.memory.adk.FindDocumentsTool(db)) })
-    /**
-     * Think ahead's agent (agent/loop): the cloud model (Fireworks) with the context graph at hand, behind the same
-     * privacy rules; it needs a saved key. Health items are not left out: the user turned Think ahead on knowing that
-     * (agent-v2.md decision 18).
-     */
-    val thinkAgent = app.brain2.memory.adk.ThinkAgent(memory) {
-        app.brain2.memory.adk.PrivateModel.fireworks(ai.fireworks, db.ledger(), scope = { cloudScope() },
-            guard = app.brain2.memory.HealthGuard.NONE, feature = "think_ahead")
-    }
-    val memoryAgent = app.brain2.memory.MemoryAgent(memory, cloud = adkMemoryAgent, phone = phoneAgentModel, names = memoryModel,
-        healthSessions = { sources.healthSessions() }, session = { app.brain2.memory.MemoryPrefs.chatSession(context) }) { memoryInCloud() }
-
-    /**
-     * Returns true if memory may use the cloud model now: a Fireworks key is saved, the user chose cloud for memory in
-     * Settings, and the phone is online (offline, a cloud call would wait about 20 s for a connection timeout first).
-     * Memory's answers and the cards laid out from memory both follow it.
-     */
-    fun memoryInCloud(): Boolean = cloudConfigured &&
-        app.brain2.memory.MemoryPrefs.where(context) == app.brain2.memory.Brain2ChatModel.Where.CLOUD && app.brain2.core.ai.Online.now(context)
+    /** Ask's memory agent: relate-memory's own agent with the phone's model. */
+    val memoryAgent = app.brain2.memory.MemoryAgent(memory, phone = memoryModel, session = { app.brain2.memory.MemoryPrefs.chatSession(context) })
 
     /**
      * Saves a note to memory as a source (searchable at once), or forgets it if it has no words or is in the trash, and
@@ -155,28 +107,24 @@ class AppGraph private constructor(val context: Context) {
         }
     }
 
-    /** Empties memory and Brain2's bookkeeping for it ("Delete everything"). Names found so far are forgotten too. */
+    /** Empties memory and Nodel's bookkeeping for it ("Delete everything"). */
     suspend fun forgetMemory() {
         memory.use { it.forget(app.brain2.memory.Brain2Memory.USER) }
         memoryIndex.clearMessages(); memoryIndex.clearNames()
     }
-    /** Health (task 54): profile, food, weight and movement on the phone; meal photos estimated by the cloud model if a key is saved. */
+    /** Health (task 54): profile, food, weight and movement, on the phone. */
     val health = app.brain2.health.Health(context, db, ai)
     val device = app.brain2.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
         // The opt-in morning brief survives "Delete everything" (which cancels all scheduled work) and app updates.
         if (app.brain2.genui.MorningBrief.enabled(context)) runCatching { app.brain2.genui.MorningBrief.schedule(context) }
-        app.brain2.core.privacy.CloudScope.source = { cloudScope() }
         // Allergies, diets and dislikes the user told Brain2 reach the health agent (which answers on the phone).
         health.aboutUser = { noteMemory.aboutMe() }
         queue.onNoteReady = { note ->
             noteToMemory(note.id)
             // Check-ins: a new or changed note may hold an appointment or a prescription (agent-v2.md §3.8).
             app.brain2.agent.loop.Loop.offer(context, "note", "ready:${note.id}:${note.text.hashCode()}", app.brain2.agent.loop.Loop.PLAN)
-            // Connect the dots: does this new piece connect with earlier ones? (Only with Think ahead on.)
-            if (app.brain2.agent.loop.Loop.thinkEnabled(context))
-                app.brain2.agent.loop.Loop.offer(context, "note", "connect:${note.id}:${note.text.hashCode()}", app.brain2.agent.loop.Loop.CONNECT, "${note.id}")
         }
         scope.launch {
             // Memory's sources: move from the first design once, then bring every source up to date and learn.
@@ -215,7 +163,7 @@ class AppGraph private constructor(val context: Context) {
     private suspend fun reembedIfModelChanged() {
         if (db.retrieval().staleEmbeddingCount(embedder.modelId) > 0)
             db.retrieval().liveNotes().forEach { queue.enqueueEmbed(it.id, it.text, embedder.modelId) }
-        // Self-heal: any live note without chunks (e.g. queued while Qwen was unavailable) gets embedded now.
+        // Self-heal: any live note without chunks (e.g. queued while the model was unavailable) gets embedded now.
         db.retrieval().notesWithoutChunks().forEach { queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture") }
     }
 
@@ -259,7 +207,7 @@ class NoteRepository(private val g: AppGraph) {
 
     /**
      * Chunks are embedded immediately (EmbeddingGemma has no AICore quota), so a note is searchable by meaning
-     * even while Qwen is busy; fact vectors follow when extraction finishes.
+     * even while the model is busy; fact vectors follow when extraction finishes.
      */
     private suspend fun embedNow(id: Long, text: String) {
         g.queue.enqueueEmbed(id, text, g.embedder.modelId + ":capture")

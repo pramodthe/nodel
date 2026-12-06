@@ -81,7 +81,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.brain2.retr
     val scope = rememberCoroutineScope()
     val note by graph.db.notes().observe(noteId).collectAsState(initial = null)
     // What long-term memory learned from this note; read again when the note's text or status changes.
-    val learned by androidx.compose.runtime.produceState(app.brain2.memory.NoteMemory.ForNote(emptyList(), app.brain2.memory.NoteMemory.NONE, null, false), noteId, note?.text, note?.status) {
+    val learned by androidx.compose.runtime.produceState(app.brain2.memory.NoteMemory.ForNote(emptyList(), app.brain2.memory.NoteMemory.NONE), noteId, note?.text, note?.status) {
         // Extraction runs in the background: look again a few times while it is still waiting.
         repeat(20) {
             value = runCatching { graph.noteMemory.forNote(noteId) }.getOrDefault(value)
@@ -171,8 +171,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.brain2.retr
                             n.status == Note.Status.FAILED || learned.state == app.brain2.memory.NoteMemory.FAILED -> "Couldn't organise"
                             n.status != Note.Status.PROCESSED || learned.state == app.brain2.memory.NoteMemory.WAITING -> "Organising"
                             facts.isEmpty() -> "Nothing to remember"
-                            else -> "${facts.size} ${if (facts.size == 1) "thing" else "things"} remembered" +
-                                (if (learned.onPhoneOnly) ", on this phone only" else learned.model?.let { ", by $it with names hidden" } ?: "")
+                            else -> "${facts.size} ${if (facts.size == 1) "thing" else "things"} remembered"
                         }, last = true)
                     }
                     if (n.status == Note.Status.FAILED) TextButton(onClick = { scope.launch { graph.notes.retry(noteId) } }) { Text("Retry") }

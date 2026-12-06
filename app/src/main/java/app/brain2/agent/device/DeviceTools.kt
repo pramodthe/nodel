@@ -14,7 +14,7 @@ enum class Tier { T0, T1, T2 }
 data class Param(val name: String, val description: String, val required: Boolean = false)
 
 /**
- * The device tool registry: the single definition that the rules, Qwen, FunctionGemma, the cloud model and the
+ * The device tool registry: the single definition that the rules, FunctionGemma, the phone's model and the
  * validator all read. Tool ids and parameters of the seven Mobile Actions tools match Google's FunctionGemma
  * fine-tune exactly (turn_on_flashlight … create_contact), so that model works unchanged.
  */
@@ -127,7 +127,6 @@ enum class Engine(val label: String) {
     RULES("Understood instantly on this phone"),
     FUNCTION_GEMMA("Understood on this phone by FunctionGemma"),
     NANO("Understood on this phone by LFM3"),
-    CLOUD("Understood by the cloud model · names hidden"),
 }
 
 /** A proposed call, before validation. Argument values are strings exactly as the model or rule produced them. */
@@ -154,6 +153,6 @@ data class DevicePlan(
 sealed interface Understanding {
     data class Ready(val plan: DevicePlan) : Understanding
     data class Clarify(val question: String, val engine: Engine) : Understanding
-    /** Nothing on the phone could turn this into a valid call; the cloud may be offered (with consent). */
+    /** Nothing on the phone could turn this into a valid call. */
     data class NotUnderstood(val reason: String) : Understanding
 }

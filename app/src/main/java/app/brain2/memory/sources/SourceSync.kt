@@ -2,17 +2,13 @@ package app.brain2.memory.sources
 
 import android.util.Log
 import app.brain2.core.ai.AiFailure
-import app.brain2.core.privacy.NameSpotter
 import app.brain2.memory.Brain2ChatModel
 import app.brain2.memory.Brain2Memory
-import app.brain2.memory.NameBook
-import app.brain2.memory.OnDeviceOnly
 import io.github.pramodthe.relatememory.memory.Source
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * Keeps memory's sources in step with the user's own things (notes, documents, the calendar, starred contacts), and
@@ -20,15 +16,12 @@ import kotlin.coroutines.EmptyCoroutineContext
  *
  * Saving is immediate and costs no model call: a source is searchable as soon as it is saved. Learning (people,
  * places, facts and preferences, each fact quoting the words that state it) happens later in [step], one part per
- * call, with memory's own model: the cloud model with every name hidden, or the phone's model (Qwen). A source about
- * health is only ever learned on the phone.
+ * call, with memory's own model, the phone's model.
  *
- * Every call uses [Brain2Memory.USER], the same memory user the ADK agent reads (its service shares one memory across
- * apps), so the agent sees every source.
+ * Every call uses [Brain2Memory.USER], the same memory user the memory agent reads, so the agent sees every source.
  *
  * @param memory The memory file.
  * @param model Memory's model, to know why a learning call failed.
- * @param names The name book: names found in a source are hidden in every later cloud request.
  * @param connectors Where the sources come from, e.g. the notes connector.
  * @param enabled Read on every sync: whether a connector is switched on. A connector that is off has its sources
  *     forgotten.
@@ -36,7 +29,6 @@ import kotlin.coroutines.EmptyCoroutineContext
 class SourceSync(
     private val memory: Brain2Memory,
     private val model: Brain2ChatModel,
-    private val names: NameBook,
     private val connectors: List<Connector>,
     private val enabled: (Connector) -> Boolean = { true },
 ) {
@@ -57,17 +49,14 @@ class SourceSync(
      * @return True if its text was new or changed.
      */
     suspend fun put(item: SourceItem): Boolean {
-        // Every capitalised word inside a sentence is a name to hide in any later cloud request, from now on.
-        names.add(NameSpotter.capitalised(item.text))
         val result = memory.use { m ->
             m.addSource(item.id, item.text, Brain2Memory.USER, kind = item.kind, title = item.title, author = item.author,
-                createdAt = item.createdAt, metadata = if (item.onPhoneOnly) mapOf(ON_PHONE to "true") else emptyMap(), extract = false)
+                createdAt = item.createdAt, extract = false)
         }
         if (result.changed) {
             givenUp -= item.id; attempts -= item.id; retryAt -= item.id
             Log.i(TAG, "source ${item.id} (${item.kind}): ${result.parts.size} part(s) saved" +
-                (result.removed?.let { r -> "; forgot ${r.factsRemoved} fact(s) of the old text" } ?: "") +
-                if (item.onPhoneOnly) ", learned on the phone (health)" else "")
+                (result.removed?.let { r -> "; forgot ${r.factsRemoved} fact(s) of the old text" } ?: ""))
         }
         return result.changed
     }
@@ -108,9 +97,7 @@ class SourceSync(
      * Learns one waiting part of one source, if one is due.
      *
      * Call it again and again from one place: the background job ([SourceLearnWorker]) and, while Brain2 is open, the
-     * foreground drainer; a lock keeps them to one part at a time. Cloud learning first checks the part's names with
-     * the phone's model. A failed part waits and
-     * is tried again (minutes for a busy or rate-limited model); after [MAX_ATTEMPTS] tries, or a refusal that would
+     * foreground drainer; a lock keeps them to one part at a time. A failed part waits and is tried again (minutes for a busy or rate-limited model); after [MAX_ATTEMPTS] tries, or a refusal that would
      * repeat, its source is skipped until the app starts again or its text changes.
      *
      * @param now The current time, epoch milliseconds.
@@ -124,11 +111,8 @@ class SourceSync(
             .sortedBy { s -> if (s.id.startsWith(app.brain2.memory.sources.NotesConnector.PREFIX)) 0 else 1 }
         val source = waiting.firstOrNull { (retryAt[it.id] ?: 0L) <= now }
             ?: return@withLock waiting.mapNotNull { retryAt[it.id] }.minOrNull() ?: Long.MAX_VALUE
-        val onPhone = source.metadata[ON_PHONE] == "true"
         val errors = try {
-            withContext(if (onPhone) OnDeviceOnly() else EmptyCoroutineContext) {
-                memory.use { m -> m.learnSource(source.id, Brain2Memory.USER, limit = 1) }
-            }.also { u ->
+            memory.use { m -> m.learnSource(source.id, Brain2Memory.USER, limit = 1) }.also { u ->
                 if (u.errors.isEmpty()) Log.i(TAG, "source ${source.id}: ${u.relations.size} fact(s), ${u.endedFacts.size} ended, " +
                     "${u.preferenceChanges.size} preference(s) by ${model.lastModel}" +
                     (if (u.dropped.isEmpty() && u.unsupported.isEmpty()) "" else "; not stored: ${u.dropped.size} not allowed, ${u.unsupported.size} unquoted"))
@@ -167,16 +151,11 @@ class SourceSync(
     /** How many parts of all sources wait to be learned (0 when memory has learned everything). */
     suspend fun pending(): Int = sources().sumOf { it.pending }
 
-    /** The memory conversations of the sources about health, whose words must never reach the cloud (see HealthGuard). */
-    suspend fun healthSessions(): List<String> = sources().filter { it.metadata[ON_PHONE] == "true" }.map { it.sessionId }
-
     companion object {
         const val TAG = "Brain2Memory"
         const val MAX_ATTEMPTS = 6
-        /** Metadata on a source that must be learned on the phone only (health). */
-        const val ON_PHONE = "onPhone"
         /** Failures of the model's availability, not of a part. */
-        private val RESTING = setOf(AiFailure.BUSY, AiFailure.QUOTA, AiFailure.MODEL_UNAVAILABLE, AiFailure.CLOUD_UNAVAILABLE, AiFailure.BACKGROUND_BLOCKED)
+        private val RESTING = setOf(AiFailure.BUSY, AiFailure.QUOTA, AiFailure.MODEL_UNAVAILABLE, AiFailure.BACKGROUND_BLOCKED)
 
         /**
          * How long to wait before trying a failed part again, in milliseconds.
@@ -187,7 +166,6 @@ class SourceSync(
             AiFailure.BUSY, AiFailure.QUOTA -> (120_000L shl (attempts - 1).coerceIn(0, 3)).coerceAtMost(15 * 60_000L)
             AiFailure.BACKGROUND_BLOCKED -> 5_000L
             AiFailure.MODEL_UNAVAILABLE -> 5 * 60_000L
-            AiFailure.CLOUD_UNAVAILABLE -> 10 * 60_000L
             AiFailure.POLICY, AiFailure.OTHER -> 30_000L * attempts
         }
     }

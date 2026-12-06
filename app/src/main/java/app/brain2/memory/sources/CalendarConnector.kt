@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
-import app.brain2.core.privacy.HealthWords
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -55,7 +54,6 @@ class CalendarConnector(
                 text = text(e.title, e.place, e.begin, e.end, e.allDay, zone),
                 kind = "event",
                 title = e.title,
-                onPhoneOnly = HealthWords.matches(listOfNotNull(e.title, e.place).joinToString(" ")),
             )
         }
     }

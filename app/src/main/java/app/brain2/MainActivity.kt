@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
                         "detail" -> NoteDetailScreen(graph, noteId, onAskAbout = { f -> attachRequest.value = app.brain2.chat.Attach.About(f) }, onTrashed = { trashed = it }) { back() }
                         "ledger" -> LedgerScreen(graph) { back() }
                         "health" -> androidx.compose.runtime.key(healthStart) {
-                            app.brain2.health.ui.HealthScreen(graph, onBack = null, onLedger = { screen = "ledger" }, startWith = healthStart,
+                            app.brain2.health.ui.HealthScreen(graph, onBack = null, startWith = healthStart,
                                 onAsk = { q -> askRequest.value = q; screen = "ask" })
                         }
                         "actions" -> ActionsScreen(graph, onOpenNote = { noteId = it; screen = "detail" }) { back() }
@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                                 onConsumed = { attachRequest.value = null; listenRequest.value = false; typeRequest.value = false },
                                 )
                         }
-                        "lab" -> DebugHooks.Lab(applicationContext, graph.cloudConfigured, labLines, log, autoSpike)
+                        "lab" -> DebugHooks.Lab(applicationContext, labLines, log, autoSpike)
                         else -> {
                             val notes by graph.db.notes().timeline().collectAsState(initial = emptyList())
                             val outstanding by graph.db.jobs().observeOutstanding().collectAsState(initial = 0)
@@ -345,9 +345,7 @@ class MainActivity : ComponentActivity() {
                 app.brain2.agent.loop.Loop.offer(this@MainActivity, "tap", "$id:acted", app.brain2.agent.loop.Loop.REPLY, "$id|${app.brain2.agent.loop.Loop.ACTED}")
                 val act = m.act ?: return@launch
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                    // A look-ahead opens its finding in Ask, with the sources and Search suggestions it must be shown with.
-                    if (act == app.brain2.agent.loop.Loop.LOOK) attachRequest.value = app.brain2.chat.Attach.Look(m.id)
-                    else app.brain2.chat.Attach.ofAct(act, m.actTitle ?: m.title, null)?.let { attachRequest.value = it }
+                    app.brain2.chat.Attach.ofAct(act, m.actTitle ?: m.title, null)?.let { attachRequest.value = it }
                 }
             }
         }

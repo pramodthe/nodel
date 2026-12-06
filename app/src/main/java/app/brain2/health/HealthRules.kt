@@ -12,7 +12,7 @@ sealed interface HealthRequest {
     data class Query(val what: What, val period: Period) : HealthRequest
     /** "Open health", "show my health". */
     data object Open : HealthRequest
-    /** Anything else about food, diet, weight or movement: answered by the phone's model (Qwen) over the health log. */
+    /** Anything else about food, diet, weight or movement: answered by the phone's model over the health log. */
     data class Ask(val question: String) : HealthRequest
 
     enum class What { CALORIES, BURNED, STEPS, PROTEIN, MACROS, MEALS, WEIGHT, GOAL, SUMMARY }

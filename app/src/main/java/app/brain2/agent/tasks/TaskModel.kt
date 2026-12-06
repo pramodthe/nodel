@@ -7,7 +7,7 @@ import app.brain2.core.ai.Generable
 import app.brain2.core.ai.Guide
 import kotlinx.serialization.Serializable
 
-// What the to-do and notes agent sends to Qwen.
+// What the to-do and notes agent sends to the phone's model.
 
 /** The tasks agent's prompt, versioned. */
 object TaskPrompts {

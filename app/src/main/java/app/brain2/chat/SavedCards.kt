@@ -47,7 +47,7 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
     val t = LocalTokens.current
     val scope = rememberCoroutineScope()
     // What long-term memory learned from it; extraction runs in the background, so look again while it is waiting.
-    val learned by produceState(app.brain2.memory.NoteMemory.ForNote(emptyList(), app.brain2.memory.NoteMemory.NONE, null, false), s.noteId) {
+    val learned by produceState(app.brain2.memory.NoteMemory.ForNote(emptyList(), app.brain2.memory.NoteMemory.NONE), s.noteId) {
         repeat(25) {
             value = runCatching { graph.noteMemory.forNote(s.noteId) }.getOrDefault(value)
             if (value.state == app.brain2.memory.NoteMemory.DONE || value.state == app.brain2.memory.NoteMemory.FAILED) return@produceState
@@ -108,16 +108,13 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.PhoneAndroid, null, tint = t.faint, modifier = Modifier.size(13.dp)); Spacer(Modifier.width(6.dp))
-                Text(s.sortedBy ?: when {
-                    learned.onPhoneOnly || learned.model == null -> "Nodel on this phone."
-                    else -> "Nodel on this phone. Organised by ${learned.model}, with names hidden."
-                }, style = MaterialTheme.typography.labelSmall, color = t.faint)
+                Text(s.sortedBy ?: "Nodel on this phone.", style = MaterialTheme.typography.labelSmall, color = t.faint)
             }
         }
     }
 }
 
-/** Qwen couldn't look at the photo: two plain choices. */
+/** The phone couldn't tell what the photo is: two plain choices. */
 @Composable
 fun PhotoChoiceCard(c: PhotoChoice, onMeal: () -> Unit, onKeep: () -> Unit) {
     val t = LocalTokens.current

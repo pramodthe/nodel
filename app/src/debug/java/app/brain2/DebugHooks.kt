@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
  * - `--el trash_note <id>` / `--el purge_trashed <id>`: move a note to the trash, then delete it for good.
  * - `--es memory_add "<text>"`, `--ez memory_dump true [--es memory_ask "<question>"]`, `--ez memory_forget true`,
  *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`.
- * - `--es memory_gold nano|cloud`: the extraction gold set, on the phone's model or the cloud model.
+ * - `--es memory_gold nano`: the extraction gold set, on the phone's model.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--ez demo_fill true`: fills Brain2 with Maya, the demo persona (see [DemoFill]).
  * - `--ez graph_export true`: writes the memory graph page and its data to the app's external files folder.
@@ -32,9 +32,9 @@ object DebugHooks {
      * @param autoSpike A benchmark to start at once, from adb (e.g. "b14"); null to wait for a tap.
      */
     @androidx.compose.runtime.Composable
-    fun Lab(context: android.content.Context, cloud: Boolean, lines: List<String>, log: (String) -> Unit, autoSpike: String?) {
+    fun Lab(context: android.content.Context, lines: List<String>, log: (String) -> Unit, autoSpike: String?) {
         app.brain2.spike.SpikeLab(androidx.compose.runtime.remember { app.brain2.spike.SpikeRunner(context, AppGraph.get(context).ai, log) },
-            androidx.compose.runtime.remember { app.brain2.spike.Day1Spikes(context, log) }, cloud, lines, autoSpike)
+            androidx.compose.runtime.remember { app.brain2.spike.Day1Spikes(context, log) }, lines, autoSpike)
     }
 
     /** Runs the hooks named in [intent], removing their extras so they run once. */
@@ -180,16 +180,15 @@ object DebugHooks {
             val add = intent.getStringExtra("memory_add"); val dump = intent.getBooleanExtra("memory_dump", false)
             val question = intent.getStringExtra("memory_ask"); val forget = intent.getBooleanExtra("memory_forget", false)
             listOf("memory_add", "memory_dump", "memory_ask", "memory_forget").forEach(intent::removeExtra)
-            // --es memory_gold nano|cloud: the extraction gold set (gold.json in the app's external files folder) through
-            // Gemini Nano, or through cloud Gemini with the names hidden on the phone first.
+            // --es memory_gold nano: the extraction gold set (gold.json in the app's external files folder) through the
+            // phone's model; the results go to brain2_nano_results.json.
             intent.getStringExtra("memory_gold")?.let { how ->
                 intent.removeExtra("memory_gold")
                 activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // the gold set takes a while
                 val dir = activity.getExternalFilesDir(null) ?: return@let
-                val where = if (how == "cloud") app.brain2.memory.Brain2ChatModel.Where.CLOUD else app.brain2.memory.Brain2ChatModel.Where.ON_DEVICE
                 graph.scope.launch {
                     app.brain2.memory.MemoryDebug.gold(java.io.File(dir, "gold.json"), java.io.File(dir, "brain2_${how}_results.json"), "brain2-$how") {
-                        app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(graph.ai), graph.db.ledger(), scope = { emptyList() }, where = { where }, patience = 6, trace = true)
+                        app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(graph.ai), patience = 6)
                     }
                 }
             }
@@ -212,12 +211,6 @@ object DebugHooks {
             intent.getIntExtra("loop_in", -1).takeIf { it >= 0 }?.let { s ->
                 intent.removeExtra("loop_in")
                 graph.scope.launch { app.brain2.agent.loop.Loop.followUpsIn(activity, s * 1000L) }
-            }
-            // --ez loop_look true [--es loop_look_date yyyy-MM-dd]: the evening look-ahead now (at that day; tomorrow by default).
-            if (intent.getBooleanExtra("loop_look", false)) {
-                val day = intent.getStringExtra("loop_look_date").orEmpty()
-                listOf("loop_look", "loop_look_date").forEach(intent::removeExtra)
-                graph.scope.launch { app.brain2.agent.loop.Loop.offer(activity, "debug", "look:${System.currentTimeMillis()}", app.brain2.agent.loop.Loop.LOOK, day) }
             }
             // --ez loop_post_now true: posts the newest queued check-in now, ignoring quiet hours and the budget (tests only).
             if (intent.getBooleanExtra("loop_post_now", false)) {
@@ -258,7 +251,7 @@ object DebugHooks {
             if (add != null || dump || forget) graph.scope.launch {
                 if (forget) app.brain2.memory.MemoryDebug.forget { graph.forgetMemory() }
                 if (add != null) app.brain2.memory.MemoryDebug.add(graph.memory, graph.memoryModel, add)
-                if (dump) app.brain2.memory.MemoryDebug.dump(graph.memory, graph.memoryIndex, graph.sources, question, scope = { graph.cloudScope() })
+                if (dump) app.brain2.memory.MemoryDebug.dump(graph.memory, graph.sources, question)
             }
         }
     }

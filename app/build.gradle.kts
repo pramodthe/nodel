@@ -60,10 +60,6 @@ android {
     packaging {
         // The NPU (Hexagon DSP) loads its half of llama.cpp (libggml-htp-vNN.so) from the extracted native-library folder.
         jniLibs { useLegacyPackaging = true }
-        resources {
-            // Jar metadata that Google's auth libraries (brought in by ADK) each ship; the app doesn't read it.
-            excludes += setOf("META-INF/INDEX.LIST", "META-INF/DEPENDENCIES")
-        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -78,7 +74,7 @@ kotlin {
 }
 
 // relateMemory.coreVersion in local.properties: use that version of relate-memory's core (from relateMemory.coreRepo,
-// see settings.gradle.kts) under the pinned Android and ADK packages, to test a change to the core on a phone.
+// see settings.gradle.kts) under the pinned Android package, to test a change to the core on a phone.
 val relateMemoryCoreVersion: String? = rootProject.file("local.properties").takeIf { it.exists() }?.readLines()
     ?.firstOrNull { it.trim().startsWith("relateMemory.coreVersion=") }?.substringAfter('=')?.trim()
 if (relateMemoryCoreVersion != null) configurations.all {
@@ -115,13 +111,9 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:image-labeling:17.0.9")
 
-    // Memory: relate-memory on an embedded Relate graph file, and its Google ADK memory service (the agent).
-    // Pinned packages from relate-memory's own Maven folder (see settings.gradle.kts to build them from source).
+    // Memory: relate-memory on an embedded Relate graph file, with its own agent.
+    // A pinned package from relate-memory's own Maven folder (see settings.gradle.kts to build it from source).
     implementation("io.github.pramodthe:relate-memory-android:0.2.0")
-    implementation("io.github.pramodthe:relate-memory-adk:0.2.0")
-    // Google ADK for Kotlin, and its OpenAI-compatible model: the optional cloud tier (Fireworks, the user's own key).
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    implementation("com.google.adk:google-adk-kotlin-integrations-openai:1.6.0")
 
     // Persistence and background work
     implementation("androidx.room:room-runtime:2.8.5")

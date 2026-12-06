@@ -63,7 +63,7 @@ object ConversationStore {
         val notFound: Boolean = false, val found: Boolean = false,
         val docs: List<Doc>? = null, val docLabel: String? = null, val docNewest: Boolean = false, val docAbout: List<String> = emptyList(),
         val screen: List<String>? = null,
-        /** Who laid out [screen]: "phone", or "cloud" (the cloud model, from the data's shape). Null in older saves: the phone. */
+        /** Who laid out [screen]: "phone" ("cloud" in saves from before Nodel ran only on the phone). Null in older saves: the phone. */
         val screenBy: String? = null,
         val savedNoteId: Long? = null, val savedText: String? = null, val savedPhoto: String? = null, val savedUndone: Boolean = false,
         /** Anything else, as one line: a phone command's result, a health answer, a general answer, an offered reminder. */
@@ -174,13 +174,10 @@ object ConversationStore {
             }
         }
         t.general?.let { g ->
-            // A Google Search answer may only be shown with its sources and Search suggestions, which aren't saved: the
-            // saved conversation says that a search was done, not what it found.
-            (g.web as? GeneralAgent.Reply.Web)?.let { lines += "Searched with Google (the answer was shown with its sources then; ask again to see it)." } ?: when (val r = g.reply) {
+            when (val r = g.reply) {
                 is GeneralAgent.Reply.Text -> lines += r.text
                 is GeneralAgent.Reply.Failed -> lines += r.reason
-                GeneralAgent.Reply.NeedsWeb -> lines += "That needed a web search."
-                else -> {}
+                null -> {}
             }
         }
         t.health?.let { h -> (h.text ?: h.logged)?.let { lines += it } }
@@ -193,20 +190,16 @@ object ConversationStore {
         }
         t.done?.let { lines += it }
         (t.outcome as? AskOutcome.Failed)?.let { lines += "Couldn't answer: ${it.message}" }
-        (t.outcome as? AskOutcome.Blocked)?.let { lines += "Nodel stopped this before sending: ${it.reasons.joinToString()}" }
         return lines.filter { it.isNotBlank() }.distinct().joinToString("\n").ifBlank { null }
     }
 
     private fun summaryFoot(t: Turn): String? = when {
-        t.task?.result is app.brain2.agent.tasks.TextTaskAgent.Result.Done -> (t.task!!.result as app.brain2.agent.tasks.TextTaskAgent.Result.Done).let {
-            "${t.task!!.request.label}, " + if (it.cloud) "written by the cloud model with names hidden" else "written on this phone" }
+        t.task?.result is app.brain2.agent.tasks.TextTaskAgent.Result.Done -> "${t.task!!.request.label}, written on this phone"
         t.device != null -> "Phone command"
-        t.general?.web is GeneralAgent.Reply.Web -> "Searched the web in the cloud"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "clock" -> "From this phone's clock"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "agenda" -> "From your to-dos and documents, on this phone"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "memory" -> "From your memory, on this phone"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "lookahead" -> "Looked up on the web"
-        (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "thinkahead" -> "Thought ahead by the cloud model with your memory"
         t.general != null -> "Answered on this phone"
         t.health != null -> "From your own logs, on this phone"
         t.agent != null -> "Notes and to-dos"
@@ -241,7 +234,7 @@ object ConversationStore {
         marker = s.marker
         outcome = when {
             s.answer != null -> AskOutcome.Answer(s.answer, runCatching { Source.valueOf(s.source ?: "") }.getOrDefault(Source.ON_DEVICE),
-                s.cites.map(::citation), s.cited.toSet(), emptyMap(), 0, traceId = s.trace, calls = s.calls, seconds = s.seconds)
+                s.cites.map(::citation), s.cited.toSet(), emptyMap(), traceId = s.trace, calls = s.calls, seconds = s.seconds)
             s.found -> AskOutcome.Found(s.cites.map(::citation), emptyMap())
             s.docs != null -> AskOutcome.Documents(DocQuery(about = s.docAbout, label = s.docLabel ?: "item", newest = s.docNewest),
                 s.docs.map { d -> FoundDoc(d.noteId, d.kind, d.type, d.title, d.date, d.mediaPath, d.merchant, d.total,

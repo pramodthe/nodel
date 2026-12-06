@@ -85,24 +85,3 @@ data class MemPreference(
 ) {
     companion object
 }
-
-/** The names Qwen finds in a text on the phone, so they can be hidden before the text goes to the cloud. */
-@Serializable
-@Generable(description = "Every proper name in the text")
-data class SpottedNames(
-    @Guide(description = "Each name of a person, place, organisation or other named thing, once")
-    val names: List<SpottedName> = emptyList(),
-) {
-    companion object
-}
-
-@Serializable
-@Generable(description = "One proper name copied from the text")
-data class SpottedName(
-    @Guide(description = "The name exactly as written in the text, e.g. 'Anna' or 'Hotel Granvia'")
-    val name: String,
-    @Guide(description = "One of: person, place, org, other")
-    val kind: String = "other",
-) {
-    companion object
-}

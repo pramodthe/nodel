@@ -112,11 +112,12 @@ data class OutboxMessage(
 )
 
 /**
- * An item Think ahead already thought about, so each is thought about once (agent-v2.md §3.9).
+ * An item Think ahead (removed when Nodel moved to the phone only) thought about. No longer written; the table stays so
+ * the database needs no migration.
  *
  * @property key The item's key, e.g. "todo:31:2026-12-04T09:15".
  * @property said Whether the model found something worth asking.
- * @property model The cloud model that thought, e.g. "accounts/fireworks/models/qwen3p8-max".
+ * @property model The model that thought.
  */
 @Entity(tableName = "Thought")
 data class Thought(

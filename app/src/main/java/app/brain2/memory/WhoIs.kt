@@ -87,7 +87,7 @@ object WhoIs {
         if (who.isEmpty()) return null
         val names = who.map { it.name.lowercase() }.toSet()
         // A relation word learned as a person ("sister") names nobody: its facts say nothing.
-        fun nobody(n: String) = ' ' !in n.trim() && app.brain2.core.privacy.Redactor.isGeneric(n.trim())
+        fun nobody(n: String) = ' ' !in n.trim() && app.brain2.core.privacy.NameSpotter.isGeneric(n.trim())
         val about = facts.filter { (it.source.lowercase() in names || it.target.lowercase() in names) && !nobody(it.source) && !nobody(it.target) }
             // Facts with the person as subject first, then facts with a quote.
             .sortedWith(compareBy({ it.source.lowercase() !in names }, { it.quote.isNullOrBlank() }))

@@ -95,27 +95,13 @@ object LoopRules {
      * not the "tomorrow" it said when it was queued (R38.6, "drop or update").
      *
      * @param queued Messages waiting in the outbox.
-     * @param items Brain2's records, read now.
-     * @param ahead Keys of Think ahead's reminders and appointments still ahead (e.g. "think:todo:31:…"): its question
-     *   about one no longer there (done, deleted) is dropped. Null: not checked.
+     * @param items Nodel's records, read now.
      * @return [Refreshed.current]: the messages with their wording for [now], in the same order; [Refreshed.stale]:
      *   those with nothing to say any more. Both empty if [queued] is.
      */
-    fun refresh(queued: List<OutboxMessage>, items: Items, now: LocalDateTime, ahead: Set<String>? = null): Refreshed {
+    fun refresh(queued: List<OutboxMessage>, items: Items, now: LocalDateTime): Refreshed {
         val current = mutableListOf<OutboxMessage>(); val stale = mutableListOf<OutboxMessage>()
-        val nowMs = now.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         for (q in queued) {
-            // Think ahead's questions and the look-ahead's findings carry their own wording: kept until their item has
-            // passed or is gone.
-            // Connect the dots' questions keep their wording until they expire (a week).
-            if (q.job == Loop.CONNECT) { if (q.itemAt == null || q.itemAt > nowMs) current += q else stale += q; continue }
-            if (q.job == Loop.THINK || q.job == Loop.LOOK) {
-                // The reminder or appointment it is about: "think:todo:31:…", or a finding's "look:todo:31:…|<hash>".
-                val about = if (q.job == Loop.LOOK) "think:" + q.key.removePrefix("look:").substringBefore('|') else q.key
-                val gone = ahead != null && (about.startsWith("think:todo:") || about.startsWith("think:appt:")) && about !in ahead
-                if (!gone && (q.itemAt == null || q.itemAt > nowMs)) current += q else stale += q
-                continue
-            }
             val m = message(q.key, items, now)
             if (m == null) stale += q
             else current += q.copy(title = m.title, text = m.text, actLabel = m.actLabel, act = m.act, actTitle = m.actTitle, why = m.why)
@@ -176,7 +162,7 @@ object Pacing {
         if (ready.isEmpty()) return Decision(emptyList(), later)
         if (quiet(now)) return Decision(emptyList(), nextMorning(now))
         if (sentToday >= budget) return Decision(emptyList(), now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0))
-        val post = if (ready.first().job == Loop.CONNECT) ready.take(1) else ready.filter { it.job != Loop.CONNECT }.take(MAX_MERGED)
+        val post = ready.take(MAX_MERGED)
         // More than fits in one notification: again now if the budget allows another today, else tomorrow morning.
         val rest = if (sentToday + 1 < budget) now else now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0)
         return Decision(post, if (ready.size > post.size) rest else later)

@@ -20,13 +20,13 @@ import java.time.LocalDate
  * - any files pushed to `<external files>/demo-import/`, named `<yyyy-MM-dd>_<name>.<pdf|png|jpg>` (the date is when
  *   the document was kept), e.g. Maya's blood test reports.
  *
- * It can run again: what is already in Brain2 is not added twice. Learning takes a while and needs Brain2 on screen for
- * Gemini Nano. Progress is in logcat, tags Brain2Demo and Brain2Memory.
+ * It can run again: what is already in Nodel is not added twice. Learning takes a while; keep Nodel on screen so ColorOS
+ * doesn't pause it. Progress is in logcat, tags Brain2Demo and Brain2Memory.
  */
 object DemoFill {
     private const val TAG = "Brain2Demo"
     private const val PREFS = "brain2-demo"
-    // Nothing here that her notes don't already say, and no health: this one may be read by the cloud agent.
+    // Nothing here that her notes don't already say, and no health.
     private const val ABOUT = "About me: I'm Maya Hart. I live in Brighton and I'm a designer at Northlight. " +
         "I also do freelance brand work for Halcyon on evenings and weekends. Priya is my best friend, " +
         "and Aunt Carol is Mum's younger sister; she lives in Hove."

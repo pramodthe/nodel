@@ -13,8 +13,6 @@ import java.time.OffsetDateTime
  * @property author Who wrote it; null means the user did, so it can change the user's facts and preferences. With an
  *     author ("Anna", for an email from her), "I" in it is that person, and it never changes the user's own facts.
  * @property createdAt When it was written; null means now.
- * @property onPhoneOnly True if it is about health: it is learned by the phone's model (Qwen) only, and its words never
- *     reach the cloud (see HealthGuard).
  */
 data class SourceItem(
     val id: String,
@@ -23,7 +21,6 @@ data class SourceItem(
     val title: String? = null,
     val author: String? = null,
     val createdAt: OffsetDateTime? = null,
-    val onPhoneOnly: Boolean = false,
 )
 
 /**

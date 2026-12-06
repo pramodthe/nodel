@@ -16,7 +16,7 @@ import kotlinx.coroutines.delay
  *  - Device cases: exact tool + key arguments (after on-phone resolution).
  *  - Negative cases (memory, general, Brain2 actions): must never be routed to DEVICE (a wrong execution would be worse
  *    than a missed one).
- * Two configurations: the full pipeline (rules first) and Gemini Nano alone (rules and FunctionGemma off), so the
+ * Two configurations: the full pipeline (rules first) and the phone's model alone (rules and FunctionGemma off), so the
  * model's own accuracy is visible. FunctionGemma is measured on its seven-tool domain when the model is installed.
  */
 class DeviceBench(private val context: Context, private val log: (String) -> Unit) {

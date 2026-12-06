@@ -3,7 +3,6 @@ package app.brain2.health
 import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.AiResult
 import app.brain2.core.ai.fillPrompt
-import app.brain2.core.privacy.CloudPayload
 import app.brain2.core.ai.Generable
 import app.brain2.core.ai.Guide
 import kotlinx.serialization.Serializable
@@ -14,7 +13,7 @@ import kotlinx.serialization.Serializable
 object HealthPrompts {
     const val FOOD_VERSION = "food.v1"
 
-    /** A meal photo. The same prompt is used in the cloud and, as a fallback, by the phone's model (Qwen). */
+    /** A meal photo, for a model that can see it. Unused until a vision model (LFM3-VL) is added; meals are words now. */
     fun food(hint: String?): String = fillPrompt("""
         This is a photo of a meal or snack the user is about to eat. Identify each food and drink, estimate the portion
         from what is visible (plate size, slices, utensils) and estimate its nutrition from standard food composition data.
@@ -33,7 +32,7 @@ object HealthPrompts {
 
     const val HEALTH_VERSION = "health.v4"
 
-    /** The health agent's free-form answers: the phone's model (Qwen), over the user's own health log (computed in code). */
+    /** The health agent's free-form answers: the phone's model, over the user's own health log (computed in code). */
     fun healthChat(question: String, context: String, today: String, history: String): String = fillPrompt("""
         You are Nodel, a friendly assistant on the user's phone. Today is {{today}}. Below is the user's own health log,
         kept privately on this phone. Use only these numbers when talking about what they ate, burned, walked or weigh;
@@ -95,17 +94,6 @@ data class FoodItem(
 ) {
     companion object
 }
-
-/**
- * Meal photo → nutrition (task 54). The user chose to send food photos to the cloud: a plate identifies no one.
- * Only the downscaled photo and a fixed prompt go; never the profile, weight, goals or food history.
- */
-suspend fun AiClient.foodCloud(photo: android.graphics.Bitmap, hint: String?): AiResult<FoodAnalysis> =
-    cloudPhoto(FoodAnalysis.serializer(), photo, HealthPrompts.food(hint))
-
-/** A typed meal in the cloud, over a sealed payload (names redacted, like every other cloud call). */
-suspend fun AiClient.foodTextCloud(payload: CloudPayload): AiResult<FoodAnalysis> =
-    cloudObject(FoodAnalysis.serializer(), payload)
 
 /** A meal in words, estimated by the phone's model (it reads text only, so never a photo). */
 suspend fun AiClient.foodOnDevice(prompt: String): AiResult<FoodAnalysis> =

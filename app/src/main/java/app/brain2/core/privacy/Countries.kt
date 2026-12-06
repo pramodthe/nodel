@@ -3,9 +3,8 @@ package app.brain2.core.privacy
 import java.util.Locale
 
 /**
- * Country names, which Brain2 does not hide from the cloud: a country says little about the user, and hidden as
- * "[PLACE_2]" it can't answer "Which country do I live in?" (the model can't tell a country from a street). People,
- * cities, streets and organisations stay hidden.
+ * Country names. A country says little about the user, so the router doesn't count one the user lives in as a name
+ * that makes a question about their own life (see app.brain2.memory.KnownNames).
  */
 object Countries {
     // Everyday and short forms the standard list doesn't have.

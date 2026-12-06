@@ -5,10 +5,6 @@ import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.AiException
 import app.brain2.core.ai.Source
 import app.brain2.core.data.Brain2Database
-import app.brain2.core.data.LedgerItem
-import app.brain2.core.privacy.CloudPayload
-import app.brain2.core.privacy.ConsentLevel
-import app.brain2.core.privacy.Rehydrator
 import java.time.LocalDate
 
 /**
@@ -44,7 +40,7 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         askInternal(question, today, onParsed, history, focus).also { o ->
             val head = when (o) {
                 is AskOutcome.Answer -> "ANSWER[${o.source}] cited=${o.cited} ${o.text}"
-                is AskOutcome.NotFound -> "NOT_FOUND"; is AskOutcome.Found -> "FOUND"; is AskOutcome.Documents -> "DOCS ${o.query.types}${o.query.kinds} about=${o.query.about} ${o.query.from}..${o.query.to} → ${o.docs.map { it.noteId }}"; is AskOutcome.Blocked -> "BLOCKED ${o.reasons}"; is AskOutcome.Failed -> "FAILED ${o.message}"
+                is AskOutcome.NotFound -> "NOT_FOUND"; is AskOutcome.Found -> "FOUND"; is AskOutcome.Documents -> "DOCS ${o.query.types}${o.query.kinds} about=${o.query.about} ${o.query.from}..${o.query.to} → ${o.docs.map { it.noteId }}"; is AskOutcome.Failed -> "FAILED ${o.message}"
             }
             Log.i(TAG, "Q: $question | $head | sources=${o.citations.map { "${it.n}:n${it.result.noteId}${it.result.trace.ranks}" }} | ${o.timings}")
         }
@@ -76,11 +72,11 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
                 null
             }
             t["agent"] = System.currentTimeMillis() - t0
-            // An answer that found nothing ("I don't have that") falls through to the notes: the cloud agent never sees
-            // health notes, and the phone's small model can miss what memory gave it.
+            // An answer that found nothing ("I don't have that") falls through to the notes: the phone's small model can
+            // miss what memory gave it.
             if (reply != null && declined(reply.text)) Log.i(TAG, "memory agent found nothing; answering from the notes instead")
-            else if (reply != null) return AskOutcome.Answer(reply.text, if (reply.onPhone) Source.ON_DEVICE else Source.IN_CLOUD, emptyList(), emptySet(),
-                t, 0, traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
+            else if (reply != null) return AskOutcome.Answer(reply.text, Source.ON_DEVICE, emptyList(), emptySet(),
+                t, traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
             t0 = System.currentTimeMillis()
         }
         val q = parse(question, today).let { pq ->
@@ -99,7 +95,6 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         }
 
         val sources = citations.joinToString("\n") { it.line }
-        val scope = app.brain2.core.privacy.CloudScope.current()
         val prompt = AskPrompts.answer(today.toString(), question, sources,
             context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
@@ -108,28 +103,11 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
                     history.takeLast(2).forEach { (hq, ha) -> append("User: $hq\nBrain2: ${CITE.replace(ha, "").take(300)}\n") }
                 }
             })
-        val ledgerAt = System.currentTimeMillis()
-        val sealed = when (val o = CloudPayload.seal(prompt, scope, ConsentLevel.ANSWER_FALLBACK)) {
-            is CloudPayload.Outcome.Blocked -> {
-                db.ledger().insert(LedgerItem(at = ledgerAt, feature = "ask", consentLevel = "answer_fallback", model = ai.cloudModel,
-                    payloadText = "", payloadBytes = o.redactedPreview.length, responseBytes = 0,
-                    assertionReportJson = o.report.toJson(), status = "blocked"))
-                return AskOutcome.Blocked(o.report.failures, citations, t)
-            }
-            is CloudPayload.Outcome.Sealed -> o.payload
-        }
-        // Ledger first (§8.3): pending until we know where the answer was computed.
-        val ledgerId = db.ledger().insert(LedgerItem(at = ledgerAt, feature = "ask", consentLevel = "answer_fallback", model = ai.cloudModel,
-            payloadText = sealed.text, payloadBytes = sealed.text.length, responseBytes = 0,
-            assertionReportJson = sealed.report.toJson(), status = "pending"))
         t0 = System.currentTimeMillis()
-        val r = try { ai.answer(sealed) } catch (e: AiException) {
-            db.ledger().fail(ledgerId, ai.cloudModel)
+        val r = try { ai.answer(prompt) } catch (e: AiException) {
             return AskOutcome.Failed(e.failure.name.lowercase().replace('_', ' '), citations, t)
         }
         t["answer"] = System.currentTimeMillis() - t0
-        if (r.source == Source.IN_CLOUD) db.ledger().finalize(ledgerId, "sent", sealed.text, r.value.length, ai.cloudModel)
-        else db.ledger().finalize(ledgerId, "on_device", "", r.value.length, ai.onDeviceModelName())   // nothing left the phone
 
         val raw = r.value.trim()
         // A reply that found nothing is shown as "not found" and is not saved, so it can't be repeated later as if it
@@ -137,7 +115,7 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         if (declined(raw)) return AskOutcome.NotFound(citations, t)
         // Normalise "[1, 7]" / "[1,7]" → "[1][7]" so every citation is parsed and tappable.
         // Memory's own marker for a corrected message must never reach the user, whatever the model copied.
-        val text = Rehydrator.apply(raw, sealed.map).replace(OUT_OF_DATE, "")
+        val text = raw.replace(OUT_OF_DATE, "")
             .replace(Regex("\\[(\\d{1,2}(?:\\s*,\\s*\\d{1,2})+)]")) { m -> m.groupValues[1].split(',').joinToString("") { "[${it.trim()}]" } }
         val valid = citations.map { it.n }.toSet()
         val cited = CITE.findAll(text).map { it.groupValues[1].toInt() }.filter { it in valid }.toSet()
@@ -151,7 +129,7 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         }.replace(Regex("\\s{2,}"), " ").trim()
         if (clean.isBlank()) return AskOutcome.NotFound(citations, t)
         val evidence = citations.associate { c -> c.n to c.line }
-        return AskOutcome.Answer(clean, r.source, citations, cited, t, sealed.map.size, Verifier.check(clean, evidence))
+        return AskOutcome.Answer(clean, r.source, citations, cited, t, Verifier.check(clean, evidence))
     }
 
     /** A pinned note's pieces, first in the sources. */

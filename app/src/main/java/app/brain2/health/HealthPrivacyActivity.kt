@@ -26,10 +26,8 @@ class HealthPrivacyActivity : ComponentActivity() {
                         Text("How Nodel uses your health data", style = MaterialTheme.typography.headlineSmall)
                         Text("Nodel reads your steps, active calories, workouts and weight from Health Connect to show what you burned " +
                             "each day next to what you ate, and to answer questions like \"how many steps today?\".")
-                        Text("It only reads. These numbers stay on this phone: they are never sent to the cloud, never shared, " +
-                            "and Delete everything in Nodel removes Nodel's copy.")
-                        Text("Meal photos are the one exception: when you log a meal from a photo, the photo (only the photo) " +
-                            "is sent to the cloud model to estimate its calories, and only if you saved your own key. Each one is listed in Nodel's privacy ledger.")
+                        Text("It only reads. These numbers stay on this phone: they are never sent anywhere, never shared, " +
+                            "and Delete everything in Nodel removes Nodel's copy. Meals are estimated on this phone too.")
                         Button(onClick = { finish() }) { Text("Close") }
                     }
                 }

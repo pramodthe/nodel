@@ -2,7 +2,6 @@ package app.brain2.core.time
 
 import app.brain2.agent.Intent
 import app.brain2.agent.RouterRules
-import app.brain2.agent.general.WebText
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
@@ -58,13 +57,5 @@ class WorldClockTest {
             .forEach { assertTrue(it, RouterRules.needsWeb(it)) }
         listOf("What did I buy last week?", "Who is Priya?", "What's my next appointment?", "Explain photosynthesis", "Set a timer for 10 minutes")
             .forEach { assertFalse(it, RouterRules.needsWeb(it)) }
-    }
-
-    @Test fun groundedAnswersGetInlineSourceNumbers() {
-        val text = "It's 18°C and sunny in Lisbon today. Rain is expected on Sunday."
-        assertEquals("It's 18°C and sunny in Lisbon today. [1][2] Rain is expected on Sunday. [3]",
-            WebText.cited(text, listOf("It's 18°C and sunny in Lisbon today." to listOf(1, 0), "Rain is expected on Sunday." to listOf(2))))
-        assertEquals(text, WebText.cited(text, listOf("Not in the text." to listOf(0))))
-        assertEquals("Lisbon is warm\n• Sunny\n• Dry", WebText.plain("**Lisbon** is warm\n* Sunny\n- Dry"))
     }
 }

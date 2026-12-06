@@ -108,16 +108,9 @@ class DeviceTurn(val request: String) {
     var cancelled by mutableStateOf(false)
 }
 
-/** A general-agent turn: the on-device answer, and the cloud answer if the user asked for it. */
+/** A general-agent turn: the on-device answer. */
 class GeneralTurn(val message: String) {
     var reply by mutableStateOf<GeneralAgent.Reply?>(null)
-    /** The web search's answer (or why it failed), once the user tapped Search. */
-    var web by mutableStateOf<GeneralAgent.Reply?>(null)
-    var webBusy by mutableStateOf(false)
-    /** The search panel is open: it shows exactly what will be searched before anything is sent. */
-    var webOpen by mutableStateOf(false)
-    /** Names from the user's notes they chose to include in the search (entity ids). */
-    var include by mutableStateOf(setOf<Long>())
 }
 
 /** Something the user told Brain2 to keep: saved at once as a note, then shown with what Brain2 learned from it. */
@@ -125,7 +118,7 @@ class SavedTurn(val noteId: Long, val text: String, val photoPath: String? = nul
     var undone by mutableStateOf(false)
 }
 
-/** A photo Qwen couldn't sort: the user says what it is. */
+/** A photo the phone couldn't sort: the user says what it is. */
 class PhotoChoice(val file: File) { var picked by mutableStateOf(false) }
 
 /** A health turn: the answer from the user's own logs, or a meal or weight being logged. */
@@ -136,6 +129,6 @@ class HealthTurn(val request: app.brain2.health.HealthRequest) {
     var weightId by mutableStateOf<Long?>(null)
     var undone by mutableStateOf(false)
     var logged by mutableStateOf<String?>(null)
-    /** True when Qwen wrote the answer (over the health log); false when code did. */
+    /** True when the phone's model wrote the answer (over the health log); false when code did. */
     var byModel by mutableStateOf(false)
 }

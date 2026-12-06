@@ -54,7 +54,6 @@ import app.brain2.AppGraph
 import app.brain2.agent.tasks.AgentOutcome
 import app.brain2.core.ai.Source
 import app.brain2.core.ui.HighlightedWords
-import app.brain2.core.ui.InkPill
 import app.brain2.core.ui.LocalTokens
 import app.brain2.core.ui.ReplyIndent
 import app.brain2.core.ui.softCard
@@ -84,9 +83,9 @@ internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite
     turn.pastReply?.let { r -> Box(Modifier.padding(top = 8.dp)) { PastReply(r, turn.pastFoot) } }
     (listOfNotNull(turn.device) + turn.moreDevices).forEach { d ->
         Box(Modifier.padding(top = 8.dp)) {
-            DeviceCard(d, chat.canUseCloud,
+            DeviceCard(d,
                 onRun = { p, fallback -> chat.runDevice(d, p, fallback) }, onAllow = { p, perms -> onAllow(d, p, perms) },
-                onUndo = { id -> chat.undoDevice(d, id) }, onCloud = { chat.understandInCloud(turn, d) },
+                onUndo = { id -> chat.undoDevice(d, id) },
                 onSearchNotes = { chat.ask(turn.question, app.brain2.agent.Intent.MEMORY) },
                 onOpenClock = { timer -> runCatching { ctx.startActivity(android.content.Intent(
                     if (timer) android.provider.AlarmClock.ACTION_SHOW_TIMERS else android.provider.AlarmClock.ACTION_SHOW_ALARMS)) } })
@@ -94,16 +93,11 @@ internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite
     }
     turn.general?.let { g ->
         Box(Modifier.padding(top = 8.dp)) {
-            val needsPlan = g.reply is app.brain2.agent.general.GeneralAgent.Reply.NeedsWeb || g.webOpen
-            val plan by androidx.compose.runtime.produceState<app.brain2.agent.general.GeneralAgent.WebPlan?>(null, needsPlan, g.include) {
-                value = if (needsPlan) runCatching { chat.webPlan(turn, g) }.getOrNull() else null
-            }
-            GeneralCard(g, chat.canUseCloud, plan, onSearch = { p -> chat.searchWeb(g, p) },
-                onSearchNotes = { chat.ask(turn.question, app.brain2.agent.Intent.MEMORY) })
+            GeneralCard(g, onSearchNotes = { chat.ask(turn.question, app.brain2.agent.Intent.MEMORY) })
         }
     }
-    turn.health?.let { h -> Box(Modifier.padding(top = 8.dp)) { HealthCard(h, graph, onOpenHealth, onLedger) } }
-    turn.task?.let { tt -> Box(Modifier.padding(top = 8.dp)) { TaskCard(tt, chat.canUseCloud, onCloud = { chat.taskInCloud(tt) }, onLedger = onLedger) } }
+    turn.health?.let { h -> Box(Modifier.padding(top = 8.dp)) { HealthCard(h, graph, onOpenHealth) } }
+    turn.task?.let { tt -> Box(Modifier.padding(top = 8.dp)) { TaskCard(tt) } }
     turn.saved?.let { sv -> Box(Modifier.padding(top = 8.dp)) {
         val askInstead = turn.question.isNotBlank() && sv.photoPath == null && !sv.reading
         SavedCard(sv, graph, onOpenNote, onAskInstead = if (askInstead) ({ chat.ask(turn.question, allowSave = false) }) else null, onAsk = { chat.ask(it) })
@@ -128,10 +122,10 @@ internal fun Marker(text: String) {
 
 /**
  * A text task's result: what it is ("Summary", "In Spanish"), the text, where it was written, and Copy. When the
- * phone's model can't do it, the card says why and offers the cloud model with names hidden (nothing goes until tapped).
+ * phone's model can't do it, the card says why.
  */
 @Composable
-private fun TaskCard(tt: TaskTurn, canUseCloud: Boolean, onCloud: () -> Unit, onLedger: () -> Unit) {
+private fun TaskCard(tt: TaskTurn) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.Top) {
@@ -143,23 +137,13 @@ private fun TaskCard(tt: TaskTurn, canUseCloud: Boolean, onCloud: () -> Unit, on
                 is app.brain2.agent.tasks.TextTaskAgent.Result.Done -> {
                     androidx.compose.foundation.text.selection.SelectionContainer { Text(r.text, style = MaterialTheme.typography.bodyLarge) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (r.cloud) "Written by the cloud model. Names were hidden before it went and put back on this phone." else "Written on this phone. Nothing was sent.",
-                            style = MaterialTheme.typography.bodySmall, color = t.faint, modifier = Modifier.weight(1f).let { if (r.cloud) it.clickable(role = Role.Button, onClick = onLedger) else it })
+                        Text("Written on this phone. Nothing was sent.", style = MaterialTheme.typography.bodySmall, color = t.faint, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         Text("Copy", style = MaterialTheme.typography.labelMedium, color = t.text, modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
                             .clickable(role = Role.Button) {
                                 (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                                     .setPrimaryClip(android.content.ClipData.newPlainText(tt.request.label, r.text))
                             }.padding(horizontal = 14.dp, vertical = 8.dp))
-                    }
-                }
-                is app.brain2.agent.tasks.TextTaskAgent.Result.NeedsCloud -> {
-                    Text(r.why, style = MaterialTheme.typography.bodyLarge)
-                    if (canUseCloud) {
-                        Text("The cloud model can do it. Names from your notes are hidden before it goes and put back here, and it's listed in What left this phone.",
-                            style = MaterialTheme.typography.bodySmall, color = t.muted)
-                        if (tt.working) Text("Asking the cloud model…", style = MaterialTheme.typography.bodySmall, color = t.link)
-                        else InkPill("Use the cloud model, names hidden", onClick = onCloud)
                     }
                 }
                 is app.brain2.agent.tasks.TextTaskAgent.Result.Failed -> Text("${r.why}.", style = MaterialTheme.typography.bodyLarge, color = t.danger)
@@ -258,11 +242,9 @@ private fun Brain2Side(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite:
             if (o is AskOutcome.Found) shown.forEach { c -> Box(Modifier.padding(start = ReplyIndent)) { NotePhoto(graph, c.result.noteId) } }
         }
         val meta = buildList {
-            turn.screen?.let { add(if (it.by == "cloud") "Laid out by the cloud model from your data's shape, names hidden" else "Laid out on this phone") }
+            turn.screen?.let { add("Laid out on this phone") }
             (o as? AskOutcome.Answer)?.let { a ->
                 val by = when {
-                    a.source == Source.IN_CLOUD && a.seconds != null -> "Answered from memory by the cloud model, names hidden"
-                    a.source == Source.IN_CLOUD -> "Answered by the cloud model with names hidden"
                     a.seconds != null -> "Answered from memory on this phone"
                     else -> "Answered on this phone"
                 }
@@ -352,7 +334,6 @@ private fun Reply(o: AskOutcome, onCite: (Citation) -> Unit) {
     val (text, bad) = when (o) {
         is AskOutcome.Answer -> o.text to false
         is AskOutcome.NotFound -> NOT_FOUND_REPLY to false
-        is AskOutcome.Blocked -> "I stopped this to protect your privacy: ${o.reasons.joinToString("; ")}." to true
         is AskOutcome.Failed -> ("I couldn't answer just now" + (if (o.message.isBlank()) "" else " (${o.message})") + "." +
             (if (o.citations.isEmpty()) " Try again in a moment." else " The notes I found are below.")) to true
         is AskOutcome.Found -> "Here's what I found on this phone, best match first." to false

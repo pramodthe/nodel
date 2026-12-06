@@ -64,7 +64,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /** Something the chat needs the screen to do: open another page, open the camera, or ask for a permission. */
@@ -104,9 +103,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     /** True while the newest turn is still being answered; nothing new is accepted until it's done. */
     val busy: Boolean get() = turns.lastOrNull()?.busy == true
-
-    /** True if the cloud model can be offered (a Fireworks key is saved). */
-    val canUseCloud: Boolean get() = graph.device.canUseCloud
 
     init {
         // The saved conversation comes back the first time the chat opens, and is saved as it goes.
@@ -169,7 +165,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 brain2Action(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (lookTomorrow(turn) || prepareFor(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
+                val handled = forced == null && (agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
                 if (!handled) route(turn, request, forced, allowSave, pin)
             }
@@ -191,10 +187,10 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             turn.outcome = AskOutcome.Failed("", emptyList(), emptyMap())
             return
         }
-        Log.i(ROUTER, "\"${turn.question}\" → the one agent (${if (reply.onPhone) "phone" else "cloud"})")
+        Log.i(ROUTER, "\"${turn.question}\" → the one agent")
         turn.outcome = AskOutcome.Answer(reply.text.ifBlank { "I couldn't answer that just now." },
-            if (reply.onPhone) app.brain2.core.ai.Source.ON_DEVICE else app.brain2.core.ai.Source.IN_CLOUD,
-            emptyList(), emptySet(), emptyMap(), 0, traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
+            app.brain2.core.ai.Source.ON_DEVICE,
+            emptyList(), emptySet(), emptyMap(), traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
     }
 
     // Every turn goes into memory and is learned from, as in relate-memory's agent, whichever agent answered: saved now
@@ -212,7 +208,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         Log.i(TAG, "chat turn in memory (${saved.messages.size} message(s)); learning from it")
         turn.learnedFrom = true
         graph.scope.launch(Dispatchers.Main) {
-            val ids = runCatching { graph.memoryAgent.learnFrom(saved, health = stored.health) }
+            val ids = runCatching { graph.memoryAgent.learnFrom(saved) }
                 .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "couldn't learn from the chat turn", it) }
                 .getOrNull().orEmpty()
             if (ids.isNotEmpty()) turn.learned = sentences(ids.toSet())
@@ -278,62 +274,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val items = app.brain2.agent.Agenda.items(graph.db.actions().open(), graph.db.docs().stored(), now)
         val g = GeneralTurn(turn.question)
         turn.general = g
-        g.reply = GeneralAgent.Reply.Text(app.brain2.agent.Agenda.answer(items, now), cloud = false, by = "agenda")
-        return true
-    }
-
-    // "Is there anything I should sort out before my flight to Lisbon?": Think ahead's agent on that plan, with the
-    // context graph (as the loop does for each new item). Only with Think ahead on, which allows its health items.
-    private suspend fun prepareFor(turn: Turn): Boolean {
-        // Offline, Ask's usual route answers on the phone instead of waiting for a connection timeout.
-        if (!app.brain2.agent.loop.Loop.thinkEnabled(graph.context) || !app.brain2.core.ai.Online.now(graph.context)) return false
-        val phrase = app.brain2.agent.loop.ThinkAhead.asksBefore(turn.question) ?: return false
-        val runner = app.brain2.agent.loop.LoopRunner(graph)
-        val item = app.brain2.agent.loop.ThinkAhead.match(phrase, runner.upcoming()) ?: return false
-        turn.status = "Thinking ahead about “${item.what}”, with your memory"
-        val r = runCatching { runner.thinkAbout(item, java.time.LocalDateTime.now()) }.getOrNull() ?: return false
-        Log.i(ROUTER, "\"${turn.question}\" → THINK_AHEAD (${r.used})")
-        val t = r.thought
-        val text = if (t.say && !r.guessed) t.question + (t.why.takeIf { it.isNotBlank() }?.let { "\n\n$it" } ?: "") +
-            (t.remindTitle?.let { "\n\nIf it helps: say \"remind me to ${it.replaceFirstChar { c -> c.lowercase() }}\"." } ?: "")
-            else "Nothing stands out for “${item.what}”: your memory has nothing that needs sorting before it."
-        val g = GeneralTurn(turn.question)
-        turn.general = g
-        g.reply = GeneralAgent.Reply.Text(text, cloud = true, by = "thinkahead")
-        return true
-    }
-
-    // "Anything I should know before tomorrow?": the evening look-ahead, now. Tomorrow's plans checked against today's
-    // weather and news with Google Search; a finding is shown with its sources and Search suggestions, as required.
-    private suspend fun lookTomorrow(turn: Turn): Boolean {
-        if (!app.brain2.agent.general.WEB_SEARCH_AVAILABLE ||
-            !app.brain2.agent.loop.Loop.thinkEnabled(graph.context) || !app.brain2.agent.loop.ThinkAhead.asksTomorrow(turn.question) ||
-            !app.brain2.core.ai.Online.now(graph.context)) return false
-        val runner = app.brain2.agent.loop.LoopRunner(graph)
-        val tomorrow = java.time.LocalDate.now().plusDays(1)
-        val items = runner.upcoming().filter { it.at?.toLocalDate() == tomorrow }.sortedBy { it.at }
-        val g = GeneralTurn(turn.question)
-        turn.general = g
-        Log.i(ROUTER, "\"${turn.question}\" → LOOK_AHEAD (${items.size} plan(s))")
-        if (items.isEmpty()) {
-            g.reply = GeneralAgent.Reply.Text("Nothing is planned for tomorrow in your reminders or documents, so there's nothing to look up.",
-                cloud = false, by = "agenda")
-            return true
-        }
-        val plans = items.joinToString("; ") { "${it.what} at ${it.at!!.toLocalTime()}" }
-        turn.status = "Looking ahead at tomorrow with Google Search"
-        val r = runCatching { runner.lookAt(items, java.time.LocalDateTime.now()) }.getOrNull()
-        when {
-            r?.found != null && r.web != null -> {
-                g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel checked today's weather and news for them and found something " +
-                    "worth knowing about “${r.about}”:", cloud = true, by = "lookahead")
-                g.web = GeneralAgent.Reply.Web(r.web.text, r.web.sources, r.web.queries, r.web.widget)
-            }
-            r != null -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel checked today's weather and news for them with Google " +
-                "Search: nothing worth knowing.", cloud = true, by = "lookahead")
-            else -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel didn't look them up: the privacy check stopped the search.",
-                cloud = false, by = "lookahead")
-        }
+        g.reply = GeneralAgent.Reply.Text(app.brain2.agent.Agenda.answer(items, now), by = "agenda")
         return true
     }
 
@@ -401,7 +342,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     // Generative UI (R30): a card for what a memory question asks (a person, promises, money, what happened, why),
-    // laid out on the phone at once, then by the cloud model from the data's shape with names hidden, which replaces it.
+    // laid out on the phone.
     private fun designCard(turn: Turn) = launch {
         val (d, sig) = runCatching { withContext(Dispatchers.IO) { app.brain2.genui.Gatherer(graph).gather(turn.question) } }
             .onFailure { Log.w(TAG, "gather failed: ${it.javaClass.simpleName}") }.getOrNull() ?: return@launch
@@ -409,11 +350,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         cardWriter.onPhone(d, sig)?.let { r ->
             if (turn.screen == null) turn.screen = r.screen
             Log.i(ROUTER, "\"${turn.question}\" → CARD ${r.parts.joinToString { it.component }} (phone)")
-        }
-        // The writer sees the question (names hidden): never one about health, which stays on the phone.
-        if (graph.memoryInCloud() && !graph.memoryAgent.aboutHealth(turn.question)) cardWriter.inCloud(turn.question, d, sig)?.let { r ->
-            turn.screen = r.screen
-            Log.i(ROUTER, "\"${turn.question}\" → CARD ${r.parts.joinToString { it.component }} (cloud)")
         }
     }
 
@@ -483,7 +419,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             is LabRules.Ask.Explain -> {
                 Log.i(ROUTER, "\"$q\" → LAB explain ${ask.key}")
                 turn.status = "Explaining on this phone"
-                // Only on the phone: a lab result never goes to the cloud. The facts in the prompt come from the report.
+                // The facts in the prompt come from the report.
                 val text = LabSurface.explainPrompt(reports, ask.key)?.let { prompt ->
                     runCatching { TextTask.clean(graph.ai.onDeviceText(prompt).value) }.getOrNull()?.takeIf { it.isNotBlank() }
                 }
@@ -597,8 +533,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.status = "Thinking on this phone"
         val g = GeneralTurn(turn.question)
         turn.general = g
-        g.reply = graph.general.answer(turn.question, history(turn), webAvailable = canUseCloud,
-            h24 = DateFormat.is24HourFormat(graph.context))
+        g.reply = graph.general.answer(turn.question, history(turn), h24 = DateFormat.is24HourFormat(graph.context))
     }
 
     // A to-do or reminder: a preview to confirm. False when the agent says it is a question for memory after all.
@@ -618,7 +553,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         }
         if (a is AgentOutcome.Navigate) return false
         if (a is AgentOutcome.Preview && a.tool == Tool.ADD_ACTION && a.args.dueAt != null) { reminderForm(turn, a); return true }
-        // Gemini Nano wouldn't plan it ("on-device model policy"): a clear "remind me to … at …" still gets its form, read
+        // The model couldn't plan it: a clear "remind me to … at …" still gets its form, read
         // by rules. The form is the confirmation, so nothing happens unless the user checks it and taps Set reminder.
         if (a is AgentOutcome.Failed) app.brain2.genui.Drafts.of(request, null, java.time.LocalDateTime.now())?.get("reminder")?.let { r ->
             fun f(k: String) = (r[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
@@ -644,8 +579,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val reply = runCatching { graph.memoryAgent.tell(q) }
             .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "reply to a told message failed: ${it.javaClass.simpleName}") }.getOrNull()
         turn.outcome = AskOutcome.Answer(reply?.text?.takeIf { it.isNotBlank() && !app.brain2.retrieval.AskEngine.declined(it) } ?: "Got it.",
-            if (reply != null && !reply.onPhone) app.brain2.core.ai.Source.IN_CLOUD else app.brain2.core.ai.Source.ON_DEVICE,
-            emptyList(), emptySet(), emptyMap(), 0, traceId = reply?.traceId, calls = reply?.calls.orEmpty(), seconds = reply?.seconds)
+            app.brain2.core.ai.Source.ON_DEVICE,
+            emptyList(), emptySet(), emptyMap(), traceId = reply?.traceId, calls = reply?.calls.orEmpty(), seconds = reply?.seconds)
         val ids = reply?.learned.orEmpty().toSet()
         turn.learned = sentences(ids)
         if (turn.learned.isEmpty()) turn.learning = if (reply == null) "Nodel couldn't take this in just now." else "Nothing new for your memory in this."
@@ -667,8 +602,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     // The last two exchanges before [before], for follow-ups ("and what about her?").
     private fun history(before: Turn): List<Pair<String, String>> =
         turns.takeWhile { it !== before }.filter { it.marker == null }.takeLast(2).mapNotNull { tr ->
-            val reply = (tr.general?.web as? GeneralAgent.Reply.Web)?.text?.replace(Regex("\\s?\\[\\d+]"), "")
-                ?: (tr.general?.reply as? GeneralAgent.Reply.Text)?.text
+            val reply = (tr.general?.reply as? GeneralAgent.Reply.Text)?.text
                 ?: (tr.outcome as? AskOutcome.Answer)?.text
                 ?: tr.health?.text
                 ?: (tr.task?.result as? TextTaskAgent.Result.Done)?.text
@@ -678,7 +612,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     // ------------------------------------------------------------------ photos and documents
 
-    /** Sorts a photo on the phone: a meal goes to the health log (calories from the cloud model if a key is saved); anything else is kept as a note. */
+    /** Sorts a photo on the phone: a meal goes to the health log; anything else is kept as a note. */
     fun askPhoto(file: File) {
         val turn = Turn("", photo = file.absolutePath)
         turns += turn
@@ -692,7 +626,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    /** The user said what a photo is, after Qwen couldn't tell. */
+    /** The user said what a photo is, after the phone couldn't tell. */
     fun pickedPhoto(turn: Turn, choice: PhotoChoice, meal: Boolean) {
         turn.busy = true
         launch(turn) {
@@ -758,31 +692,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             "Add to-do: $task", "Reminder " + due.format(REMINDER_AT), "brief")
     }
 
-    /**
-     * A look-ahead's finding (agent/loop): what Brain2 found for tomorrow's plans with Google Search, shown as a web answer
-     * with its sources and Google's Search suggestions (which a grounded answer must be shown with). Read from the
-     * loop's database on the phone; nothing is sent.
-     *
-     * @param messageId The check-in message the user tapped.
-     */
-    fun showLook(messageId: Long) = viewModelScope.launch {
-        val m = runCatching { app.brain2.agent.loop.Loop.db(graph.context).message(messageId) }.getOrNull() ?: return@launch
-        val o = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(m.detail ?: return@launch).jsonObject }.getOrNull() ?: return@launch
-        fun str(e: kotlinx.serialization.json.JsonElement?) = (e as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
-        val sources = (o["sources"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { it as? kotlinx.serialization.json.JsonObject }
-            .map { s -> app.brain2.agent.general.WebSource(str(s["title"]) ?: "Source", str(s["uri"]), str(s["domain"])) }
-        val queries = (o["queries"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { str(it) }
-        val turn = Turn("Before tomorrow: ${m.actTitle ?: m.title}")
-        turn.busy = false
-        turns += turn
-        val g = GeneralTurn(turn.question)
-        turn.general = g
-        g.reply = GeneralAgent.Reply.Text("Nodel looked ahead at this with Google Search and found something worth knowing.", cloud = true, by = "lookahead")
-        g.web = GeneralAgent.Reply.Web(str(o["text"]).orEmpty(), sources, queries, str(o["widget"]))
-        // Shown once, with its sources and Search suggestions; then forgotten (it is never kept longer than needed).
-        runCatching { app.brain2.agent.loop.Loop.db(graph.context).clearDetail(messageId) }
-    }
-
     /** "Add to calendar": the device agent's calendar event, filled in from a suggestion or a document. [at] is ISO local. */
     fun addEvent(title: String, at: String, briefKey: String? = null) {
         val turn = Turn("Add “$title” to my calendar")
@@ -814,16 +723,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     fun afterPermission(d: DeviceTurn, plan: DevicePlan, granted: Boolean) {
         if (granted || plan.tool !in CALENDAR_READS) runDevice(d, plan, fallback = !granted)
         else d.result = DeviceResult.Failed("Nodel can't read your calendar without calendar access.")
-    }
-
-    /** Asks the cloud model (names hidden) to understand a phone command the phone couldn't. */
-    fun understandInCloud(turn: Turn, d: DeviceTurn) {
-        turn.busy = true
-        launch(turn) {
-            d.understanding = null
-            turn.status = "Asking the cloud model, names hidden"
-            show(d, withLastAnswer(graph.device.understandInCloud(d.request), turn))
-        }
     }
 
     /** Undoes a phone action, by its audit id. */
@@ -944,27 +843,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         launch {
             val used = runCatching { graph.memoryAgent.feedback(traceId, next) }.onFailure { Log.w(TAG, "feedback failed", it) }.getOrNull()
             if (next == "down" && turn.feedback == "down") turn.factsUsed = used.orEmpty()
-        }
-    }
-
-    /** What a web search for this general question would send, so the user can check it first. */
-    suspend fun webPlan(turn: Turn, g: GeneralTurn): GeneralAgent.WebPlan = graph.general.webPlan(g.message, history(turn), g.include)
-
-    /** Runs the web search the user approved. */
-    fun searchWeb(g: GeneralTurn, plan: GeneralAgent.WebPlan) {
-        launch {
-            g.webBusy = true
-            g.web = graph.general.search(plan)
-            g.webBusy = false
-        }
-    }
-
-    /** Redoes a text task with the cloud model (names hidden) when Qwen couldn't. */
-    fun taskInCloud(tt: TaskTurn) {
-        launch {
-            tt.working = true
-            tt.result = graph.textTask.inCloud(tt.request, tt.source)
-            tt.working = false
         }
     }
 

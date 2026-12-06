@@ -197,7 +197,7 @@ data class HealthProfile(
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0,
 )
 
-/** One meal or snack. Nutrition comes from the photo (the cloud model or Qwen) or a typed description. */
+/** One meal or snack. Nutrition is estimated by the phone's model from what the user says, or typed. */
 @Entity(tableName = "FoodEntry", indices = [Index("day")])
 data class FoodEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -221,7 +221,7 @@ data class FoodEntry(
     /** How much of the analysed plate was eaten (0.5 = half). Nutrition above is already scaled. */
     val portion: Double = 1.0,
     @ColumnInfo(name = "photo_path") val photoPath: String? = null,
-    /** cloud | on_device | typed */
+    /** on_device | typed (cloud in entries from before Nodel ran only on the phone) */
     val source: String,
     val model: String = "",
     val confidence: String = "medium",

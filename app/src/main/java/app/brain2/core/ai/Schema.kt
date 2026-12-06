@@ -25,7 +25,7 @@ annotation class Guide(val description: String)
 annotation class MinItems(val n: Int)
 
 /**
- * Structured output for the on-device model (and the cloud tier): from a @Serializable class it builds
+ * Structured output for the on-device model: from a @Serializable class it builds
  *  - a GBNF grammar that only admits JSON of exactly that shape (fixed keys in order, enums from "One of:" guides),
  *    so the model cannot return malformed JSON or an unknown type, and
  *  - a short field list for the prompt, so the model knows what each field means.

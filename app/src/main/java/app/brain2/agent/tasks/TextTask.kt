@@ -123,6 +123,6 @@ object TextTask {
         // A line that is only a placeholder ("[Your Name]") is dropped, and a sign-off left hanging keeps its comma.
         .lines().filterNot { Regex("^\\s*\\[[^\\]]{2,30}]\\s*$").matches(it) }.joinToString("\n").trim()
 
-    /** Longer than Qwen handles well in one go: offer the cloud instead. */
+    /** Longer than the phone's model handles well in one go. */
     const val NANO_MAX_CHARS = 4_000
 }

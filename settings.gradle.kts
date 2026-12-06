@@ -37,7 +37,6 @@ if (relateMemoryDir != null) {
     includeBuild(relateMemoryDir) {
         dependencySubstitution {
             substitute(module("io.github.pramodthe:relate-memory-android")).using(project(":android"))
-            substitute(module("io.github.pramodthe:relate-memory-adk")).using(project(":adk"))
         }
     }
 }

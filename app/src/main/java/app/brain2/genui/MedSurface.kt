@@ -11,7 +11,7 @@ import kotlinx.serialization.json.put
 
 /**
  * The MedicineList screen: each medicine as printed on its prescription (name, strength, directions), how much supply
- * is left (worked out in code), and the repeat date. Built on the phone; never laid out by the cloud. Only what the
+ * is left (worked out in code), and the repeat date. Built on the phone. Only what the
  * prescription says: no advice about what a medicine is for or how to take it differently.
  */
 object MedSurface {

@@ -1,25 +1,54 @@
 package app.brain2.core.privacy
 
 /**
- * Finds the names in a new text before it can go to the cloud, so each one is replaced by a token first.
- *
- * Two sources: the names Qwen lists on the phone, and a rule that catches every capitalised word inside a
- * sentence, in case Qwen misses one. A name the rule over-catches ("Monday" is excluded, an unusual capitalised word
- * is not) only costs the cloud a little context; a name that is missed would leave the phone.
+ * Tells names from ordinary words and tidies them: for memory (who someone is, the people in the graph) and for the
+ * router (whether a question names someone memory knows). Rules only, no model.
  */
 object NameSpotter {
-    /** One name found in a text. [type] is "person", "place", "org" or "name" (unknown kind). */
-    data class Name(val text: String, val type: String)
+    /** Words in names that identify no one by themselves: titles, relations and generic place or company words. */
+    private val GENERIC = setOf(
+        "aunt", "auntie", "aunty", "uncle", "cousin", "nan", "nana", "gran", "granny", "grandma", "grandpa", "grandad",
+        "mum", "mom", "mother", "dad", "father", "sister", "brother", "son", "daughter", "wife", "husband", "partner",
+        "boss", "friend", "doctor", "mrs", "miss", "sir", "prof", "professor", "nurse", "the", "and", "for", "saint",
+        "street", "road", "lane", "avenue", "way", "close", "drive", "square", "park", "town", "city", "village", "centre",
+        "center", "station", "house", "hall", "home", "store", "stores", "shop", "market", "supermarket", "cafe", "café",
+        "coffee", "restaurant", "bar", "pub", "hotel", "clinic", "hospital", "pharmacy", "surgery", "practice", "school",
+        "college", "university", "office", "bank", "energy", "group", "company", "services", "service", "partners",
+        "limited", "ltd", "plc", "inc", "llc", "trust", "nhs", "north", "south", "east", "west", "new", "old", "great",
+        "little", "upper", "lower", "royal", "county", "national", "international", "health", "medical", "gym", "studio",
+        "team", "project", "club", "church", "gardens", "garden", "court", "place", "terrace", "crescent", "hill", "green",
+        "bridge", "river", "beach", "airport", "flat", "apartment", "apartments", "building", "tower", "mall",
+        // People by their role at work or around the user ("my manager asked me…"): a role word names nobody.
+        "manager", "colleague", "coworker", "co-worker", "teammate", "supervisor", "director", "ceo", "founder", "owner",
+        "client", "customer", "neighbour", "neighbor", "landlord", "landlady", "tenant", "roommate", "flatmate",
+        "housemate", "teacher", "tutor", "coach", "mentor", "student", "classmate", "lawyer", "accountant", "dentist",
+        "mechanic", "plumber", "babysitter", "nanny", "girlfriend", "boyfriend", "fiance", "fiancé", "fiancee", "fiancée",
+        "niece", "nephew", "grandmother", "grandfather", "grandson", "granddaughter", "stepmother", "stepfather",
+        // Kinds of places and things to visit ("the museum my sister suggested"): a kind is not a name.
+        "museum", "temple", "shrine", "gallery", "library", "theatre", "theater", "cinema", "stadium", "zoo", "aquarium",
+        "castle", "palace", "cathedral", "mosque", "synagogue", "monastery", "market", "harbour", "harbor", "port",
+        "lake", "mountain", "island", "forest", "campus", "factory", "warehouse", "venue", "bakery", "salon", "spa",
+    )
 
-    private val WORD = Regex("[\\p{L}][\\p{L}\\p{N}'’\\-]*")
-    private val SENTENCE_END = setOf('.', '!', '?', ':', ';', '\n')
-    /** Capitalised words that are not names: the writer, days, months and common abbreviations. */
-    private val NOT_NAMES = setOf(
-        "i", "i'm", "i’m", "i've", "i’ve", "i'll", "i’ll", "i'd", "i’d", "ok", "tv", "am", "pm", "gp", "nhs", "uk", "usa", "us",
-        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
-        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
-        "christmas", "easter", "mr", "mrs", "ms", "dr", "prof",
-    ) + setOf("feb", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "mon", "tue", "tues", "wed", "thu", "thurs", "fri")
+    fun isGeneric(word: String) = word.lowercase() in GENERIC
+
+    /**
+     * The distinctive parts of these names: capitalised words of three letters or more that aren't [GENERIC] and
+     * aren't already one of the names. "Aunt Carol" → Carol; "WAITROSE & PARTNERS" → WAITROSE; "Kemp Town" → Kemp.
+     *
+     * @param skipEveryday Leave out everyday words ("Blood" of "Blood Sciences"); false for a person, whose surname
+     *     counts even when it is one ("Low" of "Sarah Low").
+     * @return The parts, each once, in the order found. Empty if no name has one.
+     */
+    fun nameParts(names: Collection<String>, skipEveryday: Boolean = true): List<String> {
+        val whole = names.map { it.trim().lowercase() }.toSet()
+        return names.flatMap { n -> n.split(Regex("[\\s\\-&/,.()]+")) }
+            .map { it.trim('\'', '’').removeSuffix("'s").removeSuffix("’s").removeSuffix("'S").removeSuffix("’S") }
+            .filter { it.length >= 3 && it.first().isLetter() && it.first().isUpperCase() && it.lowercase() !in GENERIC && it.lowercase() !in whole &&
+                !(skipEveryday && isEveryday(it)) }
+            .distinctBy { it.lowercase() }
+    }
+
     // Days and months, written out or short: never a name, nor the end of one ("Oct-31 Oct").
     private val DATES = setOf(
         "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
@@ -49,10 +78,9 @@ object NameSpotter {
     private val QUESTION_WORDS = setOf("which", "what", "where", "who", "whom", "whose", "when", "why", "how")
     /**
      * Returns true for an everyday word that, alone, is never a name: "Blood", "Please", "Test", "Dear". A small model
-     * learns such words as names when they open a line ("Blood test: Friday…"), and hiding them hides the word
-     * everywhere, so the cloud reads "[NAME_6] test". Words that are also first names (May, Grace, Will, Rose, Mark)
-     * are not on the list. Some words on it are also surnames (Best, Low, Child): alone they aren't names, but the
-     * surname of a person memory knows is still hidden as part of that person's name (see Redactor.nameParts).
+     * learns such words as names when they open a line ("Blood test: Friday…"). Words that are also first names (May,
+     * Grace, Will, Rose, Mark) are not on the list. Some words on it are also surnames (Best, Low, Child): alone they
+     * aren't names, but [nameParts] keeps a known person's surname (skipEveryday = false).
      */
     fun isEveryday(word: String) = word.trim().lowercase() in EVERYDAY
 
@@ -144,76 +172,4 @@ object NameSpotter {
         if (words.isEmpty() || (capped && words.size > MAX_STORED)) return null
         return words.joinToString(" ").takeIf(::canBeName)
     }
-
-    /**
-     * Returns the capitalised words and runs of words that stand inside a sentence, e.g. "Hotel Granvia" and "Anna"
-     * in "My sister Anna booked the Hotel Granvia". Each once, in order, typed "name".
-     *
-     * A capitalised word that opens a sentence is taken only when it continues into a run ("Kyoto Station is big" gives
-     * "Kyoto Station"), because any sentence starts with a capital; a word such as "Called" or "Hi" that opens the
-     * sentence is dropped from the run ("Called Daniel" gives "Daniel"). Countries written as abbreviations (UK, USA),
-     * days and months, and runs of more than four words (headings of scanned forms) are left out. Empty if there are none.
-     */
-    fun capitalised(text: String): List<Name> {
-        val out = LinkedHashSet<String>()
-        val run = mutableListOf<String>()
-        var runOpensSentence = false
-        var lastEnd = 0
-        fun flush() {
-            // "Called Daniel": the verb that opens the sentence is not part of the name.
-            val words = if (runOpensSentence) run.dropWhile { it.lowercase() in OPENERS } else run.toList()
-            // A lone word that opens a sentence is just a sentence start; a run of two or more is a name.
-            val loneStart = runOpensSentence && words.size == run.size && words.size == 1
-            if (words.isNotEmpty() && words.size <= MAX_RUN && !loneStart) out += words.joinToString(" ")
-            run.clear()
-        }
-        for (m in WORD.findAll(text)) {
-            val gap = text.substring(lastEnd, m.range.first)
-            val opens = lastEnd == 0 || gap.any { it in SENTENCE_END }
-            val word = m.value.removeSuffix("'s").removeSuffix("’s")
-            // Part of an identifier such as a fact label ("LOCATED_IN") is not a name.
-            val inLabel = text.getOrNull(m.range.first - 1) == '_' || text.getOrNull(m.range.last + 1) == '_'
-            val capital = word.first().isUpperCase() && word.lowercase() !in NOT_NAMES && word.length >= 2 &&
-                word.lowercase() !in ORDINARY && !inLabel
-            // A run continues only across plain spaces: "Anna, Tom" are two names, and so are two lines of a form.
-            if (run.isNotEmpty() && (gap.any { !it.isWhitespace() || it in SENTENCE_END } || !capital)) flush()
-            if (capital) {
-                if (run.isEmpty()) runOpensSentence = opens
-                run += word
-            }
-            lastEnd = m.range.last + 1
-        }
-        flush()
-        return out.map { Name(it, "name") }
-    }
-
-    /**
-     * Merges the names a model listed with the rule's, keeping the model's type where both found the same name.
-     *
-     * @param listed What Qwen returned, as (name, kind) pairs, e.g. ("Anna", "person"). A name that is not in
-     *     [text], is "user" or the writer, or is shorter than two letters is dropped; so is an ordinary lower-case
-     *     word ("sister", "peanuts"), which Nano sometimes lists.
-     * @return Every name to hide in [text], longest first. Empty if there are none.
-     */
-    fun merge(text: String, listed: List<Pair<String, String>>): List<Name> {
-        val byKey = LinkedHashMap<String, Name>()
-        for ((raw, kind) in listed) {
-            val name = raw.trim().trim('"', '\'', '.', ',')
-            if (!canBeName(name) || name.lowercase() in SELF || !text.contains(name, ignoreCase = true)) continue
-            val type = when (kind.trim().lowercase()) {
-                "person", "people" -> "person"; "place", "location" -> "place"; "org", "organisation", "organization", "company" -> "org"
-                else -> "name"
-            }
-            // Nano also lists ordinary words ("sister", "peanuts"). A name written without a capital or a digit is kept
-            // only when Nano called it a person, place or organisation and no word of it is a generic one.
-            val written = text.substring(text.indexOf(name, ignoreCase = true)).take(name.length)
-            val marked = written.any { it.isUpperCase() || it.isDigit() }
-            if (!marked && (type == "name" || written.split(' ').any { Redactor.isGeneric(it) })) continue
-            byKey.putIfAbsent(name.lowercase(), Name(written, type))
-        }
-        capitalised(text).forEach { byKey.putIfAbsent(it.text.lowercase(), it) }
-        return byKey.values.sortedByDescending { it.text.length }
-    }
-
-    private val SELF = setOf("user", "i", "me", "my", "myself", "we", "us")
 }

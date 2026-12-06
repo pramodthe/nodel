@@ -27,7 +27,7 @@ class ConversationStoreTest {
         val cite = Citation(2, RankedResult(SourceRef(SourceRef.Kind.CHUNK, 9), 41, LocalDate.of(2026, 11, 2),
             app.brain2.core.data.ChunkSource(9, 41, "Paid Theo back the £40", "2026-11-02"), RetrievalTrace(emptyMap(), 1.0)), "[2] paid Theo back")
         val t = Turn("Did I pay Theo back?", at = 1_000L).apply {
-            busy = false; outcome = AskOutcome.Answer("Yes, £40 on 2 Nov [2].", Source.ON_DEVICE, listOf(cite), setOf(2), emptyMap(), 0)
+            busy = false; outcome = AskOutcome.Answer("Yes, £40 on 2 Nov [2].", Source.ON_DEVICE, listOf(cite), setOf(2), emptyMap())
         }
         val back = roundTrip(t)
         val a = back.outcome as AskOutcome.Answer

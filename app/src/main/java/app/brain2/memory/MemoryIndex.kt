@@ -52,7 +52,8 @@ data class MemoryMessage(
 }
 
 /**
- * A name found in the user's words, remembered so it is hidden in every later cloud request (names come back in
+ * No longer written: a name found in the user's words, once remembered to hide it from the cloud model. The table
+ * stays so the database needs no migration. (Names come back in
  * later prompts as earlier messages and known facts).
  *
  * @property key The name in lower case, e.g. "hotel granvia".

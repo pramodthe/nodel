@@ -10,8 +10,7 @@ import kotlinx.serialization.json.contentOrNull
  * Removes pronouns that a model put where names belong in an extraction answer, before memory stores it.
  *
  * A small model lists "she" and "her" as other names for Priya, or makes "she" an entity of its own. Stored, a pronoun
- * becomes a name on the person's card ("Priya: your she, her"), and a name to hide before cloud calls, where it would
- * replace every "her" in the user's text. Code drops them, whichever model answered:
+ * becomes a name on the person's card ("Priya: your she, her"). Code drops them, whichever model answered:
  * - a pronoun alias is dropped from its entity's aliases;
  * - an entity whose name is a pronoun is dropped, with the relations and ended facts that use it.
  *

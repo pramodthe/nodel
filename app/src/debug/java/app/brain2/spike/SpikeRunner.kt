@@ -4,12 +4,10 @@ import android.os.SystemClock
 import kotlinx.coroutines.launch
 import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.ModelInstaller
-import app.brain2.core.privacy.CloudPayload
-import app.brain2.core.privacy.ConsentLevel
 
 /**
- * Model lab checks for the phone's model (LFM3-1.7B on the NPU) and the optional cloud model (Fireworks): status,
- * download, warm-up, a one-word hello on each, and whether cancelling a call stops the phone's generation.
+ * Model lab checks for the phone's model (LFM3-1.7B on the NPU): status, download, warm-up, a one-word hello, and
+ * whether cancelling a call stops the generation.
  *
  * @param context For the engine's log.
  * @param ai The app's models.
@@ -17,10 +15,9 @@ import app.brain2.core.privacy.ConsentLevel
  */
 class SpikeRunner(private val context: android.content.Context, private val ai: AiClient, private val log: (String) -> Unit) {
 
-    /** Logs whether the phone's model is downloaded, where it is loaded, and whether a cloud key is saved. */
+    /** Logs whether the phone's model is downloaded and where it is loaded. */
     fun status() {
         log("Phone model: ${ai.modelStatus()} · ${ai.onDeviceModelName()} · ${ai.local.modelFile.length() / 1_000_000} MB on disk")
-        log("Cloud: " + if (ai.cloudConfigured) "Fireworks key saved · ${ai.cloudModel}" else "no Fireworks key (phone only)")
     }
 
     /** Downloads the phone's model (1.8 GB, resumable), logging progress every 10%. */
@@ -58,19 +55,12 @@ class SpikeRunner(private val context: android.content.Context, private val ai: 
         hello()   // the engine still answers afterwards
     }
 
-    /** Asks the phone's model, then the cloud model if a key is saved, for one word, and logs each answer and time. */
+    /** Asks the phone's model for one word, and logs its answer and how long it took. */
     suspend fun hello() {
         val prompt = "Reply with exactly one word: ready"
         val t0 = SystemClock.elapsedRealtime()
         runCatching { ai.onDeviceText(prompt, maxTokens = 8).value }
             .onSuccess { log("[phone] ${ai.onDeviceModelName()} in ${SystemClock.elapsedRealtime() - t0} ms: $it") }
             .onFailure { log("[phone] FAILED after ${SystemClock.elapsedRealtime() - t0} ms: ${it.message?.take(200)}") }
-        if (!ai.cloudConfigured) { log("[cloud] skipped: no Fireworks key"); return }
-        val t1 = SystemClock.elapsedRealtime()
-        val payload = (CloudPayload.seal(prompt, emptyList(), ConsentLevel.ONE_ITEM) as? CloudPayload.Outcome.Sealed)?.payload
-            ?: return log("[cloud] blocked by the leak checks")
-        runCatching { ai.cloudText(payload, maxTokens = 8).value }
-            .onSuccess { log("[cloud] ${ai.lastCloudModel} in ${SystemClock.elapsedRealtime() - t1} ms: $it") }
-            .onFailure { log("[cloud] FAILED after ${SystemClock.elapsedRealtime() - t1} ms: ${it.message?.take(200)}") }
     }
 }

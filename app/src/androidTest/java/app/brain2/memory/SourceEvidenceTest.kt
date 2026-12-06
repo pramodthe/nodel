@@ -3,10 +3,6 @@ package app.brain2.memory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.brain2.core.data.LedgerDao
-import app.brain2.core.data.LedgerItem
-import app.brain2.core.privacy.CloudPayload
-import app.brain2.core.privacy.ScopeEntity
 import app.brain2.memory.sources.SourceItem
 import app.brain2.memory.sources.SourceSync
 import io.github.pramodthe.relatememory.Memory
@@ -14,7 +10,6 @@ import io.github.pramodthe.relatememory.providers.AssistantReply
 import io.github.pramodthe.relatememory.providers.ChatMessage
 import io.github.pramodthe.relatememory.providers.ChatModel
 import io.github.pramodthe.relatememory.providers.Embedder
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
@@ -27,14 +22,12 @@ import java.io.File
 import kotlin.math.sqrt
 
 /**
- * Evidence that memory's sources behave as Brain2 needs, on the phone with a scripted model (no network):
+ * Evidence that memory's sources behave as Nodel needs, on the phone with a scripted model (no network):
  *
  * 1. a note "I moved to Osaka" ends "user RESIDES_AT Tokyo";
  * 2. editing the move out of that note makes Tokyo current again;
  * 3. deleting a note removes only its facts (what the chat also said stays);
- * 4. an email with author "Anna" adds her facts, never the user's;
- * 5. a name never reaches the cloud model (Brain2's privacy layer);
- * 6. health text never leaves the phone.
+ * 4. an email with author "Anna" adds her facts, never the user's.
  *
  * Each test logs what memory held before and after under the tag "Brain2Evidence".
  */
@@ -152,69 +145,4 @@ class SourceEvidenceTest {
     }
 
     /** Stands in for Gemini Nano and cloud Gemini, and records what each was given. */
-    private class Recording : MemoryModels {
-        val cloudSent = mutableListOf<String>()
-        val phoneSent = mutableListOf<String>()
-        override val cloudModel = "fake-cloud"
-        override val lastCloudModel = "fake-cloud"
-        override suspend fun phoneModelName() = "fake-nano"
-        override suspend fun textOnPhone(prompt: String): String { phoneSent += prompt; return "" }
-        override suspend fun spotNames(text: String) = SpottedNames(listOf("Anna", "Lisbon").filter { it in text }.map { SpottedName(it, if (it == "Anna") "person" else "place") })
-        override suspend fun extractOnPhone(prompt: String): MemExtraction { phoneSent += prompt; return MemExtraction() }
-        // Answers like a careful model, using the tokens it was given.
-        override suspend fun cloudText(payload: CloudPayload): String {
-            cloudSent += payload.text
-            val message = payload.text.substringAfterLast("## The message\n").trim()
-            val person = Regex("\\[PERSON_\\d+]").find(message)?.value ?: return "{}"
-            val place = Regex("\\[PLACE_\\d+]").find(message)?.value ?: return "{}"
-            return """{"entities":[{"name":"$person","type":"PERSON"},{"name":"$place","type":"LOCATION"}],
-                "relations":[{"source":"$person","type":"RESIDES_AT","target":"$place","evidence":"$person lives in $place"}]}"""
-        }
-    }
-
-    private class Ledger : LedgerDao {
-        val items = mutableListOf<LedgerItem>()
-        override suspend fun insert(item: LedgerItem): Long { items += item; return items.size.toLong() }
-        override suspend fun finalize(id: Long, status: String, payload: String, responseBytes: Int, model: String) {}
-        override suspend fun fail(id: Long, model: String) {}
-        override fun observe() = emptyFlow<List<LedgerItem>>()
-        override fun observeSentCount() = emptyFlow<Int>()
-        override fun observeOnDeviceExtractions() = emptyFlow<Int>()
-    }
-
-    private fun kept(models: Recording, ledger: Ledger): Pair<Brain2Memory, SourceSync> {
-        val scope = listOf(ScopeEntity(1, "person", "Anna", listOf("Anna")), ScopeEntity(2, "place", "Lisbon", listOf("Lisbon")))
-        val names = InMemoryNameBook()
-        val model = Brain2ChatModel(models, ledger, scope = { scope }, names = names, where = { Brain2ChatModel.Where.CLOUD })
-        val memory = Brain2Memory(tempFile(), model, WordHash)
-        return memory to SourceSync(memory, model, names, connectors = emptyList())
-    }
-
-    @Test fun case5_namesNeverReachTheCloud() = runBlocking {
-        val models = Recording(); val ledger = Ledger()
-        val (memory, sources) = kept(models, ledger)
-        sources.put(SourceItem("note-5", "My sister Anna lives in Lisbon.", "note"))
-        assertEquals(0L, sources.step())
-        log(5, "sent to the cloud model: ${models.cloudSent.map { it.substringAfterLast("## The message\n").trim() }}")
-        log(5, "the privacy ledger records: ${ledger.items.map { it.payloadText.substringAfterLast("## The message\n").trim() }}")
-        val learned = memory.use { m -> facts(m) }
-        log(5, "memory learned, with the names put back on the phone: $learned")
-        assertTrue(models.cloudSent.isNotEmpty())
-        models.cloudSent.forEach { assertFalse(it, "Anna" in it || "Lisbon" in it) }
-        assertTrue(learned.contains("Anna RESIDES_AT Lisbon"))
-        memory.onBackground()
-    }
-
-    @Test fun case6_healthTextNeverLeavesThePhone() = runBlocking {
-        val models = Recording(); val ledger = Ledger()
-        val (memory, sources) = kept(models, ledger)
-        sources.put(SourceItem("note-6", "Rx: Zolvex 50 mg each morning with food.", "note", onPhoneOnly = true))
-        assertEquals(0L, sources.step())
-        log(6, "calls to the cloud model: ${models.cloudSent.size}; ledger entries: ${ledger.items.size}; " +
-            "learned on the phone from: ${models.phoneSent.map { it.substringAfterLast("## The message\n").trim() }}")
-        assertTrue(models.cloudSent.isEmpty())
-        assertTrue(ledger.items.isEmpty())
-        assertTrue(models.phoneSent.any { "Zolvex" in it })
-        memory.onBackground()
-    }
 }

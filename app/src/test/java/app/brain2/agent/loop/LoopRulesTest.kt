@@ -91,14 +91,4 @@ class LoopRulesTest {
         repeat(12) { s = Budget.after(s, Loop.ACTED) }
         assertEquals("never above 3", 3, s.budget)
     }
-
-    @Test fun aConnectQuestionIsPostedOnItsOwnSoItsYesAndNoFit() {
-        val noon = LocalDateTime.of(2026, 11, 30, 12, 0)
-        val connect = msg(1).copy(job = Loop.CONNECT)
-        val first = Pacing.decide(listOf(connect, msg(2), msg(3)), noon, 0, sentToday = 0, budget = 3)
-        assertEquals(listOf(1L), first.post.map { it.id })
-        assertEquals("the rest go again now", noon, first.retryAt)
-        val other = Pacing.decide(listOf(msg(2), connect, msg(3)), noon, 0, sentToday = 0, budget = 3)
-        assertEquals("never merged with others", listOf(2L, 3L), other.post.map { it.id })
-    }
 }

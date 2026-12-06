@@ -31,10 +31,8 @@ class NoteMemory(private val memory: Brain2Memory, private val sources: SourceSy
      *
      * @property state [WAITING] while parts of it are still to be learned, [DONE], or [NONE] if the note is not in
      *     memory (it has no words, or is in the trash).
-     * @property model The model that learned from it; always null now (memory doesn't record it per source).
-     * @property onPhoneOnly True if it was kept on the phone because it mentions health.
      */
-    data class ForNote(val facts: List<Learned>, val state: String, val model: String?, val onPhoneOnly: Boolean)
+    data class ForNote(val facts: List<Learned>, val state: String)
 
     /**
      * Returns what memory learned from a note.
@@ -44,7 +42,7 @@ class NoteMemory(private val memory: Brain2Memory, private val sources: SourceSy
      */
     suspend fun forNote(noteId: Long): ForNote {
         val id = NotesConnector.idOf(noteId)
-        val source = sources.sources().firstOrNull { it.id == id } ?: return ForNote(emptyList(), NONE, null, false)
+        val source = sources.sources().firstOrNull { it.id == id } ?: return ForNote(emptyList(), NONE)
         val found = memory.use { m ->
             val parts = m.conversation(Brain2Memory.USER, source.sessionId).map { it.id }
             if (parts.isEmpty()) emptyList() else m.client.db.run(FACTS, "ids" to parts)
@@ -53,7 +51,7 @@ class NoteMemory(private val memory: Brain2Memory, private val sources: SourceSy
             Learned(r["id"]?.toString().orEmpty(), r["source"]?.toString().orEmpty(), r["type"]?.toString().orEmpty(), r["target"]?.toString().orEmpty(),
                 r["evidence"]?.toString()?.takeIf { it.isNotBlank() }, r["until"] != null)
         }.distinctBy { it.id }.sortedBy { it.ended }
-        return ForNote(facts, if (source.pending > 0) WAITING else DONE, null, source.metadata[SourceSync.ON_PHONE] == "true")
+        return ForNote(facts, if (source.pending > 0) WAITING else DONE)
     }
 
     /**

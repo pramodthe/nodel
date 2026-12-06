@@ -3,7 +3,7 @@ package app.brain2.core.privacy
 /**
  * Says whether a text is about the user's health, so its facts are extracted on the phone only.
  *
- * Health words are ordinary words, not names: hiding names would still send "allergic to penicillin" to the cloud.
+ * Health words are ordinary words, not names: "allergic to penicillin" names no one.
  * The list is wide on purpose. A text wrongly held back only gets a weaker extraction; one wrongly sent can't be
  * taken back.
  */

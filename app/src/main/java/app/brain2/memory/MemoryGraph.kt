@@ -275,6 +275,6 @@ class MemoryGraph(val entities: List<Entity>, val facts: List<Fact>, val prefere
         }
 
         // A relation word learned as a person ("sister") names nobody.
-        private fun generic(n: String) = ' ' !in n.trim() && app.brain2.core.privacy.Redactor.isGeneric(n.trim())
+        private fun generic(n: String) = ' ' !in n.trim() && app.brain2.core.privacy.NameSpotter.isGeneric(n.trim())
     }
 }

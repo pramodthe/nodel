@@ -12,8 +12,6 @@ sealed interface Attach {
     data class Remind(val text: String, val at: String, val briefKey: String? = null) : Attach
     /** "Add to calendar" on a suggestion: the calendar event, shown for Confirm. */
     data class Event(val title: String, val at: String, val briefKey: String? = null) : Attach
-    /** A look-ahead's finding (agent/loop): check-in message [messageId], shown in Ask with its sources and suggestions. */
-    data class Look(val messageId: Long) : Attach
     /** "Ask about this": a note or a Reflect insight pinned to the conversation, so questions are answered from it. */
     data class About(val focus: app.brain2.retrieval.Focus, val id: Long = System.nanoTime()) : Attach
 

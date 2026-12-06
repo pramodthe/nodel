@@ -9,10 +9,7 @@ import app.brain2.core.ai.AiException
 import app.brain2.core.data.FoodEntry
 import app.brain2.core.data.HealthProfile
 import app.brain2.core.data.Brain2Database
-import app.brain2.core.data.LedgerItem
 import app.brain2.core.data.WeightEntry
-import app.brain2.core.privacy.CloudPayload
-import app.brain2.core.privacy.ConsentLevel
 import app.brain2.health.FoodAnalysis
 import java.io.File
 import java.time.LocalDate
@@ -21,13 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The health agent (task 54). Profile, goals, food, weight and movement live on the phone. A meal photo goes to
- * the cloud model (the user's choice: a plate identifies no one) — only the downscaled photo and a fixed prompt,
- * recorded in the privacy ledger — with the phone's model (Qwen) as the fallback. Numbers are checked by [FoodCheck]
- * and every total is computed in code.
+ * The health agent (task 54). Profile, goals, food, weight and movement live on the phone, and the phone's model
+ * estimates meals. Numbers are checked by [FoodCheck] and every total is computed in code.
  */
 class Health(private val context: Context, private val db: Brain2Database, private val ai: AiClient) {
-    private val cloudConfigured get() = ai.cloudConfigured
     val activity = ActivitySource(context, db)
 
     /**
@@ -57,56 +51,26 @@ class Health(private val context: Context, private val db: Brain2Database, priva
 
     fun newPhotoFile(): File = File(File(context.filesDir, "food").apply { mkdirs() }, "meal-${System.currentTimeMillis()}.jpg")
 
+    /**
+     * A meal photo, estimated from the user's words by the phone's model, which reads text only: the photo is kept
+     * with the entry.
+     */
     suspend fun analyzePhoto(file: File, hint: String? = null, meal: String? = null): Outcome {
-        val bmp = withContext(Dispatchers.IO) { decode(file, 1024) } ?: return Outcome.Failed("Couldn't open that photo")
         val mealNow = meal ?: FoodCheck.mealAt(LocalTime.now().hour)
-        var fallback: String? = null
-        if (cloudConfigured) {
-            val ledgerId = db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "food_photo", consentLevel = "photo_only",
-                model = ai.cloudModel, payloadText = ledgerText(bmp, hint), payloadBytes = 0, responseBytes = 0, assertionReportJson = "[]", status = "pending"))
-            try {
-                val r = ai.foodCloud(bmp, hint)
-                db.ledger().finalize(ledgerId, "sent", ledgerText(bmp, hint), r.value.dish.length, ai.lastCloudModel)
-                return outcome(r.value, "cloud", ai.lastCloudModel, file, r.latencyMs, mealNow, null)
-            } catch (e: AiException) {
-                db.ledger().fail(ledgerId, ai.cloudModel)
-                fallback = "The cloud model wasn't reachable (${e.failure.name.lowercase().replace('_', ' ')}), so the model on this phone estimated it from your words"
-            }
-        } else fallback = "No cloud key saved, so the model on this phone estimated it from your words"
-        // The phone's model reads text only: without the cloud, a photo can be estimated only from what the user said.
-        if (hint.isNullOrBlank()) return Outcome.Failed("The model on this phone can't see photos. Say what's in the meal " +
-            "(for example \"porridge with banana\"), or save a Fireworks key in You to estimate from the photo.")
+        if (hint.isNullOrBlank()) return Outcome.Failed("The model on this phone can't see photos yet. Say what's in the meal " +
+            "(for example \"porridge with banana\").")
         return try {
             val r = ai.foodOnDevice(HealthPrompts.foodText(hint))
-            outcome(r.value, "on_device", ai.onDeviceModelName(), file, r.latencyMs, mealNow, fallback)
+            outcome(r.value, "on_device", ai.onDeviceModelName(), file, r.latencyMs, mealNow, null)
         } catch (e: AiException) { Outcome.Failed("Couldn't estimate this meal right now (${e.failure.name.lowercase().replace('_', ' ')}). Try again in a moment.") }
     }
 
-    /** A meal in words: on the phone, or in the cloud sealed (names redacted) when a key is saved. */
+    /** A meal in words, estimated by the phone's model. */
     suspend fun analyzeText(description: String, meal: String? = null): Outcome {
         val mealNow = meal ?: FoodCheck.mealAt(LocalTime.now().hour)
-        var fallback: String? = null
-        if (cloudConfigured) {
-            when (val sealed = CloudPayload.seal(HealthPrompts.foodText(description), app.brain2.core.privacy.CloudScope.current(), ConsentLevel.ONE_ITEM)) {
-                is CloudPayload.Outcome.Sealed -> {
-                    val p = sealed.payload
-                    val ledgerId = db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "food_text", consentLevel = "one_item",
-                        model = ai.cloudModel, payloadText = p.text, payloadBytes = p.text.length, responseBytes = 0, assertionReportJson = p.report.toJson(), status = "pending"))
-                    try {
-                        val r = ai.foodTextCloud(p)
-                        db.ledger().finalize(ledgerId, "sent", p.text, r.value.dish.length, ai.lastCloudModel)
-                        return outcome(r.value, "cloud", ai.lastCloudModel, null, r.latencyMs, mealNow, null)
-                    } catch (e: AiException) {
-                        db.ledger().fail(ledgerId, ai.cloudModel)
-                        fallback = "The cloud model wasn't reachable, so the model on this phone estimated it"
-                    }
-                }
-                is CloudPayload.Outcome.Blocked -> fallback = "Nodel kept this on the phone (it contained details it won't send)"
-            }
-        }
         return try {
             val r = ai.foodOnDevice(HealthPrompts.foodText(description))
-            outcome(r.value, "on_device", ai.onDeviceModelName(), null, r.latencyMs, mealNow, fallback)
+            outcome(r.value, "on_device", ai.onDeviceModelName(), null, r.latencyMs, mealNow, null)
         } catch (e: AiException) { Outcome.Failed("Couldn't estimate that right now. Try again in a moment.") }
     }
 
@@ -170,7 +134,7 @@ class Health(private val context: Context, private val db: Brain2Database, priva
             db.health().weights(), today)
     }
 
-    /** A free-form health question: the phone's model (Qwen) over the health log. Health data never goes to the cloud. */
+    /** A free-form health question: the phone's model over the health log. */
     suspend fun chat(question: String, recent: List<Pair<String, String>> = emptyList()): String {
         val history = recent.takeLast(2).joinToString("\n") { (q, a) -> "User: $q\nBrain2: ${a.take(400)}" }
         val today = LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.UK))
@@ -186,9 +150,6 @@ class Health(private val context: Context, private val db: Brain2Database, priva
         db.health().deleteWeight(id)
         db.health().weights().firstOrNull()?.let { saveProfile(profile().copy(weightKg = it.kg)) }
     }
-
-    private fun ledgerText(bmp: Bitmap, hint: String?) =
-        "[meal photo, ${bmp.width}×${bmp.height}, re-encoded: no location or camera data]\n" + HealthPrompts.food(hint)
 
     companion object {
         /** Decodes [file] at most [maxSide] px on its longest side, upright (camera photos carry their rotation in EXIF). */

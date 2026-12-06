@@ -50,7 +50,7 @@ sealed interface AgentOutcome {
                               val previousTitle: String? = null, val previousDue: String? = null, val previousStatus: String? = null)
 
 /**
- * On-device agent (R12, design.md §9.2): request → AgentCall (Qwen, ONLY_ON_DEVICE) → validate on-device
+ * On-device agent (R12, design.md §9.2): request → AgentCall (the phone's model) → validate on-device
  * (allowlist, arguments, local dates, targets exist) → preview → user confirms → transactional execute →
  * audit log with undo payload.
  */
@@ -249,7 +249,7 @@ class Agent(
     private fun epoch(iso: String) = LocalDateTime.parse(iso).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     companion object {
-        /** Cheap check before spending a Qwen call: does this read like an instruction rather than a question? */
+        /** Cheap check before spending a model call: does this read like an instruction rather than a question? */
         private val ACTION_START = Regex("^\\s*(remind me|remember to|don't forget to|add (a |an |another )?(quick )?(to-?do|reminder|task|note)|new (to-?do|reminder|task|note)\\b|(create|take|make|jot down|write) (a |an )?(quick )?note|note that|note to self|jot down|write down|mark|tick off|i've (done|paid|finished|called|sent)|move|reschedule|rename|delete|trash|restore|undelete|append|add to (my|the) note|set (a )?reminder)", RegexOption.IGNORE_CASE)
         fun looksLikeAction(text: String) = ACTION_START.containsMatchIn(text)
 

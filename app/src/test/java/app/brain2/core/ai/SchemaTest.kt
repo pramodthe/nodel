@@ -2,7 +2,6 @@ package app.brain2.core.ai
 
 import app.brain2.agent.RouteDecision
 import app.brain2.memory.MemExtraction
-import app.brain2.memory.SpottedNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,8 +27,8 @@ class SchemaTest {
     }
 
     @Test fun aModelAnswerDecodesEvenWithTextAroundIt() {
-        val out = "Here you go: {\"names\":[{\"name\":\"Anna\",\"kind\":\"person\"},{\"name\":\"Hove\",\"kind\":\"place\"}]} done"
-        val names = Schema.decode(SpottedNames.serializer(), out).names
-        assertEquals(listOf("Anna" to "person", "Hove" to "place"), names.map { it.name to it.kind })
+        val out = "Here you go: {\"entities\":[{\"name\":\"Anna\",\"type\":\"PERSON\"},{\"name\":\"Hove\",\"type\":\"LOCATION\"}]} done"
+        val entities = Schema.decode(MemExtraction.serializer(), out).entities
+        assertEquals(listOf("Anna" to "PERSON", "Hove" to "LOCATION"), entities.map { it.name to it.type })
     }
 }

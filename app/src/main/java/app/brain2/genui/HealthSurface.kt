@@ -19,8 +19,7 @@ import kotlinx.serialization.json.put
  * The screen under a health answer in Ask: one of the health components from Brain2's catalogue (HealthToday, MealList,
  * Macros, HealthWeek, WeightTrend), filled from the log on this phone with the Health tab's own numbers.
  *
- * Laid out on the phone only: the layout is picked from the kind of question, so the cloud model never sees that a health
- * screen exists, let alone its values (health data never leaves the phone).
+ * The layout is picked from the kind of question, on the phone.
  */
 object HealthSurface {
     private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.UK)

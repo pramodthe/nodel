@@ -10,9 +10,9 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * The user's health log as a compact text packet for the phone's model (Qwen) (task 54): profile, goal and target,
+ * The user's health log as a compact text packet for the phone's model (task 54): profile, goal and target,
  * today's meals and macros, the last 7 days, movement and the weight trend. Every number is computed here, in code,
- * so the model only has to explain them. Health data never goes to the cloud.
+ * so the model only has to explain them.
  */
 object HealthContext {
     fun render(profile: HealthProfile?, week: List<HealthMath.Day>, meals: List<FoodEntry>, weights: List<WeightEntry>, today: LocalDate): String = buildString {

@@ -24,8 +24,7 @@ import app.brain2.AppGraph
  * work started while the app is visible. A run started in the background (or where the phone refuses) is ordinary
  * background work: about eight minutes (WorkManager stops a run at ten), then it schedules the next run itself.
  * Phones with aggressive battery managers (e.g. ColorOS) may still freeze ordinary background work; the foreground
- * run is what makes a long backlog reliable there. No network is required: learning on the phone needs none, and a
- * cloud part without one fails and waits like any other failure.
+ * run is what makes a long backlog reliable there. No network is required: learning runs on the phone.
  */
 class SourceLearnWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {

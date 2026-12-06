@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
 /**
  * B16 — documents and photos: capture → type → retrieval. Eight synthetic documents for the Maya persona are drawn on
  * the phone (receipts and a ticket as photos; a clinic letter and an energy bill as PDFs), kept through the real
- * pipeline (on-device OCR, rules + Gemini Nano with the image), then found by 18 requests. Measures:
+ * pipeline (on-device OCR, rules and the phone's model), then found by 18 requests. Measures:
  *  - type accuracy and appointment extraction per document,
  *  - top-1 / top-3 retrieval, with 6 held-out requests written before any tuning,
  *  - that every request is routed to memory (never a phone action).

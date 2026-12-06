@@ -182,7 +182,7 @@ object ShortTermCheck {
     suspend fun recent(graph: AppGraph, question: String) = graph.memory.use { m ->
         val session = MemoryPrefs.chatSession(graph.context)
         log("== memory in the prompt for \"$question\" in $session ==")
-        app.brain2.memory.adk.AdkMemoryAgent.memoryContext(m, session, question, java.time.ZonedDateTime.now()).lines().forEach { log(it) }
+        m.getContext(question, app.brain2.memory.Brain2Memory.USER, sessionId = session).lines().forEach { log(it) }
         log("== end ==")
     }
 

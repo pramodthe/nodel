@@ -2,7 +2,6 @@ package app.brain2.memory
 
 import android.util.Log
 import app.brain2.AppGraph
-import app.brain2.memory.adk.AdkMemoryAgent
 import io.github.pramodthe.relatememory.ChatTurn
 import io.github.pramodthe.relatememory.agent.ToolCall
 import kotlinx.serialization.json.Json
@@ -16,7 +15,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
-import java.time.ZonedDateTime
 
 /**
  * Debug builds only: runs relate-memory's evaluation scenarios (its demo's scenarios.json) through Brain2's own chat path,
@@ -79,8 +77,8 @@ object ScenarioEval {
             val session = sessionOf(q.str("session"), i)
             MemoryPrefs.useChatSession(graph.context, session)
             val text = q.str("text")
-            // What memory puts in the agent's prompt for this question (before names are hidden for the cloud).
-            val prompt = graph.memory.use { m -> AdkMemoryAgent.memoryContext(m, session, text, ZonedDateTime.now()) }
+            // What memory gives the agent for this question.
+            val prompt = graph.memory.use { m -> m.getContext(text, app.brain2.memory.Brain2Memory.USER, sessionId = session) }
             val (reply, _) = turn(graph, text)
             fun found(p: String, t: String) = Regex(p, RegexOption.IGNORE_CASE).containsMatchIn(t)
             val problems = q.strings("expect").filterNot { found(it, reply) }.map { "missing /$it/" } +
@@ -110,10 +108,10 @@ object ScenarioEval {
     private suspend fun turn(graph: AppGraph, text: String): Pair<String, String?> {
         val started = System.currentTimeMillis()
         val reply = runCatching { graph.memoryAgent.chat(text) }.getOrElse { e -> return "(the agent failed: ${e.message?.take(120)})" to null }
-        log("   answered on the ${if (reply.onPhone) "phone (Qwen)" else "cloud"}" + reply.calls.joinToString("") { c ->
+        log("   answered on the phone" + reply.calls.joinToString("") { c ->
             "\n   tool ${c.tool}(${c.arguments.take(80)}) → ${c.result.replace("\n", " / ").take(260)}" })
         runCatching {
-            graph.memoryAgent.record(text, reply.text, started)?.let { saved -> graph.memoryAgent.learnFrom(saved, health = false) }
+            graph.memoryAgent.record(text, reply.text, started)?.let { saved -> graph.memoryAgent.learnFrom(saved) }
         }.onFailure { Log.w(TAG, "learning failed", it) }
         return reply.text to reply.traceId
     }

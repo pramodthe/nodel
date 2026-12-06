@@ -107,7 +107,7 @@ object RouterRules {
 
     /**
      * Needs today's information from the web: weather, news, scores, prices and rates, opening hours, what's on.
-     * The general agent offers a web search (the cloud model, on tap, when web search exists) instead of the phone's model saying it can't know.
+     * The general agent says it can't see live data rather than guess.
      */
     fun needsWeb(text: String): Boolean {
         val n = text.lowercase().replace('’', '\'')
@@ -143,7 +143,7 @@ object RouterRules {
 
     /** Names to look for: every alias, plus the distinctive parts of each ("Okafor" of "Dr. Okafor", "Carol" of "Aunt Carol"). */
     fun nameKeys(aliases: Collection<String>): List<String> =
-        (aliases + app.brain2.core.privacy.Redactor.nameParts(aliases)).map { it.lowercase() }.distinct()
+        (aliases + app.brain2.core.privacy.NameSpotter.nameParts(aliases)).map { it.lowercase() }.distinct()
 
     // Anchored at the start: "remind me to buy flowers before I see Priya" stays a reminder.
     private val BRIEF = Regex("^(?:please )?(?:prepare me for|prep me for|brief me on|catch me up on|get me ready for)\\b")
@@ -190,23 +190,27 @@ object RouterRules {
     }
 }
 
-/** Rules first; Qwen (on the phone) only for what the rules can't place. Defaults to the memory agent. */
-class Router(private val ai: AiClient) {
+/**
+ * Rules first; the phone's model only for what the rules can't place. Defaults to the memory agent.
+ *
+ * @param knownNames The names memory knows for people, places and organisations, with their aliases (see
+ *     [app.brain2.memory.KnownNames]); read on every message.
+ */
+class Router(private val ai: AiClient, private val knownNames: suspend () -> List<String> = { emptyList() }) {
     data class Decision(val intent: Intent, val by: String)
 
     /** [allowSave] false: the user said "I was asking", so a statement goes to the model as a question. */
     suspend fun route(text: String, allowSave: Boolean = true): Decision {
-        // The names Brain2's memory knows: a question that mentions one is about the user's own life.
-        val names = RouterRules.nameKeys(runCatching { app.brain2.core.privacy.CloudScope.current() }.getOrDefault(emptyList())
-            .filter { it.type != "thing" }.flatMap { it.aliases })
+        // The names Nodel's memory knows: a question that mentions one is about the user's own life.
+        val names = RouterRules.nameKeys(runCatching { knownNames() }.getOrDefault(emptyList()))
         RouterRules.quick(text, names)?.takeIf { allowSave || it != Intent.SAVE }?.let { return Decision(it, "rules") }
         val r = runCatching { ai.route(text) }.getOrNull() ?: return Decision(Intent.MEMORY, "default")
         var choice = r.value.intent.trim().lowercase()
-        // Gemini Nano sometimes files a request as something to keep ("Book a haircut next Saturday at 11"). A request or a
-        // question never is, and neither is anything after "I was asking": ask once more without that option.
+        // A small model sometimes files a request as something to keep ("Book a haircut next Saturday at 11"). A request or
+        // a question never is, and neither is anything after "I was asking": ask once more without that option.
         if (choice == "save" && (!allowSave || RouterRules.asksOrRequests(text)))
             choice = runCatching { ai.route(text, withSave = false) }.getOrNull()?.value?.intent?.trim()?.lowercase() ?: "memory"
-        // Gemini Nano's "save" means something told to keep: memory learns it; only an explicit request makes a note.
+        // The model's "save" means something told to keep: memory learns it; only an explicit request makes a note.
         val intent = when (choice) {
             "device" -> Intent.DEVICE; "general" -> Intent.GENERAL; "health" -> Intent.HEALTH
             "save" -> if (RouterRules.isNote(text)) Intent.SAVE else Intent.MEMORY; else -> Intent.MEMORY

@@ -28,11 +28,10 @@ data class DrainerStatus(
 )
 
 /**
- * Finishes each new note and drives memory's fact extraction, only while the app is in the foreground: AICore
- * rejected background use of Gemini Nano (BACKGROUND_USE_BLOCKED), the phone's earlier model. Qwen has no such limit,
- * but the drainer stays foreground-only until background use of the NPU is tested on the phone.
+ * Finishes each new note and drives memory's fact extraction, only while the app is in the foreground (background
+ * learning is SourceLearnWorker's).
  * A photo or document is typed and captioned here; then the note is embedded and marked organised, and memory
- * extracts its facts one message at a time. One job at a time; backoff when Qwen is busy.
+ * extracts its facts one message at a time. One job at a time; backoff when the model is busy.
  */
 class ForegroundDrainer(
     private val ai: app.brain2.core.ai.AiClient,
@@ -196,7 +195,7 @@ class ForegroundDrainer(
                 queue.retryAt(job, now + 5 * 60_000, msg); db.notes().setStatus(note.id, Note.Status.PENDING_MODEL)
                 _status.value = DrainerStatus(lastError = "On-device model not ready")
             }
-            AiFailure.OTHER, AiFailure.CLOUD_UNAVAILABLE -> if (job.attempts >= MAX_ATTEMPTS) fail(job, note, msg) else {
+            AiFailure.OTHER -> if (job.attempts >= MAX_ATTEMPTS) fail(job, note, msg) else {
                 queue.retryAt(job, now + 5_000L * job.attempts, msg); db.notes().setStatus(note.id, Note.Status.QUEUED)
             }
         }

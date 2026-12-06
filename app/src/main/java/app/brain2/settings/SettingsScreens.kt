@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
@@ -146,7 +145,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
                     else -> "A 184 MB download, once"
                 }, searchReady, embedProgress, if (searchReady || embedProgress in 0f..0.999f) null else ("Download" to { getSearch() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
-                SetupRow(Icons.Outlined.Lock, "Nothing leaves this phone", "Unless you add your own cloud key in You. Then names are hidden first, and every request is listed.", true, -1f, null)
+                SetupRow(Icons.Outlined.Lock, "Nothing leaves this phone", "Nodel's models run here. Only the model downloads come from the internet.", true, -1f, null)
             }
             // Optional: a ready-made memory to try Brain2 with, before writing anything.
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.violet.copy(alpha = 0.08f))
@@ -196,9 +195,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     val drainer by graph.drainer.status.collectAsState()
     var confirm by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName() }
-    // Whether a Fireworks key is saved; the cloud sheet updates it, so the switches that need the cloud appear at once.
-    var cloudOn by remember { mutableStateOf(graph.cloudConfigured) }
-    var showCloud by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var llmProgress by remember { mutableFloatStateOf(-1f) }
     var fgInstalled by remember { mutableStateOf(graph.device.functionGemma.isInstalled()) }
@@ -217,7 +213,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text("Nodel lives on this phone", style = MaterialTheme.typography.titleMedium)
-                Text("Your notes and health log stay in this app's private storage. Backups are off. Nothing leaves this phone unless you add your own cloud key; then only requests with names hidden, and meal photos you log.",
+                Text("Your notes and health log stay in this app's private storage. Backups are off. Nodel's models run on this phone, so nothing you write leaves it.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
         }
@@ -232,7 +228,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         Text("Nodel everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         var morning by remember { mutableStateOf(app.brain2.genui.MorningBrief.enabled(ctx)) }
         var checkins by remember { mutableStateOf(app.brain2.agent.loop.Loop.enabled(ctx)) }
-        var think by remember { mutableStateOf(app.brain2.agent.loop.Loop.thinkEnabled(ctx)) }
         var showLoop by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
@@ -259,19 +254,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             YouRow(Icons.Outlined.Visibility, t.violet, "Preview Nodel Home", "See it without changing your home screen", onClick = {
                 ctx.startActivity(android.content.Intent(ctx, app.brain2.launcher.HomeActivity::class.java))
             })
-            // Where facts are extracted for memory. Only offered when there is a cloud to use.
-            YouRow(Icons.Outlined.Cloud, t.link, "Cloud model (optional)",
-                if (cloudOn) "Fireworks · ${graph.ai.cloudModel.substringAfterLast('/')}. Tap to change or remove the key."
-                else "Off: everything runs on this phone. Add your own Fireworks key to use a bigger model, names hidden.", { showCloud = true })
-            if (cloudOn) {
-                var cloudFacts by remember { mutableStateOf(app.brain2.memory.MemoryPrefs.where(ctx) == app.brain2.memory.Brain2ChatModel.Where.CLOUD) }
-                YouSwitch(Icons.Outlined.Cloud, t.link, "Organise notes with the cloud model",
-                    "Names are hidden on this phone first, and notes about health always stay on the phone. Off (the default): everything is organised on the phone.",
-                    cloudFacts) { on ->
-                    app.brain2.memory.MemoryPrefs.setWhere(ctx, if (on) app.brain2.memory.Brain2ChatModel.Where.CLOUD else app.brain2.memory.Brain2ChatModel.Where.ON_DEVICE)
-                    cloudFacts = on
-                }
-            }
             // More sources for memory, each off until the user switches it on (and grants its permission).
             var calendarOn by remember { mutableStateOf(app.brain2.memory.MemoryPrefs.calendar(ctx)) }
             var contactsOn by remember { mutableStateOf(app.brain2.memory.MemoryPrefs.contacts(ctx)) }
@@ -282,7 +264,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 if (ok) { app.brain2.memory.MemoryPrefs.setContacts(ctx, true); contactsOn = true; graph.syncSources() }
             }
             YouSwitch(Icons.Outlined.CalendarMonth, t.link, "Learn from my calendar",
-                "Events from the last month and the next two become part of memory. Names are hidden before anything goes to the cloud; health appointments stay on the phone. Off: memory forgets them.",
+                "Events from the last month and the next two become part of memory, on this phone. Off: memory forgets them.",
                 calendarOn) { on ->
                 if (on && ctx.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                     calendarAsk.launch(android.Manifest.permission.READ_CALENDAR)
@@ -308,12 +290,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                     checkinAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 else { checkins = on; loopScope.launch { app.brain2.agent.loop.Loop.setEnabled(ctx, on) } }
             }
-            // Think ahead (agent/loop/ThinkAhead.kt): the cloud model looks at each new thing; needs check-ins on and a key.
-            if (checkins && cloudOn) YouSwitch(Icons.Outlined.AutoAwesome, t.amber, "Think ahead",
-                "When you add something, like a reminder, a letter or a note, the cloud model looks at it with what " +
-                    "your memory knows. It may ask one question, like whether a blood test needs fasting, or connect a few things " +
-                    "you've said on different days into a gentle guess you can answer Yes or No. " +
-                    "Names of people are hidden; health notes go too. Each request is in What left this phone.", think) { on -> think = on; loopScope.launch { app.brain2.agent.loop.Loop.setThink(ctx, on) } }
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
             if (showLoop) app.brain2.agent.loop.LoopLogDialog(onDismiss = { showLoop = false })
             val widgets = ctx.getSystemService(android.appwidget.AppWidgetManager::class.java)
@@ -354,7 +330,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         }
         Text("Privacy", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
-            YouRow(Icons.Outlined.Lock, t.link, "What left this phone", "Every cloud request, with its exact payload", onLedger, last = true)
+            YouRow(Icons.Outlined.Lock, t.link, "What left this phone", "Every request sent off this phone, word for word", onLedger, last = true)
         }
         // The models and tools behind Brain2: one row, opened on demand (status, the optional FunctionGemma model, the demo
         // memory and the model lab), so the page stays about the user.
@@ -394,7 +370,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 YouStatus("Speech to text", "Turns voice notes into text", if (stt) "on this phone" else "unavailable, type instead", stt)
                 YouStatus("Text recognition (ML Kit)", "Reads photos, receipts and letters", "built in", true)
                 YouStatus("FunctionGemma", "Phone commands, on this phone (optional)", if (fgBusy) "copying" else if (fgInstalled) "ready" else "not added", fgInstalled)
-                YouStatus("Cloud model (Fireworks)", "Optional, your own key. Only text with names hidden", if (cloudOn) "ready · ${graph.ai.cloudModel.substringAfterLast('/')}" else "off", cloudOn)
                 YouStatus("Organising notes", "Runs in the background on this phone", drainer.lastError ?: "no problems", drainer.lastError == null)
                 if (!fgInstalled) YouRow(Icons.Outlined.TaskAlt, t.mint, "Add the FunctionGemma model", "Mobile Actions .litertlm from Hugging Face (Gemma terms). Phone commands work without it.",
                     { fgImport.launch(arrayOf("*/*")) })
@@ -423,7 +398,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             }
         }
     }
-    if (showCloud) CloudKeySheet(graph, onDone = { showCloud = false; cloudOn = graph.cloudConfigured })
     if (confirm) {
         var typed by remember { mutableStateOf("") }
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { confirm = false }, containerColor = t.canvas) {
@@ -443,48 +417,6 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                             .clickable(role = Role.Button, enabled = typed == "DELETE") { confirm = false; scope.launch { deleteEverything(ctx, graph); onDeleted() } }
                             .padding(horizontal = 18.dp, vertical = 11.dp))
                 }
-            }
-        }
-    }
-}
-
-/**
- * Saves or removes the user's Fireworks key and model: the optional cloud tier. Without a key nothing leaves the phone.
- *
- * @param onDone Called when the sheet closes, saved or not.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CloudKeySheet(graph: AppGraph, onDone: () -> Unit) {
-    val t = LocalTokens.current
-    val fw = graph.ai.fireworks
-    var key by remember { mutableStateOf("") }
-    var model by remember { mutableStateOf(fw.model) }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDone, containerColor = t.canvas) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconDisc(Icons.Outlined.Cloud, t.link, 48.dp)
-            Text("Cloud model", style = MaterialTheme.typography.headlineSmall)
-            Text("Optional. With your own Fireworks AI key, Nodel can use a bigger model for organising notes, answers and Think ahead. " +
-                "Names are replaced on this phone before anything is sent, notes about health stay here, and every request is listed in " +
-                "What left this phone. The key is stored only on this phone.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
-            SoftField(key, { key = it }, if (fw.isConfigured) "A key is saved. Paste a new one to replace it" else "Fireworks API key", Modifier.fillMaxWidth())
-            SoftField(model, { model = it }, "Model", Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (fw.isConfigured) Text("Remove key", style = MaterialTheme.typography.labelLarge, color = t.danger,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { fw.apiKey = null; onDone() }
-                        .padding(horizontal = 14.dp, vertical = 11.dp))
-                Spacer(Modifier.weight(1f))
-                Text("Cancel", style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onDone() }
-                    .padding(horizontal = 14.dp, vertical = 11.dp))
-                Spacer(Modifier.width(6.dp))
-                val canSave = key.isNotBlank() || (fw.isConfigured && model.isNotBlank())
-                Text("Save", style = MaterialTheme.typography.labelLarge, color = if (canSave) Color.White else t.muted,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (canSave) t.ink else t.fill2)
-                        .clickable(role = Role.Button, enabled = canSave) {
-                            if (key.isNotBlank()) fw.apiKey = key
-                            fw.model = model
-                            onDone()
-                        }.padding(horizontal = 18.dp, vertical = 11.dp))
             }
         }
     }

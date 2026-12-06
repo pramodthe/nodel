@@ -38,32 +38,11 @@ object Loop {
     const val REPLY = "reply"
     /** Only post what waits in the outbox. */
     const val DISPATCH = "dispatch"
-    /** Think ahead about one new item (agent-v2.md §3.9). */
-    const val THINK = "think"
-    /** Connect a new note with what memory holds into one gentle question (agent-v2.md §3.10). */
-    const val CONNECT = "connect"
-    /** Answers to Connect the dots' question; recorded as a note so memory learns them. */
-    const val YES = "yes"
-    const val NO = "no"
-    /** The most notes Connect the dots looks at in a day (each is a few cloud requests). */
-    const val CONNECT_PER_DAY = 12
-    /** Look ahead at tomorrow's plans with today's information from Google Search (agent-v2.md §3.9). */
-    const val LOOK = "look"
-    /** The evening look-ahead's schedule: every day at [LOOK_HOUR] on the phone's clock. */
-    const val LOOKAHEAD = "lookahead"
-    /** An offline evening look-ahead's second try. */
-    const val LOOK_AGAIN = "lookahead-again"
-    const val LOOK_HOUR = 18
 
     // What an event needs.
     const val RULES = "rules"
-    /**
-     * Waits until Brain2 is on screen before using the phone's model (a rule from when it was Gemini Nano, which AICore
-     * refused in the background; Qwen has no such limit, but the rule stays until it is tested on the phone).
-     */
+    /** Waits until Nodel is on screen before using the phone's model. */
     const val PHONE_MODEL = "phone_model"
-    /** Calls the cloud model (names hidden); runs in the background too, retried while offline. */
-    const val CLOUD = "cloud"
 
     const val FOLLOW_UP = "follow_up"
     const val SCHEDULE = "schedule"
@@ -94,39 +73,6 @@ object Loop {
 
     /** Returns true if the user turned on check-ins. */
     fun enabled(context: Context) = prefs(context).getBoolean("enabled", false)
-
-    /** Returns true if check-ins are on and so is Think ahead (the cloud model looks at each new thing). */
-    fun thinkEnabled(context: Context) = enabled(context) && prefs(context).getBoolean("think", false)
-
-    /** Turns Think ahead on or off. On: the items already ahead are looked at now. Needs check-ins on to run. */
-    suspend fun setThink(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean("think", on).apply()
-        if (on) { lookSchedule(context); offer(context, "app", "think-on:${System.currentTimeMillis()}", PLAN) }
-        else {
-            // Off means off: no evening look, and nothing it thought of is posted any more.
-            db(context).deleteTimers(LOOKAHEAD); db(context).deleteTimers(LOOK_AGAIN)
-            db(context).deleteQueuedJobs(listOf(THINK, LOOK)); armNext(context)
-        }
-    }
-
-    /** An offline look-ahead tries again at [at] (Think ahead's LOOK, once). */
-    suspend fun lookAgainAt(context: Context, at: LocalDateTime) {
-        db(context).putTimer(LoopTimer(LOOK_AGAIN, FOLLOW_UP, LOOK, ms(at), label = "Look ahead again (was offline)"))
-        armNext(context)
-    }
-
-    /** Returns the next [LOOK_HOUR]:00 on the phone's clock after [now], whatever the clocks did meanwhile. */
-    fun nextLookAt(now: LocalDateTime): LocalDateTime =
-        now.toLocalDate().atTime(LOOK_HOUR, 0).let { if (it.isAfter(now)) it else it.plusDays(1) }
-
-    /** Sets the evening look-ahead (every day at 18:00 on the phone's clock) if Think ahead is on and it isn't set yet. */
-    private suspend fun lookSchedule(context: Context) {
-        // It searches the web, and there is no search tool today (see WEB_SEARCH_AVAILABLE).
-        if (!thinkEnabled(context) || !app.brain2.agent.general.WEB_SEARCH_AVAILABLE) return
-        db(context).addTimer(LoopTimer(LOOKAHEAD, SCHEDULE, LOOK, ms(nextLookAt(LocalDateTime.now())), everyMs = 24 * 60 * 60_000L,
-            label = "Look ahead at tomorrow, every evening"))
-        armNext(context)
-    }
 
     /** Today's notification budget and the answers that move it (D8). */
     fun budget(context: Context) = prefs(context).let { Budget.State(it.getInt("budget", Budget.START), it.getInt("acted", 0), it.getInt("missed", 0)) }
@@ -167,7 +113,6 @@ object Loop {
         if (!enabled(context)) return
         val now = System.currentTimeMillis()
         db(context).addTimer(LoopTimer(CHECKIN, SCHEDULE, PLAN, now + CHECKIN_EVERY_MS, everyMs = CHECKIN_EVERY_MS, label = "Check-in, every 3 hours"))
-        lookSchedule(context)
         offer(context, "app", why, PLAN)
         armNext(context)
     }
@@ -226,9 +171,7 @@ object Loop {
             for (t in dao.dueTimers(now + EARLY_MS)) {
                 dao.offer(InboxEvent(source = "timer", sourceId = "${t.key}@${t.at}", kind = t.job, payload = t.key, createdAt = now))
                 val every = t.everyMs
-                // The evening look is at 18:00 on the phone's clock: worked out again, so a clock change doesn't move it.
-                if (t.key == LOOKAHEAD) dao.putTimer(t.copy(at = ms(nextLookAt(LocalDateTime.now().plusMinutes(1))), firedAt = now))
-                else if (every != null) {
+                if (every != null) {
                     var next = t.at
                     while (next <= now + EARLY_MS) next += every
                     dao.putTimer(t.copy(at = next, firedAt = now))

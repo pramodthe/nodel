@@ -7,8 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Runtime tuning (design.md §11, R18): how much context Ask reads and how the ranker weighs its signals.
  *
- * Every value is a bundled default; nothing is fetched. The models are not here: the phone's model is fixed
- * (Qwen3.5-4B) and the cloud model is the user's Fireworks setting (You screen).
+ * Every value is a bundled default; nothing is fetched. The model is not here: the phone's model is fixed (LFM3-1.7B).
  *
  * @property askContextChars The most characters of note pieces Ask reads for one answer, e.g. 5000.
  * @property ranker The hybrid ranker's weights.

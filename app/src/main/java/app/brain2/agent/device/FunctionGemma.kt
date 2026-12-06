@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
 /**
  * FunctionGemma 270M (Google's "Mobile Actions" fine-tune) on LiteRT-LM: real on-device function calling for the seven
  * phone tools it was trained on. Optional: the model file is gated on Hugging Face (Gemma terms), so the user adds it
- * (Settings → Import model, or adb push). Without it, Brain2 uses rules and Qwen.
+ * (Settings → Import model, or adb push). Without it, Nodel uses rules and the phone's model.
  *
  * The fine-tune always calls a tool (its training set has no "no action" examples), so it is only asked about requests
  * the router already classified as phone actions in its domain. Tool calls are never executed automatically

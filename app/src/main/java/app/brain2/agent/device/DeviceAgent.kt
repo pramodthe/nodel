@@ -12,10 +12,6 @@ import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.AiException
 import app.brain2.core.data.AuditLog
 import app.brain2.core.data.Brain2Database
-import app.brain2.core.data.LedgerItem
-import app.brain2.core.privacy.CloudPayload
-import app.brain2.core.privacy.ConsentLevel
-import app.brain2.core.privacy.Rehydrator
 import com.google.ai.edge.litertlm.tool
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -28,8 +24,7 @@ import kotlinx.serialization.json.Json
  * Understanding, cheapest and most private first:
  *   1. rules (no model),
  *   2. FunctionGemma on LiteRT-LM (if the model file is installed and the request is in its seven-tool domain),
- *   3. Qwen structured output (on the phone),
- *   4. only when the user taps "Try in the cloud" (a Fireworks key saved): cloud function calling over the redacted request.
+ *   3. the phone's model, with structured output.
  */
 class DeviceAgent(
     context: Context,
@@ -40,7 +35,6 @@ class DeviceAgent(
     val functionGemma = FunctionGemma(context)
     private val exec = DeviceExecutor(context)
     private val json = Json { encodeDefaults = false; ignoreUnknownKeys = true }
-    val canUseCloud get() = ai.cloudConfigured
 
     suspend fun understand(request: String, now: LocalDateTime = LocalDateTime.now(), useRules: Boolean = true,
                            useFunctionGemma: Boolean = true): Understanding {
@@ -64,30 +58,6 @@ class DeviceAgent(
     /** One understanding per step: several when the rules split the message ("turn on the torch and set a timer for 5 minutes"). */
     suspend fun understandAll(request: String, now: LocalDateTime = LocalDateTime.now()): List<Pair<String, Understanding>> =
         DeviceRules.steps(request)?.map { it.text to DeviceValidator.validate(it.call, now) } ?: listOf(request to understand(request, now))
-
-    /** Cloud fallback, only on the user's tap: native function calling over the redacted request, logged in the ledger. */
-    suspend fun understandInCloud(request: String, now: LocalDateTime = LocalDateTime.now()): Understanding {
-        val scope = app.brain2.core.privacy.CloudScope.current()
-        val outcome = CloudPayload.seal("Request: $request", scope, ConsentLevel.ONE_ITEM)
-        val payload = (outcome as? CloudPayload.Outcome.Sealed)?.payload ?: run {
-            val b = outcome as CloudPayload.Outcome.Blocked
-            db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "device", consentLevel = "-", model = ai.cloudModel, payloadText = "",
-                payloadBytes = b.redactedPreview.length, responseBytes = 0, assertionReportJson = b.report.toJson(), status = "blocked"))
-            return Understanding.NotUnderstood("Blocked before sending: ${b.report.failures.joinToString()}")
-        }
-        val ledgerId = db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "device", consentLevel = "one_item", model = ai.cloudModel,
-            payloadText = payload.text, payloadBytes = payload.text.length, responseBytes = 0, assertionReportJson = payload.report.toJson(), status = "pending"))
-        return try {
-            val r = ai.deviceCloud(payload, tools, DevicePrompts.deviceCloudSystem(today(now)))
-            db.ledger().finalize(ledgerId, "sent", payload.text, r.value?.toString()?.length ?: 0, ai.lastCloudModel)
-            val (name, args) = r.value ?: return Understanding.NotUnderstood("The cloud model didn't find a phone action in that")
-            val tool = DeviceTool.of(name) ?: return Understanding.NotUnderstood("The cloud model proposed an unknown action")
-            DeviceValidator.validate(DeviceCall(tool, args.mapValues { Rehydrator.apply(it.value, payload.map) }, Engine.CLOUD), now)
-        } catch (e: AiException) {
-            db.ledger().fail(ledgerId, ai.cloudModel)
-            Understanding.NotUnderstood("The cloud model is ${e.failure.name.lowercase().replace('_', ' ')}")
-        }
-    }
 
     /** Runs a plan and writes the audit entry (with an undo payload when Android allows one). */
     suspend fun run(plan: DevicePlan, fallback: Boolean = false): Pair<DeviceResult, Long?> {
@@ -121,7 +91,7 @@ class DeviceAgent(
         return ok
     }
 
-    /** Maps Qwen's flat structured output onto the registry's parameters. */
+    /** Maps the phone's model's flat structured output onto the registry's parameters. */
     internal fun toCall(d: DeviceIntent, request: String): DeviceCall? {
         val tool = DeviceTool.of(d.tool) ?: return null
         val a = when (tool) {
@@ -164,28 +134,5 @@ class DeviceAgent(
 
     companion object {
         private fun today(now: LocalDateTime) = now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.UK))
-
-        /** The registry as OpenAI-format tools for the cloud model (all parameters strings; times copied, resolved on the phone). */
-        val tools: kotlinx.serialization.json.JsonArray by lazy {
-            kotlinx.serialization.json.JsonArray(DeviceTool.entries.map { t ->
-                kotlinx.serialization.json.buildJsonObject {
-                    put("type", kotlinx.serialization.json.JsonPrimitive("function"))
-                    put("function", kotlinx.serialization.json.buildJsonObject {
-                        put("name", kotlinx.serialization.json.JsonPrimitive(t.id))
-                        put("description", kotlinx.serialization.json.JsonPrimitive(t.description))
-                        put("parameters", kotlinx.serialization.json.buildJsonObject {
-                            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
-                            put("properties", kotlinx.serialization.json.buildJsonObject {
-                                t.params.forEach { p -> put(p.name, kotlinx.serialization.json.buildJsonObject {
-                                    put("type", kotlinx.serialization.json.JsonPrimitive("string"))
-                                    put("description", kotlinx.serialization.json.JsonPrimitive(p.description))
-                                }) }
-                            })
-                            put("required", kotlinx.serialization.json.JsonArray(t.params.filter { it.required }.map { kotlinx.serialization.json.JsonPrimitive(it.name) }))
-                        })
-                    })
-                }
-            })
-        }
     }
 }

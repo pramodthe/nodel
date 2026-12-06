@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 
 /**
- * Light Markdown for chat replies: models (Gemini Nano especially) write it even when asked for plain text.
+ * Light Markdown for chat replies: models write it even when asked for plain text.
  *
  * Handles what replies use: bullet lines ("* item", "- item"), headings ("## Title"), **bold**, *italic* and `code`.
  * Anything else stays as written.

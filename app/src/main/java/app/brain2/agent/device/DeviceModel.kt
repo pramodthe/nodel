@@ -5,18 +5,17 @@ import app.brain2.core.ai.AiException
 import app.brain2.core.ai.AiResult
 import app.brain2.core.ai.Source
 import app.brain2.core.ai.fillPrompt
-import app.brain2.core.privacy.CloudPayload
 import app.brain2.core.ai.Generable
 import app.brain2.core.ai.Guide
 import kotlinx.serialization.Serializable
 
-// What the device agent sends to its models: structured output from Qwen on the phone, or function calling in the cloud.
+// What the device agent sends to the phone's model: structured output.
 
 /** The device agent's prompts, versioned. */
 object DevicePrompts {
     const val DEVICE_VERSION = "device.v4"
 
-    /** Device actions with Qwen (structured output). Times and durations are copied, never computed. */
+    /** Device actions with the phone's model (structured output). Times and durations are copied, never computed. */
     fun device(request: String, today: String): String = fillPrompt("""
         You turn ONE request into an action on the user's Android phone. Today is {{today}}.
         Tools:
@@ -63,11 +62,6 @@ object DevicePrompts {
 
         Request: {{request}}
     """, "request" to request, "today" to today)
-
-    /** The cloud fallback for device commands: native function calling over a redacted request. */
-    fun deviceCloudSystem(today: String) = "You control the user's Android phone through the given functions. Today is $today. " +
-        "Call exactly one function for the request. Copy names (including tokens like [PERSON_1]), places, times, durations and message words " +
-        "exactly as written; never compute dates (copy phrases like 'tomorrow at 1pm' as they are)."
 }
 
 /**
@@ -105,17 +99,3 @@ data class DeviceIntent(
 suspend fun AiClient.deviceIntent(request: String, today: String): AiResult<DeviceIntent> =
     onDeviceObject(DeviceIntent.serializer(), DevicePrompts.device(request, today), maxTokens = 200)
 
-/**
- * Cloud function calling (Fireworks, only on the user's tap): the redacted request plus the device tools.
- *
- * @param payload The sealed request.
- * @param tools The device tools in the OpenAI function format.
- * @param system The instructions, with today's date.
- * @return The first call's tool name and its arguments as text (tokens like [PERSON_1] are restored by the caller);
- *   null if the model answered without calling a tool.
- * @throws AiException If there is no key, no network, or the call failed.
- */
-suspend fun AiClient.deviceCloud(payload: CloudPayload, tools: kotlinx.serialization.json.JsonArray, system: String): AiResult<Pair<String, Map<String, String>>?> {
-    val r = cloudTools(payload, system, tools)
-    return AiResult(r.value.toolName?.let { it to r.value.toolArgs }, Source.IN_CLOUD, r.latencyMs)
-}

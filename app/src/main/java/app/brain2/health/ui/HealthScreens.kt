@@ -35,7 +35,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorWeight
@@ -116,7 +115,7 @@ import kotlinx.coroutines.withContext
 /** Health (task 54): today's energy, meals (from a photo or words), movement, weight, and the profile and goals. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, startWith: String? = null, onAsk: (String) -> Unit = {}) {
+fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, startWith: String? = null, onAsk: (String) -> Unit = {}) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -188,7 +187,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, s
         Column(Modifier.fillMaxWidth().flatCard(t).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 Text("Log a meal", style = MaterialTheme.typography.titleMedium)
-                Text("With your own cloud key, a photo goes to the cloud model to estimate it; nothing else leaves the phone.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                Text("Estimated on this phone from what you say is in it. Nothing leaves the phone.", style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionTile(Icons.Outlined.PhotoCamera, "Snap it", Modifier.weight(1f)) { snap() }
@@ -204,7 +203,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, s
             when (val o = outcome) {
                 is Health.Outcome.Ready -> FoodDraftCard(o.draft, day, onLog = { meal, portion, title ->
                     scope.launch { health.save(o.draft, meal, portion, title = title); outcome = null }
-                }, onDiscard = { scope.launch { health.discard(o.draft); outcome = null } }, onLedger = onLedger)
+                }, onDiscard = { scope.launch { health.discard(o.draft); outcome = null } })
                 is Health.Outcome.NotFood -> Notice("That doesn't look like food, so nothing was logged.") {
                     o.photoPath?.let { File(it).delete() }; outcome = null
                 }
@@ -222,7 +221,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, s
                     onBack?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } }
                     Column(Modifier.weight(1f)) {
                         Text("Health", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-                        Text("Nodel on this phone. Only meal photos go to the cloud, and only with your own key.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                        Text("Nodel on this phone. Nothing leaves it.", style = MaterialTheme.typography.bodySmall, color = t.muted)
                     }
                 }
                 TodayRings(day, HealthMath.missingHint(profile)) { editProfile = true }
@@ -439,7 +438,7 @@ private fun Notice(text: String, onClose: () -> Unit) {
  * the day. The user picks the meal and how much of it they ate, then taps Log.
  */
 @Composable
-fun FoodDraftCard(d: Health.Draft, day: HealthMath.Day?, onLog: (String, Double, String?) -> Unit, onDiscard: () -> Unit, onLedger: (() -> Unit)? = null) {
+fun FoodDraftCard(d: Health.Draft, day: HealthMath.Day?, onLog: (String, Double, String?) -> Unit, onDiscard: () -> Unit) {
     val t = LocalTokens.current
     var meal by remember(d) { mutableStateOf(d.meal) }
     var portion by remember(d) { mutableStateOf(1.0) }
@@ -482,12 +481,9 @@ fun FoodDraftCard(d: Health.Draft, day: HealthMath.Day?, onLog: (String, Double,
             listOf("breakfast", "lunch", "dinner", "snack").forEach { m -> Toggle(m.replaceFirstChar { it.uppercase() }, meal == m) { meal = m } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (d.source == "cloud") Icons.Outlined.Cloud else Icons.Outlined.PhoneAndroid, null, tint = t.faint, modifier = Modifier.size(14.dp))
+            Icon(Icons.Outlined.PhoneAndroid, null, tint = t.faint, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
-            Text((if (d.source == "cloud") "Estimated by the cloud model" else "Estimated on this phone") +
-                " · ${"%.1f".format(d.latencyMs / 1000.0)} s" + (if (d.source == "cloud" && d.photoPath != null) " · only the photo was sent" else ""),
-                style = MaterialTheme.typography.labelSmall, color = t.faint,
-                modifier = if (onLedger != null && d.source == "cloud") Modifier.clickable(role = Role.Button, onClick = onLedger) else Modifier)
+            Text("Estimated on this phone · ${"%.1f".format(d.latencyMs / 1000.0)} s", style = MaterialTheme.typography.labelSmall, color = t.faint)
         }
         d.fallback?.let { Text(it + ".", style = MaterialTheme.typography.labelSmall, color = t.faint) }
         if (d.warnings.isNotEmpty()) Text("Checked on the phone: " + d.warnings.joinToString("; ") + ".", style = MaterialTheme.typography.labelSmall, color = t.amber)
@@ -848,7 +844,7 @@ private fun TypeMealSheet(onDismiss: () -> Unit, onDone: (String) -> Unit) {
 
 /** A health turn in Ask: the answer from the user's own logs, a meal to confirm, or a logged weight with Undo. */
 @Composable
-fun HealthCard(h: HealthTurn, graph: AppGraph, onOpenHealth: () -> Unit, onLedger: () -> Unit) {
+fun HealthCard(h: HealthTurn, graph: AppGraph, onOpenHealth: () -> Unit) {
     val t = LocalTokens.current
     val scope = rememberCoroutineScope()
     if (h.text == null && h.outcome == null && h.logged == null) return   // still working: the header shows progress
@@ -866,7 +862,7 @@ fun HealthCard(h: HealthTurn, graph: AppGraph, onOpenHealth: () -> Unit, onLedge
                         h.logged = "Logged ${title ?: a.dish}: ${n(a.kcal)} kcal for $meal."
                         h.day = graph.health.day()
                     }
-                }, onDiscard = { scope.launch { graph.health.discard(o.draft); h.outcome = null; h.logged = "Not logged." } }, onLedger = onLedger)
+                }, onDiscard = { scope.launch { graph.health.discard(o.draft); h.outcome = null; h.logged = "Not logged." } })
                 is Health.Outcome.NotFood -> Text("That doesn't look like food, so nothing was logged.", style = MaterialTheme.typography.bodyLarge)
                 is Health.Outcome.Failed -> Text(o.reason, style = MaterialTheme.typography.bodyLarge)
                 null -> {}

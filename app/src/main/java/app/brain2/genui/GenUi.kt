@@ -24,7 +24,7 @@ data class Part(val id: String, val component: String, val path: String?, val ti
  * health, lab-report and medicine cards ([HealthSurface], [LabSurface], [MedSurface]).
  */
 object GenUiEngine {
-    /** A card ready to draw: its A2UI messages, in order, and who laid it out: "phone", or "cloud" (the cloud model, from the shape). */
+    /** A card ready to draw: its A2UI messages, in order, and who laid it out ("phone"). */
     data class Screen(val messages: List<String>, val by: String = "phone")
 
     /**
@@ -148,13 +148,9 @@ object Gate {
     }
 }
 
-/**
- * Lays out a card for a question (R30): on the phone at once ([onPhone]), then by the cloud model ([inCloud]), which
- * sees only the data's shape with names hidden and writes which components show which records. The phone fills
- * every value; anything the writer gets wrong is refused by [Gate], with one repair round.
- */
+/** Lays out a card for a question (R30), on the phone with no model: the default components for the data found. */
 class GenUiWriter(private val g: AppGraph) {
-    /** A laid-out card: its [screen], the [parts] it shows, and who laid it out ("phone" or "cloud"). */
+    /** A laid-out card: its [screen], the [parts] it shows, and who laid it out ("phone"). */
     data class Result(val screen: GenUiEngine.Screen, val parts: List<Part>, val source: String, val errors: List<String> = emptyList())
 
     /**
@@ -163,66 +159,6 @@ class GenUiWriter(private val g: AppGraph) {
     fun onPhone(d: Dataset, sig: Gatherer.Signals): Result? {
         val parts = fallback(d, sig).ifEmpty { return null }
         return Result(GenUiEngine.Screen(GenUiEngine.compile(parts, d)), parts, "phone")
-    }
-
-    /**
-     * Returns the card the cloud model lays out for [question] over [d]; null if the cloud can't be used, the payload is
-     * stopped by the privacy check, or nothing it wrote passes the gate twice.
-     */
-    suspend fun inCloud(question: String, d: Dataset, sig: Gatherer.Signals): Result? = runCatching {
-        val first = write(question, d, null)
-        var r = Gate.check(first, d)
-        var errors = r.errors
-        // One repair round, only when nothing usable came back (a refused extra part just isn't shown).
-        if (r.parts.isEmpty()) {
-            val again = Gate.check(write(question, d, first to r.errors), d)
-            if (again.parts.isNotEmpty()) r = again
-            errors = errors + again.errors.map { "repair: $it" }
-        }
-        if (r.parts.isEmpty()) return@runCatching null
-        // A token the phone couldn't put back (a name that wasn't hidden) means the title isn't the user's: drop it.
-        val parts = coverage(r.parts.map { p -> if (p.title != null && TOKEN.containsMatchIn(p.title)) p.copy(title = null) else p }, d)
-        android.util.Log.i(TAG, "screen[cloud] ${parts.joinToString { "${it.component}(${it.path ?: it.title})" }}" + if (errors.isNotEmpty()) " · gate: ${errors.take(3)}" else "")
-        Result(GenUiEngine.Screen(GenUiEngine.compile(parts, d), by = "cloud"), parts, "cloud", errors)
-    }.onFailure { android.util.Log.w(TAG, "writer failed: ${it.javaClass.simpleName}") }.getOrNull()
-
-    // The writer call: rules, the menu, the question and the data's shape; sealed (names hidden), and in the ledger.
-    private suspend fun write(question: String, d: Dataset, repair: Pair<String, List<String>>?): String {
-        val prompt = buildString {
-            append(RULES).append("\n\nCOMPONENTS\n").append(GenCatalog.menu())
-            append("\n\nREQUEST: ").append(question)
-            append("\n\nDATA (shape only — paths you may reference)\n").append(d.shape())
-            if (repair != null) {
-                append("\n\nYour previous screen:\n").append(repair.first)
-                append("\n\nRepair. These statements were rejected:\n").append(repair.second.joinToString("\n") { "- $it" })
-                append("\nWrite the whole screen again, fixing them. Output only statements.")
-            }
-        }
-        val model = g.ai.cloudModel
-        val payload = when (val o = app.brain2.core.privacy.CloudPayload.seal(prompt, app.brain2.core.privacy.CloudScope.current(),
-            app.brain2.core.privacy.ConsentLevel.STRUCTURE)) {
-            is app.brain2.core.privacy.CloudPayload.Outcome.Blocked -> {
-                // Stopped before it left: recorded like every other cloud feature's, for What left this phone.
-                g.db.ledger().insert(app.brain2.core.data.LedgerItem(at = System.currentTimeMillis(), feature = "genui", consentLevel = "-",
-                    model = model, payloadText = "", payloadBytes = o.redactedPreview.length, responseBytes = 0,
-                    assertionReportJson = o.report.toJson(), status = "blocked"))
-                throw IllegalStateException("writer payload stopped: ${o.report.failures}")
-            }
-            is app.brain2.core.privacy.CloudPayload.Outcome.Sealed -> o.payload
-        }
-        val id = g.db.ledger().insert(app.brain2.core.data.LedgerItem(at = System.currentTimeMillis(), feature = "genui", consentLevel = "structure",
-            model = model, payloadText = payload.text, payloadBytes = payload.text.length, responseBytes = 0,
-            assertionReportJson = payload.report.toJson(), status = "pending"))
-        val r = try { g.ai.cloudText(payload) } catch (e: Exception) { g.db.ledger().fail(id, model); throw e }
-        g.db.ledger().finalize(id, "sent", payload.text, r.value.length, model)
-        return app.brain2.core.privacy.Rehydrator.apply(r.value, payload.map)
-    }
-
-    // A form the request clearly asked for is added if the writer left it out.
-    private fun coverage(parts: List<Part>, d: Dataset): List<Part> {
-        val shown = parts.mapNotNull { it.path }.toSet()
-        val form = FORMS.firstOrNull { (p, _) -> d.resolve(p) != null && p !in shown } ?: return parts
-        return if (parts.any { GenCatalog.byName[it.component]?.form == true }) parts else parts + Part("cover_form", form.second, form.first, null)
     }
 
     private fun fallback(d: Dataset, sig: Gatherer.Signals): List<Part> {
@@ -246,23 +182,6 @@ class GenUiWriter(private val g: AppGraph) {
 
     companion object {
         const val TAG = "Brain2GenUI"
-        private val TOKEN = Regex("\\[[A-Z]+_\\d+]")
         private val FORMS = listOf("d.draft.reminder" to "ReminderForm", "d.draft.expense" to "ExpenseForm", "d.draft.note" to "NoteForm", "d.draft.event" to "EventForm")
-
-        private val RULES = """
-            You design one phone screen that answers the user's request in Nodel, a private second-brain app.
-            Write the screen as statements, one per line:
-              name = Component(d.path)
-              name = Component(d.path, "Short title")
-              name = Heading("Section heading")
-            Rules:
-            - Use only the components listed under COMPONENTS and only paths listed under DATA.
-            - A component's data is always a reference d.<path> whose kind the component accepts. Never write values,
-              names, numbers or lists yourself; the phone fills every value from the user's own data.
-            - Answer the request: choose what it asks for, most important first. Leave out data it did not ask about.
-            - If the request asks to do something (remind, plan, meet, invite, note, log), include the matching form.
-            - 1 to 5 parts. Titles are optional, at most 5 words; tokens like [PERSON_1] stand for real names — copy them exactly.
-            - Labels are lowerCamel words (who, money, plan). Output only statements: no prose, no code fences.
-        """.trimIndent()
     }
 }

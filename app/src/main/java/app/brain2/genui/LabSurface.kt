@@ -11,7 +11,7 @@ import kotlinx.serialization.json.put
 /**
  * The screens for lab reports in Ask: LabReport (one report: how many results are high, low or in range, the ones
  * outside the range first) and LabTest (one test: the latest value against the lab's range, and every earlier value).
- * Built on the phone from [LabReports]; like health, never laid out by the cloud.
+ * Built on the phone from [LabReports].
  */
 object LabSurface {
     private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
@@ -89,7 +89,7 @@ object LabSurface {
 
     private fun fmt(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
 
-    /** What the person sees when Qwen can't explain on the phone: the facts, from code. */
+    /** What the person sees when the phone's model can't explain: the facts, from code. */
     fun plainFacts(reports: List<LabReports.Report>, key: String): String? {
         val points = LabReports.history(reports, key).takeIf { it.isNotEmpty() } ?: return null
         val r = points.last().result; val before = points.dropLast(1).lastOrNull()?.result

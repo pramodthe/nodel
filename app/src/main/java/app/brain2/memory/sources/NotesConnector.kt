@@ -2,7 +2,6 @@ package app.brain2.memory.sources
 
 import app.brain2.core.data.Brain2Database
 import app.brain2.core.data.Note
-import app.brain2.core.privacy.HealthWords
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -38,7 +37,6 @@ class NotesConnector(private val db: Brain2Database) : Connector {
             title = doc?.title?.takeIf { it.isNotBlank() } ?: note.title?.takeIf { it.isNotBlank() }
                 ?: note.mediaPath?.substringAfterLast('/')?.takeIf { document } ?: firstLine(text),
             createdAt = writtenAt(note),
-            onPhoneOnly = HealthWords.matches(text, doc?.type),
         )
     }
 

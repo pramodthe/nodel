@@ -153,7 +153,6 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
             is Attach.Say -> { onConsumed(); chat.ask(a.text) }
             is Attach.Remind -> { onConsumed(); chat.remind(a.text, a.at, a.briefKey) }
             is Attach.Event -> { onConsumed(); chat.addEvent(a.title, a.at, a.briefKey) }
-            is Attach.Look -> { onConsumed(); chat.showLook(a.messageId) }
             // A new subject: marked in the conversation, which carries on (nothing earlier is lost).
             is Attach.About -> { onConsumed(); chat.pin(a.focus) }
             null -> {}

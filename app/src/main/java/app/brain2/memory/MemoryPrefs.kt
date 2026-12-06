@@ -5,7 +5,6 @@ import android.content.Context
 /** The user's memory settings, kept in the app's preferences. */
 object MemoryPrefs {
     private const val FILE = "memory"
-    private const val WHERE = "extractor"
     private const val CHAT_AT = "chat_saved_at"
     private const val SOURCES = "sources_migrated"
     private const val CALENDAR = "learn_calendar"
@@ -56,22 +55,11 @@ object MemoryPrefs {
      */
     fun useChatSession(context: Context, session: String) = prefs(context).edit().putString(CHAT_SESSION, session).commit()
 
-    /**
-     * Where facts are extracted and memory's questions answered: on the phone (the default), or by the cloud model with
-     * names hidden on the phone first. The cloud is used only when the user also saved a Fireworks key. A note that
-     * mentions health is always extracted on the phone, whatever this says.
-     */
-    fun where(context: Context): Brain2ChatModel.Where =
-        runCatching { Brain2ChatModel.Where.valueOf(prefs(context).getString(WHERE, null).orEmpty()) }.getOrDefault(Brain2ChatModel.Where.ON_DEVICE)
-
     /** The time of the newest chat turn already saved to memory (epoch ms); null before the first one. */
     fun chatSavedAt(context: Context): Long? = prefs(context).getLong(CHAT_AT, -1L).takeIf { it >= 0 }
 
     /** Records that chat turns up to [at] (epoch ms) are in memory. */
     fun setChatSavedAt(context: Context, at: Long) = prefs(context).edit().putLong(CHAT_AT, at).apply()
-
-    /** Saves the user's choice, e.g. `Where.CLOUD`. */
-    fun setWhere(context: Context, where: Brain2ChatModel.Where) = prefs(context).edit().putString(WHERE, where.name).apply()
 
     /** True once memory has moved from notes saved as chat messages to sources (see SourceMigration). */
     fun sourcesMigrated(context: Context): Boolean = prefs(context).getBoolean(SOURCES, false)
