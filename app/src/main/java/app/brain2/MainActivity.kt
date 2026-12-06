@@ -152,17 +152,15 @@ class MainActivity : ComponentActivity() {
                             onDemo = { scope.launch { DemoMemoryLoader.load(applicationContext, graph) } }, onLab = { screen = "lab" },
                             onGraph = { screen = "memory" })
                         "memory" -> app.brain2.graph.MemoryScreen(graph, onBack = { back() }, onOpenNote = { noteId = it; screen = "detail" })
-                        "ask" -> androidx.compose.runtime.key(pendingAsk) {
+                        "ask", "live" -> androidx.compose.runtime.key(pendingAsk) {
                             AskScreen(graph, pendingAsk, onBack = { askRequest.value = null; back() },
                                 onOpenNote = { noteId = it; screen = "detail" }, onOpenActions = { screen = "actions" },
                                 onShowGraph = { screen = "memory" },
                                 onOpenHealth = { healthStart = null; screen = "health" }, onLedger = { screen = "ledger" },
                                 attach = pendingAttach, listen = pendingListen, type = pendingType,
                                 onConsumed = { attachRequest.value = null; listenRequest.value = false; typeRequest.value = false },
-                                onLive = { screen = "live" },
                                 )
                         }
-                        "live" -> app.brain2.live.LiveScreen(graph) { back() }
                         "lab" -> DebugHooks.Lab(applicationContext, labLines, log, autoSpike)
                         else -> {
                             val notes by graph.db.notes().timeline().collectAsState(initial = emptyList())

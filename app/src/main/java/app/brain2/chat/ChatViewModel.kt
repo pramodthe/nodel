@@ -116,6 +116,14 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     // ------------------------------------------------------------------ messages
 
+    /** Keep the answered exchange when the live lens closes. The camera frame stays in memory. */
+    internal fun recordCameraReply(question: String, answer: String) {
+        turns += Turn(question).apply {
+            general = GeneralTurn(question).apply { reply = GeneralAgent.Reply.Text(answer, by = "camera") }
+            busy = false
+        }
+    }
+
     /**
      * Answers a typed or spoken message, then saves the turn to memory and learns from it (see [remember]).
      *

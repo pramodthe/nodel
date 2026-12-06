@@ -4,33 +4,16 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
 import androidx.compose.material.icons.outlined.Stop
@@ -39,235 +22,159 @@ import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.brain2.AppGraph
 import app.brain2.chat.ChatViewModel
+import app.brain2.core.ui.LocalTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-private val Night = Color(0xFF0A121D)
-private val QuietText = Color(0xFFACBFCB)
-private val LivePanel = Color(0xFF192936)
-
-/** Hands-free voice and camera using the same conversation as Ask. */
+/** The visor stays mounted in Ask. Its microphone, camera and answering jobs belong to a single expanded session. */
 @Composable
-fun LiveScreen(graph: AppGraph, onClose: () -> Unit) {
+internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, onStart: () -> Unit,
+                           onEnd: () -> Unit, chatContent: @Composable ColumnScope.(LiveSession?) -> Unit) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val chat = viewModel { ChatViewModel(graph) }
     var preview by remember { mutableStateOf<PreviewView?>(null) }
-
-    val session = remember {
-        LiveSession(
-            scope = scope,
-            cacheDir = ctx.cacheDir,
-            omni = graph.ai.omni,
-            answer = { said -> answerThroughAsk(chat, said) },
-            look = { said, picture -> lookAt(graph, said, picture) },
-            frame = { withContext(Dispatchers.Main) { preview?.bitmap } },
-        )
-    }
-    val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) session.start() else {
-            Toast.makeText(ctx, "Allow microphone access to use Live.", Toast.LENGTH_LONG).show()
-            onClose()
+    val session = if (live) {
+        val scope = rememberCoroutineScope()
+        remember(graph, chat) {
+            LiveSession(scope, ctx.cacheDir, graph.ai.omni,
+                answer = { said -> answerThroughAsk(chat, said) },
+                look = { said, picture ->
+                    if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) }
+                },
+                frame = { withContext(Dispatchers.Main) { preview?.bitmap } })
         }
-    }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        session.cameraOn = ok
-        if (!ok) Toast.makeText(ctx, "Camera access is off. You can keep talking.", Toast.LENGTH_LONG).show()
-    }
-    LaunchedEffect(Unit) {
-        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) session.start()
-        else mic.launch(Manifest.permission.RECORD_AUDIO)
-    }
-    DisposableEffect(Unit) { onDispose { session.stop() } }
+    } else null
 
-    val window = LocalActivity.current?.window
-    val view = LocalView.current
-    DisposableEffect(window, view) {
-        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        val wasLightStatus = bars?.isAppearanceLightStatusBars ?: false
-        val wasLightNav = bars?.isAppearanceLightNavigationBars ?: false
-        bars?.isAppearanceLightStatusBars = false
-        bars?.isAppearanceLightNavigationBars = false
-        onDispose {
-            bars?.isAppearanceLightStatusBars = wasLightStatus
-            bars?.isAppearanceLightNavigationBars = wasLightNav
+    val mic = Manifest.permission.RECORD_AUDIO
+    val cam = Manifest.permission.CAMERA
+    fun granted(permission: String) = ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    fun begin(current: LiveSession) {
+        current.cameraOn = granted(cam)
+        if (!granted(mic) && !current.cameraOn) {
+            Toast.makeText(ctx, "Allow the camera or microphone to start Live.", Toast.LENGTH_LONG).show()
+            onEnd()
+            return
         }
+        current.start(microphoneAllowed = granted(mic))
+        if (!current.cameraOn && current.state != LiveState.STOPPED)
+            Toast.makeText(ctx, "Camera is off. You can still talk to Nodel.", Toast.LENGTH_SHORT).show()
+    }
+    val startPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (session != null) begin(session)
+    }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) session?.start() else if (session != null)
+            Toast.makeText(ctx, "Microphone access is off.", Toast.LENGTH_SHORT).show()
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        session?.cameraOn = ok
+        if (!ok && session != null) Toast.makeText(ctx, "Camera access is off.", Toast.LENGTH_SHORT).show()
+    }
+    if (session != null) {
+        LaunchedEffect(session) {
+            val missing = listOf(mic, cam).filterNot(::granted)
+            if (missing.isEmpty()) begin(session) else startPermissions.launch(missing.toTypedArray())
+        }
+        DisposableEffect(session) { onDispose { session.stop() } }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onEnd() }
     }
 
-    LiveContent(state = session.state, problem = session.problem, micLevel = { session.level },
-        lines = session.lines, cameraOn = session.cameraOn, onMute = session::toggleMute, onInterrupt = session::interrupt,
-        onEnd = { session.stop(); onClose() }, onCamera = {
-            when {
-                session.cameraOn -> session.cameraOn = false
-                ctx.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED -> session.cameraOn = true
-                else -> camera.launch(Manifest.permission.CAMERA)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val short = maxHeight < 365.dp
+        val idleHeight = if (short) 50.dp else 88.dp
+        val liveHeight = (maxHeight * 0.32f).coerceIn(72.dp, 220.dp)
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            ChatVisor(live, session?.state, { session?.level ?: 0f }, idleHeight, liveHeight,
+                cameraOn = session?.cameraOn == true, streaming = preview != null,
+                onTap = if (live) onEnd else onStart) { modifier ->
+                if (session != null) LiveCamera(modifier, onPreview = { preview = it }, onUnavailable = {
+                    session.cameraOn = false
+                    Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
+                })
             }
-        }) { modifier ->
-        LiveCamera(modifier, onPreview = { preview = it }, onUnavailable = {
-            session.cameraOn = false
-            Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
-        })
+            chatContent(session)
+            if (session != null) {
+                LiveControls(session.state, session.problem, session.cameraOn,
+                    onMute = { if (granted(mic)) session.toggleMute() else micPermission.launch(mic) }, onInterrupt = session::interrupt, onEnd = onEnd,
+                    onCamera = {
+                        when {
+                            session.cameraOn -> session.cameraOn = false
+                            granted(cam) -> session.cameraOn = true
+                            else -> cameraPermission.launch(cam)
+                        }
+                    })
+            }
+        }
     }
 }
 
 @Composable
-internal fun LiveContent(
-    state: LiveState, problem: String?, micLevel: () -> Float, lines: List<LiveLine>, cameraOn: Boolean,
-    onMute: () -> Unit, onInterrupt: () -> Unit, onEnd: () -> Unit, onCamera: () -> Unit,
-    cameraView: @Composable (Modifier) -> Unit,
-) {
-    val ready = state != LiveState.STARTING && state != LiveState.STOPPED
-    val canInterrupt = state == LiveState.THINKING || state == LiveState.SPEAKING
+internal fun LiveControls(state: LiveState, problem: String?, cameraOn: Boolean,
+                                 onMute: () -> Unit, onInterrupt: () -> Unit, onEnd: () -> Unit, onCamera: () -> Unit) {
+    val t = LocalTokens.current
+    val active = state != LiveState.STARTING && state != LiveState.STOPPED
+    val interruptible = state == LiveState.THINKING || state == LiveState.SPEAKING
     val muted = state == LiveState.MUTED
-    val listening = state == LiveState.LISTENING || state == LiveState.HEARING
+    val status = problem ?: when (state) {
+        LiveState.STARTING -> "Starting Live…"
+        LiveState.LISTENING -> "Listening"
+        LiveState.HEARING -> "Hearing you"
+        LiveState.THINKING -> "Thinking"
+        LiveState.SPEAKING -> "Speaking"
+        LiveState.MUTED -> "Microphone muted"
+        LiveState.STOPPED -> "Live has stopped"
+    }
+    Text(status, style = MaterialTheme.typography.labelLarge, color = if (problem == null) t.muted else t.danger,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        LiveButton(if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) "Unmute" else "Mute", enabled = active, onClick = onMute)
+        LiveButton(if (cameraOn) Icons.Outlined.Videocam else Icons.Outlined.VideocamOff, "Camera",
+            action = if (cameraOn) "Turn camera off" else "Turn camera on", enabled = state != LiveState.STARTING, selected = cameraOn, onClick = onCamera)
+        LiveButton(Icons.Outlined.Stop, "Stop", action = "Interrupt reply", enabled = interruptible, onClick = onInterrupt)
+        LiveButton(Icons.Outlined.Close, "End", action = "End live mode", danger = true, onClick = onEnd)
+    }
+}
 
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF102332), Night, Night)))
-        .systemBarsPadding().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Nodel Live", style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.semantics { heading() })
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Lock, null, tint = LiveAqua, modifier = Modifier.size(14.dp))
-                Text("On device", style = MaterialTheme.typography.labelMedium, color = QuietText)
-            }
-        }
-
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val wide = maxWidth > 460.dp && maxWidth > maxHeight
-            val cameraHeight = (maxHeight * 0.32f).coerceAtMost(220.dp)
-            val face: @Composable (Modifier) -> Unit = { modifier ->
-                LiveFace(state, problem, micLevel, modifier, enabled = ready,
-                    action = when { canInterrupt -> "Interrupt reply"; muted -> "Unmute microphone"; else -> "Mute microphone" },
-                    onTap = { if (canInterrupt) onInterrupt() else onMute() })
-            }
-            if (wide && (cameraOn || lines.isNotEmpty())) {
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    face(Modifier.weight(1f).fillMaxSize())
-                    Column(Modifier.weight(1f).fillMaxSize()) {
-                        if (cameraOn) cameraView(Modifier.fillMaxWidth().weight(1f))
-                        if (lines.isNotEmpty()) Transcript(lines, Modifier.fillMaxWidth().weight(1f))
-                    }
-                }
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    face(Modifier.fillMaxWidth().weight(if (cameraOn) 0.85f else 1.35f))
-                    if (cameraOn) cameraView(Modifier.fillMaxWidth().height(cameraHeight))
-                    if (lines.isNotEmpty()) Transcript(lines, Modifier.fillMaxWidth().weight(1f))
-                }
-            }
-        }
-
-        Row(Modifier.widthIn(max = 448.dp).fillMaxWidth().padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-            LiveButton(if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) "Unmute" else "Mute",
-                enabled = ready, fill = if (listening) LiveAqua else LivePanel,
-                ink = if (listening) Night else Color.White, onClick = onMute)
-            LiveButton(if (cameraOn) Icons.Outlined.Videocam else Icons.Outlined.VideocamOff,
-                "Camera", action = if (cameraOn) "Turn camera off" else "Turn camera on",
-                status = if (cameraOn) "On" else "Off",
-                enabled = ready, fill = if (cameraOn) LiveAqua else LivePanel,
-                ink = if (cameraOn) Night else Color.White, onClick = onCamera)
-            LiveButton(Icons.Outlined.Stop, "Stop", action = "Interrupt reply", enabled = canInterrupt, onClick = onInterrupt)
-            LiveButton(Icons.Outlined.Close, "End", action = "End live mode", fill = Color(0xFF442B35), ink = Color(0xFFFFBBC5), onClick = onEnd)
+@Composable
+internal fun LiveMessage(line: LiveLine) {
+    val t = LocalTokens.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (line.fromUser) Arrangement.End else Arrangement.Start) {
+        Column(Modifier.widthIn(max = 310.dp).clip(RoundedCornerShape(18.dp))
+            .background(if (line.fromUser) t.mine else t.card).padding(horizontal = 14.dp, vertical = 9.dp)) {
+            Text(if (line.fromUser) "You" else "Nodel", style = MaterialTheme.typography.labelSmall,
+                color = if (line.fromUser) t.inkLabel else t.link)
+            Text(line.text, style = MaterialTheme.typography.bodyLarge, color = if (line.fromUser) t.inkLabel else t.text)
         }
     }
 }
 
 @Composable
-private fun LiveFace(state: LiveState, problem: String?, level: () -> Float, modifier: Modifier,
-                     enabled: Boolean, action: String, onTap: () -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f, fill = false).size(width = 228.dp, height = 164.dp).clip(RoundedCornerShape(32.dp))
-            .semantics { contentDescription = "Nodel's eyes" }
-            .clickable(enabled = enabled, role = Role.Button, onClickLabel = action, onClick = onTap),
-            contentAlignment = Alignment.Center) {
-            LiveMascot(state, level, Modifier.fillMaxSize())
-        }
-        Text(problem ?: when (state) {
-            LiveState.STARTING -> "Starting…"
-            LiveState.LISTENING -> "Listening"
-            LiveState.HEARING -> "Hearing you"
-            LiveState.THINKING -> "Thinking"
-            LiveState.SPEAKING -> "Speaking"
-            LiveState.MUTED -> "Microphone muted"
-            LiveState.STOPPED -> "Session stopped"
-        }, color = if (problem != null) Color(0xFFFFBBC5) else Color.White, style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if (enabled) Text(when (state) {
-            LiveState.MUTED -> "Tap the eyes to unmute"
-            LiveState.THINKING, LiveState.SPEAKING -> "Tap the eyes to interrupt"
-            else -> "Pause when you’re ready for an answer"
-        }, color = QuietText, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun Transcript(lines: List<LiveLine>, modifier: Modifier) {
-    val list = rememberLazyListState()
-    LaunchedEffect(lines.size) {
-        // Stable keys hold the reading position. Follow the conversation only at its newest edge.
-        if (!list.isScrollInProgress && list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0)
-            list.scrollToItem(0)
-    }
-    LazyColumn(modifier, state = list, reverseLayout = true, verticalArrangement = Arrangement.spacedBy(9.dp, Alignment.Bottom),
-        contentPadding = PaddingValues(vertical = 10.dp)) {
-        items(count = lines.size, key = { index -> lines.lastIndex - index }) { index ->
-            val line = lines[lines.lastIndex - index]
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (line.fromUser) LivePanel else Color(0xFF112B30))
-                .padding(horizontal = 14.dp, vertical = 9.dp)) {
-                Text(if (line.fromUser) "You" else "Nodel", style = MaterialTheme.typography.labelMedium,
-                    color = if (line.fromUser) QuietText else LiveAqua)
-                Text(line.text, style = MaterialTheme.typography.bodyLarge, color = Color.White)
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveButton(icon: ImageVector, label: String, action: String = label, status: String? = null, enabled: Boolean = true,
-                       fill: Color = LivePanel, ink: Color = Color.White, onClick: () -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(18.dp)).semantics { if (status != null) stateDescription = status }
-        .clickable(enabled = enabled, role = Role.Button,
+private fun LiveButton(icon: ImageVector, label: String, action: String = label, enabled: Boolean = true,
+                       selected: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
+    val t = LocalTokens.current
+    Column(Modifier.clip(RoundedCornerShape(18.dp)).clickable(enabled = enabled, role = Role.Button,
         onClickLabel = action, onClick = onClick).padding(horizontal = 3.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(48.dp).background(if (enabled) fill else Color(0xFF17222C), CircleShape),
-            contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = if (enabled) ink else Color(0xFF7F909F), modifier = Modifier.size(22.dp))
+        verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val bg = when { danger -> t.dangerBg; selected -> t.ink; enabled -> t.card; else -> t.fill2 }
+        val fg = when { danger -> t.danger; selected -> t.inkLabel; enabled -> t.text; else -> t.faint }
+        Box(Modifier.size(48.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
         }
-        Text(label, color = if (enabled) Color.White else QuietText, style = MaterialTheme.typography.labelMedium)
+        Text(label, color = if (enabled) t.text else t.faint, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -284,6 +191,11 @@ private suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String 
 }
 
 /** A question about the camera's picture, answered by LFM3-Omni in a sentence or two. */
-private suspend fun lookAt(graph: AppGraph, said: String, picture: Bitmap): String? = runCatching {
-    graph.ai.omni.ask(picture, "$said\nAnswer in one or two short sentences, as you would say them out loud.", null, 160, 512).first
-}.getOrNull()?.takeIf { it.isNotBlank() }
+private suspend fun lookAt(graph: AppGraph, said: String, picture: Bitmap): String? = try {
+    graph.ai.omni.ask(picture, "$said\nAnswer in one or two short sentences, as you would say them out loud.", null, 160, 512).first.takeIf { it.isNotBlank() }
+} catch (cancelled: kotlinx.coroutines.CancellationException) {
+    throw cancelled
+} catch (failure: Exception) {
+    android.util.Log.w("Brain2Live", "Could not answer from the camera", failure)
+    null
+}

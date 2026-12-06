@@ -331,6 +331,7 @@ fun GeneralCard(g: GeneralTurn, onSearchNotes: () -> Unit) {
                 is GeneralAgent.Reply.Text -> {
                     Text(r.text, style = MaterialTheme.typography.bodyLarge)
                     Meta(when (r.by) {
+                        "camera" -> "From the live camera, on this phone"
                         "clock" -> "From this phone's clock · nothing sent"
                         "agenda" -> "From your to-dos and documents · on this phone"
                         "memory" -> "From your memory, word for word · on this phone"

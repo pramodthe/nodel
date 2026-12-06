@@ -77,7 +77,8 @@ class LiveSession(
     private val turnAudio = ByteArrayOutputStream()
 
     /** Starts listening; LFM3-Omni starts loading at once, so the first reply doesn't wait for it. */
-    fun start() {
+    fun start(microphoneAllowed: Boolean = true) {
+        if (!microphoneAllowed) { state = LiveState.MUTED; return }
         if (!omni.isInstalled()) { problem = "Nodel can't hear you yet: get LFM3-Omni in You, under Models."; state = LiveState.STOPPED; return }
         scope.launch(Dispatchers.IO) { runCatching { omni.warmUp() }.onFailure { Log.w(TAG, "warm-up failed: ${it.message}") } }
         state = LiveState.LISTENING

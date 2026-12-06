@@ -196,6 +196,7 @@ object ConversationStore {
     private fun summaryFoot(t: Turn): String? = when {
         t.task?.result is app.brain2.agent.tasks.TextTaskAgent.Result.Done -> "${t.task!!.request.label}, written on this phone"
         t.device != null -> "Phone command"
+        (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "camera" -> "From the live camera, on this phone"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "clock" -> "From this phone's clock"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "agenda" -> "From your to-dos and documents, on this phone"
         (t.general?.reply as? GeneralAgent.Reply.Text)?.by == "memory" -> "From your memory, on this phone"
