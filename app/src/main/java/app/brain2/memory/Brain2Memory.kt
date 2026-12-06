@@ -86,6 +86,31 @@ class Brain2Memory(
         gate.withLock { closeIfIdle() }
     }
 
+    /**
+     * Runs [block] with the memory file closed, so it can be copied whole (closing writes everything into the file).
+     *
+     * Waits until no task is using the memory (learning finishes its current part), then holds new uses back until
+     * [block] returns; the next use reopens the file (about 150 ms).
+     *
+     * @param block Gets the memory file, e.g. to copy it.
+     * @return What [block] returns.
+     * @throws IllegalStateException If the memory stayed busy for [waitMs].
+     */
+    suspend fun <T> withFileClosed(waitMs: Long = 120_000, block: suspend (File) -> T): T {
+        val until = System.currentTimeMillis() + waitMs
+        while (true) {
+            gate.lock()
+            try {
+                if (users == 0) {
+                    memory?.close(); memory = null
+                    return withContext(Dispatchers.IO) { block(file) }
+                }
+            } finally { gate.unlock() }
+            check(System.currentTimeMillis() < until) { "memory stayed busy" }
+            kotlinx.coroutines.delay(250)
+        }
+    }
+
     /** True while the file is open (for tests and diagnostics). */
     val isOpen: Boolean get() = memory != null
 

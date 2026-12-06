@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--ez demo_fill true`: fills Brain2 with Maya, the demo persona (see [DemoFill]).
  * - `--ez graph_export true`: writes the memory graph page and its data to the app's external files folder.
+ * - `--es memory_export only|all`: exports the memory as one `.rl` file (memories only, or with the notes' text) and
+ *   copies it to the app's external files folder, as You → Export my memory does before the share sheet.
  * - `--ez loop_plan true`: check-ins look at the records now; `--ez loop_now true` / `--ei loop_in <seconds>`: every
  *   check-in follow-up is due now / then; `--ez loop_reset true`: empty the loop and start it again.
  */
@@ -39,6 +41,19 @@ object DebugHooks {
     fun handle(activity: Activity, intent: Intent, graph: AppGraph) {
         // --ez graph_export true: the memory graph viewer page (Brain2's look) and its data, to <external files>/graph-export.*,
         // for publishing the demo graph.
+        intent.getStringExtra("memory_export")?.let { how ->
+            intent.removeExtra("memory_export")
+            graph.scope.launch {
+                runCatching { app.brain2.memory.MemoryExport.export(activity, graph.memory, how == "all", graph.ai.onDeviceModelName()) }
+                    .onSuccess { r ->
+                        val dir = activity.getExternalFilesDir(null) ?: return@onSuccess
+                        r.file.copyTo(java.io.File(dir, r.file.name), overwrite = true)
+                        android.util.Log.i("Brain2Debug", "memory export (${if (r.withNoteText) "with" else "without"} note text): " +
+                            "${r.file.name} ${r.bytes} bytes ${r.counts} → ${dir}/${r.file.name}")
+                    }
+                    .onFailure { android.util.Log.w("Brain2Debug", "memory export failed", it) }
+            }
+        }
         if (intent.getBooleanExtra("graph_export", false)) {
             intent.removeExtra("graph_export")
             graph.scope.launch {

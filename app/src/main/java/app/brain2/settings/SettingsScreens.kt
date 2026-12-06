@@ -36,6 +36,8 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -197,6 +199,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     // Whether a Fireworks key is saved; the cloud sheet updates it, so the switches that need the cloud appear at once.
     var cloudOn by remember { mutableStateOf(graph.cloudConfigured) }
     var showCloud by remember { mutableStateOf(false) }
+    var showExport by remember { mutableStateOf(false) }
     var llmProgress by remember { mutableFloatStateOf(-1f) }
     var fgInstalled by remember { mutableStateOf(graph.device.functionGemma.isInstalled()) }
     var fgBusy by remember { mutableStateOf(false) }
@@ -214,14 +217,17 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text("Nodel lives on this phone", style = MaterialTheme.typography.titleMedium)
-                Text("Your notes and health log stay in this app's private storage. Backups are off. Only redacted requests, and meal photos you log, reach the cloud.",
+                Text("Your notes and health log stay in this app's private storage. Backups are off. Nothing leaves this phone unless you add your own cloud key; then only requests with names hidden, and meal photos you log.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
         }
         Text("Your memory", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
-            YouRow(Icons.Outlined.Hub, t.violet, "Memory graph", "Everything Nodel learned, as a graph you can query", onGraph, last = true)
+            YouRow(Icons.Outlined.Hub, t.violet, "Memory graph", "Everything Nodel learned, as a graph you can query", onGraph)
+            YouRow(Icons.Outlined.IosShare, t.link, "Export my memory",
+                "One Relate file you own: open it on a laptop with the relate tool, or let an assistant read it", { showExport = true }, last = true)
         }
+        if (showExport) ExportSheet(graph, onDone = { showExport = false })
         // Brain2 beyond the app: each row hands the choice to Android or the launcher; the user confirms there.
         Text("Nodel everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         var morning by remember { mutableStateOf(app.brain2.genui.MorningBrief.enabled(ctx)) }
@@ -480,6 +486,48 @@ private fun CloudKeySheet(graph: AppGraph, onDone: () -> Unit) {
                             onDone()
                         }.padding(horizontal = 18.dp, vertical = 11.dp))
             }
+        }
+    }
+}
+
+/**
+ * Exports the memory as one Relate file and opens the share sheet (memory/MemoryExport.kt). Nothing is uploaded: the
+ * user picks where the file goes.
+ *
+ * @param onDone Called when the sheet closes.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExportSheet(graph: AppGraph, onDone: () -> Unit) {
+    val t = LocalTokens.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<String?>(null) }
+    fun export(withText: Boolean) = scope.launch {
+        busy = true
+        runCatching { app.brain2.memory.MemoryExport.export(ctx, graph.memory, withText, graph.ai.onDeviceModelName()) }
+            .onSuccess { r ->
+                done = "${r.file.name} · ${r.bytes / 1024} KB · " + r.counts.entries.joinToString(", ") { "${it.value} ${it.key}" }
+                ctx.startActivity(app.brain2.memory.MemoryExport.shareIntent(ctx, r.file))
+            }
+            .onFailure { done = "Couldn't export just now: ${it.message?.take(120)}"; android.util.Log.w("Brain2Memory", "export failed", it) }
+        busy = false
+    }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDone, containerColor = t.canvas) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconDisc(Icons.Outlined.IosShare, t.link, 48.dp)
+            Text("Export my memory", style = MaterialTheme.typography.headlineSmall)
+            Text("Your memory is one Relate graph file. Nodel copies it and opens the share sheet: you choose where it goes " +
+                "(Files, Drive, Quick Share, email). Nodel uploads nothing. On a laptop, the relate tool opens it, and " +
+                "its read-only MCP server lets an assistant read it without changing it.",
+                style = MaterialTheme.typography.bodyMedium, color = t.muted)
+            if (busy) Text("Copying your memory…", style = MaterialTheme.typography.bodyMedium, color = t.link)
+            done?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted) }
+            YouRow(Icons.Outlined.Lock, t.ok, "Memories only (recommended)",
+                "People, places, facts, preferences and each fact's short quote. Not your notes' full text.", { if (!busy) export(false) })
+            YouRow(Icons.Outlined.Description, t.amber, "Everything, with your notes' text",
+                "Also every note in full. Anyone who gets the file can read them.", { if (!busy) export(true) }, last = true)
         }
     }
 }
