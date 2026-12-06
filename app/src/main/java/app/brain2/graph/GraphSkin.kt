@@ -59,7 +59,7 @@ object GraphSkin {
 
     /** The stylesheet, from Brain2's [t]okens. */
     fun css(t: Brain2Tokens = Brain2Tokens()): String = """
-        @font-face { font-family: "Brain2 Inter"; src: url("file:///android_res/font/inter.ttf"); font-weight: 100 900; font-display: swap; }
+        @font-face { font-family: "Nodel Inter"; src: url("file:///android_res/font/inter.ttf"); font-weight: 100 900; font-display: swap; }
         :root:root {
           --bg: ${t.canvas.hex()}; --surface: ${t.card.hex()}; --ink: ${t.text.hex()}; --muted: ${t.muted.hex()}; --line: ${t.line.hex()};
           /* Edges: on a big graph the page draws them at a third of their colour, so the colour is dark. */
@@ -67,17 +67,17 @@ object GraphSkin {
           --you: ${t.link.hex()};
           --kind-person: #DD6B26; --kind-place: #0C9070; --kind-org: ${t.violet.hex()}; --kind-event: #D23C78;
           --kind-thing: #7A8A16; --kind-other: #737A85; --pref: #B98306;
-          --font-ui: "Brain2 Inter", system-ui, sans-serif; --font-display: "Brain2 Inter", system-ui, sans-serif;
+          --font-ui: "Nodel Inter", system-ui, sans-serif; --font-display: "Nodel Inter", system-ui, sans-serif;
           color-scheme: light;
         }
         body { -webkit-font-smoothing: antialiased; }
 
-        /* The top bar sits on Brain2's page, like the screen's header. */
+        /* The top bar sits on Nodel's page, like the screen's header. */
         .bar { background: var(--bg); border-bottom: 0; padding-block: 10px 8px; }
         .search input { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 36px; }
         .search::before { left: 14px; } .search::after { left: 23px; }
 
-        /* Chips as Brain2 draws them: white pills with ink text, solid ink when on. Never faded grey. */
+        /* Chips as Nodel draws them: white pills with ink text, solid ink when on. Never faded grey. */
         .chip { background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; font-weight: 500; font-size: 0.86rem; }
         .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
         .chip[aria-pressed="false"] { color: var(--ink); }
@@ -95,13 +95,13 @@ object GraphSkin {
           border-radius: 12px; color: var(--ink); box-shadow: 0 2px 8px rgb(22 24 29 / 0.08); }
         .local-chip { box-shadow: 0 4px 14px rgb(22 24 29 / 0.12); }
 
-        /* The details panel is one of Brain2's white cards. */
+        /* The details panel is one of Nodel's white cards. */
         .panel { border: 0; border-radius: 24px; box-shadow: 0 8px 28px rgb(22 24 29 / 0.14); }
         .stat, .fact, .topic, .note { border-radius: 14px; }
         .stat { padding: 8px 10px; }
         .stat b { font-size: 1.2rem; }
         .stat span { font-size: 0.74rem; line-height: 1.3; }
-        /* "me's memory": the memory user's id, which in Brain2 is always "me". The timeline shows the date instead. */
+        /* "me's memory": the memory user's id, which in Nodel is always "me". The timeline shows the date instead. */
         .panel > .peek-bar + section > .kind { display: none; }
         .results { border-radius: 14px; }
 

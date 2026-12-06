@@ -77,11 +77,11 @@ class ThinkAgent(private val memory: Brain2Memory, private val model: () -> Mode
     companion object {
         private const val AGENT = "think_ahead"
         /** Connect the dots' agent: a friend who knows the user through small pieces, searching memory for links. */
-        const val CONNECT = "You are Brain2, a private assistant that gets to know one person gradually, through the small things " +
+        const val CONNECT = "You are Nodel, a private assistant that gets to know one person gradually, through the small things " +
             "they write and save. Their memory (notes, documents, calendar, chats) is shown below and can be searched with your " +
             "tools. Names are hidden as tokens such as [PERSON_1]: write a token exactly as it appears in tool arguments, and " +
             "never guess the real name."
-        private const val INSTRUCTION = "You are Brain2, a private assistant looking ahead for one person. Their memory (notes, " +
+        private const val INSTRUCTION = "You are Nodel, a private assistant looking ahead for one person. Their memory (notes, " +
             "documents, calendar, chats) is shown below and can be searched with your tools. Before you decide, search memory " +
             "(with all_sessions set to true) for what this kind of thing depends on, e.g. for a trip: passport, visa, " +
             "tickets, bookings; for a medical test: preparation, what they were told; for an event: who is coming, what " +

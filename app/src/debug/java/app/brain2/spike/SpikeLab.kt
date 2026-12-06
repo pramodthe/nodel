@@ -60,7 +60,7 @@ fun SpikeLab(
     }
 
     Column(Modifier.systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Brain2 · model lab", style = MaterialTheme.typography.headlineSmall)
+        Text("Nodel · model lab", style = MaterialTheme.typography.headlineSmall)
         Text(if (cloud) "Cloud: Fireworks key saved" else "Cloud: no Fireworks key (phone only)", style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(enabled = !busy, onClick = { run { runner.status() } }) { Text("Status") }

@@ -94,7 +94,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                     Text("$leaked", style = MaterialTheme.typography.displaySmall, color = if (clean) t.ok else t.text)
                     Text(if (leaked == 1) "  character" else "  characters", style = MaterialTheme.typography.titleMedium, color = t.muted, modifier = Modifier.padding(bottom = 5.dp))
                 }
-                Text("Checked again over everything ever sent, against every name Brain2 knows today (people, places, organisations, health items) and against phone numbers, emails, addresses and card or ID numbers.",
+                Text("Checked again over everything ever sent, against every name Nodel knows today (people, places, organisations, health items) and against phone numbers, emails, addresses and card or ID numbers.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
         }
@@ -102,7 +102,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Stat("answered on this phone", "$onDevice", Icons.Outlined.Lock, t.ok, Modifier.weight(1f))
                 Stat("sent, names hidden", "$sent", Icons.Outlined.Cloud, t.link, Modifier.weight(1f))
-                Stat("stopped by Brain2", "$blocked", Icons.Outlined.Shield, t.amber, Modifier.weight(1f))
+                Stat("stopped by Nodel", "$blocked", Icons.Outlined.Shield, t.amber, Modifier.weight(1f))
             }
         }
         item { GroupTitle("Every request") }
@@ -139,9 +139,9 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                 Text(when (li.status) {
                     "sent" -> "Exactly what was sent:"
                     "on_device" -> "Answered on this phone. Nothing was sent."
-                    "blocked" -> "Brain2 stopped this before it left the phone. Nothing was sent."
-                    "failed" -> if (li.payloadText.isNotEmpty()) "Brain2 tried to send this, but no answer came back (the cloud may have refused it). What was sent:"
-                        else "Brain2 tried to send this, but no answer came back."
+                    "blocked" -> "Nodel stopped this before it left the phone. Nothing was sent."
+                    "failed" -> if (li.payloadText.isNotEmpty()) "Nodel tried to send this, but no answer came back (the cloud may have refused it). What was sent:"
+                        else "Nodel tried to send this, but no answer came back."
                     else -> "Waiting for an answer. What was sent:"
                 }, style = MaterialTheme.typography.labelLarge)
                 if (li.payloadText.isNotEmpty()) Text(li.payloadText, style = MaterialTheme.typography.bodySmall,

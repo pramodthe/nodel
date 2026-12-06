@@ -63,12 +63,12 @@ class SourceLearnWorker(context: Context, params: WorkerParameters) : CoroutineW
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(
             NotificationChannel(CHANNEL, "Learning your notes", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while Brain2 learns from your notes on this phone"
+                description = "Shown while Nodel learns from your notes on this phone"
                 setShowBadge(false)
             })
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(app.brain2.R.drawable.ic_k_spark)
-            .setContentTitle("Brain2 is learning your notes")
+            .setContentTitle("Nodel is learning your notes")
             .setContentText(if (left == 1) "1 left · on this phone" else "$left left · on this phone")
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

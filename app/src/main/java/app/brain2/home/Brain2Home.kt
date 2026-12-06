@@ -119,7 +119,7 @@ fun Brain2NavBar(current: String, onTab: (String) -> Unit, onAssistant: () -> Un
             NavItem("You", Icons.Outlined.Person, current == "settings") { onTab("settings") }
         }
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.clickable(role = Role.Button, onClickLabel = "Ask Brain2", onClick = onAssistant), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAssistant), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.shadow(16.dp, CircleShape, ambientColor = Color(0x223D6BFF), spotColor = Color(0x553D6BFF)).size(56.dp).clip(CircleShape)
                 .background(Color.White).padding(3.dp).clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Color(0xFF5B8CFF), Color(0xFF8B5CF6)))), contentAlignment = Alignment.Center) {

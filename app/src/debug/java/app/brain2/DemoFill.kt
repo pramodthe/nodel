@@ -42,7 +42,7 @@ object DemoFill {
         val notes = DemoMemoryLoader.load(context, graph) + about
         Log.i(TAG, "demo: $notes diary note(s) added")
         val bench = DocBench(context) { Log.i(TAG, it) }.keepDocuments().size
-        Log.i(TAG, "demo: $bench benchmark document(s) in Brain2")
+        Log.i(TAG, "demo: $bench benchmark document(s) in Nodel")
         val more = importFolder(context, graph, File(context.getExternalFilesDir(null), "demo-import"))
         Log.i(TAG, "demo: $more pushed document(s) added; done")
         return notes + more

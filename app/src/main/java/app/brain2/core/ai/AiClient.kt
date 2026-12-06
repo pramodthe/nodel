@@ -156,6 +156,6 @@ class AiClient(context: Context) {
     companion object {
         private const val TAG = "Brain2Ai"
         /** The system message for every call; each prompt carries its own task. */
-        const val SYSTEM = "You are Brain2's language model. Follow the instructions exactly and answer only with what they ask for."
+        const val SYSTEM = "You are Nodel's language model. Follow the instructions exactly and answer only with what they ask for."
     }
 }

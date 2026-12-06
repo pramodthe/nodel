@@ -101,7 +101,7 @@ class Health(private val context: Context, private val db: Brain2Database, priva
                         fallback = "The cloud model wasn't reachable, so the model on this phone estimated it"
                     }
                 }
-                is CloudPayload.Outcome.Blocked -> fallback = "Brain2 kept this on the phone (it contained details it won't send)"
+                is CloudPayload.Outcome.Blocked -> fallback = "Nodel kept this on the phone (it contained details it won't send)"
             }
         }
         return try {

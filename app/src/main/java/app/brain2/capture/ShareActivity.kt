@@ -24,7 +24,7 @@ class ShareActivity : Activity() {
             val items = streams.map { it to contentResolver.getType(it) }
             g.scope.launch { items.forEach { (uri, mime) -> runCatching { g.notes.addFile(uri, mime, LocalDate.now()) } } }
             val n = streams.size
-            Toast.makeText(this, if (n == 1) "Brain2. Reading it on this phone." else "Brain2 $n items. Reading them on this phone.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (n == 1) "Nodel. Reading it on this phone." else "Nodel $n items. Reading them on this phone.", Toast.LENGTH_SHORT).show()
             finish(); return
         }
         val text = intent?.takeIf { it.action == Intent.ACTION_SEND }?.let {
@@ -37,7 +37,7 @@ class ShareActivity : Activity() {
         }
         val g = AppGraph.get(this)
         g.scope.launch { g.notes.addText(text, LocalDate.now(), kind = Note.Kind.SHARED, sourceApp = source) }
-        Toast.makeText(this, "Brain2. It'll be organised next time you open Brain2.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Nodel. It'll be organised next time you open Nodel.", Toast.LENGTH_SHORT).show()
         finish()
     }
 }

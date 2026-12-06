@@ -264,7 +264,7 @@ private fun PlanBody(p: DevicePlan, d: DeviceTurn, onRun: (DevicePlan, Boolean) 
         r == null -> {
             if (p.tier == Tier.T2) Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Outlined.Lock, null, tint = t.faint, modifier = Modifier.padding(top = 2.dp).size(14.dp)); Spacer(Modifier.width(6.dp))
-                Text("Brain2 opens the app with this filled in. You send it; Brain2 never sends for you.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                Text("Nodel opens the app with this filled in. You send it; Nodel never sends for you.", style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill(actionLabel(p), primary = true) { onRun(p, false) }
@@ -387,10 +387,10 @@ fun GeneralCard(g: GeneralTurn, canUseCloud: Boolean, plan: GeneralAgent.WebPlan
 private fun WebPanel(g: GeneralTurn, plan: GeneralAgent.WebPlan?, onSearch: (GeneralAgent.WebPlan) -> Unit) {
     val t = LocalTokens.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(t.fill).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Brain2 will search the web for", style = MaterialTheme.typography.labelMedium, color = t.muted)
+        Text("Nodel will search the web for", style = MaterialTheme.typography.labelMedium, color = t.muted)
         Text(plan?.let { tokensLinked(it.question, t) } ?: buildAnnotatedString { append("…") }, style = MaterialTheme.typography.bodyLarge)
         plan?.hidden?.takeIf { it.isNotEmpty() }?.let { hidden ->
-            Text("${hidden.joinToString { it.second }} ${if (hidden.size == 1) "is" else "are"} in your notes, so Brain2 hides ${if (hidden.size == 1) "it" else "them"}. " +
+            Text("${hidden.joinToString { it.second }} ${if (hidden.size == 1) "is" else "are"} in your notes, so Nodel hides ${if (hidden.size == 1) "it" else "them"}. " +
                 "The search may need ${if (hidden.size == 1) "it" else "them"}.", style = MaterialTheme.typography.bodySmall, color = t.muted)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 hidden.forEach { (id, name) -> Chip(Icons.Outlined.Check, "Include $name") { g.include = g.include + id } }

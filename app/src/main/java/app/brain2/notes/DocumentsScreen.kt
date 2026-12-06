@@ -124,12 +124,12 @@ fun DocumentsScreen(graph: AppGraph, onBack: () -> Unit, onOpen: (Long) -> Unit)
             all.isEmpty() -> item {
                 Column(Modifier.padding(top = 24.dp).fillMaxWidth().softCard(t).padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Keep the papers you'll need again", style = MaterialTheme.typography.titleLarge)
-                    Text("Add a receipt, a clinic letter, a ticket or a bill, as a photo or a PDF. Brain2 reads it on this phone, works out what it is, " +
-                        "and finds it when you ask (“the receipt for the kettle”). You can also share PDFs and photos to Brain2 from any app.",
+                    Text("Add a receipt, a clinic letter, a ticket or a bill, as a photo or a PDF. Nodel reads it on this phone, works out what it is, " +
+                        "and finds it when you ask (“the receipt for the kettle”). You can also share PDFs and photos to Nodel from any app.",
                         style = MaterialTheme.typography.bodyMedium, color = t.muted)
                 }
             }
-            shown.isEmpty() -> item { Text("Nothing matches. Ask Brain2 instead: it also searches by meaning.", style = MaterialTheme.typography.bodyMedium,
+            shown.isEmpty() -> item { Text("Nothing matches. Ask Nodel instead: it also searches by meaning.", style = MaterialTheme.typography.bodyMedium,
                 color = t.muted, modifier = Modifier.padding(top = 24.dp)) }
         }
         shown.groupBy { monthOf(it) }.forEach { (month, rows) ->
@@ -195,7 +195,7 @@ private fun DocRowItem(d: DocRow, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (printed != null) "Dated $printed" else "Brain2 ${runCatching { LocalDate.parse(d.noteDate).format(DAY) }.getOrDefault(d.noteDate)}",
+            Text(if (printed != null) "Dated $printed" else "Nodel ${runCatching { LocalDate.parse(d.noteDate).format(DAY) }.getOrDefault(d.noteDate)}",
                 style = MaterialTheme.typography.labelSmall, color = t.faint)
             appt?.let {
                 Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(t.link.copy(alpha = 0.1f)).padding(horizontal = 8.dp, vertical = 3.dp),

@@ -72,9 +72,9 @@ fun CaptureSheet(graph: AppGraph, onDismiss: () -> Unit, onSpeak: () -> Unit, on
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 12.dp)) {
             Text("Keep something", style = MaterialTheme.typography.headlineSmall)
-            Text("No titles, no folders. Brain2 organises it on this phone.", style = MaterialTheme.typography.bodyMedium,
+            Text("No titles, no folders. Nodel organises it on this phone.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
-            CaptureRow(Icons.Outlined.Mic, "Speak", "Say it; Brain2 writes it down") { onDismiss(); onSpeak() }
+            CaptureRow(Icons.Outlined.Mic, "Speak", "Say it; Nodel writes it down") { onDismiss(); onSpeak() }
             CaptureRow(Icons.AutoMirrored.Outlined.Notes, "Write", "A thought, a promise, what happened") { onDismiss(); onWrite() }
             CaptureRow(Icons.Outlined.PhotoCamera, "Take a photo", "A receipt, a letter, a whiteboard") {
                 val f = File(File(ctx.filesDir, "photos").apply { mkdirs() }, "photo-${System.currentTimeMillis()}.jpg")
@@ -83,7 +83,7 @@ fun CaptureSheet(graph: AppGraph, onDismiss: () -> Unit, onSpeak: () -> Unit, on
             CaptureRow(Icons.Outlined.PhotoLibrary, "Choose a photo", "From your gallery") {
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-            CaptureRow(Icons.Outlined.Restaurant, "Log a meal", "Snap your plate or say what you ate; Brain2 estimates the calories") { onMeal() }
+            CaptureRow(Icons.Outlined.Restaurant, "Log a meal", "Snap your plate or say what you ate; Nodel estimates the calories") { onMeal() }
             CaptureRow(Icons.Outlined.Description, "Add a document", "A PDF or a scan: a letter, a bill, a ticket") {
                 docPicker.launch(arrayOf("application/pdf", "image/*"))
             }

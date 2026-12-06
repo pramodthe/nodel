@@ -205,7 +205,7 @@ fun VoiceScreen(graph: AppGraph, onDone: (Long?) -> Unit) {
                     "recording" -> "%d:%02d".format(elapsed / 60_000, (elapsed / 1000) % 60)
                     "transcribing" -> "Transcribing on this phone…"
                     "error" -> "Couldn't transcribe: $error\nYour audio is saved."
-                    else -> if (hasMic) "Tap to start talking" else "Brain2 needs the microphone to record"
+                    else -> if (hasMic) "Tap to start talking" else "Nodel needs the microphone to record"
                 },
                 style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
             )

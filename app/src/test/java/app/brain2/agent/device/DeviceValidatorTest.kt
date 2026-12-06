@@ -75,7 +75,7 @@ class DeviceValidatorTest {
         assertEquals("the web link is the fallback when the app isn't installed", "https://open.spotify.com/search/lo-fi", plan("Search Spotify for lo-fi").text["alt"])
         val shop = plan("Buy running shoes on Amazon")
         assertEquals("Search Amazon for running shoes", shop.summary)
-        assertEquals("Brain2 never buys", "Brain2 opens the results. You choose and pay.", shop.detail)
+        assertEquals("Nodel never buys", "Nodel opens the results. You choose and pay.", shop.detail)
         assertEquals(Tier.T0, shop.tier)
     }
 

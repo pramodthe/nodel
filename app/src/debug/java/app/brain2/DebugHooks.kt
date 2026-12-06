@@ -76,7 +76,7 @@ object DebugHooks {
             val on = intent.getBooleanExtra("value_facts", false)
             intent.removeExtra("value_facts")
             app.brain2.memory.MemoryPrefs.setValueFacts(graph.context, on)
-            android.util.Log.i("Brain2Eval", "value facts ${if (on) "on" else "off"} (restart Brain2 to apply)")
+            android.util.Log.i("Brain2Eval", "value facts ${if (on) "on" else "off"} (restart Nodel to apply)")
         }
         // --es eval_file <scenarios.json> [--es eval_only a,b]: relate-memory's evaluation scenarios (see ScenarioEval).
         intent.getStringExtra("eval_file")?.let { path ->

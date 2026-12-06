@@ -182,7 +182,7 @@ class ThinkAheadTest {
     }
 
     @Test fun theAnswerIsBrain2AsANoteMemoryCanLearn() {
-        assertEquals("Brain2 asked me on 30 November 2026: “Are you considering starting your own AI company?” I said yes.",
+        assertEquals("Nodel asked me on 30 November 2026: “Are you considering starting your own AI company?” I said yes.",
             ThinkAhead.answerNote("Are you considering starting your own AI company?", true, java.time.LocalDate.of(2026, 11, 30)))
         assertTrue(ThinkAhead.connectQuestion("Unhappy at work again.", LocalDateTime.of(2026, 11, 27, 18, 0), now)
             .contains("The new thing, from Friday 27 November 2026"))

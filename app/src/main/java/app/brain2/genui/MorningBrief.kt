@@ -57,7 +57,7 @@ object MorningBrief {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val style = NotificationCompat.InboxStyle()
         items.forEach { style.addLine("${it.title} · ${it.reason}") }
-        val title = if (items.size == 1) "Brain2 suggests one thing today" else "Brain2 suggests ${items.size} things today"
+        val title = if (items.size == 1) "Nodel suggests one thing today" else "Nodel suggests ${items.size} things today"
         NotificationManagerCompat.from(context).notify(20, NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(app.brain2.R.drawable.ic_k_spark)
             .setContentTitle(title).setContentText(items.first().title)

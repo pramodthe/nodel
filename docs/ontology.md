@@ -1,6 +1,6 @@
 # What memory may store
 
-Brain2 no longer has an ontology of its own. Its memory is [relate-memory](https://github.com/pramodthe/relate-memory), and the library's **personal** ontology decides which kinds of things and facts may be stored. (The earlier "Brain2 Life Ontology" and the code that read it are on the `main` branch.)
+Nodel no longer has an ontology of its own. Its memory is [relate-memory](https://github.com/pramodthe/relate-memory), and the library's **personal** ontology decides which kinds of things and facts may be stored. (The earlier "Nodel Life Ontology" and the code that read it are on the `main` branch.)
 
 ## The ontology
 

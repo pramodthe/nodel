@@ -50,7 +50,7 @@ object ShortTermCheck {
             nodes(m)
             reads(m)
             similarity(m, GemmaMemoryEmbedder(graph.embedder), graph.embedder)
-            log("memory's minimum score for search: 0.6 (MemoryConfig default; Brain2 passes no config)")
+            log("memory's minimum score for search: 0.6 (MemoryConfig default; Nodel passes no config)")
             search(m)
         } catch (e: Exception) {
             Log.w(TAG, "check failed", e)

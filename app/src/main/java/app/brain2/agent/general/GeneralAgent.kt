@@ -73,7 +73,7 @@ class GeneralAgent(private val db: Brain2Database, private val ai: AiClient) {
             val b = plan.outcome as CloudPayload.Outcome.Blocked
             db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "web_search", consentLevel = "-", model = ai.cloudModel, payloadText = "",
                 payloadBytes = b.redactedPreview.length, responseBytes = 0, assertionReportJson = b.report.toJson(), status = "blocked"))
-            return Reply.Failed("Brain2 stopped this search before sending: ${b.report.failures.joinToString()}")
+            return Reply.Failed("Nodel stopped this search before sending: ${b.report.failures.joinToString()}")
         }
         val id = db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "web_search", consentLevel = "one_item", model = ai.cloudModel,
             payloadText = payload.text, payloadBytes = payload.text.length, responseBytes = 0, assertionReportJson = payload.report.toJson(), status = "pending"))

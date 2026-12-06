@@ -193,7 +193,7 @@ object ConversationStore {
         }
         t.done?.let { lines += it }
         (t.outcome as? AskOutcome.Failed)?.let { lines += "Couldn't answer: ${it.message}" }
-        (t.outcome as? AskOutcome.Blocked)?.let { lines += "Brain2 stopped this before sending: ${it.reasons.joinToString()}" }
+        (t.outcome as? AskOutcome.Blocked)?.let { lines += "Nodel stopped this before sending: ${it.reasons.joinToString()}" }
         return lines.filter { it.isNotBlank() }.distinct().joinToString("\n").ifBlank { null }
     }
 

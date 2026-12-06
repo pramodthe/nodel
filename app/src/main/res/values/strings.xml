@@ -1,13 +1,13 @@
 <resources>
-    <string name="app_name">Brain2</string>
+    <string name="app_name">Nodel</string>
     <!-- Launcher shortcuts (long-press the icon), the home-screen widget and the Quick Settings tile: ways into Brain2 from anywhere. -->
-    <string name="sc_tell">Tell Brain2</string>
-    <string name="sc_tell_long">Tell Brain2 anything</string>
-    <string name="sc_speak">Speak to Brain2</string>
-    <string name="sc_speak_long">Speak to Brain2</string>
+    <string name="sc_tell">Tell Nodel</string>
+    <string name="sc_tell_long">Tell Nodel anything</string>
+    <string name="sc_speak">Speak to Nodel</string>
+    <string name="sc_speak_long">Speak to Nodel</string>
     <string name="sc_photo">Snap a photo</string>
-    <string name="sc_photo_long">Snap a photo for Brain2</string>
-    <string name="widget_hint">Tell Brain2 anything…</string>
+    <string name="sc_photo_long">Snap a photo for Nodel</string>
+    <string name="widget_hint">Tell Nodel anything…</string>
     <string name="widget_description">One box for anything to remember, ask or do</string>
-    <string name="tile_label">Ask Brain2</string>
+    <string name="tile_label">Ask Nodel</string>
 </resources>

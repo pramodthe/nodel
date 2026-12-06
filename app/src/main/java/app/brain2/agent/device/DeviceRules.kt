@@ -6,12 +6,12 @@ package app.brain2.agent.device
  */
 object DeviceRules {
 
-    /** Lower-cases and strips politeness: "Hey Brain2, could you please turn on the torch for me?" → "turn on the torch". */
+    /** Lower-cases and strips politeness: "Hey Nodel, could you please turn on the torch for me?" → "turn on the torch". */
     fun norm(text: String): String {
         var s = text.lowercase().replace('’', '\'').replace('“', '"').replace('”', '"').trim()
         s = s.replace(Regex("[.!?]+$"), "").trim()
         repeat(4) {
-            s = s.replace(Regex("^(?:hey|hi|ok|okay|yo)?,? ?(?:brain2)?,? ?"), "")
+            s = s.replace(Regex("^(?:hey|hi|ok|okay|yo)?,? ?(?:brain2|nodel)?,? ?"), "")
                 .replace(Regex("^(?:please|pls|can you|could you|would you|will you|can u|i want you to|i need you to|i'd like you to|go ahead and|just)\\b,? ?"), "")
                 .trim()
         }
@@ -140,7 +140,7 @@ object DeviceRules {
     private val SEARCH_BARE = Regex("^(?:search|search for|look up|look for|find|play|watch|listen to)(?: for)? (.+)$")
 
     private val OPEN_APP = Regex("^(?:open|launch|start|run|fire up) (?:the |my )?(.+?)(?: app| application)?$")
-    private val NOT_AN_APP = Regex("\\b(?:note|notes|memory|memories|graph|timeline|ledger|to-?dos?|reminders?|brain2|brief|file|door|window)\\b")
+    private val NOT_AN_APP = Regex("\\b(?:note|notes|memory|memories|graph|timeline|ledger|to-?dos?|reminders?|brain2|nodel|brief|file|door|window)\\b")
 
     /** Parses a complete command, or returns null when a model is needed. */
     fun parse(text: String): DeviceCall? {
@@ -472,7 +472,7 @@ object DeviceRules {
 
     /** "Text Daniel I'm running late" → (Daniel, I'm running late): the name is the capitalised word(s) after the verb. */
     internal fun textWithoutSeparator(original: String): Pair<String, String>? {
-        val o = original.trim().trimEnd('.', '!', '?').replace(Regex("^(?i)(?:hey brain2,? |please |can you |could you )+"), "")
+        val o = original.trim().trimEnd('.', '!', '?').replace(Regex("^(?i)(?:hey (?:brain2|nodel),? |please |can you |could you )+"), "")
         val m = Regex("^(?i:text|message|sms|whatsapp|tell) ((?:my )?[A-Z][\\w'’-]*(?: (?!I(?:'m|’m|'ll|'ve|'d)?\\b)[A-Z][\\w'’-]*)?) (.+)$").matchEntire(o) ?: return null
         return m.groupValues[1].removePrefix("my ").replaceFirstChar { it.uppercase() } to m.groupValues[2]
     }

@@ -48,7 +48,7 @@ class AskTileService : TileService() {
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             label = getString(R.string.tile_label)
-            subtitle = "Speak to Brain2"
+            subtitle = "Speak to Nodel"
             updateTile()
         }
     }

@@ -20,8 +20,8 @@ import kotlinx.coroutines.withContext
 object CatalogTour {
     suspend fun run(graph: AppGraph, context: Context) {
         val today = LocalDate.now()
-        add("Catalogue tour: ${app.brain2.genui.Brain2Catalog.names.size} components", "Each message below is one component from Brain2's A2UI " +
-            "catalogue, filled from your notes and memory. These messages aren't saved: they're gone when Brain2 restarts.")
+        add("Catalogue tour: ${app.brain2.genui.Brain2Catalog.names.size} components", "Each message below is one component from Nodel's A2UI " +
+            "catalogue, filled from your notes and memory. These messages aren't saved: they're gone when Nodel restarts.")
         // Column is the root of every screen below; Heading is a part with a title and no data.
         add("Column + Heading", screen = GenUiEngine.compile(listOf(Part("h", "Heading", null, "This is a Heading")), Dataset(kotlinx.serialization.json.buildJsonObject {})))
         // DailyBrief is Home's list of suggestions, built the same way Home builds it.

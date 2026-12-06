@@ -175,7 +175,7 @@ class DeviceExecutor(private val context: Context) {
                     .putExtra(AlarmClock.EXTRA_HOUR, at.hour).putExtra(AlarmClock.EXTRA_MINUTES, at.minute) }   // 24-hour, so no EXTRA_IS_PM
                     ?: i.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_NEXT)
                 if (start(i)) DeviceResult.Done("Asked your clock to turn off ${p.at?.let { "the ${it.format(TIME).lowercase()} alarm" } ?: "your next alarm"}", clock = true)
-                else DeviceResult.Failed("Your clock app can't turn alarms off for Brain2. Open your alarms instead.")
+                else DeviceResult.Failed("Your clock app can't turn alarms off for Nodel. Open your alarms instead.")
             }
             DeviceTool.SNOOZE_ALARM -> {
                 val i = Intent(AlarmClock.ACTION_SNOOZE_ALARM)
@@ -183,10 +183,10 @@ class DeviceExecutor(private val context: Context) {
                 // Android can't tell Brain2 whether an alarm is ringing, so this says what was asked, not that it snoozed.
                 if (start(i)) DeviceResult.Opened("Asked your clock to snooze" + (p.seconds?.let { " for ${DeviceValidator.duration(it)}" } ?: "") +
                     ". If no alarm was ringing, nothing changed.")
-                else DeviceResult.Failed("Your clock app can't snooze alarms for Brain2.")
+                else DeviceResult.Failed("Your clock app can't snooze alarms for Nodel.")
             }
             DeviceTool.RECORD_VIDEO -> if (start(Intent(MediaStore.ACTION_VIDEO_CAPTURE))) DeviceResult.Opened("Opened the camera for a video")
-                else DeviceResult.Failed("No camera app here can record video for Brain2.")
+                else DeviceResult.Failed("No camera app here can record video for Nodel.")
             DeviceTool.PLAY_MUSIC -> playMusic(a["query"].orEmpty(), a["app"])
             DeviceTool.SHARE_TEXT -> {
                 val text = a["text"].orEmpty()
@@ -205,7 +205,7 @@ class DeviceExecutor(private val context: Context) {
             }
             DeviceTool.LOOKUP_CONTACT -> {
                 val who = a["person"].orEmpty()
-                if (!has(Manifest.permission.READ_CONTACTS)) return@withContext if (fallback) DeviceResult.Failed("Brain2 needs contacts access to look up $who.") else needContacts(who)
+                if (!has(Manifest.permission.READ_CONTACTS)) return@withContext if (fallback) DeviceResult.Failed("Nodel needs contacts access to look up $who.") else needContacts(who)
                 val number = if (a["what"] != "email") lookupPhone(who) else null
                 val email = if (a["what"] != "number") lookupEmail(who) else null
                 if (number == null && email == null) DeviceResult.Failed("I couldn't find ${if (a["what"] == "email") "an email" else if (a["what"] == "number") "a number" else "details"} for $who in your contacts.")
@@ -275,7 +275,7 @@ class DeviceExecutor(private val context: Context) {
             }
         } catch (_: SecurityException) {
             // Silencing the ringtone or notifications is a Do Not Disturb change, which needs its own access.
-            return needsDnd("Turning the $sound sound right down changes Do Not Disturb, which Android lets Brain2 do only after you allow it once.")
+            return needsDnd("Turning the $sound sound right down changes Do Not Disturb, which Android lets Nodel do only after you allow it once.")
         }
         val now = am.getStreamVolume(stream); val max = am.getStreamMaxVolume(stream)
         val name = if (sound == "media") "Media" else sound.replaceFirstChar { it.uppercase() }
@@ -293,7 +293,7 @@ class DeviceExecutor(private val context: Context) {
             am.ringerMode = target
             DeviceResult.Done(when (mode) { "vibrate" -> "On vibrate"; "silent" -> "On silent"; else -> "Ringer on" }, DeviceUndo("ringer", mode = before))
         } catch (_: SecurityException) {
-            needsDnd("Silent mode is part of Do Not Disturb, which Android lets Brain2 change only after you allow it once.")
+            needsDnd("Silent mode is part of Do Not Disturb, which Android lets Nodel change only after you allow it once.")
         }
     }
 
@@ -343,11 +343,11 @@ class DeviceExecutor(private val context: Context) {
     private fun needsDnd(why: String) = DeviceResult.NeedsAccess(why, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, forPackage = false)
 
     private fun needsWriteSettings(what: String) = DeviceResult.NeedsAccess(
-        "Android lets Brain2 change the $what only after you allow \"Modify system settings\" for Brain2 once.", Settings.ACTION_MANAGE_WRITE_SETTINGS, forPackage = true)
+        "Android lets Nodel change the $what only after you allow \"Modify system settings\" for Nodel once.", Settings.ACTION_MANAGE_WRITE_SETTINGS, forPackage = true)
 
     private fun doNotDisturb(on: Boolean, until: LocalDateTime?): DeviceResult {
         val nm = context.getSystemService(NotificationManager::class.java)
-        if (!nm.isNotificationPolicyAccessGranted) return needsDnd("Android lets Brain2 turn Do Not Disturb on or off only after you allow it once.")
+        if (!nm.isNotificationPolicyAccessGranted) return needsDnd("Android lets Nodel turn Do Not Disturb on or off only after you allow it once.")
         val before = nm.currentInterruptionFilter
         nm.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL)
         DndOffWorker.schedule(context, if (on) until else null)
@@ -379,9 +379,9 @@ class DeviceExecutor(private val context: Context) {
     }
 
     private fun needCalendar(fallback: Boolean): DeviceResult =
-        if (fallback) DeviceResult.Failed("Brain2 needs calendar access to change your calendar.")
+        if (fallback) DeviceResult.Failed("Nodel needs calendar access to change your calendar.")
         else DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR),
-            "Brain2 needs calendar access to change the event. Your calendar stays on this phone.", "Not now")
+            "Nodel needs calendar access to change the event. Your calendar stays on this phone.", "Not now")
 
     /** The next event (in the coming 60 days, or on [day]) whose title contains [title]; null if none. Single events only. */
     private fun findEvent(title: String, day: LocalDate?): Map<String, String>? {
@@ -413,7 +413,7 @@ class DeviceExecutor(private val context: Context) {
         val n = runCatching { context.contentResolver.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id),
             ContentValues().apply { put(CalendarContract.Events.DTSTART, start); put(CalendarContract.Events.DTEND, start + (oldEnd - oldStart)) }, null, null) }.getOrDefault(0)
         return if (n > 0) DeviceResult.Done("Moved “${e["title"]}” to ${DeviceValidator.whenText(at, LocalDateTime.now())}", DeviceUndo("event_move", eventId = id, start = oldStart, end = oldEnd))
-            else DeviceResult.Failed("Your calendar didn't let Brain2 change “${e["title"]}”.")
+            else DeviceResult.Failed("Your calendar didn't let Nodel change “${e["title"]}”.")
     }
 
     private fun deleteEvent(title: String, day: LocalDate?, fallback: Boolean): DeviceResult {
@@ -430,13 +430,13 @@ class DeviceExecutor(private val context: Context) {
         val n = runCatching { context.contentResolver.delete(uri, null, null) }.getOrDefault(0)
         val whenText = DeviceValidator.whenText(LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.getValue("begin").toLong()), ZoneId.systemDefault()), LocalDateTime.now())
         return if (n > 0) DeviceResult.Done("Deleted “${e["title"]}” ($whenText)", saved?.let { DeviceUndo("event_restore", event = it) })
-            else DeviceResult.Failed("Your calendar didn't let Brain2 delete “${e["title"]}”.")
+            else DeviceResult.Failed("Your calendar didn't let Nodel delete “${e["title"]}”.")
     }
 
     private suspend fun shareLocation(person: String, fallback: Boolean): DeviceResult {
         val canLocate = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
         if (!canLocate && !fallback) return DeviceResult.NeedsPermission(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-            "Brain2 reads your location on this phone and puts it in the message. Brain2 doesn't send it anywhere; you send the message.", "Send without location")
+            "Nodel reads your location on this phone and puts it in the message. Nodel doesn't send it anywhere; you send the message.", "Send without location")
         val where = if (canLocate) currentLocation() else null
         val text = where?.let { "I'm here: https://maps.google.com/?q=%.5f,%.5f".format(Locale.ROOT, it.latitude, it.longitude) }.orEmpty()
         var number = numberOf(person)
@@ -483,7 +483,7 @@ class DeviceExecutor(private val context: Context) {
         val startMs = p.at!!.atZone(zone).toInstant().toEpochMilli(); val endMs = p.end!!.atZone(zone).toInstant().toEpochMilli()
         val canWrite = has(Manifest.permission.WRITE_CALENDAR) && has(Manifest.permission.READ_CALENDAR)
         if (!canWrite && !fallback) return DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR),
-            "Brain2 needs calendar access to add the event for you. Your calendar stays on this phone.", "Use the Calendar app instead")
+            "Nodel needs calendar access to add the event for you. Your calendar stays on this phone.", "Use the Calendar app instead")
         if (canWrite) {
             val calId = writableCalendar()
             if (calId != null) {
@@ -491,7 +491,7 @@ class DeviceExecutor(private val context: Context) {
                     put(CalendarContract.Events.CALENDAR_ID, calId); put(CalendarContract.Events.TITLE, p.text["title"])
                     put(CalendarContract.Events.DTSTART, startMs); put(CalendarContract.Events.DTEND, endMs)
                     put(CalendarContract.Events.EVENT_TIMEZONE, zone.id); p.text["place"]?.let { put(CalendarContract.Events.EVENT_LOCATION, it) }
-                    put(CalendarContract.Events.DESCRIPTION, "Added by Brain2")
+                    put(CalendarContract.Events.DESCRIPTION, "Added by Nodel")
                 }
                 val uri = runCatching { context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, v) }.getOrNull()
                 if (uri != null) return DeviceResult.Done("Added “${p.text["title"]}” to your calendar", DeviceUndo("event", eventId = ContentUris.parseId(uri)))
@@ -512,7 +512,7 @@ class DeviceExecutor(private val context: Context) {
 
     private fun readCalendar(p: DevicePlan): DeviceResult {
         if (!has(Manifest.permission.READ_CALENDAR)) return DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR),
-            "Brain2 needs calendar access to read your calendar. Nothing from it leaves this phone.", "Not now")
+            "Nodel needs calendar access to read your calendar. Nothing from it leaves this phone.", "Not now")
         val zone = ZoneId.systemDefault()
         val day = p.day!!
         val from = day.atStartOfDay(zone).toInstant().toEpochMilli(); val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -557,7 +557,7 @@ class DeviceExecutor(private val context: Context) {
     private fun numberOf(s: String) = s.takeIf { Regex("^[+\\d][\\d ()-]{5,}$").matches(it.trim()) }?.replace(Regex("[^+\\d]"), "")
 
     private fun needContacts(who: String) = DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CONTACTS),
-        "Brain2 looks up $who in your contacts on this phone. Contacts are never sent anywhere.", "Continue without contacts")
+        "Nodel looks up $who in your contacts on this phone. Contacts are never sent anywhere.", "Continue without contacts")
 
     /** Contact lookups stay on the phone (R31.6). Caller checks READ_CONTACTS first; null = not found. */
     private fun lookupPhone(name: String): String? {

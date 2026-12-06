@@ -36,7 +36,7 @@ fun MemoryViewer(graph: AppGraph, modifier: Modifier = Modifier, refresh: Int = 
         // A second try: right after Brain2 restarts, the memory file can still be held by the process that just ended.
         var result: Result<String> = Result.failure(IllegalStateException("not loaded"))
         for (attempt in 1..3) {
-            result = runCatching { GraphSkin.apply(graph.memory.use { it.graphHtml(Brain2Memory.USER, title = "Brain2's memory", theme = "light", embedded = true) }, tokens) }
+            result = runCatching { GraphSkin.apply(graph.memory.use { it.graphHtml(Brain2Memory.USER, title = "Nodel's memory", theme = "light", embedded = true) }, tokens) }
             if (result.isSuccess) break
             kotlinx.coroutines.delay(800L * attempt)
         }

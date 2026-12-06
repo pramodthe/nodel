@@ -222,14 +222,14 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, s
                     onBack?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } }
                     Column(Modifier.weight(1f)) {
                         Text("Health", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-                        Text("Brain2 on this phone. Only meal photos go to the cloud, and only with your own key.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                        Text("Nodel on this phone. Only meal photos go to the cloud, and only with your own key.", style = MaterialTheme.typography.bodySmall, color = t.muted)
                     }
                 }
                 TodayRings(day, HealthMath.missingHint(profile)) { editProfile = true }
                 logMeal()
                 HealthTiles(day, week, weights.take(14).reversed().map { it.kg }, weights.firstOrNull()?.kg ?: profile?.weightKg, profile?.targetWeightKg, labs, meds) { open = it }
                 ProfileCard(profile) { editProfile = true }
-                Text("Estimates for everyday tracking, not medical advice. Photo estimates can be 20–40% off; the range shows how sure Brain2 is.",
+                Text("Estimates for everyday tracking, not medical advice. Photo estimates can be 20–40% off; the range shows how sure Nodel is.",
                     style = MaterialTheme.typography.bodySmall, color = t.faint, modifier = Modifier.padding(horizontal = 4.dp).navigationBarsPadding())
             }
             "eaten" -> {
@@ -314,7 +314,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, onLedger: () -> Unit, s
                     explanation?.first == key -> Column(Modifier.fillMaxWidth().softCard(t).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("In plain words", style = MaterialTheme.typography.titleMedium, color = HealthColors.labs())
                         Text(explanation!!.second, style = MaterialTheme.typography.bodyLarge)
-                        Text("Written on this phone. Nothing was sent. Brain2 explains results; it doesn't diagnose.",
+                        Text("Written on this phone. Nothing was sent. Nodel explains results; it doesn't diagnose.",
                             style = MaterialTheme.typography.bodySmall, color = t.faint)
                     }
                 }
@@ -580,7 +580,7 @@ private fun MovementCard(d: HealthMath.Day, source: String?, connected: Boolean,
         Text("Where steps come from", style = MaterialTheme.typography.titleMedium)
         Text(when {
             connected && source == "health_connect" -> "Steps, active calories and workouts from Health Connect, read on this phone."
-            source == "step_counter" -> "Steps from this phone's step counter, counted since Brain2 first checked today."
+            source == "step_counter" -> "Steps from this phone's step counter, counted since Nodel first checked today."
             connected -> "Connected to Health Connect. Nothing recorded there yet today."
             else -> "Connect Health Connect to read steps, workouts and active calories from your health apps. Nothing leaves the phone."
         }, style = MaterialTheme.typography.bodySmall, color = t.muted)
@@ -748,7 +748,7 @@ private fun ProfileSheet(start: HealthProfile, onDismiss: () -> Unit, onSave: (H
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Set my own calorie target", style = MaterialTheme.typography.titleSmall)
-                        Text("Instead of the one Brain2 works out", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                        Text("Instead of the one Nodel works out", style = MaterialTheme.typography.bodySmall, color = t.muted)
                     }
                     androidx.compose.material3.Switch(ownOn, { ownOn = it }, colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = t.ink,
                         checkedThumbColor = t.inkLabel, uncheckedTrackColor = t.fill2, uncheckedThumbColor = t.card, uncheckedBorderColor = t.fill2))

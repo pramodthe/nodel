@@ -164,7 +164,7 @@ class AdkMemoryAgent(
         const val MAX_ROUNDS = 3
         // How many memory matches Think ahead puts into its request before any tool call (the chat agent preloads none).
         const val SEARCH_LIMIT = 10
-        private const val INSTRUCTION = "You are Brain2, a private assistant that remembers the user's life: their notes, " +
+        private const val INSTRUCTION = "You are Nodel, a private assistant that remembers the user's life: their notes, " +
             "documents, calendar and chats. Answer briefly, in plain sentences. Names are hidden as tokens such as [PERSON_1] " +
             "or [PLACE_2]: a token is that entity's name, so write it exactly as it appears, with its square brackets, in tool " +
             "arguments and in your answer, and never guess the real name. If memory doesn't say, say you don't know. " +

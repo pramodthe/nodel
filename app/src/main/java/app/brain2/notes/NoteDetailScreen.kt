@@ -118,7 +118,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.brain2.retr
         }
         // Tabs with an ink underline
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-            listOf("Details", "What Brain2 learned (${facts.size})").forEachIndexed { i, label ->
+            listOf("Details", "What Nodel learned (${facts.size})").forEachIndexed { i, label ->
                 Column(Modifier.weight(1f).selectable(selected = tab == i, role = androidx.compose.ui.semantics.Role.Tab) { tab = i }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(label, style = MaterialTheme.typography.titleSmall, color = if (tab == i) t.text else t.muted)
                     Spacer(Modifier.height(8.dp))
@@ -188,7 +188,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.brain2.retr
     }
 
     if (editing) EditSheet(if (n.kind == Note.Kind.VOICE) "Correct the transcript" else "Edit note", n.text, "Save",
-        note = "Brain2 organises the note again on this phone after you save.", minLines = 6, onDismiss = { editing = false }) { text ->
+        note = "Nodel organises the note again on this phone after you save.", minLines = 6, onDismiss = { editing = false }) { text ->
         editing = false; scope.launch { graph.notes.updateText(noteId, text) }
     }
 }
@@ -262,7 +262,7 @@ private fun HighlightedText(n: Note, facts: List<app.brain2.memory.NoteMemory.Le
         }
         if (described != null && described.isNotBlank()) {
             if (body.isNotBlank()) Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(1.dp).background(t.line))
-            Text("How Brain2 described it", style = MaterialTheme.typography.titleSmall, color = t.muted)
+            Text("How Nodel described it", style = MaterialTheme.typography.titleSmall, color = t.muted)
             Text(described, style = small)
         }
     }

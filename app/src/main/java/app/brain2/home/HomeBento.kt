@@ -248,13 +248,13 @@ private fun Brain2Intro(status: String, onAsk: () -> Unit) {
             drawRect(Brush.radialGradient(listOf(Fur.violet.copy(alpha = 0.55f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(40.dp.toPx(), 40.dp.toPx()), radius = 160.dp.toPx()))
             drawRect(Brush.radialGradient(listOf(Fur.blue.copy(alpha = 0.45f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width, size.height), radius = 190.dp.toPx()))
             drawRect(Brush.radialGradient(listOf(Fur.pink.copy(alpha = 0.22f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width * 0.62f, 0f), radius = 120.dp.toPx()))
-        }.clickable(role = Role.Button, onClickLabel = "Ask Brain2", onClick = onAsk).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        }.clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAsk).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Mascot(64.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Brain2 remembers for you", style = MaterialTheme.typography.titleLarge, color = Color.White)
-                Text("Write or say anything. Brain2 organises it and finds it again when you ask.", style = MaterialTheme.typography.bodySmall,
+                Text("Nodel remembers for you", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text("Write or say anything. Nodel organises it and finds it again when you ask.", style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.78f))
             }
         }
@@ -271,7 +271,7 @@ fun CaughtUp() {
             Icon(Icons.Outlined.Check, null, tint = t.ok, modifier = Modifier.size(16.dp))
         }
         Spacer(Modifier.width(10.dp))
-        Text("All caught up. Brain2 will suggest things here when something's due.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
+        Text("All caught up. Nodel will suggest things here when something's due.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
     }
 }
 
@@ -290,7 +290,7 @@ private fun ComingUp(s: HomeSummary, onToggle: (Long) -> Unit, onOpenNote: (Long
             Spacer(Modifier.weight(1f))
             Text(if (s.openTodos == 0) "See all" else "${s.openTodos} ${if (s.openTodos == 1) "to-do" else "to-dos"}", style = MaterialTheme.typography.labelMedium, color = t.link)
         }
-        if (rows.isEmpty()) Text("Nothing coming up. Tell Brain2 what you need to do, and when.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
+        if (rows.isEmpty()) Text("Nothing coming up. Tell Nodel what you need to do, and when.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
         rows.forEach { a ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = if (a.noteId != null) Modifier.clickable(role = Role.Button) { onOpenNote(a.noteId) } else Modifier) {
                 if (a.todoId != null) TickCircle(a.late) { onToggle(a.todoId) }

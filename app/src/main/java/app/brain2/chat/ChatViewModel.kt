@@ -254,7 +254,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 { m -> when {
                     m == null -> "Memory had already settled these two."
                     m.action == "merged" -> "${m.other} is now part of ${m.kept}."
-                    else -> "Brain2 apart: ${q.pair.aName} and ${q.pair.bName} are different."
+                    else -> "Nodel apart: ${q.pair.aName} and ${q.pair.bName} are different."
                 } },
                 { "Couldn't save that just now." })
             Log.i(TAG, "maybe the same: ${q.pair.aName} / ${q.pair.bName} → ${if (same) "same" else "different"}: ${q.result}")
@@ -324,13 +324,13 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val r = runCatching { runner.lookAt(items, java.time.LocalDateTime.now()) }.getOrNull()
         when {
             r?.found != null && r.web != null -> {
-                g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Brain2 checked today's weather and news for them and found something " +
+                g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel checked today's weather and news for them and found something " +
                     "worth knowing about “${r.about}”:", cloud = true, by = "lookahead")
                 g.web = GeneralAgent.Reply.Web(r.web.text, r.web.sources, r.web.queries, r.web.widget)
             }
-            r != null -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Brain2 checked today's weather and news for them with Google " +
+            r != null -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel checked today's weather and news for them with Google " +
                 "Search: nothing worth knowing.", cloud = true, by = "lookahead")
-            else -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Brain2 didn't look them up: the privacy check stopped the search.",
+            else -> g.reply = GeneralAgent.Reply.Text("Tomorrow: $plans. Nodel didn't look them up: the privacy check stopped the search.",
                 cloud = false, by = "lookahead")
         }
         return true
@@ -487,7 +487,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                     runCatching { TextTask.clean(graph.ai.onDeviceText(prompt).value) }.getOrNull()?.takeIf { it.isNotBlank() }
                 }
                 turn.pastReply = text ?: LabSurface.plainFacts(reports, ask.key)
-                turn.pastFoot = if (text != null) "Explained on this phone. Nothing was sent. Brain2 doesn't diagnose."
+                turn.pastFoot = if (text != null) "Explained on this phone. Nothing was sent. Nodel doesn't diagnose."
                     else "The model on this phone wasn't available, so these are just the facts from your report."
             }
         }
@@ -647,7 +647,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             emptyList(), emptySet(), emptyMap(), 0, traceId = reply?.traceId, calls = reply?.calls.orEmpty(), seconds = reply?.seconds)
         val ids = reply?.learned.orEmpty().toSet()
         turn.learned = sentences(ids)
-        if (turn.learned.isEmpty()) turn.learning = if (reply == null) "Brain2 couldn't take this in just now." else "Nothing new for your memory in this."
+        if (turn.learned.isEmpty()) turn.learning = if (reply == null) "Nodel couldn't take this in just now." else "Nothing new for your memory in this."
         Log.i(TAG, "told: ${ids.size} fact(s) learned from the chat message")
     }
 
@@ -695,7 +695,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     fun pickedPhoto(turn: Turn, choice: PhotoChoice, meal: Boolean) {
         turn.busy = true
         launch(turn) {
-            if (meal) mealFromPhoto(turn, choice.file) else keepPhoto(turn, choice.file, "Brain2 on this phone. Nothing left it.")
+            if (meal) mealFromPhoto(turn, choice.file) else keepPhoto(turn, choice.file, "Nodel on this phone. Nothing left it.")
         }
     }
 
@@ -734,7 +734,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             // The model says it isn't food after all: keep it as a photo instead.
             val back = PhotoSort.moveTo(food, File(photosDir(), food.name.replace("meal-", "photo-")))
             turn.photo = back.absolutePath
-            keepPhoto(turn, back, "Not food, so Brain2 kept it as a photo.")
+            keepPhoto(turn, back, "Not food, so Nodel kept it as a photo.")
         } else {
             h.outcome = outcome
             turn.health = h
@@ -776,7 +776,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turns += turn
         val g = GeneralTurn(turn.question)
         turn.general = g
-        g.reply = GeneralAgent.Reply.Text("Brain2 looked ahead at this with Google Search and found something worth knowing.", cloud = true, by = "lookahead")
+        g.reply = GeneralAgent.Reply.Text("Nodel looked ahead at this with Google Search and found something worth knowing.", cloud = true, by = "lookahead")
         g.web = GeneralAgent.Reply.Web(str(o["text"]).orEmpty(), sources, queries, str(o["widget"]))
         // Shown once, with its sources and Search suggestions; then forgotten (it is never kept longer than needed).
         runCatching { app.brain2.agent.loop.Loop.db(graph.context).clearDetail(messageId) }
@@ -812,7 +812,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
      */
     fun afterPermission(d: DeviceTurn, plan: DevicePlan, granted: Boolean) {
         if (granted || plan.tool !in CALENDAR_READS) runDevice(d, plan, fallback = !granted)
-        else d.result = DeviceResult.Failed("Brain2 can't read your calendar without calendar access.")
+        else d.result = DeviceResult.Failed("Nodel can't read your calendar without calendar access.")
     }
 
     /** Asks the cloud model (names hidden) to understand a phone command the phone couldn't. */

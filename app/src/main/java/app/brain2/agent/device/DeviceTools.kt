@@ -90,10 +90,10 @@ enum class DeviceTool(val id: String, val tier: Tier, val description: String, v
         Param("query", "What to play, e.g. 'Coldplay' or 'Bohemian Rhapsody'.", true),
         Param("app", "The music app, if said, e.g. 'Spotify'."))),
     SHARE_TEXT("share_text", Tier.T2, "Shares some text through the share sheet; the user picks the app and sends.", "Share", listOf(
-        Param("text", "What to share. 'that' for Brain2's last answer.", true),
+        Param("text", "What to share. 'that' for Nodel's last answer.", true),
         Param("person", "Who it is for, if said."))),
     COPY_TEXT("copy_text", Tier.T0, "Copies text to the clipboard.", "Copy", listOf(
-        Param("text", "What to copy. 'that' for Brain2's last answer.", true))),
+        Param("text", "What to copy. 'that' for Nodel's last answer.", true))),
     LOOKUP_CONTACT("lookup_contact", Tier.T0, "Looks up a contact's phone number or email on this phone.", "Contact", listOf(
         Param("person", "Whose details.", true),
         Param("what", "One of: number, email. Both if not said."))),

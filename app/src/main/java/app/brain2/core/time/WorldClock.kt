@@ -15,7 +15,7 @@ import kotlin.math.abs
 object WorldClock {
     data class Answer(val text: String, val place: String?, val zone: ZoneId, val at: ZonedDateTime)
 
-    private const val Q = "(?:hey |ok |okay |hi )?(?:brain2,? )?(?:please )?(?:can you |could you )?(?:tell me )?"
+    private const val Q = "(?:hey |ok |okay |hi )?(?:(?:brain2|nodel),? )?(?:please )?(?:can you |could you )?(?:tell me )?"
     private val TIME = Regex("^$Q(?:what(?:'s| is)? (?:the )?(?:current |local |exact )?time(?: is it)?|what time is it|the time|time|current time|local time)" +
         "(?: (?:right )?now)?(?: (?:in|at|over in|for) (.+?))?(?: (?:right )?now| at the moment| currently| today)?$")
     private val TIME_IN = Regex("^$Q(?:what(?:'s| is) the time|what time is it) (?:like )?(?:in|at|over in) (.+?)(?: (?:right )?now| at the moment)?$")

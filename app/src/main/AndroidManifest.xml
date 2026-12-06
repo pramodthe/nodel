@@ -73,7 +73,7 @@
         <activity
             android:name=".launcher.HomeActivity"
             android:exported="true"
-            android:label="Brain2 Home"
+            android:label="Nodel Home"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
             android:clearTaskOnLaunch="true"
@@ -86,7 +86,7 @@
             android:name=".launcher.Brain2HomeChoice"
             android:enabled="false"
             android:exported="true"
-            android:label="Brain2 Home"
+            android:label="Nodel Home"
             android:icon="@mipmap/ic_launcher"
             android:targetActivity=".launcher.HomeActivity">
             <intent-filter>
@@ -130,7 +130,7 @@
             android:name=".capture.ShareActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="Keep in Brain2"
+            android:label="Keep in Nodel"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -154,7 +154,7 @@
         <activity
             android:name=".health.HealthPrivacyActivity"
             android:exported="true"
-            android:label="Brain2 and your health data">
+            android:label="Nodel and your health data">
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>

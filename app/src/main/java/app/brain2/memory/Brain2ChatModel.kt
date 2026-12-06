@@ -110,7 +110,7 @@ class Brain2ChatModel(
             is CloudPayload.Outcome.Blocked -> {
                 ledger.insert(LedgerItem(at = now, feature = FEATURE, consentLevel = "-", model = models.cloudModel, payloadText = "",
                     payloadBytes = o.redactedPreview.length, responseBytes = 0, assertionReportJson = o.report.toJson(), status = "blocked"))
-                throw LLMException("Brain2 stopped this before sending: ${o.report.failures.joinToString()}")
+                throw LLMException("Nodel stopped this before sending: ${o.report.failures.joinToString()}")
             }
         }
         val id = ledger.insert(LedgerItem(at = now, feature = FEATURE, consentLevel = "one_item", model = models.cloudModel,

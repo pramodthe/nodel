@@ -42,7 +42,7 @@ class TextTaskAgent(private val db: Brain2Database, private val ai: AiClient) {
             val b = outcome as CloudPayload.Outcome.Blocked
             db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "text_task", consentLevel = "-", model = ai.cloudModel, payloadText = "",
                 payloadBytes = b.redactedPreview.length, responseBytes = 0, assertionReportJson = b.report.toJson(), status = "blocked"))
-            return Result.Failed("Brain2 stopped this before sending: ${b.report.failures.joinToString()}")
+            return Result.Failed("Nodel stopped this before sending: ${b.report.failures.joinToString()}")
         }
         val id = db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "text_task", consentLevel = "one_item", model = ai.cloudModel,
             payloadText = payload.text, payloadBytes = payload.text.length, responseBytes = 0, assertionReportJson = payload.report.toJson(), status = "pending"))

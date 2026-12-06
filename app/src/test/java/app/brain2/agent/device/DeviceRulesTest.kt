@@ -11,7 +11,7 @@ class DeviceRulesTest {
     private fun arg(s: String, k: String) = DeviceRules.parse(s)?.arg(k)
 
     @Test fun flashlightPhrasings() {
-        listOf("Turn on the flashlight", "turn on a light", "Hey Brain2, could you please turn the torch on?", "flashlight on", "switch on the lights", "it's dark in here")
+        listOf("Turn on the flashlight", "turn on a light", "Hey Nodel, could you please turn the torch on?", "flashlight on", "switch on the lights", "it's dark in here")
             .forEach { assertEquals(it, DeviceTool.FLASHLIGHT_ON, tool(it)) }
         listOf("Turn off the flashlight", "torch off", "switch the light off please", "kill the torch")
             .forEach { assertEquals(it, DeviceTool.FLASHLIGHT_OFF, tool(it)) }

@@ -66,7 +66,7 @@ class PrivateModel(
         } catch (e: Blocked) {
             ledger.insert(LedgerItem(at = at, feature = feature, consentLevel = "-", model = name, payloadText = "",
                 payloadBytes = e.preview.length, responseBytes = 0, assertionReportJson = e.report, status = "blocked"))
-            throw LLMException("Brain2 stopped this before sending: ${e.message}")
+            throw LLMException("Nodel stopped this before sending: ${e.message}")
         }
         val id = ledger.insert(LedgerItem(at = at, feature = feature, consentLevel = "answer_fallback", model = name,
             payloadText = sealer.sent, payloadBytes = sealer.sent.length, responseBytes = 0, assertionReportJson = sealer.report, status = "pending"))

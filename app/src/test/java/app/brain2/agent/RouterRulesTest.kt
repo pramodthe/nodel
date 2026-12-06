@@ -86,7 +86,7 @@ class RouterRulesTest {
         listOf("Mum's birthday is 3 March", "Daniel likes oat milk", "Parked on level 3, bay 42", "I promised Daniel I'd send the deck by Thursday",
             "The wifi password is hunter2", "Priya's new number is 07700 900123", "The meeting with Tom moved to Friday", "Rosa is allergic to peanuts",
             "Remember that the spare key is under the blue pot", "Note: gate code 4590", "Jot down that the boiler was serviced",
-            "Remember Mum's flight lands at 6", "Hey Brain2, remember that I lent Tom my drill", "My passport expires in March 2027",
+            "Remember Mum's flight lands at 6", "Hey Nodel, remember that I lent Tom my drill", "My passport expires in March 2027",
             "I put the spare key under the blue pot", "Lost my bike lock at the station")
             .forEach { assertEquals(it, if (RouterRules.isNote(it)) Intent.SAVE else Intent.MEMORY, r(it)) }
         // Told to Brain2, memory learns it; only an explicit request makes a note.
@@ -107,7 +107,7 @@ class RouterRulesTest {
         assertEquals("Call my parents", Agent.cleanSave("Add a note to call my parents"))
         assertEquals("Gate code 4590", Agent.cleanSave("Note: gate code 4590"))
         assertEquals("Boiler serviced today", Agent.cleanSave("Take a note: boiler serviced today"))
-        assertEquals("I lent Tom my drill", Agent.cleanSave("Hey Brain2, remember that I lent Tom my drill"))
+        assertEquals("I lent Tom my drill", Agent.cleanSave("Hey Nodel, remember that I lent Tom my drill"))
         assertEquals("Notebook is on the desk", Agent.cleanSave("Notebook is on the desk"))
         assertEquals("Mum's flight lands at 6", Agent.cleanSave("Remember Mum's flight lands at 6"))
     }

@@ -74,7 +74,7 @@ object LoopRules {
             Message(key, "appointment", "${a.what} ${day(a.at.toLocalDate(), now.toLocalDate())}, ${clock(a.at)}",
                 "${app.brain2.genui.BriefRules.from(a.type).replaceFirstChar { it.uppercase() }}. Add it to your calendar?",
                 "Add to calendar", "calendar:${a.at}|${a.what}", a.what,
-                "It's in a document you kept, so Brain2 reminds you the evening before.")
+                "It's in a document you kept, so Nodel reminds you the evening before.")
         }
         key.startsWith("repeat:") -> items.repeats.firstOrNull { key(it) == key }?.takeIf { !it.ordered && !it.due.isBefore(now.toLocalDate()) }?.let { r ->
             val days = ChronoUnit.DAYS.between(now.toLocalDate(), r.due)
@@ -82,7 +82,7 @@ object LoopRules {
             Message(key, "repeat", "Order your ${r.name} repeat",
                 "It's due ${day(r.due, now.toLocalDate())}" + (if (days > 1) ", in $days days." else ".") + " Want a reminder to order it?",
                 "Remind me ${day(remindOn, now.toLocalDate())}", "remind:${remindOn.atTime(9, 0)}", "Order my ${r.name} repeat",
-                "Your prescription says when the repeat is due, so Brain2 nudges you a week before.")
+                "Your prescription says when the repeat is due, so Nodel nudges you a week before.")
         }
         else -> null
     }

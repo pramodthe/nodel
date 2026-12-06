@@ -87,7 +87,7 @@ fun TellBox(hint: String, onSend: (String) -> Unit, onListen: () -> Unit, photos
             Mascot(54.dp)
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f).heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
-                if (draft.isEmpty()) Text("Tell Brain2 anything…", style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.92f))
+                if (draft.isEmpty()) Text("Tell Nodel anything…", style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.92f))
                 BasicTextField(draft, { draft = it; onDraftChange(it) }, Modifier.fillMaxWidth(), textStyle = MaterialTheme.typography.titleLarge.copy(color = Color.White),
                     cursorBrush = SolidColor(Color.White), maxLines = 4,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }))
@@ -98,7 +98,7 @@ fun TellBox(hint: String, onSend: (String) -> Unit, onListen: () -> Unit, photos
             Spacer(Modifier.width(8.dp))
             AttachButton(photos, onDark = true)
             Spacer(Modifier.width(8.dp))
-            if (draft.isBlank()) RoundTool(Icons.Outlined.Mic, "Speak to Brain2", onDark = true, onClick = onListen)
+            if (draft.isBlank()) RoundTool(Icons.Outlined.Mic, "Speak to Nodel", onDark = true, onClick = onListen)
             else RoundTool(Icons.Outlined.ArrowUpward, "Send", solid = true, onDark = true) { send() }
         }
     }

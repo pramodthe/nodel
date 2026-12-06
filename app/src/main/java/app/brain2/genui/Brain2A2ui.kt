@@ -477,7 +477,7 @@ object Brain2Catalog {
             val m = obj(d); val rs = list(d)
             Shell(modifier) {
                 Header(Icons.Outlined.Restaurant, title ?: "Meals", s(m, "about"), T.mint)
-                if (rs.isEmpty()) Text("Nothing logged yet. Tell Brain2 what you ate, or add a photo.", style = MaterialTheme.typography.bodyLarge, color = T.muted)
+                if (rs.isEmpty()) Text("Nothing logged yet. Tell Nodel what you ate, or add a photo.", style = MaterialTheme.typography.bodyLarge, color = T.muted)
                 Column {
                     rs.forEachIndexed { i, r ->
                         if (i > 0) Hairline(54)
@@ -669,7 +669,7 @@ object Brain2Catalog {
                         Icon(Icons.Outlined.KeyboardArrowDown, null, tint = T.muted)
                     }
                 }
-                Text("Read from the report on this phone. High and low use the lab's own ranges. Brain2 explains results; it doesn't diagnose.",
+                Text("Read from the report on this phone. High and low use the lab's own ranges. Nodel explains results; it doesn't diagnose.",
                     style = MaterialTheme.typography.bodySmall, color = T.faint)
             }
         }
@@ -803,7 +803,7 @@ object Brain2Catalog {
                     }
                 }
                 if (rows.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionLabel("What you've told Brain2")
+                    SectionLabel("What you've told Nodel")
                     rows.forEachIndexed { i, r ->
                         if (i > 0) Hairline()
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1197,7 +1197,7 @@ object Brain2Catalog {
                 Submit("Add to calendar", name.isNotBlank(), "Opened in your calendar") {
                     dispatchAction(event("submit", mapOf("form" to "event", "title" to name.trim(), "when" to at.toString(), "place" to place.trim(), "with" to who.trim())))
                 }
-                FormNote("Opens your calendar with this filled in. You save it there; Brain2 never sends invites.")
+                FormNote("Opens your calendar with this filled in. You save it there; Nodel never sends invites.")
             }
         }
     }

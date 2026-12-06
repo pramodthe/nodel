@@ -53,7 +53,7 @@ object BriefRules {
         if (mealDaysThisWeek >= 2) {
             val missing = when (now.hour) { in 10..11 -> "breakfast"; in 14..16 -> "lunch"; in 20..22 -> "dinner"; else -> null }
             if (missing != null && missing !in mealsToday)
-                out += Item("meal:$missing:$today", "meal", "No $missing logged yet", "Snap your plate and Brain2 works out the calories", null, null, 25,
+                out += Item("meal:$missing:$today", "meal", "No $missing logged yet", "Snap your plate and Nodel works out the calories", null, null, 25,
                     action = "Log $missing", act = "camera")
         }
         return out
@@ -126,6 +126,6 @@ class Brief(private val g: AppGraph, private val context: Context) {
             }))
         }
         val d = Dataset(buildJsonObject { put("brief", record) })
-        return GenUiEngine.compile(listOf(Part("brief", "DailyBrief", "d.brief", "Brain2 suggests")), d)
+        return GenUiEngine.compile(listOf(Part("brief", "DailyBrief", "d.brief", "Nodel suggests")), d)
     }
 }

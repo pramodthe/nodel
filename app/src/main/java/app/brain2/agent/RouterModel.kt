@@ -18,14 +18,14 @@ object RouterPrompts {
      * `save`, for a message that is a request or a question (asked again when the model chose `save` for one).
      */
     fun route(message: String, withSave: Boolean = true): String = fillPrompt("""
-        Brain2 is a private assistant on the user's phone. Decide which helper should handle this message.
+        Nodel is a private assistant on the user's phone. Decide which helper should handle this message.
         - device: the user wants the phone to DO something now: alarm, timer, flashlight, calendar, call, text, email, maps, directions, settings, music, volume, open an app, take a photo.
         - memory: the user ASKS about their OWN life: their notes, people they know, what they did, said, decided, bought or promised, or plans they made.
         - health: the user's own food, calories, diet, weight, steps, exercise or fitness.{{save}}
         - general: anything else: facts about the world, explanations, advice, writing help, maths, jokes, chit-chat.
 
         Message: {{message}}
-    """, "message" to message, "save" to if (withSave) "\n- save: the user TELLS Brain2 something about their life to keep, and asks nothing: a fact, a plan, what happened, a promise, a number, where they put something. Never a request or a command." else "")
+    """, "message" to message, "save" to if (withSave) "\n- save: the user TELLS Nodel something about their life to keep, and asks nothing: a fact, a plan, what happened, a promise, a number, where they put something. Never a request or a command." else "")
 }
 
 @Serializable

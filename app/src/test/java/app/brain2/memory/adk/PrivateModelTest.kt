@@ -99,7 +99,7 @@ class PrivateModelTest {
         val fake = Fake(null); val ledger = Ledger()
         val huge = request().copy(contents = listOf(Content(role = "user", parts = listOf(Part(text = "x".repeat(30_000))))))
         try { PrivateModel(listOf(fake), ledger, { scope }, guard, log = {}).generateContent(huge).toList(); fail("expected it to be blocked") }
-        catch (e: LLMException) { assertTrue(e.message!!.startsWith("Brain2 stopped this")) }
+        catch (e: LLMException) { assertTrue(e.message!!.startsWith("Nodel stopped this")) }
         assertTrue("nothing was sent", fake.seen.isEmpty()); assertEquals("blocked", ledger.items.single().status)
     }
 }

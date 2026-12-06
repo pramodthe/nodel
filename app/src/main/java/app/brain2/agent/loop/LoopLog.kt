@@ -87,6 +87,6 @@ private fun whenText(ms: Long): String {
 }
 
 private fun woke(source: String) = when (source) {
-    "timer" -> "a timer"; "tap" -> "your tap"; "app" -> "Brain2 opening"; "note" -> "a new note or document"
+    "timer" -> "a timer"; "tap" -> "your tap"; "app" -> "Nodel opening"; "note" -> "a new note or document"
     "outbox" -> "the outbox"; "debug" -> "a test"; else -> source
 }

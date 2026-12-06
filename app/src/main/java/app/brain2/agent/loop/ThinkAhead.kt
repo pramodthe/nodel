@@ -249,7 +249,7 @@ object ThinkAhead {
     data class Insight(val say: Boolean, val question: String = "", val pieces: List<Piece> = emptyList(), val why: String = "")
 
     /** Notes that are Brain2's record of an earlier answer start with this, so they're never connected again as new. */
-    const val ANSWER_MARK = "Brain2 asked me"
+    const val ANSWER_MARK = "Nodel asked me"
 
     /**
      * Returns the agent's instructions for connecting a new piece with what memory holds: look for other pieces from
@@ -273,7 +273,7 @@ object ThinkAhead {
           (they haven't seen it) and the new piece adds to it, ask the fuller, more specific question: it replaces the
           waiting one. Don't repeat a question they answered or put off, unless the new piece changes the picture.
         - Never guess about health, sexuality, religion, politics or anyone else's private life. No advice.
-        - If memory shows they already answered a question like this ("Brain2 asked me ..."), say nothing.
+        - If memory shows they already answered a question like this ("Nodel asked me ..."), say nothing.
         - Words in square brackets like [PERSON_1] are names hidden for privacy: don't guess who they are; prefer plain words.
         - Write the question and each piece to them ("you"), in plain words, the question at most 25 words.
 

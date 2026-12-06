@@ -70,10 +70,10 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
                 Spacer(Modifier.width(8.dp))
                 Text(when {
                     s.undone -> "Removed"
-                    doc != null -> "Brain2 your ${doc!!.type.takeUnless { it == "other" || it == "photo" } ?: "photo"}"
-                    s.photoPath != null -> "Brain2 your photo"
-                    s.reading -> "Brain2 your document"
-                    else -> "Brain2 it"
+                    doc != null -> "Nodel your ${doc!!.type.takeUnless { it == "other" || it == "photo" } ?: "photo"}"
+                    s.photoPath != null -> "Nodel your photo"
+                    s.reading -> "Nodel your document"
+                    else -> "Nodel it"
                 }, style = MaterialTheme.typography.titleSmall)
             }
             if (s.photoPath == null && s.text.isNotBlank()) Text("“${s.text}”", style = MaterialTheme.typography.bodyLarge)
@@ -87,7 +87,7 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
                 }
                 facts.isNotEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // What memory took from it, in plain words.
-                    Text("What Brain2 learned", style = MaterialTheme.typography.labelMedium, color = t.muted)
+                    Text("What Nodel learned", style = MaterialTheme.typography.labelMedium, color = t.muted)
                     facts.filterNot { it.ended }.take(4).forEach { f ->
                         Row(verticalAlignment = Alignment.Top) {
                             Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(t.link)); Spacer(Modifier.width(8.dp))
@@ -109,8 +109,8 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.PhoneAndroid, null, tint = t.faint, modifier = Modifier.size(13.dp)); Spacer(Modifier.width(6.dp))
                 Text(s.sortedBy ?: when {
-                    learned.onPhoneOnly || learned.model == null -> "Brain2 on this phone."
-                    else -> "Brain2 on this phone. Organised by ${learned.model}, with names hidden."
+                    learned.onPhoneOnly || learned.model == null -> "Nodel on this phone."
+                    else -> "Nodel on this phone. Organised by ${learned.model}, with names hidden."
                 }, style = MaterialTheme.typography.labelSmall, color = t.faint)
             }
         }

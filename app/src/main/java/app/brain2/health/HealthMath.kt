@@ -57,7 +57,7 @@ object HealthMath {
             "gain" -> "About ${k(t)} kcal a day keeps your weight steady; ${k(daily)} more gains about ${fmt(p.weeklyRateKg)} kg a week"
             else -> "That's about what keeps your weight steady"
         }
-        return Target(kcal, if (raw < floor) "$why. Brain2 doesn't suggest less than ${k(floor)} kcal a day." else why, raw < floor)
+        return Target(kcal, if (raw < floor) "$why. Nodel doesn't suggest less than ${k(floor)} kcal a day." else why, raw < floor)
     }
 
     /** kcal burned by walking, when nothing measured it: about 0.0005 kcal per step per kg (≈ 350 kcal for 10,000 steps at 70 kg). */

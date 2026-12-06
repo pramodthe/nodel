@@ -123,7 +123,7 @@ fun ActionsScreen(graph: AppGraph, onOpenNote: (Long) -> Unit = {}, onBack: () -
                 Box(Modifier.size(40.dp).clip(CircleShape).background(if (draft.isBlank()) t.fill else t.ink).clickable(role = Role.Button, onClickLabel = "Add", onClick = ::add),
                     contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, "Add", tint = if (draft.isBlank()) t.muted else t.inkLabel) }
             }
-            Text("Or ask Brain2: “Remind me to call Daniel Thursday at 6” sets a time and a reminder.", style = MaterialTheme.typography.bodySmall,
+            Text("Or ask Nodel: “Remind me to call Daniel Thursday at 6” sets a time and a reminder.", style = MaterialTheme.typography.bodySmall,
                 color = t.faint, modifier = Modifier.padding(start = 6.dp, top = 8.dp))
         }
         section("Overdue", overdue, { toggle(it) }, { editing = it }, overdueStyle = true)
@@ -155,7 +155,7 @@ fun ActionsScreen(graph: AppGraph, onOpenNote: (Long) -> Unit = {}, onBack: () -
             item {
                 Spacer(Modifier.height(20.dp))
                 ListGroup {
-                    ListRow(Icons.Outlined.History, t.violet, "What Brain2 did for you",
+                    ListRow(Icons.Outlined.History, t.violet, "What Nodel did for you",
                         if (showActivity) "Undo where Android allows it" else "${acted.size} actions · latest: ${acted.first().preview.substringBefore(" · ")}",
                         onClick = { showActivity = !showActivity }, last = !showActivity)
                     if (showActivity) acted.forEachIndexed { i, l -> AuditRow(l, last = i == acted.lastIndex) { scope.launch { graph.agent.undo(l.id) } } }

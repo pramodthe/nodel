@@ -34,7 +34,7 @@ object DeviceValidator {
                 val phrase = c.arg("time") ?: c.arg("datetime") ?: return ask("What time should the alarm ring?")
                 val at = alarmTime(phrase, now) ?: return ask("What time should the alarm ring?")
                 val asReminder = nextOccurrence(at.toLocalTime(), now) != at
-                if (asReminder) ready("Remind you ${whenText(at, now)}", "Clock alarms can only ring at the next ${at.format(TIME).lowercase()}, so Brain2 will remind you instead.",
+                if (asReminder) ready("Remind you ${whenText(at, now)}", "Clock alarms can only ring at the next ${at.format(TIME).lowercase()}, so Nodel will remind you instead.",
                     at = at, text = mapOf("label" to (c.arg("label") ?: "Alarm")), asReminder = true, tier = Tier.T1)
                 else ready("Set an alarm for ${whenText(at, now)}", c.arg("label"), at = at, text = mapOf("label" to c.arg("label")))
             }
@@ -94,7 +94,7 @@ object DeviceValidator {
                 }
                 ready("Directions to $d", mode.replaceFirstChar { it.uppercase() }, text = mapOf("destination" to d, "mode" to mode))
             }
-            DeviceTool.OPEN_WIFI -> ready("Open Wi-Fi settings", "Android doesn't let apps switch Wi-Fi themselves, so Brain2 opens the panel.")
+            DeviceTool.OPEN_WIFI -> ready("Open Wi-Fi settings", "Android doesn't let apps switch Wi-Fi themselves, so Nodel opens the panel.")
             DeviceTool.OPEN_SETTINGS -> {
                 val p = DeviceRules.panelOf((c.arg("panel") ?: "settings").lowercase())
                 ready("Open ${PANEL_LABEL[p] ?: "settings"}", text = mapOf("panel" to p))
@@ -130,7 +130,7 @@ object DeviceValidator {
                 val q = c.arg("query") ?: return ask("What should I search for?")
                 val t = WebTargets.search(c.arg("app"), q)
                 val browser = c.arg("browser")?.takeIf { WebTargets.browserPackage(it) != null }
-                ready("Search ${t.label} for $q", if (t.shopping) "Brain2 opens the results. You choose and pay." else null,
+                ready("Search ${t.label} for $q", if (t.shopping) "Nodel opens the results. You choose and pay." else null,
                     text = mapOf("url" to t.url, "alt" to t.alt, "label" to t.label, "query" to q, "browser" to browser))
             }
             DeviceTool.VIBRATE -> {
@@ -164,11 +164,11 @@ object DeviceValidator {
             DeviceTool.SHARE_TEXT -> {
                 val text = lastAnswerOr(c.arg("text") ?: c.arg("message"))
                 val who = c.arg("person")
-                ready("Share" + (who?.let { " with $it" } ?: ""), if (text == LAST) "Brain2's last answer" else "“$text”", text = mapOf("text" to text, "person" to who))
+                ready("Share" + (who?.let { " with $it" } ?: ""), if (text == LAST) "Nodel's last answer" else "“$text”", text = mapOf("text" to text, "person" to who))
             }
             DeviceTool.COPY_TEXT -> {
                 val text = lastAnswerOr(c.arg("text") ?: c.arg("message"))
-                ready("Copy to the clipboard", if (text == LAST) "Brain2's last answer" else "“$text”", text = mapOf("text" to text))
+                ready("Copy to the clipboard", if (text == LAST) "Nodel's last answer" else "“$text”", text = mapOf("text" to text))
             }
             DeviceTool.LOOKUP_CONTACT -> {
                 val who = c.arg("person") ?: return ask("Whose details?")

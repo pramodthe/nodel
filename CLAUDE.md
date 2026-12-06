@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Brain2 is a private second brain for Android (Kotlin, Jetpack Compose), the author's entry for the **Relate by Neo4j Hackathon 2026**. One Gradle module, `:app`.
+Nodel ("a node for your noodle"; called Brain2 until December 2026) is a private second brain for Android (Kotlin, Jetpack Compose), the author's entry for the **Relate by Neo4j Hackathon 2026**. One Gradle module, `:app`. The old name stays in code on purpose: the application ID `app.brain2` (changing it would make Android treat it as a new app and lose the phone's data), class names (`Brain2Database`, `Brain2Theme`…), log tags (`Brain2Memory`…), settings keys and file names (`brain2.db`). User-visible text says Nodel; the rules accept "Hey Nodel" and "Hey Brain2".
 
 ## Build, test, run
 
@@ -42,11 +42,11 @@ adb shell am start -n app.brain2/.MainActivity --ez memory_dump true        # me
 adb shell am start -n app.brain2/.MainActivity --ez demo_fill true          # load Maya's synthetic demo data
 ```
 
-If Brain2 is already open, `am start` may only bring it to the front without delivering the extras: `adb shell am force-stop app.brain2` first. The full list of hooks (memory add/dump/forget, gold sets, graph export, check-in loop controls, wipe) is in the KDoc at the top of `DebugHooks.kt`. Benchmark summaries are committed under `bench/results/`; raw device output under `raw/` is ignored.
+If Nodel is already open, `am start` may only bring it to the front without delivering the extras: `adb shell am force-stop app.brain2` first. The full list of hooks (memory add/dump/forget, gold sets, graph export, check-in loop controls, wipe) is in the KDoc at the top of `DebugHooks.kt`. Benchmark summaries are committed under `bench/results/`; raw device output under `raw/` is ignored.
 
 **Memory gold set.** `--es memory_gold nano` (the phone's model) or `cloud` learns the 28-message gold set from relate-memory's `evals/extractors.py`: push it first as `gold.json` (a JSON list of `{"name", "messages"}`) to `/sdcard/Android/data/app.brain2/files/`, then pull `brain2_<how>_results.json` and score it with that script's `score()`. Qwen scored 0.52 facts F1 (Gemini Nano 0.37, cloud Gemini 0.90).
 
-**Long runs on the phone.** Sustained Qwen work heats the phone (about 44 °C while charging) and ColorOS then sends Brain2 to the background, slows it or freezes it. Run benchmarks and backlogs with the phone unplugged and cool, Brain2 on screen (`adb shell svc power stayon usb`, and `svc power stayon false` afterwards).
+**Long runs on the phone.** Sustained Qwen work heats the phone (about 44 °C while charging) and ColorOS then sends Nodel to the background, slows it or freezes it. Run benchmarks and backlogs with the phone unplugged and cool, Nodel on screen (`adb shell svc power stayon usb`, and `svc power stayon false` afterwards).
 
 ## Architecture
 
@@ -54,7 +54,7 @@ One Android app, no server. State lives in two places on the phone: a **Room dat
 
 **Wiring.** `AppGraph.kt` builds everything (database, queue, models, memory); `MainActivity.kt` holds navigation and the launch extras. Code is packaged by feature under `app/src/main/java/app/brain2/`. `core/` must not import any feature package: `CoreImportsTest` reads the sources and fails the build if it does. Each feature keeps its prompts, answer schema and model calls in one `*Model.kt` file next to its code.
 
-**Capture → memory.** Anything captured is saved first, then processed by a durable Room job queue (`pipeline/ProcessingQueue`) that survives process death and backs off when the model is busy: OCR, chunking, EmbeddingGemma embeddings. Every note and document is a **source** of the graph (`memory/sources/SourceSync`): added at once, then learned a part at a time, one Qwen call per part (about 35 s); editing a note re-learns it, deleting it forgets only the facts it taught. Learning runs in the foreground drainer while Brain2 is open, and in `SourceLearnWorker`, which goes foreground (with a notification) when started while the app is visible so it can finish the backlog in the background. A model proposes entities and facts; `memory/ExtractionCleanup` then drops pronoun names, facts whose quote is negated, and facts about the user whose quote shows someone else acting; relate-memory keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact text. What may be stored is relate-memory's ontology (`docs/ontology.md`); the whole flow is in `docs/extraction-pipeline.md`.
+**Capture → memory.** Anything captured is saved first, then processed by a durable Room job queue (`pipeline/ProcessingQueue`) that survives process death and backs off when the model is busy: OCR, chunking, EmbeddingGemma embeddings. Every note and document is a **source** of the graph (`memory/sources/SourceSync`): added at once, then learned a part at a time, one Qwen call per part (about 35 s); editing a note re-learns it, deleting it forgets only the facts it taught. Learning runs in the foreground drainer while Nodel is open, and in `SourceLearnWorker`, which goes foreground (with a notification) when started while the app is visible so it can finish the backlog in the background. A model proposes entities and facts; `memory/ExtractionCleanup` then drops pronoun names, facts whose quote is negated, and facts about the user whose quote shows someone else acting; relate-memory keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact text. What may be stored is relate-memory's ontology (`docs/ontology.md`); the whole flow is in `docs/extraction-pipeline.md`.
 
 **Ask.** `chat/ChatViewModel` sends each message through `agent/Router` (rules first, then Qwen) to one agent:
 - memory: a known person goes straight to the graph (a person card); otherwise the memory agent answers on the phone (Qwen, no tools) by default, or, with a key and cloud memory on, `memory/adk/AdkMemoryAgent` (a Google ADK for Kotlin `LlmAgent` over relate-memory's ADK memory service: preloaded recall + memory tools + `find_documents`, at most 3 tool rounds, last 6 turns). It falls back to an on-phone hybrid search over note pieces (`retrieval/`) with `[n]` citations;
@@ -72,6 +72,6 @@ Longer reading: `README.md` (very long; Architecture, The models, Setup, Project
 
 ## Working here
 
-- Brain2 is the hackathon entry; before committing or pushing, check which branch is checked out. `main` is the published app; work can happen on a feature branch (e.g. `upgrade`) and fast-forward `main`.
+- Nodel is the hackathon entry; before committing or pushing, check which branch is checked out. `main` is the published app; work can happen on a feature branch (e.g. `upgrade`) and fast-forward `main`.
 - Synthetic demo data only: the persona is Maya (`testdata/maya/`, `demo/`). Never put real personal data in code, tests or fixtures.
 - Writing style in code comments, KDoc and docs is plain, short English that says what something does and why, with honest limits stated. Match it. In the README, say which results were measured on this build and which were measured earlier with Gemini.

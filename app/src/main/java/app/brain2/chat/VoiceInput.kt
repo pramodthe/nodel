@@ -38,7 +38,7 @@ class VoiceInput(private val context: Context, private val onPartial: (String) -
                     onError(when (error) {
                         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "I couldn't hear that: speech on this phone isn't ready. Try again in a moment."
                         SpeechRecognizer.ERROR_AUDIO -> "I couldn't use the microphone just now."
-                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Brain2 needs the microphone to listen."
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Nodel needs the microphone to listen."
                         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Still finishing the last one. Try again in a moment."
                         else -> "I couldn't hear that. Try again."
                     })

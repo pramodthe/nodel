@@ -199,7 +199,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
             // Just cleared: the whole conversation can come back for a few seconds.
             cleared?.let { past -> UndoBar("Conversation cleared", Modifier) { chat.restore(past); cleared = null } }
             chat.focus?.let { f -> PinnedNote(f.label, onClear = chat::unpin) }
-            Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; chat.focus != null -> "Ask about it…"; else -> "Ask or tell Brain2 anything…" },
+            Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; chat.focus != null -> "Ask about it…"; else -> "Ask or tell Nodel anything…" },
                 listening = voice.listening, canSend = draft.isNotBlank() && !chat.busy, photos = photos, inputFocus = inputFocus,
                 onSend = { send(draft) }, onMic = ::listenNow)
         }
@@ -267,7 +267,7 @@ private fun Composer(draft: String, onDraft: (String) -> Unit, hint: String, lis
             AttachButton(photos)
             Spacer(Modifier.width(8.dp))
             // The mic talks to Brain2 (on-device speech recognition); "Speak a note" on Home records a voice note.
-            val micLabel = if (listening) "Stop listening" else "Speak to Brain2"
+            val micLabel = if (listening) "Stop listening" else "Speak to Nodel"
             Box(Modifier.size(40.dp).clip(CircleShape).background(if (listening) t.link else t.fill)
                 .clickable(role = Role.Button, onClickLabel = micLabel, onClick = onMic), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Mic, micLabel, tint = if (listening) t.inkLabel else t.text, modifier = Modifier.size(20.dp))

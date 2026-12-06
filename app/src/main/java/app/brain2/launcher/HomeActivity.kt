@@ -170,7 +170,7 @@ private fun Brain2Home(graph: AppGraph, apps: Apps, reset: Int, isDefault: Boole
                 item { Header { launch { } } }
                 item {
                     key(boxKey) {
-                        TellBox(hint = "Type an app's name to open it, or tell Brain2 anything.", onSend = { s -> query = ""; boxKey++; launch { putExtra("say", s) } },
+                        TellBox(hint = "Type an app's name to open it, or tell Nodel anything.", onSend = { s -> query = ""; boxKey++; launch { putExtra("say", s) } },
                             onListen = { launch { putExtra(Everywhere.EXTRA, Everywhere.LISTEN) } }, photos = photos, onDraftChange = { query = it })
                     }
                 }
@@ -207,10 +207,10 @@ private fun Header(onBrain2: () -> Unit) {
             Text(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)), style = MaterialTheme.typography.titleMedium, color = t.muted)
         }
         // The full Brain2 app: notes, health, memory.
-        Column(Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "Open Brain2", onClick = onBrain2).padding(6.dp),
+        Column(Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "Open Nodel", onClick = onBrain2).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Mascot(56.dp)
-            Text("Open Brain2", style = MaterialTheme.typography.labelSmall, color = t.muted)
+            Text("Open Nodel", style = MaterialTheme.typography.labelSmall, color = t.muted)
         }
     }
 }
@@ -299,7 +299,7 @@ private fun AppResults(found: List<App>, query: String, onOpen: (App) -> Unit, o
         Row(Modifier.fillMaxWidth().clickable(onClick = onAsk).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Mascot(44.dp, glow = false); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Tell Brain2", style = MaterialTheme.typography.titleSmall)
+                Text("Tell Nodel", style = MaterialTheme.typography.titleSmall)
                 Text("“$query”", style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

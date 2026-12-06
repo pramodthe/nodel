@@ -125,7 +125,7 @@ fun MemoryScreen(graph: AppGraph, onBack: () -> Unit, onOpenNote: (Long) -> Unit
             asking?.let { clause ->
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).clip(RoundedCornerShape(16.dp)).background(t.dangerBg)
                     .padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("This query changes memory ($clause). It happens at once and can't be undone. Brain2's notes are not touched, but facts you change here may lose their evidence or history.",
+                    Text("This query changes memory ($clause). It happens at once and can't be undone. Nodel's notes are not touched, but facts you change here may lose their evidence or history.",
                         style = MaterialTheme.typography.bodySmall, color = t.danger)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Run it", style = MaterialTheme.typography.labelLarge, color = Color.White,

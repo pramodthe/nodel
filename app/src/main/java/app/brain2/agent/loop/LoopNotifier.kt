@@ -69,7 +69,7 @@ object LoopNotifier {
         } else {
             val style = NotificationCompat.InboxStyle()
             messages.forEach { style.addLine(it.title) }
-            b.setContentTitle("Brain2 has ${messages.size} things for you").setContentText(messages.joinToString(" · ") { it.title })
+            b.setContentTitle("Nodel has ${messages.size} things for you").setContentText(messages.joinToString(" · ") { it.title })
                 .setStyle(style.setSummaryText("Worked out on this phone")).setContentIntent(open(context, messages.first()))
             messages.filter { it.actLabel != null && it.act != null }.forEach { m -> b.addAction(0, m.actLabel, open(context, m)) }
         }

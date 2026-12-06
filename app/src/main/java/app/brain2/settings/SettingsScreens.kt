@@ -148,7 +148,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             }
             // Optional: a ready-made memory to try Brain2 with, before writing anything.
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.violet.copy(alpha = 0.08f))
-                .clickable(role = Role.Button, enabled = demo == null) { scope.launch { val n = DemoMemoryLoader.load(ctx, graph); demo = "Added $n demo notes. Brain2 is organising them now." } }
+                .clickable(role = Role.Button, enabled = demo == null) { scope.launch { val n = DemoMemoryLoader.load(ctx, graph); demo = "Added $n demo notes. Nodel is organising them now." } }
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconDisc(Icons.Outlined.AutoAwesome, t.violet, 40.dp); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -213,17 +213,17 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             Mascot(72.dp)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text("Brain2 lives on this phone", style = MaterialTheme.typography.titleMedium)
+                Text("Nodel lives on this phone", style = MaterialTheme.typography.titleMedium)
                 Text("Your notes and health log stay in this app's private storage. Backups are off. Only redacted requests, and meal photos you log, reach the cloud.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
         }
         Text("Your memory", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
-            YouRow(Icons.Outlined.Hub, t.violet, "Memory graph", "Everything Brain2 learned, as a graph you can query", onGraph, last = true)
+            YouRow(Icons.Outlined.Hub, t.violet, "Memory graph", "Everything Nodel learned, as a graph you can query", onGraph, last = true)
         }
         // Brain2 beyond the app: each row hands the choice to Android or the launcher; the user confirms there.
-        Text("Brain2 everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+        Text("Nodel everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         var morning by remember { mutableStateOf(app.brain2.genui.MorningBrief.enabled(ctx)) }
         var checkins by remember { mutableStateOf(app.brain2.agent.loop.Loop.enabled(ctx)) }
         var think by remember { mutableStateOf(app.brain2.agent.loop.Loop.thinkEnabled(ctx)) }
@@ -242,15 +242,15 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var homeOn by remember { mutableStateOf(ctx.packageManager.getComponentEnabledSetting(homeAlias) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) }
         YouGroup {
             // Brain2 Home: offered to Android as a home app only while this is on; Android's own screen is where the user picks it.
-            YouSwitch(Icons.Outlined.Home, t.link, "Brain2 as your home screen",
-                "The box, Brain2 suggests and your apps on your home screen. Turn off to go back.", homeOn) { on ->
+            YouSwitch(Icons.Outlined.Home, t.link, "Nodel as your home screen",
+                "The box, Nodel suggests and your apps on your home screen. Turn off to go back.", homeOn) { on ->
                 ctx.packageManager.setComponentEnabledSetting(homeAlias,
                     if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     android.content.pm.PackageManager.DONT_KILL_APP)
                 homeOn = on
                 if (on) runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
             }
-            YouRow(Icons.Outlined.Visibility, t.violet, "Preview Brain2 Home", "See it without changing your home screen", onClick = {
+            YouRow(Icons.Outlined.Visibility, t.violet, "Preview Nodel Home", "See it without changing your home screen", onClick = {
                 ctx.startActivity(android.content.Intent(ctx, app.brain2.launcher.HomeActivity::class.java))
             })
             // Where facts are extracted for memory. Only offered when there is a cloud to use.
@@ -289,14 +289,14 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                     contactsAsk.launch(android.Manifest.permission.READ_CONTACTS)
                 else { app.brain2.memory.MemoryPrefs.setContacts(ctx, on); contactsOn = on; graph.syncSources() }
             }
-            YouSwitch(Icons.Outlined.WbSunny, t.amber, "Morning brief", "At 8:00, a notification with what Brain2 suggests today. Made on this phone.", morning) { on ->
+            YouSwitch(Icons.Outlined.WbSunny, t.amber, "Morning brief", "At 8:00, a notification with what Nodel suggests today. Made on this phone.", morning) { on ->
                 if (on && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                     notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 else { app.brain2.genui.MorningBrief.set(ctx, on); morning = on }
             }
             // Check-ins: the always-on loop (agent/loop, agent-v2.md §3.8). Opt-in; asks for notifications first.
             YouSwitch(Icons.Outlined.NotificationsActive, t.violet, "Check-ins",
-                "Brain2 looks for what's coming, like an appointment tomorrow or a repeat to order, and nudges you: 1 a day to start, " +
+                "Nodel looks for what's coming, like an appointment tomorrow or a repeat to order, and nudges you: 1 a day to start, " +
                     "never 22:00–08:00. Rules on this phone; nothing sent.", checkins) { on ->
                 if (on && !app.brain2.agent.loop.LoopNotifier.canNotify(ctx) && android.os.Build.VERSION.SDK_INT >= 33)
                     checkinAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -308,26 +308,26 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                     "your memory knows. It may ask one question, like whether a blood test needs fasting, or connect a few things " +
                     "you've said on different days into a gentle guess you can answer Yes or No. " +
                     "Names of people are hidden; health notes go too. Each request is in What left this phone.", think) { on -> think = on; loopScope.launch { app.brain2.agent.loop.Loop.setThink(ctx, on) } }
-            if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Brain2 woke", { showLoop = true })
+            if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
             if (showLoop) app.brain2.agent.loop.LoopLogDialog(onDismiss = { showLoop = false })
             val widgets = ctx.getSystemService(android.appwidget.AppWidgetManager::class.java)
-            if (widgets?.isRequestPinAppWidgetSupported == true) YouRow(Icons.Outlined.Widgets, t.link, "Add Brain2 to your home screen",
+            if (widgets?.isRequestPinAppWidgetSupported == true) YouRow(Icons.Outlined.Widgets, t.link, "Add Nodel to your home screen",
                 "A box on the launcher: type, speak or snap without opening the app", onClick = {
                 widgets.requestPinAppWidget(android.content.ComponentName(ctx, app.brain2.capture.TellWidget::class.java), null, null)
             })
             if (android.os.Build.VERSION.SDK_INT >= 33) {
-                YouRow(Icons.Outlined.Mic, t.violet, "Add Brain2 to the swipe-down panel", "A button next to Wi-Fi and the torch: tap it in any app and speak to Brain2", onClick = {
+                YouRow(Icons.Outlined.Mic, t.violet, "Add Nodel to the swipe-down panel", "A button next to Wi-Fi and the torch: tap it in any app and speak to Nodel", onClick = {
                     // Android asks "Add tile?". Some phones (realme / ColorOS) never show it and never answer: then, after a
                     // moment, say how to add it by hand instead of doing nothing.
                     tileNote = null; tilePending = true
                     val sbm = ctx.getSystemService(android.app.StatusBarManager::class.java)
                     runCatching {
-                        sbm!!.requestAddTileService(android.content.ComponentName(ctx, app.brain2.capture.AskTileService::class.java), "Ask Brain2",
+                        sbm!!.requestAddTileService(android.content.ComponentName(ctx, app.brain2.capture.AskTileService::class.java), "Ask Nodel",
                             android.graphics.drawable.Icon.createWithResource(ctx, app.brain2.R.drawable.ic_k_mic), ctx.mainExecutor) { result ->
                             android.util.Log.i("Brain2Tile", "add tile result $result")
                             tilePending = false
                             tileNote = when (result) {
-                                android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Added. Swipe down from the top of the screen to find Ask Brain2."
+                                android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Added. Swipe down from the top of the screen to find Ask Nodel."
                                 android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "It's already in your swipe-down panel."
                                 android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> null
                                 else -> TILE_BY_HAND
@@ -341,7 +341,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                         modifier = Modifier.padding(start = 52.dp, bottom = 12.dp).clip(RoundedCornerShape(14.dp)).background(t.violet.copy(alpha = 0.08f)).padding(12.dp))
                 }
             }
-            YouRow(Icons.Outlined.Assistant, t.mint, "Make Brain2 your assistant", "In Settings › Default apps › Digital assistant app. Then the assist gesture opens Brain2.", {
+            YouRow(Icons.Outlined.Assistant, t.mint, "Make Nodel your assistant", "In Settings › Default apps › Digital assistant app. Then the assist gesture opens Nodel.", {
                 runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
                     .onFailure { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS)) }
             }, last = true)
@@ -352,7 +352,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         }
         // The models and tools behind Brain2: one row, opened on demand (status, the optional FunctionGemma model, the demo
         // memory and the model lab), so the page stays about the user.
-        Text("How Brain2 works", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+        Text("How Nodel works", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
             val nanoOk = nano.startsWith("READY")
             // The model's status ("READY, Qwen3.5-4B (NPU)") in plain words; the raw value stays in the model lab.
@@ -368,7 +368,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             if (showModels) {
                 YouStatus("Qwen3.5-4B", "Understands your notes, questions and requests, on the NPU", nanoShown, nanoOk)
                 if (!nanoOk && llmProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download Qwen3.5-4B",
-                    "2.6 GB, once (Wi-Fi recommended). Brain2 understands your notes with it.", {
+                    "2.6 GB, once (Wi-Fi recommended). Nodel understands your notes with it.", {
                         scope.launch {
                             llmProgress = 0f
                             runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local)) { llmProgress = it } }
@@ -458,7 +458,7 @@ private fun CloudKeySheet(graph: AppGraph, onDone: () -> Unit) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             IconDisc(Icons.Outlined.Cloud, t.link, 48.dp)
             Text("Cloud model", style = MaterialTheme.typography.headlineSmall)
-            Text("Optional. With your own Fireworks AI key, Brain2 can use a bigger model for organising notes, answers and Think ahead. " +
+            Text("Optional. With your own Fireworks AI key, Nodel can use a bigger model for organising notes, answers and Think ahead. " +
                 "Names are replaced on this phone before anything is sent, notes about health stay here, and every request is listed in " +
                 "What left this phone. The key is stored only on this phone.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
             SoftField(key, { key = it }, if (fw.isConfigured) "A key is saved. Paste a new one to replace it" else "Fireworks API key", Modifier.fillMaxWidth())
@@ -548,4 +548,4 @@ suspend fun deleteEverything(ctx: Context, graph: AppGraph) = withContext(Dispat
     ctx.cacheDir.deleteRecursively()
 }
 private const val TILE_BY_HAND = "Your phone didn't show the prompt, so add it by hand: swipe down twice from the top, tap the pencil (Edit), " +
-    "find Ask Brain2 with Brain2's mic, and drag it up into your tiles."
+    "find Ask Nodel with Nodel's mic, and drag it up into your tiles."

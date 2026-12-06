@@ -250,7 +250,7 @@ class GenUiWriter(private val g: AppGraph) {
         private val FORMS = listOf("d.draft.reminder" to "ReminderForm", "d.draft.expense" to "ExpenseForm", "d.draft.note" to "NoteForm", "d.draft.event" to "EventForm")
 
         private val RULES = """
-            You design one phone screen that answers the user's request in Brain2, a private second-brain app.
+            You design one phone screen that answers the user's request in Nodel, a private second-brain app.
             Write the screen as statements, one per line:
               name = Component(d.path)
               name = Component(d.path, "Short title")

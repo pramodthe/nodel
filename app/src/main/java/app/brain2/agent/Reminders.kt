@@ -55,7 +55,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         NotificationManagerCompat.from(applicationContext).notify(id.toInt(),
             NotificationCompat.Builder(applicationContext, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                .setContentTitle(action.text).setContentText("Reminder from Brain2")
+                .setContentTitle(action.text).setContentText("Reminder from Nodel")
                 .setContentIntent(open).setAutoCancel(true).build())
         return Result.success()
     }

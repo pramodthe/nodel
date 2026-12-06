@@ -109,18 +109,18 @@ class LoopRunner(private val graph: AppGraph) {
         val now = LocalDateTime.now()
         val r = thinkAbout(item, now) ?: run {
             dao.thought(Thought(item.key, System.currentTimeMillis(), false, "-"))
-            return "Not sent: Brain2 stopped it, a name would have left the phone"
+            return "Not sent: Nodel stopped it, a name would have left the phone"
         }
         val t = r.thought
         dao.thought(Thought(item.key, System.currentTimeMillis(), t.say, r.used, t.question.takeIf { t.say }))
         if (!t.say) return "Thought about “${item.what}”: nothing to add · ${r.used}"
-        if (r.guessed) return "Thought about “${item.what}”: the answer named something that wasn't sent, so Brain2 said nothing · ${r.used}"
+        if (r.guessed) return "Thought about “${item.what}”: the answer named something that wasn't sent, so Nodel said nothing · ${r.used}"
         val at = t.remindAt
         dao.queue(OutboxMessage(key = "think:${item.key}", job = Loop.THINK, title = t.question,
             text = t.why.ifBlank { "About “${item.what}”." },
             actLabel = if (t.remindTitle != null && at != null) "Remind me ${LoopRules.dayTime(at, now)}" else null,
             act = at?.let { "remind:$it" }, actTitle = t.remindTitle,
-            why = "You added “${item.what.take(50)}”, and Brain2 looked ahead (${r.used}, names hidden).",
+            why = "You added “${item.what.take(50)}”, and Nodel looked ahead (${r.used}, names hidden).",
             createdAt = System.currentTimeMillis(), itemAt = item.at?.let(Loop::ms)))
         return "Thought about “${item.what}”: asked “${t.question}” · ${r.used}"
     }
@@ -180,12 +180,12 @@ class LoopRunner(private val graph: AppGraph) {
             Loop.lookAgainAt(context, again)
             return "Offline: will look again at ${again.toLocalTime().withSecond(0).withNano(0)}"
         }
-        val r = lookAt(items, now) ?: return "Not sent: Brain2 stopped it, a name would have left the phone"
+        val r = lookAt(items, now) ?: return "Not sent: Nodel stopped it, a name would have left the phone"
         val found = r.found ?: return "Looked ahead at ${items.size} plan(s)${r.home?.let { " around $it" }.orEmpty()} with Google Search: nothing worth saying · ${r.model}"
         val plan = r.plan!!
         dao.queue(OutboxMessage(key = "look:${plan.key}|${found.say.hashCode()}", job = Loop.LOOK,
             title = "Worth a look before ${r.about} · ${ThinkAhead.whenLabel(plan.at!!)}",
-            text = "Brain2 checked today's weather and news for it. Tap to see what it found, with its sources.",
+            text = "Nodel checked today's weather and news for it. Tap to see what it found, with its sources.",
             actLabel = "See what it found", act = Loop.LOOK, actTitle = r.about,
             why = "Looked up on the web; names of people hidden.",
             createdAt = System.currentTimeMillis(), itemAt = plan.at.let(Loop::ms), detail = r.detail))
@@ -292,13 +292,13 @@ class LoopRunner(private val graph: AppGraph) {
         val about = note.text.trim().take(50)
         if (!insight.say) return "Connected “$about”: nothing to ask · $used"
         if (ThinkAhead.unknownTokens(insight.question + " " + insight.pieces.joinToString(" ") { it.what }, "").isNotEmpty())
-            return "Connected “$about”: the answer named something that wasn't sent, so Brain2 said nothing · $used"
+            return "Connected “$about”: the answer named something that wasn't sent, so Nodel said nothing · $used"
         if (insight.question in dao.recentQuestions(Loop.CONNECT, Loop.ms(now.minusDays(14)))) return "Connected “$about”: already asked that · $used"
         // A better guess replaces the one still waiting: one Connect the dots question at a time.
         dao.deleteQueuedJobs(listOf(Loop.CONNECT))
         dao.queue(OutboxMessage(key = "connect:${note.id}", job = Loop.CONNECT, title = insight.question,
             text = insight.pieces.joinToString("\n") { "• ${it.`when`}: ${it.what}" },
-            why = "Brain2 connected things you told it, by itself ($used, names hidden). Yes or No is kept as a note.",
+            why = "Nodel connected things you told it, by itself ($used, names hidden). Yes or No is kept as a note.",
             createdAt = System.currentTimeMillis(), itemAt = Loop.ms(now.plusDays(7))))
         return "Connected “$about”: asked “${insight.question}” · $used"
     }
@@ -415,13 +415,13 @@ class LoopRunner(private val graph: AppGraph) {
         }
         if (r.current.isEmpty()) return
         if (!LoopNotifier.canNotify(context)) {
-            logOnce("Not sent: notifications are off for Brain2")
+            logOnce("Not sent: notifications are off for Nodel")
             return
         }
         val d = Pacing.decide(r.current, now, System.currentTimeMillis(), dao.notificationsSince(Loop.startOfToday()), Loop.budget(context).budget)
         if (d.post.isNotEmpty()) {
             d.post.forEach { m -> dao.update(m) }
-            val notification = LoopNotifier.post(context, d.post) ?: return logOnce("Not sent: notifications are off for Brain2")
+            val notification = LoopNotifier.post(context, d.post) ?: return logOnce("Not sent: notifications are off for Nodel")
             dao.sent(d.post.map { it.id }, System.currentTimeMillis(), notification)
             log("Sent: " + d.post.joinToString(" · ") { it.title })
         }

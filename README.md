@@ -1,8 +1,10 @@
-<img src="docs/logo/brain2-logo.png" width="88" alt="Brain2 logo: b2 on a navy tile">
+<img src="app/src/main/res/drawable-nodpi/mascot.png" width="120" alt="Nodel, a teal plush mascot with a white belly">
 
-# Brain2 — Remembers for you. Tells no one.
+# Nodel — Remembers for you. Tells no one.
 
-**Brain2 is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Qwen3.5-4B, running on the phone's NPU**, organises it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
+*A node for your noodle.* Nodel was called Brain2 until December 2026; you'll still see that name in the code (the package `app.brain2`, classes such as `Brain2Database`).
+
+**Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Qwen3.5-4B, running on the phone's NPU**, organises it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
 - who and what is in your notes: people, places, organisations and things, and the facts between them, like "Rosa is Daniel's sister";
 - what is true now, and what it replaced;
@@ -10,22 +12,22 @@
 
 Every fact is backed by an exact quote from your own note.
 
-Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Brain2 answers from the graph on the phone, with citations ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
+Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Nodel answers from the graph on the phone, with citations ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
 
 **On the phone by default; the cloud only if you ask for it:**
 
 - **The phone does everything out of the box.** Qwen3.5-4B (Qualcomm GenieX, on the Snapdragon NPU) reads your notes, learns the facts and names in them, routes each message and answers. Phone actions are understood and run on the phone too, so "turn on the flashlight" works at once, with no network. Without a cloud key, nothing leaves the phone.
 - **The cloud is optional, with your own key.** Add a [Fireworks AI](https://fireworks.ai) key in *You* and a bigger model can organise notes, answer from memory (a **Google ADK agent**) and *Think ahead*, but only after every name in the text was replaced by a token.
-- **The phone makes the cloud safe.** Brain2 can hide your names from the cloud only because the model on the phone found them first. Every cloud request that carries your text goes through one function, `CloudPayload.seal()`, which swaps names for tokens and blocks the request if anything leaks. Each one is listed, word for word, in a ledger you can read.
+- **The phone makes the cloud safe.** Nodel can hide your names from the cloud only because the model on the phone found them first. Every cloud request that carries your text goes through one function, `CloudPayload.seal()`, which swaps names for tokens and blocks the request if anything leaks. Each one is listed, word for word, in a ledger you can read.
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words.
 
-**Keep things, then ask.** Home opens on what Brain2 is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Brain2 works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (ML Kit reads its text and labels): a meal goes to the health log, while a receipt or a letter is read on the phone and never leaves it. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
+**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (ML Kit reads its text and labels): a meal goes to the health log, while a receipt or a letter is read on the phone and never leaves it. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
 
-Brain2 then brings things back to you. **Brain2 suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Brain2 shows exactly what it will do and waits for you to confirm.
+Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
-Turn on **Check-ins** and Brain2 also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only, so nothing leaves the phone. *You → What check-ins did* lists what's coming up and every time it woke.
+Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only, so nothing leaves the phone. *You → What check-ins did* lists what's coming up and every time it woke.
 
-With a cloud key saved, turn on **Think ahead** as well, and Brain2 thinks about each new thing you add, on its own: a reminder, an appointment in a letter, or a note about something coming up. A small agent on the cloud model looks at it **with your memory at hand**: what the context graph knows about it is put in first, and the agent searches memory itself for what this kind of thing depends on (for a trip: your passport; for a test: what you were told). It decides whether there is one thing you'll probably need to do or know before it that nobody wrote down, and usually decides there's nothing. Examples from the reference phone (with the earlier cloud model, Gemini; not yet re-run on Fireworks):
+With a cloud key saved, turn on **Think ahead** as well, and Nodel thinks about each new thing you add, on its own: a reminder, an appointment in a letter, or a note about something coming up. A small agent on the cloud model looks at it **with your memory at hand**: what the context graph knows about it is put in first, and the agent searches memory itself for what this kind of thing depends on (for a trip: your passport; for a test: what you were told). It decides whether there is one thing you'll probably need to do or know before it that nobody wrote down, and usually decides there's nothing. Examples from the reference phone (with the earlier cloud model, Gemini; not yet re-run on Fireworks):
 - **Maya's clinic letter:** *"Did the clinic say whether you need to fast before the blood test?"*
 - **A flight reminder, with a passport note somewhere else in memory:** *"Your passport expires on 20 January 2027. Have you checked if it meets Portugal's validity requirements for your trip?"* Without memory it only asked about online check-in.
 - **Maya's letter, read against the calendar:** *"The letter says Thursday 4 December, but 4 December is Friday. Have you checked with the clinic which day it is?"*
@@ -43,11 +45,11 @@ The principle: **noticing is the AI's to do on its own; acting needs your tap.**
 > • Wednesday 25 November: you saved an article about how startups are being built
 > • Friday 27 November: you said you're unhappy with your current job
 
-It is a guess, so it asks, with **Yes** and **No** on the notification. Your answer is kept as a note, so memory learns it: asked afterwards *"What am I planning to do about my work?"*, Brain2 answered from it. A new piece that sharpens a question still waiting replaces it; one you already answered isn't asked again. It never guesses about health, sexuality, religion, politics or other people's private lives, looks at no more than 12 notes a day, and runs only with Think ahead on.
+It is a guess, so it asks, with **Yes** and **No** on the notification. Your answer is kept as a note, so memory learns it: asked afterwards *"What am I planning to do about my work?"*, Nodel answered from it. A new piece that sharpens a question still waiting replaces it; one you already answered isn't asked again. It never guesses about health, sexuality, religion, politics or other people's private lives, looks at no more than 12 notes a day, and runs only with Think ahead on.
 
-Brain2 also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions.
+Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions.
 
-It also keeps a **private health log**: describe a meal (or, with a cloud key, snap it) and Brain2 estimates its calories and nutrition; steps and active calories come from Health Connect; your profile, goals and history stay on the phone.
+It also keeps a **private health log**: describe a meal (or, with a cloud key, snap it) and Nodel estimates its calories and nutrition; steps and active calories come from Health Connect; your profile, goals and history stay on the phone.
 
 Without a cloud key, nothing leaves the phone. With one, names still never leave: the cloud only ever sees text with every name replaced by a token, or no content at all. Notes about health are never sent (unless you turn on *Think ahead*, which sends each new item, health ones included, with every name hidden), and organising stays on the phone unless you switch on **You → Organise notes with the cloud model**. The one deliberate exception is a **meal photo**, which, with a key, you send to the cloud model to estimate its calories (only the photo; it's listed in the privacy ledger).
 
@@ -55,7 +57,7 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
 
 **See it:**
-- **APK:** [Releases](https://github.com/pramodthe/brain2/releases/latest) (arm64, Android 12+, needs a Snapdragon phone with an NPU; see [Setup](#setup)).
+- **APK:** [Releases](https://github.com/pramodthe/nodel/releases/latest) (arm64, Android 12+, needs a Snapdragon phone with an NPU; see [Setup](#setup)).
 
 
 ---
@@ -64,7 +66,7 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
 - [Why](#why)
 - [A tour of the app](#a-tour-of-the-app)
-- [Talking to Brain2: five agents, one assistant](#talking-to-brain2-five-agents-one-assistant)
+- [Talking to Nodel: five agents, one assistant](#talking-to-nodel-five-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
 - [Cards: the component catalog](#cards-the-component-catalog)
 - [Architecture](#architecture): the big picture, one question end to end, the context graph, the ADK agent, the privacy layer
@@ -81,28 +83,28 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
 > **Meet Maya** *(a persona — all demo data is synthetic)*. She's 31, a graphic designer in Brighton, and she has epilepsy. After a seizure she loses time. A man at the café says "good to see you again" and she has no idea who he is. A friend asks if she paid her back. Every three months her neurologist asks what changed — and Maya guesses.
 > She won't upload her diary to an AI app: it holds her diagnosis, her friends' secrets, her money, her work. So the gaps stay gaps.
-> **Brain2 remembers for her — and tells no one.**
+> **Nodel remembers for her — and tells no one.**
 
-Second-brain templates make you the librarian: you file, tag and link every page yourself, and the knowledge just sits there. **Brain2 is the librarian, and the assistant.**
+Second-brain templates make you the librarian: you file, tag and link every page yourself, and the knowledge just sits there. **Nodel is the librarian, and the assistant.**
 
-| Second brain | What Brain2 does | How |
+| Second brain | What Nodel does | How |
 |---|---|---|
 | **Capture** | Anything, in seconds, with no organising | Text, voice (on-device speech-to-text), share sheet (text, images, PDFs), photos and documents (on-device OCR, then Qwen reads the text) |
 | **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. A model proposes them; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
-| **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Brain2 suggests what a document says is coming |
+| **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Nodel suggests what a document says is coming |
 | **Express** | Answers and acts | Cited answers; health, lab-report and medicine cards (A2UI); reminders and calendar events you confirm; everything audited and undoable |
 
 ## A tour of the app
 
-Brain2 has four tabs in a floating bottom bar (**Home · Notes · Health · You**) and a round **mascot button** labelled *Ask* beside it that opens the assistant from anywhere. The mascot is Brain2's face throughout: on Home, in the assistant, and next to every answer.
+Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**) and a round **mascot button** labelled *Ask* beside it that opens the assistant from anywhere. The mascot is Nodel's face throughout: on Home, in the assistant, and next to every answer.
 
 ### Home
 
 - **Greeting and date.**
-- **Brain2 remembers for you**: the mascot and one line on what Brain2 does. There's no text box on Home, so it's never mistaken for a chat; typing and asking live in one place, **Ask** (the mascot button).
-  - In Ask, type or say anything. Brain2 talks with you and learns what you tell it, answers questions and does phone actions, in one conversation.
-  - Add a photo there, and Brain2 sorts it on the phone (ML Kit reads its text and labels). A meal goes to the health agent; anything else is kept as a note and read on the phone.
-- **Brain2 suggests**: up to three things, each with one tap.
+- **Nodel remembers for you**: the mascot and one line on what Nodel does. There's no text box on Home, so it's never mistaken for a chat; typing and asking live in one place, **Ask** (the mascot button).
+  - In Ask, type or say anything. Nodel talks with you and learns what you tell it, answers questions and does phone actions, in one conversation.
+  - Add a photo there, and Nodel sorts it on the phone (ML Kit reads its text and labels). A meal goes to the health agent; anything else is kept as a note and read on the phone.
+- **Nodel suggests**: up to three things, each with one tap.
   - An appointment found in a letter or ticket in the next 7 days → *Add to calendar*.
   - The meal you haven't logged at this time of day, if you log meals → *Log lunch*.
   - Each tap opens a card in the conversation with exactly what will happen, for *Confirm*. *Done* and *Later* hide an item. The suggestions come from deterministic rules over your documents and the health log, not from a model.
@@ -117,30 +119,30 @@ Brain2 has four tabs in a floating bottom bar (**Home · Notes · Health · You*
 
 - Opens on a pastel hero with the animated mascot: "What should we remember today?", plus suggestion chips built from your own memory (people, to-dos, money, plans).
 - **You** type, tap the mic and speak (on-device speech recognition, nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
-- **Each message goes to the right agent** (see [below](#talking-to-brain2-five-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions.
-- **Brain2** answers on the left in white cards:
+- **Each message goes to the right agent** (see [below](#talking-to-nodel-five-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions.
+- **Nodel** answers on the left in white cards:
   1. a **cited reply**, where every `[n]` opens the exact note; a health, lab-report or medicine question also gets a card (see the [catalog](#cards-the-component-catalog));
   2. **Looked at**: the notes it used. A meta line says where the answer was made ("Answered on this phone").
 - Requests to act ("Remind me to call Daniel tomorrow at 6") get a card that says exactly what will happen. Nothing happens until you confirm; reminders are audited and can be undone, and calendar events open in your calendar app for you to save.
-- One conversation that keeps going, saved on this phone (`conversation.json` in Brain2's private files; Android backup is off). Close Brain2 and it is all there when you reopen Ask; scroll up for the past. **⋯ → Clear conversation** removes it, and *Delete everything* does too. Old answers come back with their citations, documents and screens; a reminder or phone command you never confirmed comes back as a one-line record, not live buttons. The model still reads only the last two exchanges, plus your notes.
+- One conversation that keeps going, saved on this phone (`conversation.json` in Nodel's private files; Android backup is off). Close Nodel and it is all there when you reopen Ask; scroll up for the past. **⋯ → Clear conversation** removes it, and *Delete everything* does too. Old answers come back with their citations, documents and screens; a reminder or phone command you never confirmed comes back as a one-line record, not live buttons. The model still reads only the last two exchanges, plus your notes.
 
 <br clear="right">
 
-### Talking to Brain2: five agents, one assistant
+### Talking to Nodel: five agents, one assistant
 
 
-Every message first goes to a **router** on the phone. Rules decide most messages instantly; Qwen decides only the ones the rules can't place. A message that **tells** Brain2 something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Brain2 replies like a person would, and memory learns it as a source of its own: learned like a note (on the phone if it's about health), but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
+Every message first goes to a **router** on the phone. Rules decide most messages instantly; Qwen decides only the ones the rules can't place. A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note (on the phone if it's about health), but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
 
-What memory may store is **Brain2's ontology** (`assets/memory/brain2-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
+What memory may store is **Nodel's ontology** (`assets/memory/brain2-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
 
-**Summarise, rewrite, translate.** With a note pinned, "summarise it", "rewrite this as a polite email to Tom", "make it more formal", "fix the grammar" or "translate it into Spanish" work on the note's exact text, not on facts remembered about it. Adjustments ("more formal", "now in Japanese") apply to what Brain2 just wrote; new pieces (a summary, an email) are made from the note. Text after a colon works too ("translate into French: see you at six"). Qwen writes it on the phone and the card says "Nothing was sent", with Copy. If the text is too long for the phone, the card offers the cloud model (with a key): names are hidden before it goes and put back on the phone, and it's listed in What left this phone.
+**Summarise, rewrite, translate.** With a note pinned, "summarise it", "rewrite this as a polite email to Tom", "make it more formal", "fix the grammar" or "translate it into Spanish" work on the note's exact text, not on facts remembered about it. Adjustments ("more formal", "now in Japanese") apply to what Nodel just wrote; new pieces (a summary, an email) are made from the note. Text after a colon works too ("translate into French: see you at six"). Qwen writes it on the phone and the card says "Nothing was sent", with Copy. If the text is too long for the phone, the card offers the cloud model (with a key): names are hidden before it goes and put back on the phone, and it's listed in What left this phone.
 
 The assistant keeps the thread: a follow-up ("What did she pay back?") is searched and answered with the question before it. On a note page, **Ask about this note** pins that note to the conversation (an "Asking about this note" marker appears in the thread; nothing earlier is cleared), so "What did I promise him?" is answered from it first.
 
 | Agent | Handles | Example | Runs on |
 |---|---|---|---|
 | **Device** | Doing things on the phone | "Turn on the flashlight", "Set an alarm for 6:30", "Text Daniel I'm running late" | Rules, FunctionGemma or Qwen on the phone; the cloud model only if you tap for it (with a key) |
-| **Brain2 actions** | Notes and to-dos | "Remind me to call Daniel tomorrow at 6", "Note that the boiler was serviced" | Qwen on the phone |
+| **Nodel actions** | Notes and to-dos | "Remind me to call Daniel tomorrow at 6", "Note that the boiler was serviced" | Qwen on the phone |
 | **Memory** | Questions about your own life | "Why did I turn down the Leeds job?" | Your notes and memory + Qwen (as above) |
 | **Health** | Your food, calories, weight, steps and exercise | "I had two slices of pizza for lunch", "How many calories today?", "What should I have for dinner?" | Rules + your health log on the phone; Qwen for open questions; meal photos estimated by the cloud model with a key ([below](#health-meals-movement-and-goals)) |
 | **General** | Everything else | "What time is it in San Francisco?" (the phone's clock), "Translate good morning into Spanish" | The **clock** answers times and dates anywhere on the phone, with no model. Everything else: Qwen on the phone. It never sees your notes. (Web search is off in this build: the cloud tier has no search tool.) |
@@ -150,11 +152,11 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 - **The phone itself:** "Find my phone" rings it loudly for 30 seconds, even on silent (tap Stop); ring, vibrate or silent mode; Do Not Disturb, until a time if you say one; the ringtone, alarm and notification volumes; screen brightness and auto-rotate.
 - **Maps and settings:** show a place, directions (driving, walking, cycling, transit), Wi-Fi and other settings panels.
 - **Media and apps:** play/pause/skip, volume, "Play Coldplay" (in your music app, or Spotify if you say so), open an app by name, take a photo (it becomes a note), record a video.
-- **Contacts and sharing:** "What's Tom's number?" (from your contacts, on the phone), copy text or Brain2's last answer, share it through the share sheet, send someone your current location in a text you send.
+- **Contacts and sharing:** "What's Tom's number?" (from your contacts, on the phone), copy text or Nodel's last answer, share it through the share sheet, send someone your current location in a text you send.
 - **Websites and searches:**
   - "Go to youtube.com", "Open bbc.co.uk in Chrome", "Go to YouTube".
-  - "Search YouTube for lo-fi music", "Search Spotify for lo-fi", "Find a kettle on Amazon", "Google flights to Rome". Brain2 opens the results in 17 apps and sites, including YouTube, Spotify, Amazon, eBay, Google, the Play Store and Wikipedia.
-  - Shopping stops at the results page: you choose and pay. Brain2 never buys.
+  - "Search YouTube for lo-fi music", "Search Spotify for lo-fi", "Find a kettle on Amazon", "Google flights to Rome". Nodel opens the results in 17 apps and sites, including YouTube, Spotify, Amazon, eBay, Google, the Play Store and Wikipedia.
+  - Shopping stops at the results page: you choose and pay. Nodel never buys.
 - **Several steps in one message:** "Turn on the flashlight and set a timer for 5 minutes" becomes two cards, "Step 1 of 2" and "Step 2 of 2", run in order.
   - "Open Chrome and go to YouTube" is understood as one action: YouTube, in Chrome.
   - Once a step has opened another app, later steps wait for a tap, because Android doesn't let an app in the background open things.
@@ -166,13 +168,13 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 - **Three tiers.**
   - Harmless or read-only actions run at once, with **Undo** where Android allows it (the flashlight, the volumes, ring mode, Do Not Disturb, brightness, auto-rotate).
   - Alarms and calendar events show the exact details first and need **one tap**.
-  - Calls, texts, emails and new contacts open the app **prefilled, and you send**. Brain2 never sends, calls or invites on its own.
+  - Calls, texts, emails and new contacts open the app **prefilled, and you send**. Nodel never sends, calls or invites on its own.
 - **Model proposes, code verifies.**
   - Models copy phrases ("tomorrow at 1pm"); the phone resolves dates and durations.
-  - If something is missing, Brain2 asks one short question instead of guessing ("What time should the alarm ring?"). Your short reply finishes the request.
-  - An alarm for a later day becomes a Brain2 reminder, because Android alarms only ring at the next occurrence of a time. The card says so.
-- **Permissions only when needed,** with the reason: calendar to add or read events, contacts to find a number, location to share where you are. They are read on the phone and never sent anywhere. If you say no, Brain2 opens the system app instead.
-- **Two switches you turn on once in Settings:** Android lets an app change Do Not Disturb and silent mode only with "Do Not Disturb access", and brightness and auto-rotate only with "Modify system settings". The first time, the card explains which one and has an **Open settings** button; Brain2 never turns them on itself.
+  - If something is missing, Nodel asks one short question instead of guessing ("What time should the alarm ring?"). Your short reply finishes the request.
+  - An alarm for a later day becomes a Nodel reminder, because Android alarms only ring at the next occurrence of a time. The card says so.
+- **Permissions only when needed,** with the reason: calendar to add or read events, contacts to find a number, location to share where you are. They are read on the phone and never sent anywhere. If you say no, Nodel opens the system app instead.
+- **Two switches you turn on once in Settings:** Android lets an app change Do Not Disturb and silent mode only with "Do Not Disturb access", and brightness and auto-rotate only with "Modify system settings". The first time, the card explains which one and has an **Open settings** button; Nodel never turns them on itself.
 - **Phone commands stay out of memory.** Their results ("Battery at 100%") are true only for a moment, so they are not saved to memory's chat.
 - **Every action is in the Activity log** with what was understood, by which engine, and Undo where possible.
 
@@ -180,49 +182,49 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 1. **Rules**: about 100 phrasings for flashlight, timers, alarms, calendar, calls, texts, email, maps, settings, media, music, volumes, sound modes, Do Not Disturb, the screen, battery, contacts, sharing, location, apps, websites and searches. Instant, no model.
 2. **FunctionGemma 270M** on LiteRT-LM: Google's function-calling Gemma, in its "Mobile Actions" fine-tune. Optional: see [Setup](#setup).
    - Real on-device function calling for its seven tools.
-   - Because its training data contains no "no action" examples, it always calls a tool. So it is never the router; Brain2 only asks it about requests the router already classified as phone actions in its domain.
+   - Because its training data contains no "no action" examples, it always calls a tool. So it is never the router; Nodel only asks it about requests the router already classified as phone actions in its domain.
 3. **Qwen** with structured output: a grammar lets it pick one tool and copy the arguments, and nothing else.
 4. **The cloud model with native function calling**, only when you tap "Try with the cloud model" (with a key). The request is redacted (names become tokens) and listed in the privacy ledger.
 
 "Turn on a light" means the phone's flashlight. Smart-home lights need the Google Home APIs (a Google hub and Matter devices) and are planned for later. The full design and the decisions behind it are in [`spec/agent-architecture.md`](spec/agent-architecture.md).
 
-### Brain2 everywhere
+### Nodel everywhere
 
 The box isn't only inside the app:
 
-- **Brain2 Home: Brain2 as your home screen.** Turn it on in *You*, then pick it when Android asks. Your launcher becomes:
+- **Nodel Home: Nodel as your home screen.** Turn it on in *You*, then pick it when Android asks. Your launcher becomes:
   - a clock;
-  - the box, which **searches your apps as you type** (tap one to open it) and sends anything else to Brain2;
-  - **Brain2 suggests**, and a glance at to-dos, food eaten today and what's coming up;
+  - the box, which **searches your apps as you type** (tap one to open it) and sends anything else to Nodel;
+  - **Nodel suggests**, and a glance at to-dos, food eaten today and what's coming up;
   - a dock of up to five apps (your phone's defaults for calls, messages, camera and browser until you pin your own);
   - **All apps**: swipe up on the dock or tap the grid button. Search them; long-press to add to the dock or see app info.
 
-  The wallpaper shows through a light veil. Turn the switch off to go back to your old home screen. *Preview Brain2 Home* shows it without changing anything.
-- **Launcher shortcuts**: long-press Brain2's icon for *Tell Brain2*, *Speak to Brain2* or *Snap a photo*.
+  The wallpaper shows through a light veil. Turn the switch off to go back to your old home screen. *Preview Nodel Home* shows it without changing anything.
+- **Launcher shortcuts**: long-press Nodel's icon for *Tell Nodel*, *Speak to Nodel* or *Snap a photo*.
 - **Home-screen widget**: the box on your launcher, with camera and mic.
-- **Quick Settings tile**: pull down, tap *Ask Brain2*, speak. If the phone is locked, it asks you to unlock first.
-- **Your digital assistant**: pick Brain2 in *Settings › Default apps › Digital assistant app*, and the phone's assist gesture opens Brain2, already listening.
-- **Morning brief** (off until you turn it on in *You*): at 8:00, one notification with what Brain2 suggests today. It is made on the phone, and stays silent when there's nothing to say.
-- **Check-ins** (off until you turn it on in *You*): Brain2's always-on loop (see above, and [`spec/agent-v2.md` §3.8](spec/agent-v2.md)). One inbox, one WorkManager worker, timers, and an outbox with quiet hours and a daily budget, in its own small database (`loop.db`).
+- **Quick Settings tile**: pull down, tap *Ask Nodel*, speak. If the phone is locked, it asks you to unlock first.
+- **Your digital assistant**: pick Nodel in *Settings › Default apps › Digital assistant app*, and the phone's assist gesture opens Nodel, already listening.
+- **Morning brief** (off until you turn it on in *You*): at 8:00, one notification with what Nodel suggests today. It is made on the phone, and stays silent when there's nothing to say.
+- **Check-ins** (off until you turn it on in *You*): Nodel's always-on loop (see above, and [`spec/agent-v2.md` §3.8](spec/agent-v2.md)). One inbox, one WorkManager worker, timers, and an outbox with quiet hours and a daily budget, in its own small database (`loop.db`).
 
-Brain2 never adds these on its own: *You › Brain2 everywhere* opens Android's own prompt for each one, and you confirm there.
+Nodel never adds these on its own: *You › Nodel everywhere* opens Android's own prompt for each one, and you confirm there.
 
 ### Notes and the note page
 
-- **Notes** lists every note as a card, grouped by day: how it was captured (text, voice, photo, shared) with a coloured icon, the time, a title from its first sentence, the rest with Brain2's highlights, and a status ("3 remembered", "Organising on this phone", or "Couldn't organise · tap to retry").
+- **Notes** lists every note as a card, grouped by day: how it was captured (text, voice, photo, shared) with a coloured icon, the time, a title from its first sentence, the rest with Nodel's highlights, and a status ("3 remembered", "Organising on this phone", or "Couldn't organise · tap to retry").
 - **The note page** has two tabs:
-  - **Details**: a big title; property rows for date, how it was captured, the people, places and things in it, and status; then your full text with the exact phrases Brain2 relied on highlighted. Voice notes have a play button.
-  - **What Brain2 learned**: each extracted fact as a card with its type (Event, Decision, Commitment, Purchase…), the date, the people in it, an *On-device* or *Cloud · redacted* badge, and a quick action such as *Remind me*. Uncertain facts ask **Keep** or **Forget**. Tap a fact to highlight its words in the note.
-- Edit a note and Brain2 re-organises it. Notes can be moved to the trash.
+  - **Details**: a big title; property rows for date, how it was captured, the people, places and things in it, and status; then your full text with the exact phrases Nodel relied on highlighted. Voice notes have a play button.
+  - **What Nodel learned**: each extracted fact as a card with its type (Event, Decision, Commitment, Purchase…), the date, the people in it, an *On-device* or *Cloud · redacted* badge, and a quick action such as *Remind me*. Uncertain facts ask **Keep** or **Forget**. Tap a fact to highlight its words in the note.
+- Edit a note and Nodel re-organises it. Notes can be moved to the trash.
 
 ### Documents and photos: keeping them, and finding them again
 
-Receipts, clinic letters, prescriptions, tickets, bills and warranties are the things you need again at the worst moment. Brain2 keeps them, works out what each one is, and finds the right one when you ask.
+Receipts, clinic letters, prescriptions, tickets, bills and warranties are the things you need again at the worst moment. Nodel keeps them, works out what each one is, and finds the right one when you ask.
 
 
 **Keeping them**
 - **Ways in:** take a photo, pick one from the gallery, **Add a document** (a PDF or a scan), or **share** images and PDFs from any app, one or several at a time.
-- **Storage:** everything is copied into Brain2's private storage on the phone. Nothing is uploaded, and *Delete everything* removes it.
+- **Storage:** everything is copied into Nodel's private storage on the phone. Nothing is uploaded, and *Delete everything* removes it.
 - **Reading:** every page is read on the phone. PDF pages are rendered with Android's PdfRenderer, then read with ML Kit text recognition, which is bundled and on-device.
 
 **Working out what it is** (on the phone, at capture)
@@ -241,7 +243,7 @@ A request like "show me the receipt for the kettle" or "find my medical checkup 
 | **About** | *kettle*, *Argos*, *Okafor* | Ranking: words found in the item's text, title or shop |
 | **When** | *last week*, *in October*, *yesterday*, *last 3 days* | A filter on the printed date (or the day it was kept) |
 
-Within the filter, items are ranked by the content words, by Brain2's hybrid search (meaning, keywords and the memory graph) and by recency. If nothing of that type mentions the words, the type filter is relaxed, so a letter read as "other" is still found.
+Within the filter, items are ranked by the content words, by Nodel's hybrid search (meaning, keywords and the memory graph) and by recency. If nothing of that type mentions the words, the type filter is relaxed, so a letter read as "other" is still found.
 
 **What you get back**
 - Result cards with a thumbnail, *why this one* ("Receipt · 22 Nov 2026 · mentions “kettle”"), the matching words highlighted, and **Open**.
@@ -253,7 +255,7 @@ Video isn't supported yet. The model on the phone reads text only, so there's no
 
 ### Health: meals, movement and goals
 
-Brain2 keeps a private health log next to your memory, and the assistant can talk about it.
+Nodel keeps a private health log next to your memory, and the assistant can talk about it.
 
 **What it tracks**
 - **Profile and goals:** height, weight, age, activity level; lose, keep or gain weight (¼, ½ or ¾ kg a week), a target weight and a daily step goal.
@@ -266,7 +268,7 @@ Brain2 keeps a private health log next to your memory, and the assistant can tal
 - **The day:** eaten vs target, a calorie range, protein, carbs and fat; burned = resting energy + movement; the last 7 days as a chart.
 
 **Health cards in the assistant**
-- Ask a health question and a card from Brain2's A2UI catalogue appears under the answer, with the Health tab's own numbers:
+- Ask a health question and a card from Nodel's A2UI catalogue appears under the answer, with the Health tab's own numbers:
 
   | Card | Shows | Example question |
   |---|---|---|
@@ -279,27 +281,27 @@ Brain2 keeps a private health log next to your memory, and the assistant can tal
 - These cards are **laid out on the phone only**, chosen from the kind of question. They're left out of the catalogue menu the cloud layout writer sees, so the cloud model never learns a health screen exists (a unit test checks this).
 
 **Blood tests from your lab reports**
-- Add a lab report to Documents (a PDF or a photo). Brain2 reads it on the phone: ML Kit finds the text, the lines are put back into table rows by their position on the page, and **rules** (no model) take each test, value, unit and printed reference range. A row without a unit or a range isn't taken as a result.
+- Add a lab report to Documents (a PDF or a photo). Nodel reads it on the phone: ML Kit finds the text, the lines are put back into table rows by their position on the page, and **rules** (no model) take each test, value, unit and printed reference range. A row without a unit or a range isn't taken as a result.
 - **High, low or in range is worked out in code** from the report's own range. The numbers are copied from the page, never written by a model. Common OCR misreads of units ("mlUL" for mIU/L) are corrected.
 - Nothing is stored apart from the document: each report is read again when needed, so adding or deleting one shows at once.
 - In the assistant, or from **Blood tests** on the Health tab:
   - "Show my blood test results" gives **LabReport**: how many results are high, low and in range, with the ones outside the range first, each with its range and the value last time (↑ or ↓).
   - Tap one, or ask "What's my TSH?", for **LabTest**: the latest value against the lab's range and every earlier report as bars.
-  - "Explain my TSH result" (or the button on the card) has **Qwen explain it on the phone**: what the test measures, and that the result is above or below the lab's range. The facts in the prompt come from the report and code. Brain2 says plainly that it doesn't diagnose, and ends with "Ask your doctor what it means for you." Lab results never go to the cloud.
+  - "Explain my TSH result" (or the button on the card) has **Qwen explain it on the phone**: what the test measures, and that the result is above or below the lab's range. The facts in the prompt come from the report and code. Nodel says plainly that it doesn't diagnose, and ends with "Ask your doctor what it means for you." Lab results never go to the cloud.
 - The sample reports used in the demo are fictional and say so on the page.
 
 **Medicines from your prescriptions**
 - Prescriptions and repeat slips in Documents (photo or PDF) are read on the phone. **Rules** take each medicine's name, strength, form, the directions as printed, the quantity and any printed repeat date. A line is a medicine only on a document recognised as a prescription, and only with a form or directions.
 - **Code works out the rest:** doses a day from the directions ("one tablet twice daily" is 2; "as directed" stays unknown), and when the supply runs out (date dispensed + quantity ÷ doses a day). "Repeat due" is shown only when the prescription prints one; otherwise it says "runs out about".
-- Health has a **Medicines** tile (days left for the next one, a bar per medicine) and page. Each medicine shows its directions in quotes, how much of the supply is left, and **Remind me to order it on …**: a week before it's due, as a Brain2 reminder you confirm.
-- In Ask: "what medicines am I on?", "when is my levetiracetam repeat due?". Brain2 only repeats what the prescription says; for questions about a medicine it points to the pharmacist or GP.
+- Health has a **Medicines** tile (days left for the next one, a bar per medicine) and page. Each medicine shows its directions in quotes, how much of the supply is left, and **Remind me to order it on …**: a week before it's due, as a Nodel reminder you confirm.
+- In Ask: "what medicines am I on?", "when is my levetiracetam repeat due?". Nodel only repeats what the prescription says; for questions about a medicine it points to the pharmacist or GP.
 
 **How a meal photo is estimated**
 1. The photo is shrunk to 1,024 px. Re-encoding it drops the location and camera data.
 2. **The cloud model** (Fireworks, with your own key; structured output `FoodAnalysis`) names each food, estimates portions and returns kcal with a low–high range, protein, carbs, fat, fibre, sugars, sodium and a one-line note.
    - Only the photo and a fixed prompt are sent: never your profile, weight, goals or history.
    - Every request is in the privacy ledger.
-3. **Without a key** (or when the cloud isn't reachable), Qwen on the phone estimates the meal from your words; it can't see the photo, so Brain2 asks you to describe it.
+3. **Without a key** (or when the cloud isn't reachable), Qwen on the phone estimates the meal from your words; it can't see the photo, so Nodel asks you to describe it.
 4. **Code checks the estimate** before you see it:
    - the total must match the items;
    - protein, carbs and fat must add up to the calories (if not, the estimate is marked low confidence);
@@ -319,7 +321,7 @@ Estimates are for everyday tracking, not medical advice. Photo estimates can be 
 
 ### Memory: the graph, and a Cypher browser
 
-The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, styled like the rest of Brain2. People, places and things are linked by the facts about them. Tap one to see what memory knows and the exact words each fact came from (a note by its name, a chat by its date), with changed facts kept as history. Search, filter by kind or topic, and step the **timeline** back to see memory as it was after an earlier note. It runs offline in a WebView with network loads blocked.
+The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, styled like the rest of Nodel. People, places and things are linked by the facts about them. Tap one to see what memory knows and the exact words each fact came from (a note by its name, a chat by its date), with changed facts kept as history. Search, filter by kind or topic, and step the **timeline** back to see memory as it was after an earlier note. It runs offline in a WebView with network loads blocked.
 
 **Cypher** switches to a small **graph browser over the stored graph**, in the manner of the Neo4j Browser: you write a Cypher query, and it draws the nodes and relationships that come back, exactly as they are stored.
 
@@ -337,7 +339,7 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 
 - A privacy summary with the mascot.
-- **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Brain2 set and every action, with undo), and the **Memory graph**.
+- **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Nodel set and every action, with undo), and the **Memory graph**.
 - **On this phone**: the status of each model (Qwen3.5-4B, EmbeddingGemma, speech to text, ML Kit text recognition, the optional cloud model), the Fireworks key and of the pipeline.
 - **Delete everything**: type DELETE to confirm. Notes, memories and the ledger are wiped; models are kept.
 
@@ -348,10 +350,10 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 Every request that *could* reach the cloud is listed with its exact payload, its route (stayed on the phone, sent redacted, or blocked), its size and the model. The headline **"Unredacted text sent: N characters"** is recomputed from every sent payload. It counts:
 
-- names of **people, places, organisations and health items** Brain2 knows *today* (so it also catches a name learned after a request was sent);
+- names of **people, places, organisations and health items** Nodel knows *today* (so it also catches a name learned after a request was sent);
 - phone numbers, emails, addresses, postcodes, card and ID numbers.
 
-Generic "things" Brain2 learned later (a sofa, a kettle) are not counted, because they don't identify anyone.
+Generic "things" Nodel learned later (a sofa, a kettle) are not counted, because they don't identify anyone.
 
 <br clear="right">
 
@@ -361,12 +363,12 @@ Answers come with a card when a card shows it better: a person, how two people a
 
 How a card is made (generative UI, R30):
 
-1. **Gather, on the phone.** `Gatherer` collects the records the question could need, from memory's graph (people, facts with your own words and the note each came from) and Brain2's records (to-dos, receipts, notes).
+1. **Gather, on the phone.** `Gatherer` collects the records the question could need, from memory's graph (people, facts with your own words and the note each came from) and Nodel's records (to-dos, receipts, notes).
 2. **Lay out at once, on the phone.** A default card appears straight away.
 3. **Write, in the cloud** (with a key). The cloud model sees only the data's *shape* (paths, kinds, counts), with names hidden as tokens, and writes which components show which records, e.g. `who = PersonHeader(d.person)`. It never writes a value: the phone fills every name, number and quote. The request is in *What left this phone* as "genui".
 4. **Check.** `Gate` refuses any component that isn't listed or doesn't accept that data, with one repair round. Health, lab and medicine cards are never offered to the writer.
 
-A card is sent as **A2UI v0.9** messages and rendered natively by Jetpack `androidx.a2ui` with Brain2's own Compose catalog (`Brain2Catalog`, id `https://kept.app/a2ui/catalogs/brain2/v2`). Each component takes one `data` binding and an optional `title`. The footnote under a card says who laid it out. In debug builds, `--ez catalog_tour true` shows all 29 components in Ask, filled from the phone's data.
+A card is sent as **A2UI v0.9** messages and rendered natively by Jetpack `androidx.a2ui` with Nodel's own Compose catalog (`Brain2Catalog`, id `https://kept.app/a2ui/catalogs/brain2/v2`). Each component takes one `data` binding and an optional `title`. The footnote under a card says who laid it out. In debug builds, `--ez catalog_tour true` shows all 29 components in Ask, filled from the phone's data.
 
 | Group | Components | What they show |
 |---|---|---|
@@ -384,7 +386,7 @@ A tap inside a card (open a note, explain a result, set a repeat reminder) goes 
 
 ## Architecture
 
-Brain2 is one Android app with no server of its own. Everything it knows lives in two files on the phone: a Room database (notes, documents, to-dos, the health log, the privacy ledger) and a **context graph** (`memory.rl`, an embedded graph database). Without a cloud key nothing leaves the phone. With one, the only things that leave are model requests, and every one of them passes through one privacy layer first.
+Nodel is one Android app with no server of its own. Everything it knows lives in two files on the phone: a Room database (notes, documents, to-dos, the health log, the privacy ledger) and a **context graph** (`memory.rl`, an embedded graph database). Without a cloud key nothing leaves the phone. With one, the only things that leave are model requests, and every one of them passes through one privacy layer first.
 
 ### The big picture
 
@@ -448,13 +450,13 @@ sequenceDiagram
 
 ### The context graph: every note is a source
 
-Brain2's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0, the author's open-source memory library, on an embedded Relate graph file (`memory.rl`, Cypher), built for Android arm64.
+Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0, the author's open-source memory library, on an embedded Relate graph file (`memory.rl`, Cypher), built for Android arm64.
 
 - **Sources.** Every note and document is a *source* (`addSource`): searchable at once, then learned one part at a time (`learnSource`). Calendar events and starred contacts are sources too, each behind a switch in Settings (off by default). A `Connector` interface (`memory/sources/`) adds more; Gmail is the interface only so far.
 - **Facts quote their words.** A model proposes entities, facts and preferences; the library keeps a fact only if its evidence quote is found in the source's exact words. Each fact links to the source it came from.
 - **Memory follows your notes.** Editing a note forgets what its old text taught and learns the new text; a fact it had ended becomes current again. Deleting a note forgets only its facts (what something else also said stays). A source with an author (an email from Anna) never changes *your* facts or preferences. These six behaviours are checked on the phone by `SourceEvidenceTest`.
-- **Where learning runs.** Every part is learned by Qwen on the phone, one model call per part (about 35 s on the reference phone). With a cloud key and cloud organising on, ordinary parts are learned by the cloud model after the phone has hidden every name in them; health sources stay on the phone either way. Learning runs while Brain2 is open and in a background job that shows a "learning your notes" notification while it works.
-- **The graph screen** is relate-memory's own viewer (`graphHtml`) in a WebView with network loads blocked, restyled to Brain2's look from outside the library (`GraphSkin`).
+- **Where learning runs.** Every part is learned by Qwen on the phone, one model call per part (about 35 s on the reference phone). With a cloud key and cloud organising on, ordinary parts are learned by the cloud model after the phone has hidden every name in them; health sources stay on the phone either way. Learning runs while Nodel is open and in a background job that shows a "learning your notes" notification while it works.
+- **The graph screen** is relate-memory's own viewer (`graphHtml`) in a WebView with network loads blocked, restyled to Nodel's look from outside the library (`GraphSkin`).
 
 ### Ask's memory agent: Google ADK + relate-memory
 
@@ -463,7 +465,7 @@ The memory agent (`memory/adk/AdkMemoryAgent.kt`) is a **Google ADK for Kotlin**
 | Piece | What it does |
 |---|---|
 | Recall | ADK's `PreloadMemoryTool`: the 10 closest memories (facts, preferences, past answers, source parts, each named) go into the request before any tool call |
-| Tools | relate-memory's (`search_memory`, `get_entity_relations`, `get_entity_mentions`, `find_entities`, `get_preference_history`) and Brain2's `find_documents` (typed, read-only; medical letters and prescriptions left out) |
+| Tools | relate-memory's (`search_memory`, `get_entity_relations`, `get_entity_mentions`, `find_entities`, `get_preference_history`) and Nodel's `find_documents` (typed, read-only; medical letters and prescriptions left out) |
 | Limits | a model wrapper applies them to every request: the last 6 chat turns, at most 3 rounds of tool calls, little "thinking" (ADK ignores requests changed in a callback, so they can't live there) |
 | Model | ADK's OpenAI-compatible model, pointed at Fireworks with your own key; used only with a key and cloud memory on |
 | Privacy | `PrivateModel` around that model: every part sealed, health lines dropped, each request in the ledger, names put back in the answer and in tool arguments |
@@ -479,13 +481,13 @@ Typical answers take **8–12 s** on the reference phone; sealing a request take
 - **Which names are hidden.** Every person, place, organisation and health item in the graph, plus every name found in your words (Qwen lists them on the phone, and a rule adds capitalised words it missed). Names are tidied first ("Called Daniel" is Daniel; "Desk lamp" is not a name), and each distinctive part of a name is hidden too ("Carol" of "Aunt Carol").
 - **Health stays on the phone.** `HealthGuard` drops every line that came from a health note, has a health word, names something only health notes mention, or is a preference filed under health.
 - **Leak checks block, not warn.** Before sending: no known name or name part (A1), no phone number, email, address or card number (A3), a size cap (A4). If one fails, the request is not sent and the ledger records it as stopped.
-- **The ledger.** Every request is recorded with its route and its exact payload, and **You → What left this phone** shows it. Its headline rechecks everything ever sent against every name Brain2 knows today (see the [honest limits](#privacy-model-and-honest-limits)).
+- **The ledger.** Every request is recorded with its route and its exact payload, and **You → What left this phone** shows it. Its headline rechecks everything ever sent against every name Nodel knows today (see the [honest limits](#privacy-model-and-honest-limits)).
 
 ### Running on a phone
 
 - **Qwen3.5-4B on the NPU.** A 2.6 GB GGUF (Q4_0) model, downloaded once at setup, run by Qualcomm GenieX on the Snapdragon NPU (GPU, then CPU, as fallbacks): it loads in about 5 s and writes about 14 tokens a second. One call at a time; a time limit stops a call that stalls.
 - **Typed answers by grammar.** Every structured answer (a route, a phone action, memory's facts) is a Kotlin class; a GBNF grammar built from it means the model can only write JSON of that shape (`core/ai/Schema.kt`).
-- **Learning in the background.** Started while Brain2 is open, learning continues as foreground work with a notification until every note is learned. Some phones' battery managers freeze background apps anyway (ColorOS does, until *Allow background activity* is on for Brain2); then learning continues the next time Brain2 is open.
+- **Learning in the background.** Started while Nodel is open, learning continues as foreground work with a notification until every note is learned. Some phones' battery managers freeze background apps anyway (ColorOS does, until *Allow background activity* is on for Nodel); then learning continues the next time Nodel is open.
 - **The pipeline is durable:** notes are saved first, then processed by a Room job queue that survives process death and backs off when the model is busy.
 - **arm64-v8a only:** GenieX, Qualcomm's NPU libraries and Relate are built for it.
 
@@ -495,11 +497,11 @@ Specs: [`spec/requirements.md`](spec/requirements.md) · [`spec/design.md`](spec
 
 ### Why the phone first
 
-Brain2 has two hard requirements: **your raw words stay on the phone**, and **it works with no account, no server and no network**. So the model that reads your notes runs on the phone, and the cloud is something you add, not something Brain2 needs:
+Nodel has two hard requirements: **your raw words stay on the phone**, and **it works with no account, no server and no network**. So the model that reads your notes runs on the phone, and the cloud is something you add, not something Nodel needs:
 
 - **Qwen3.5-4B on the NPU does the work.** Qualcomm GenieX runs it on the Snapdragon's NPU: about 5 s to load and about 14 tokens a second on the reference phone. Out of the box every model call is answered there, and nothing is sent.
 - **Typed answers by grammar.** Each structured answer is a Kotlin class; `core/ai/Schema.kt` turns it into a GBNF grammar, so the model can only write JSON of that shape (no stray keys, no invented relation types), and the same grammar is sent to the cloud model.
-- **A bigger model is optional, with your own key.** Paste a [Fireworks AI](https://fireworks.ai) key in *You → Cloud model*. There is no Brain2 backend holding keys or data: the app calls Fireworks directly with your key, and only with requests that `CloudPayload.seal()` has stripped of names. Remove the key and Brain2 is phone-only again.
+- **A bigger model is optional, with your own key.** Paste a [Fireworks AI](https://fireworks.ai) key in *You → Cloud model*. There is no Nodel backend holding keys or data: the app calls Fireworks directly with your key, and only with requests that `CloudPayload.seal()` has stripped of names. Remove the key and Nodel is phone-only again.
 - **The agent framework speaks OpenAI-compatible chat.** Google ADK's OpenAI model runs the memory agent and Think ahead on Fireworks, behind the same privacy wrapper (`PrivateModel`).
 - **What it costs.** The phone's model is slower than a cloud one (about 35 s to learn a note, about 6 s to answer from your notes) and reads text only: photos are sorted by ML Kit, and a meal photo needs the cloud model. Web search is off: the cloud tier has no search tool.
 
@@ -542,12 +544,12 @@ The UI is native Jetpack Compose with one set of tokens (`core/ui/Theme.kt`), sh
 | Ink | `#16181D` | Text, primary buttons, the selected tab, your chat bubbles |
 | Accent | `#3D6BFF` | The assistant, links, focus rings, "true now" |
 | Kinds | violet `#8B5CF6`, amber `#F59E0B`, mint `#10B981`, red `#E5484D` | Icon discs for people, due items, money and time, overdue items |
-| Highlight | `#FFF1B8` | The exact words of yours that Brain2 relied on |
+| Highlight | `#FFF1B8` | The exact words of yours that Nodel relied on |
 | Graph labels | Person `#4C8EDA`, Place `#57C7E3`, Organization `#F79767`, Project `#C990C0`, HealthItem `#F16667`, Thing `#8DCC93` | Graph nodes, avatars, legend |
 
 - **Type:** Inter for everything. Large two-tone headlines (ink plus grey), 18/16/14 titles, 15/22 body.
 - **Shapes:** cards at 28 dp, tiles and fields at 18 dp, pills fully round.
-- **Motion:** only the mascot moves (a gentle float and glow, faster while Brain2 is thinking), and it stays still when the system turns animations off.
+- **Motion:** only the mascot moves (a gentle float and glow, faster while Nodel is thinking), and it stays still when the system turns animations off.
 - **Light only.**
 
 ## Benchmarks (reference device, synthetic data)
@@ -556,7 +558,7 @@ The UI is native Jetpack Compose with one set of tokens (`core/ui/Theme.kt`), sh
 
 Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Gemini Nano 4 Fast via `STABLE`). Golden set: [`testdata/maya`](testdata/maya) — 40 notes, 25 questions, 10 action requests, 5 receipts, 23 gold relationships. Details: [`bench/results`](bench/results).
 
-**This branch replaced Brain2's own extraction, context graph and screen writer with relate-memory.** The rows marked † were measured on that earlier pipeline (branch `main`) and are kept as its record; they do not describe this branch. Memory extraction here was measured on a 28-message gold set: **0.90** facts F1 with cloud Gemini and names hidden, **0.37** with Gemini Nano alone.
+**This branch replaced Nodel's own extraction, context graph and screen writer with relate-memory.** The rows marked † were measured on that earlier pipeline (branch `main`) and are kept as its record; they do not describe this branch. Memory extraction here was measured on a 28-message gold set: **0.90** facts F1 with cloud Gemini and names hidden, **0.37** with Gemini Nano alone.
 
 | Benchmark | Result | Target |
 |---|---|---|
@@ -578,7 +580,7 @@ Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Gemini Nano 4 Fast via `STABL
 - The notes below about extraction, relationships, answers, supersession, traces and Reflect are about the earlier pipeline (the † rows).
 - The data is synthetic and small.
 - Several fixes were made while looking at the same sets. They are general mechanisms, not per-case rules, but treat the numbers as optimistic.
-- Answer quality (B3) is the weakest area. Gemini Nano sometimes misreads a completed promise as open; Brain2 now catches that one on the device.
+- Answer quality (B3) is the weakest area. Gemini Nano sometimes misreads a completed promise as open; Nodel now catches that one on the device.
 - Relationship recall misses facts that need reasoning across sentences.
 - The deterministic supersession and trace rules were checked pair by pair, and every false link found was turned into a unit test.
 - The benchmarks and the first real Reflect also found privacy bugs. Those were **blocked by our own assertions before anything was sent**. One later leak was not, and is described below.
@@ -599,10 +601,10 @@ Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Gemini Nano 4 Fast via `STABL
   - with **Think ahead** on: each new item, names hidden.
 - **Never leaves the phone:** your health profile, goals, food log, weight, steps and Health Connect data. Health questions are answered by code or by Qwen on the phone. A note that mentions health (a wide word list, plus medical and prescription documents) is organised on the phone only.
 - **Checkable:** the [privacy ledger](#the-privacy-ledger) shows every payload, exactly as sent.
-- **What we don't claim:** anonymity of topic. The cloud can learn that *someone* asked about spending. Redaction relies on names Brain2 knows.
+- **What we don't claim:** anonymity of topic. The cloud can learn that *someone* asked about spending. Redaction relies on names Nodel knows.
 - **Rate limits:** with a key, cloud extraction can hit your Fireworks account's limits. The queue then rests and carries on later.
-- **No medical claims.** Brain2 records what you wrote; it does not interpret health information.
-- **The ledger's recheck is strict, and finds older leaks.** It rechecks every payload ever sent against every name Brain2 knows *today*. On the reference phone it finds 419 characters, all in requests sent before memory had learned those names (lower-case places from Maya's notes such as "seafront" and "old boathouse", learned later); the requests sent after the 30 Nov fixes contain none. Until 30 Nov this headline was computed on the main thread and never finished, so it showed 0.
+- **No medical claims.** Nodel records what you wrote; it does not interpret health information.
+- **The ledger's recheck is strict, and finds older leaks.** It rechecks every payload ever sent against every name Nodel knows *today*. On the reference phone it finds 419 characters, all in requests sent before memory had learned those names (lower-case places from Maya's notes such as "seafront" and "old boathouse", learned later); the requests sent after the 30 Nov fixes contain none. Until 30 Nov this headline was computed on the main thread and never finished, so it showed 0.
 - **Answers vary.** The same question can be answered from memory in one run and fall back to the notes in another; a small model on the phone can cite the wrong note (seen once on 30 Nov: "What do I need to do for Mum's 60th?" answered with an invoice note). Names learned from a sentence's opening verb ("Lent Jonah") still appear as extra people in the graph.
 
 ## Setup
@@ -613,12 +615,12 @@ Requirements:
 - the Android SDK (compileSdk 37.2). Android Studio is optional.
 
 ```bash
-git clone https://github.com/pramodthe/brain2.git && cd Brain2
+git clone https://github.com/pramodthe/nodel.git && cd nodel
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # your SDK path
 ./gradlew :app:installDebug
 ```
 
-Brain2's memory library, relate-memory, comes as pinned packages from its own repository's Maven folder, so the build above needs nothing else. To build against a local checkout of the library instead:
+Nodel's memory library, relate-memory, comes as pinned packages from its own repository's Maven folder, so the build above needs nothing else. To build against a local checkout of the library instead:
 
 ```bash
 git clone https://github.com/pramodthe/relate-memory ../relate-memory
@@ -626,22 +628,22 @@ git clone https://github.com/pramodthe/relate-memory ../relate-memory
 echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 ```
 
-**Release build:** `./gradlew :app:assembleRelease` gives `app/build/outputs/apk/release/app-release.apk`. It is signed with your own key when a `keystore.properties` file sits at the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never committed), otherwise with the debug key, which is fine for installing and judging but not for a store. Release builds ignore the `adb` test hooks (adding notes, loading the demo, benchmarks) unless they come from Brain2's own screens.
+**Release build:** `./gradlew :app:assembleRelease` gives `app/build/outputs/apk/release/app-release.apk`. It is signed with your own key when a `keystore.properties` file sits at the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never committed), otherwise with the debug key, which is fine for installing and judging but not for a store. Release builds ignore the `adb` test hooks (adding notes, loading the demo, benchmarks) unless they come from Nodel's own screens.
 
 1. **On the phone only:** works out of the box, with no account.
-   - Open Brain2. Onboarding downloads **Qwen3.5-4B** (2.6 GB, once, from Hugging Face: `unsloth/Qwen3.5-4B-GGUF`, resumable; Wi-Fi recommended) and **EmbeddingGemma** (184 MB, from Google's MediaPipe model storage, SHA-256 verified).
+   - Open Nodel. Onboarding downloads **Qwen3.5-4B** (2.6 GB, once, from Hugging Face: `unsloth/Qwen3.5-4B-GGUF`, resumable; Wi-Fi recommended) and **EmbeddingGemma** (184 MB, from Google's MediaPipe model storage, SHA-256 verified).
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
-   - Learning your notes takes about 35 s a note. It runs while Brain2 is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Brain2 → Allow background activity**, or learning pauses whenever Brain2 is closed.
+   - Learning your notes takes about 35 s a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
 2. **Optional: the cloud model (cloud organising with names hidden, meal photos, Think ahead, cloud fallback):**
    - Get an API key at [fireworks.ai](https://fireworks.ai).
-   - In Brain2, **You → Cloud model**: paste the key (and, if you like, another model; the default is `accounts/fireworks/models/qwen3p8-max`). It is stored only on the phone.
+   - In Nodel, **You → Cloud model**: paste the key (and, if you like, another model; the default is `accounts/fireworks/models/qwen3p8-max`). It is stored only on the phone.
    - Then switch on **Organise notes with the cloud model** and **Think ahead** in You if you want them.
-3. **Optional: FunctionGemma for phone actions.** The model is gated on Hugging Face (Gemma terms), so Brain2 can't download it for you. Phone actions work without it.
+3. **Optional: FunctionGemma for phone actions.** The model is gated on Hugging Face (Gemma terms), so Nodel can't download it for you. Phone actions work without it.
    - Accept the terms on [litert-community/functiongemma-270m-ft-mobile-actions](https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions).
    - Download `mobile_actions_q8_ekv1024.litertlm` (about 290 MB).
    - Add it to the phone in one of two ways:
-     - Brain2 → **You → Add the FunctionGemma model**; or
+     - Nodel → **You → Add the FunctionGemma model**; or
      - `adb push mobile_actions_q8_ekv1024.litertlm /sdcard/Android/data/app.brain2/files/models/`.
 4. **Tests:** `./gradlew :app:testDebugUnitTest` runs 345 JVM tests:
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
@@ -676,7 +678,7 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
   core/time/             DateResolver, WorldClock
   core/ui/               Theme (tokens), Pages, Components, Highlight
   agent/                 Router (+ RouterModel), Reminders
-  agent/tasks/           the Brain2-action agent: notes and to-dos (allowlist, dates, audit, undo)
+  agent/tasks/           the Nodel-action agent: notes and to-dos (allowlist, dates, audit, undo)
   agent/general/         GeneralAgent: the clock and web search
   agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceValidator, DeviceExecutor,
                          DeviceAgent, FunctionGemma (LiteRT-LM)
@@ -695,13 +697,13 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
   health/                Health (meals, weight, answers), HealthMath (targets, energy), FoodCheck (estimate checks),
                          HealthRules, HealthContext (the log for the phone's model), lab-report and prescription parsers;
                          ui/ (the Health screen, the meal card, the health answer card)
-  graph/                 the Memory screen: MemoryViewer (relate-memory's graph viewer) + GraphSkin (Brain2's look for it),
+  graph/                 the Memory screen: MemoryViewer (relate-memory's graph viewer) + GraphSkin (Nodel's look for it),
                          MemoryScreens (Cypher), GraphExplorer (Neo4j-style explorer)
   genui/                 A2UI: compile, the catalog and surface host (Brain2A2ui), health / lab / medicine surfaces, the brief
   home/                  Home, the bottom bar, the mascot
   settings/              You: settings, privacy, the activity log
   demo/                  Maya's demo memory
-  launcher/              Brain2 Home (the optional launcher)
+  launcher/              Nodel Home (the optional launcher)
 Each feature keeps its prompts, answer schema and model calls in one *Model.kt next to its code.
 app/src/debug/           adb test hooks (DebugHooks), memory checks, the catalogue tour, the benchmarks and model lab
 docs/                    how a note becomes memory, what memory may store
@@ -724,7 +726,7 @@ testdata/maya/           the synthetic golden set
 | Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time (health ones on the phone only); editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Spec: [`spec/agent-v2.md`](spec/agent-v2.md) |
 | Ask's memory agent | On the phone by default (Qwen, no tools). With a key and cloud memory on: Google ADK for Kotlin with relate-memory's ADK memory service on Fireworks, every request sealed (names as tokens, health left out); typical answers were 8–12 s with cloud Gemini (not yet measured on Fireworks); questions whose answer is in a health note are answered on the phone from the notes |
 | ‡ Think ahead | Needs a cloud key. A small ADK agent on the cloud model thinks with the context graph (preloaded, plus up to 3 memory searches) and asks a question only when it finds one, e.g. a passport expiring before a trip or a letter's wrong weekday; verified with Gemini 4 Hydrogen, not yet on Fireworks. Names of people are hidden in every request. The evening look-ahead with Google Search is off: the cloud tier has no search tool |
-| Check-ins (always-on loop) | Working on the reference device: woke by itself with Brain2 in the background, posted one merged nudge, its button opened the preview, *Not now* and the budget recorded; 30 days of Maya replayed with a fake clock (B15.7) |
+| Check-ins (always-on loop) | Working on the reference device: woke by itself with Nodel in the background, posted one merged nudge, its button opened the preview, *Not now* and the budget recorded; 30 days of Maya replayed with a fake clock (B15.7) |
 | Not done | Web search and the evening look-ahead (they need a search tool behind the cloud model); images on the phone (Qwen reads text only, so photos are sorted by ML Kit); plans that mix agents or need a model to plan them ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; background check-ins that use a model (today they use rules only), money-owed follow-ups, and medicine-dose and fall watches (agent-v2.md §3.3–3.6); adding or re-typing an edge by hand |
 
 ## Disclosure
@@ -738,7 +740,7 @@ testdata/maya/           the synthetic golden set
   - MediaPipe Tasks Text (EmbeddingGemma), ML Kit Text Recognition and Image Labeling, kotlinx.serialization;
   - LiteRT-LM (`com.google.ai.edge.litertlm`) for FunctionGemma. The model itself is not bundled: it is subject to the Gemma Terms of Use and added by the user.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
-- The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the app icon (`app/src/main/res/drawable/ic_launcher_*.xml`), on a navy background; the README logo (`docs/logo/brain2-logo.png`) is the "b2" wordmark. The 3D model, its script and renders are kept out of the repository.
+- The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the app icon (`app/src/main/res/drawable/ic_launcher_*.xml`), on a navy background, and the picture at the top of this README. The 3D model, its script and renders are kept out of the repository.
 - Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the GenUI writer follows the "writer + gate" approach described by the OpenUI Sports project; the catalog started from the A2UI / Lynx GenUI catalogs.
 - All demo and benchmark data (Maya's notes, questions, receipts) is synthetic. Phone numbers use the UK reserved drama range (07700 900xxx); emails use `example.com`.
 

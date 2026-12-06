@@ -167,7 +167,7 @@ class ForegroundDrainer(
                     val pauseMs = (BUSY_PAUSE_MS shl pauses.coerceAtMost(3)).coerceAtMost(QUOTA_PAUSE_MS); pauses++
                     pausedUntil = now + pauseMs
                     queue.retryAt(job, pausedUntil, msg); db.notes().setStatus(note.id, Note.Status.QUEUED)
-                    _status.value = DrainerStatus(pausedUntil = pausedUntil, lastError = "On-device AI is resting — Brain2 will continue automatically")
+                    _status.value = DrainerStatus(pausedUntil = pausedUntil, lastError = "On-device AI is resting — Nodel will continue automatically")
                     Log.w(TAG, "$consecutiveBusy consecutive BUSY → pausing model jobs for ${pauseMs / 60_000} min")
                     return
                 }

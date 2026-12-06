@@ -197,7 +197,7 @@ fun NotesScreen(notes: List<NoteRow>, docs: Map<Long, DocTitle>, onOpen: (Long) 
             }
         }
         if (shown.isEmpty()) item {
-            Text(if (query.isNotBlank()) "No notes mention “${query.trim()}”. Ask Brain2 instead: it also searches by meaning."
+            Text(if (query.isNotBlank()) "No notes mention “${query.trim()}”. Ask Nodel instead: it also searches by meaning."
                 else "Nothing here yet.", style = MaterialTheme.typography.bodyMedium, color = t.muted, modifier = Modifier.padding(top = 28.dp))
         }
         shown.groupBy { it.noteDate }.forEach { (date, day) ->

@@ -33,7 +33,7 @@ object TaskPrompts {
 }
 
 @Serializable
-@Generable(description = "One action the user asked Brain2 to take on their notes or to-dos")
+@Generable(description = "One action the user asked Nodel to take on their notes or to-dos")
 data class AgentCall(
     @Guide(description = "One of: create_note, append_to_note, rename_note, trash_note, restore_note, add_action, complete_action, set_due_date, list_actions, search, none")
     val tool: String,

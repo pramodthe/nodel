@@ -19,8 +19,8 @@ object Brain2Ontology {
      * @return The ontology; null if the file can't be read or parsed (then memory uses the library's own).
      */
     fun load(context: Context): Ontology? = runCatching { parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }) }
-        .onFailure { Log.e(Brain2Memory.TAG, "Brain2's ontology couldn't be read; memory uses the library's, without the user's work and goals", it) }
-        .getOrNull()?.also { o -> o.validate().takeIf { it.isNotEmpty() }?.let { Log.e(Brain2Memory.TAG, "Brain2's ontology has problems: ${it.joinToString()}") } }
+        .onFailure { Log.e(Brain2Memory.TAG, "Nodel's ontology couldn't be read; memory uses the library's, without the user's work and goals", it) }
+        .getOrNull()?.also { o -> o.validate().takeIf { it.isNotEmpty() }?.let { Log.e(Brain2Memory.TAG, "Nodel's ontology has problems: ${it.joinToString()}") } }
 
     /** Returns the ontology in [yaml]. Throws if it isn't a valid ontology. */
     fun parse(yaml: String): Ontology = parseOntology(yaml)
