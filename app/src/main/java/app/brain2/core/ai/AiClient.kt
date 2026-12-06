@@ -27,6 +27,23 @@ class AiClient(context: Context) {
     /** LFM3-1.7B on the phone (llama.cpp in its own engine process: NPU, then CPU). */
     val local = LocalLlm(context.applicationContext)
 
+    /** LFM3-VL on the phone: reads photos (see [LocalVlm]); its engine stops when idle. */
+    val vision = LocalVlm(context.applicationContext)
+
+    /**
+     * A typed answer about a photo from the vision model, with the class's grammar, as [onDeviceObject] for text.
+     *
+     * @throws AiException MODEL_UNAVAILABLE if the vision model isn't downloaded; OTHER if it fails or writes something
+     *   that isn't the requested JSON.
+     */
+    suspend fun <T> onDeviceVisionObject(serializer: KSerializer<T>, photo: android.graphics.Bitmap, prompt: String,
+                                         maxTokens: Int = 600): AiResult<T> {
+        val d = serializer.descriptor
+        val (text, ms) = vision.ask(photo, prompt + "\n\n" + Schema.instructions(d), Schema.grammar(d), maxTokens)
+        val value = try { Schema.decode(serializer, text) } catch (e: Exception) { throw AiException(AiFailure.OTHER, e) }
+        return AiResult(value, Source.ON_DEVICE, ms)
+    }
+
     /** d1 on the phone: answers questions with a probability per answer, without writing (see [Decider]). */
     val decider = Decider(context.applicationContext)
 

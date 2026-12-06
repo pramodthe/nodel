@@ -8,7 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Downloads an on-device model (LFM3-1.7B, d1-2B or LFM2.5-Embedding) from Liquid AI's public Hugging Face repositories, once, with
+ * Downloads an on-device model (LFM3-1.7B, d1-2B, LFM2.5-Embedding or LFM3-VL-2B) from Liquid AI's public Hugging Face repositories, once, with
  * resume (HTTP Range) and a size check. Nothing about the user is sent: it is a plain file download.
  */
 object ModelInstaller {
@@ -27,6 +27,12 @@ object ModelInstaller {
     fun embedder(e: app.brain2.core.ai.LfmEmbedder) = Spec("LFM2.5-Embedding (380 MB)",
         "https://huggingface.co/${app.brain2.core.ai.LfmEmbedder.MODEL_REPO}/resolve/main/${app.brain2.core.ai.LfmEmbedder.MODEL_FILE}",
         e.modelFile, EMBED_BYTES)
+
+    /** LFM3-VL-2B (GGUF, Q8_0) and its image part: reads photos. Two files. */
+    fun vision(v: LocalVlm) = listOf(
+        Spec("LFM3-VL-2B (1.8 GB)", "https://huggingface.co/${LocalVlm.MODEL_REPO}/resolve/main/${LocalVlm.MODEL_FILE}", v.modelFile, VL_BYTES),
+        Spec("LFM3-VL-2B image part (200 MB)", "https://huggingface.co/${LocalVlm.MODEL_REPO}/resolve/main/${LocalVlm.MMPROJ_FILE}",
+            v.mmprojFile, VL_MMPROJ_BYTES))
 
     /** Whether [s] is fully downloaded. */
     fun installed(s: Spec) = s.file.length() == s.bytes
@@ -70,7 +76,29 @@ object ModelInstaller {
         "ready"
     }
 
+    /**
+     * Downloads every file of [specs] that isn't already in place, one after another, e.g. LFM3 and d1 together.
+     *
+     * @param specs The files, e.g. `listOf(llm(..), d1(..))`.
+     * @param onProgress Called with 0..1 over all of them, by bytes.
+     * @return "ready" once all are in place.
+     * @throws IllegalStateException As [install], at the first file that fails; the files before it stay installed.
+     */
+    suspend fun installAll(specs: List<Spec>, onProgress: (Float) -> Unit): String {
+        val missing = specs.filterNot(::installed)
+        val total = missing.sumOf { it.bytes }.toFloat()
+        var done = 0L
+        for (s in missing) {
+            install(s) { onProgress((done + it * s.bytes) / total) }
+            done += s.bytes
+        }
+        onProgress(1f)
+        return "ready"
+    }
+
     private const val LLM_BYTES = 1_846_238_496L   // LFM3-1.7B-Q8_0.gguf
     private const val D1_BYTES = 1_846_240_576L    // d1-2B-Q8_0.gguf
     private const val EMBED_BYTES = 379_216_640L   // LFM2.5-Embedding-350M-Q8_0.gguf
+    private const val VL_BYTES = 1_846_238_496L     // LFM3-VL-2B-Q8_0.gguf
+    private const val VL_MMPROJ_BYTES = 203_031_872L  // mmproj-LFM3-VL-2B-Q8_0.gguf
 }

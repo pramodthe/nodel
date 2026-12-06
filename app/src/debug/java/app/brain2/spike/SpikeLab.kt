@@ -61,18 +61,13 @@ fun SpikeLab(
     Column(Modifier.systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Nodel · model lab", style = MaterialTheme.typography.headlineSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // The checks and benchmarks in use; the rest stay reachable over USB (`--es spike <name>`, see runSpike).
             OutlinedButton(enabled = !busy, onClick = { run { runner.status() } }) { Text("Status") }
-            OutlinedButton(enabled = !busy, onClick = { run { runner.download() } }) { Text("Download model") }
-            OutlinedButton(enabled = !busy, onClick = { run { runner.warmUp() } }) { Text("Warm up") }
             OutlinedButton(enabled = !busy, onClick = { run { runner.hello() } }) { Text("Hello") }
-            OutlinedButton(enabled = !busy, onClick = { run { day1.sttStatus() } }) { Text("STT status") }
-            OutlinedButton(enabled = !busy, onClick = { run { day1.sttDownload() } }) { Text("STT download") }
-            OutlinedButton(enabled = !busy, onClick = { run { day1.sttTranscribe() } }) { Text("STT transcribe") }
-            OutlinedButton(enabled = !busy, onClick = { run { day1.embedderBenchmark() } }) { Text("Embedder") }
-            OutlinedButton(enabled = !busy, onClick = { run { day1.vectorBenchmark() } }) { Text("Vector 10k") }
-            OutlinedButton(enabled = !busy, onClick = { run { benchLoad(day1) } }) { Text("Load 40 golden notes") }
-            Button(enabled = !busy, onClick = { run { app.brain2.spike.Day5Bench(day1.context, day1.log).b4() } }) { Text("B4 agent") }
-            Button(enabled = !busy, onClick = { run { app.brain2.spike.Day5Bench(day1.context, day1.log).b6() } }) { Text("B6 receipts") }
+            OutlinedButton(enabled = !busy, onClick = { run { day1.embedderBenchmark() } }) { Text("Search") }
+            Button(enabled = !busy, onClick = { run { app.brain2.spike.DeviceBench(day1.context, day1.log).b14() } }) { Text("Phone actions") }
+            Button(enabled = !busy, onClick = { run { app.brain2.spike.DocBench(day1.context, day1.log).b16() } }) { Text("Documents") }
+            Button(enabled = !busy, onClick = { run { app.brain2.spike.RouterBench(day1.context, day1.log).run() } }) { Text("Router") }
         }
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             items(lines) { Text(it, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
@@ -106,8 +101,11 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "vector" -> day1.vectorBenchmark()
                 "bench-load" -> benchLoad(day1)
                 "b14" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14()
+                "b14-models" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14(modelsOnly = true)
+                "b14-d1" -> app.brain2.spike.DeviceBench(day1.context, day1.log).b14(d1Only = true)
                 "b16" -> app.brain2.spike.DocBench(day1.context, day1.log).b16()
                 "router" -> app.brain2.spike.RouterBench(day1.context, day1.log).run()
+                "vision" -> app.brain2.spike.VisionBench(day1.context, day1.log).run()
                 "b16-fresh" -> app.brain2.spike.DocBench(day1.context, day1.log).b16(fresh = true)
                 "b4" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b4()
                 "b6" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b6()

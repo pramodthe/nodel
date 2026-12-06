@@ -52,11 +52,21 @@ class Health(private val context: Context, private val db: Brain2Database, priva
     fun newPhotoFile(): File = File(File(context.filesDir, "food").apply { mkdirs() }, "meal-${System.currentTimeMillis()}.jpg")
 
     /**
-     * A meal photo, estimated from the user's words by the phone's model, which reads text only: the photo is kept
-     * with the entry.
+     * A meal photo: the vision model (LFM3-VL) reads it, with what the user said. Without the vision model on the
+     * phone, the language model estimates it from the user's words alone (it reads text only), and the photo is kept.
      */
     suspend fun analyzePhoto(file: File, hint: String? = null, meal: String? = null): Outcome {
         val mealNow = meal ?: FoodCheck.mealAt(LocalTime.now().hour)
+        if (ai.vision.isInstalled()) {
+            val bmp = withContext(Dispatchers.IO) { decode(file, 1024) } ?: return Outcome.Failed("Couldn't open that photo")
+            try {
+                val r = ai.foodPhoto(bmp, hint)
+                if (r.value.isFood) return outcome(r.value, "on_device", "LFM3-VL-2B", file, r.latencyMs, mealNow, null)
+                return Outcome.Failed("That doesn't look like food. Say what's in the meal instead.")
+            } catch (e: AiException) {
+                if (hint.isNullOrBlank()) return Outcome.Failed("Couldn't read this photo right now (${e.failure.name.lowercase().replace('_', ' ')}). Say what's in the meal instead.")
+            }
+        }
         if (hint.isNullOrBlank()) return Outcome.Failed("The model on this phone can't see photos yet. Say what's in the meal " +
             "(for example \"porridge with banana\").")
         return try {

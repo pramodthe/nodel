@@ -26,7 +26,8 @@ import java.security.SecureRandom
 enum class Engine(val process: String, val port: Int, private val service: Class<out EngineService>) {
     LLM("llm", 9951, LlmEngineService::class.java),
     D1("d1", 9952, D1EngineService::class.java),
-    EMBED("embed", 9953, EmbedEngineService::class.java);
+    EMBED("embed", 9953, EmbedEngineService::class.java),
+    VL("vl", 9954, VlEngineService::class.java);
 
     @Volatile private var key: String = ""
 

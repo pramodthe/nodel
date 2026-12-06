@@ -11,14 +11,18 @@ import kotlinx.serialization.Serializable
 
 /** The health agent's prompts, versioned. */
 object HealthPrompts {
-    const val FOOD_VERSION = "food.v1"
+    const val FOOD_VERSION = "food.v2"
 
-    /** A meal photo, for a model that can see it. Unused until a vision model (LFM3-VL) is added; meals are words now. */
+    /** A meal photo, for the vision model (LFM3-VL), with what the user said about it if anything. */
+    // The vision model took a receipt and a blank wall for meals when told the photo was one (food.v1): it decides first.
     fun food(hint: String?): String = fillPrompt("""
-        This is a photo of a meal or snack the user is about to eat. Identify each food and drink, estimate the portion
-        from what is visible (plate size, slices, utensils) and estimate its nutrition from standard food composition data.
-        Include oil, butter, sauces and dressings you can see. If something is partly hidden, estimate conservatively and
-        widen the kcal range. If it is not food, set isFood to false.
+        The user took this photo to log what they eat. First decide whether it shows food or drink. If it shows something
+        else (a receipt, a document, a screen, a room, a wall, a person, an object), set isFood to false, leave dish empty,
+        list no items and set every number to 0.
+        If it shows food or drink, identify each food and drink, estimate the portion from what is visible (plate size,
+        slices, utensils) and estimate its nutrition from standard food composition data. Include oil, butter, sauces and
+        dressings you can see. If something is partly hidden, estimate conservatively and widen the kcal range. List at
+        most 8 items: group many pieces of one kind as one item (12 pieces of sushi is one item).
         {{hint}}
     """, "hint" to (hint?.takeIf { it.isNotBlank() }?.let { "The user says: $it" } ?: ""))
 
@@ -94,6 +98,10 @@ data class FoodItem(
 ) {
     companion object
 }
+
+/** A meal photo, estimated by the vision model (LFM3-VL) on the phone. */
+suspend fun AiClient.foodPhoto(photo: android.graphics.Bitmap, hint: String?): AiResult<FoodAnalysis> =
+    onDeviceVisionObject(FoodAnalysis.serializer(), photo, HealthPrompts.food(hint), maxTokens = 1000)
 
 /** A meal in words, estimated by the phone's model (it reads text only, so never a photo). */
 suspend fun AiClient.foodOnDevice(prompt: String): AiResult<FoodAnalysis> =

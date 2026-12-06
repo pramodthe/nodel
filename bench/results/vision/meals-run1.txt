@@ -1,0 +1,12 @@
+[vision] 7 photos in /storage/emulated/0/Android/data/app.brain2/files/vision
+  [vision] first photo, engine start included: 16886 ms
+  [vision] ✓ Eq_it_na_pizza_margherita_sep2005_sml → "Margherita pizza" 700 kcal (600-900) · pizza 1 whole pizza, mozzarella cheese 1 cup, basil 2 tablespoons, tomato sauce 1/4 cup · food=true · 16877 ms
+  [vision] ✓ Fried_egg__sunny_side_up → "Fried egg" 89 kcal (60-120) · egg 1 large fried egg, egg yolk 1 egg yolk · food=true · 8756 ms
+  [vision] ✓ Hamburger__black_bg_ → "Hamburger" 315 kcal (240-380) · hamburger 1 burger, lettuce 1/2 cup, bun 1 bun · food=true · 10767 ms
+  [vision] ✓ Oatmeal → "Oatmeal" 130 kcal (100-180) · rolled oats 1 cup, water 1 cup · food=true · 11245 ms
+  [vision] ✓ Salad_platter → "Greek salad with bread" 480 kcal (400-600) · mixed green lettuce 1 cup, feta cheese cubes 1/2 cup, sun-dried tomatoes 1/4 cup, olives 2 tbsp, bread slices 3 slices, tomato 1 medium · food=true · 13964 ms
+  [vision] ✓ Spaghetti_bolognese__hozinja_ → "Spaghetti with meat sauce" 655 kcal (550-800) · spaghetti 1 cup, meat sauce (bolognese) 1/4 cup, parmesan cheese 2 tablespoons, basil leaf 1 leaf · food=true · 12425 ms
+  [vision] FAILED Sushi_platter: OTHER Expected end of the array ']', but had 'EOF' instead at path: $.items
+  [vision] not food: receipt → food=true "Corner shop meal" 142 kcal · 11468 ms
+  [vision] not food: wall → food=true "Chicken salad with vinaigrette" 340 kcal · 9274 ms
+[vision] dishes named 6/7 · non-food called food 2/2 · failed 1 · per photo p50 11245 ms (engine warm)

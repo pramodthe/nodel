@@ -187,7 +187,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, startWith: String? = nu
         Column(Modifier.fillMaxWidth().flatCard(t).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 Text("Log a meal", style = MaterialTheme.typography.titleMedium)
-                Text("Estimated on this phone from what you say is in it. Nothing leaves the phone.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                Text("Estimated on this phone from the photo or what you say. Nothing leaves the phone.", style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionTile(Icons.Outlined.PhotoCamera, "Snap it", Modifier.weight(1f)) { snap() }

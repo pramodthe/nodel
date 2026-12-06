@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -105,20 +106,37 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     var nanoProgress by remember { mutableFloatStateOf(-1f) }
     var embedder by remember { mutableStateOf(if (graph.embedder.isAvailable()) "ready" else "not downloaded") }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
+    var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
+    var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
+    var visionProgress by remember { mutableFloatStateOf(-1f) }
+    var visionFailed by remember { mutableStateOf(false) }
     var demo by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { nano = graph.ai.modelStatus() }
 
     val t = LocalTokens.current
-    val nanoReady = nano == "READY"
+    // Understanding needs both: LFM3 writes, d1 decides (fact learning scored 0.22 with LFM3 alone, 0.79 with d1).
+    val nanoReady = nano == "READY" && d1Ok
     val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
-    // The phone's language model (LFM3-1.7B, 1.8 GB), downloaded once; the download resumes if it is interrupted.
+    // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, downloaded once and together;
+    // a download resumes if it is interrupted.
+    val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider))
+    val nanoLeftGb = nanoSpecs.filterNot(app.brain2.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
     fun getNano() = scope.launch {
         nanoProgress = 0f
-        runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local)) { nanoProgress = it } }
+        runCatching { app.brain2.core.ai.ModelInstaller.installAll(nanoSpecs) { nanoProgress = it } }
             .onFailure { nano = "download failed"; android.util.Log.w("Brain2Models", "model download failed", it) }
         nanoProgress = -1f
+        d1Ok = graph.ai.decider.isInstalled()
         runCatching { graph.ai.warmUp() }
         if (nano != "download failed") nano = graph.ai.modelStatus()
+    }
+    // Optional: the vision model (LFM3-VL-2B, 2 GB) reads meal photos; without it a meal is estimated from words.
+    fun getVision() = scope.launch {
+        visionFailed = false; visionProgress = 0f
+        runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.vision(graph.ai.vision)) { visionProgress = it } }
+            .onFailure { visionFailed = true; android.util.Log.w("Brain2Models", "vision model download failed", it) }
+        visionProgress = -1f
+        visionOk = graph.ai.vision.isInstalled()
     }
     fun getSearch() = scope.launch {
         embedProgress = 0f
@@ -136,13 +154,18 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
                 SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes on this phone", when {
                     nanoReady -> "Ready"; nanoProgress in 0f..0.999f -> "Downloading… ${(nanoProgress * 100).toInt()}%"; nano == "checking…" -> "Checking…"
-                    nano == "download failed" -> "Didn't download. Try again."; else -> "A 1.8 GB download, once"
+                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (two models)".format(nanoLeftGb)
                 }, nanoReady, nanoProgress, if (nanoReady || nanoProgress in 0f..0.999f) null else ("Get it" to { getNano() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
                     searchReady -> "Ready"; embedProgress in 0f..0.999f -> "Downloading… ${(embedProgress * 100).toInt()}%"; embedder.startsWith("failed") -> "Didn't download. Try again."
                     else -> "A 380 MB download, once"
                 }, searchReady, embedProgress, if (searchReady || embedProgress in 0f..0.999f) null else ("Download" to { getSearch() }))
+                Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
+                SetupRow(Icons.Outlined.PhotoCamera, "Reads your meal photos", when {
+                    visionOk -> "Ready"; visionProgress in 0f..0.999f -> "Downloading… ${(visionProgress * 100).toInt()}%"
+                    visionFailed -> "Didn't download. Try again."; else -> "Optional: a 2 GB download. Without it, say what you ate."
+                }, visionOk, visionProgress, if (visionOk || visionProgress in 0f..0.999f) null else ("Download" to { getVision() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Lock, "Nothing leaves this phone", "Nodel's models run here. Only the model downloads come from the internet.", true, -1f, null)
             }
@@ -200,6 +223,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     var d1Progress by remember { mutableFloatStateOf(-1f) }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
     var embedFailed by remember { mutableStateOf(false) }
+    var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
+    var visionProgress by remember { mutableFloatStateOf(-1f) }
 
     Column(Modifier.fillMaxSize().pageWash(t, Fur.you).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -365,6 +390,18 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 val stt = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
                 YouStatus("Speech to text", "Turns voice notes into text", if (stt) "on this phone" else "unavailable, type instead", stt)
                 YouStatus("Text recognition (ML Kit)", "Reads photos, receipts and letters", "built in", true)
+                YouStatus("LFM3-VL-2B", "Reads meal photos (optional; without it, say what you ate)",
+                    if (visionProgress in 0f..0.999f) "downloading ${(visionProgress * 100).toInt()}%" else if (visionOk) "ready" else "not downloaded", visionOk)
+                if (!visionOk && visionProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-VL-2B",
+                    "2 GB, once. It starts when you add a meal photo and stops a minute and a half later.", {
+                        scope.launch {
+                            visionProgress = 0f
+                            runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.vision(graph.ai.vision)) { visionProgress = it } }
+                                .onFailure { android.util.Log.w("Brain2Models", "vision model download failed", it) }
+                            visionProgress = -1f
+                            visionOk = graph.ai.vision.isInstalled()
+                        }
+                    })
                 YouStatus("d1 decision model", "Chooses phone actions and where each message goes, and checks what memory learns",
                     if (d1Progress in 0f..0.999f) "downloading ${(d1Progress * 100).toInt()}%" else if (d1Ok) "ready" else "not downloaded", d1Ok)
                 YouStatus("Organising notes", "Runs in the background on this phone", drainer.lastError ?: "no problems", drainer.lastError == null)
