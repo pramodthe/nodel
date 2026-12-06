@@ -219,22 +219,29 @@ private fun Header(status: String?, canClear: Boolean, onBack: () -> Unit, onCle
     val t = LocalTokens.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.clip(RoundedCornerShape(50)).background(t.card).padding(start = 4.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
+        Spacer(Modifier.width(6.dp))
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(t.card).padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(CircleShape).background(t.fill), contentAlignment = Alignment.Center) { Mascot(34.dp, glow = false, thinking = status != null) }
             Spacer(Modifier.width(8.dp))
             Column {
                 Text("Nodel", style = MaterialTheme.typography.titleSmall)
-                Text(status ?: "Your notes stay on this phone", style = MaterialTheme.typography.labelSmall, color = if (status != null) t.link else t.muted, maxLines = 1)
+                Text(status ?: "On this phone", style = MaterialTheme.typography.labelSmall, color = if (status != null) t.link else t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Spacer(Modifier.weight(1f))
-        // Live mode: talk hands-free, with the camera if you like.
-        RoundButton(Icons.Outlined.GraphicEq, "Live mode", onLive)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
+        Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(t.ink)
+            .clickable(role = Role.Button, onClickLabel = "Start live mode", onClick = onLive).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.GraphicEq, null, Modifier.size(20.dp), tint = t.inkLabel)
+            Spacer(Modifier.width(4.dp))
+            Text("Live", style = MaterialTheme.typography.labelLarge, color = t.inkLabel)
+        }
         // One conversation that keeps going (no sessions).
-        if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear) else Spacer(Modifier.size(48.dp))
+        if (canClear) {
+            Spacer(Modifier.width(6.dp))
+            RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear)
+        }
     }
 }
 
