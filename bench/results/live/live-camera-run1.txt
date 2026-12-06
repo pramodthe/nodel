@@ -1,0 +1,10 @@
+[live] 6 clips, camera on
+  [live] 1-what-is-this (picture in view): heard "What is this?" → "This is a small pizza with tomato sauce, melted cheese, and basil leaves." · whole turn 8109 ms
+  [live] 2-what-am-i-holding (picture in view): heard "What am I holding?" → "You are holding a burger." · whole turn 3249 ms
+  [live] 3-read-this (picture in view): heard "Read this." → "The image shows an ARGOS order for a Kettle 1.7L stainless at £32.00, with a total of £32.00 and visa contactless 4417. It ends with a thank you message and the date 22/11/2026 at 14:08." · whole turn 15599 ms
+  [live] 4-what-colour (picture in view): heard "What color is this?" → "The plate is white, and the salad contains green lettuce, red tomatoes and olives, with slices of brown bread and a white cup." · whole turn 11340 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 5-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 3584 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 6-flashlight-off: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2455 ms
+[live] done

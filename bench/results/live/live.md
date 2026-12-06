@@ -28,8 +28,24 @@ the first sound came 0.11–0.14 s after the answer was ready.
 Also measured the same morning: a 43-second voice note, cut in two at a pause, written down in 4.6 s with 1% of words
 wrong ([`../voice/omni-run4-long.txt`](../voice/omni-run4-long.txt)).
 
+## With the camera (`--es spike live-camera`)
+
+The camera on, and a picture standing in for what it sees when each request is heard (`files/live-camera/`, a picture
+with the clip's name):
+
+| Said | In view | Nodel said | Answered in |
+|---|---|---|---|
+| "What is this?" | a margherita pizza | "This is a small pizza with tomato sauce, melted cheese, and basil leaves." | 1.3 s |
+| "What am I holding?" | a burger | "You are holding a burger." | 1.0 s |
+| "Read this." | B16's Argos receipt | "The image shows an ARGOS order for a Kettle 1.7L stainless at £32.00, with a total of £32.00 and visa contactless 4417. It ends with a thank you message and the date 22/11/2026 at 14:08." | 2.3 s |
+| "What colour is this?" | a salad platter | "The plate is white, and the salad contains green lettuce, red tomatoes and olives, with slices of brown bread and a white cup." | 1.7 s |
+| "Turn on the flashlight." / "Turn off the flashlight." | nothing | "Flashlight on" / "Flashlight off" (the phone action, not the camera) | 1.5 s / 0.2 s |
+
+The first sound came about 0.1 s after each answer, and speech was made as fast as it plays. Raw output:
+[`live-camera-run1.txt`](live-camera-run1.txt).
+
 **Not covered:** the microphone's pause detector in a real room with a real voice (it worked in use, and ignores room
-noise since the no-speech fix), Live with the camera answering from a picture, and replies that need a confirmation
-by voice (they wait in Ask).
+noise since the no-speech fix), a real camera picture (these are stock photos and a drawn receipt), and replies that
+need a confirmation by voice (they wait in Ask).
 
 Raw output: [`live-run1.txt`](live-run1.txt), [`live-run2.txt`](live-run2.txt), [`live-run4.txt`](live-run4.txt).

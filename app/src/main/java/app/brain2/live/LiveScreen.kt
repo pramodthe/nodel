@@ -246,7 +246,7 @@ internal suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String
 }
 
 /** A question about the camera's picture, answered by LFM3-Omni in a sentence or two. */
-private suspend fun lookAt(graph: AppGraph, said: String, picture: Bitmap): String? = try {
+internal suspend fun lookAt(graph: AppGraph, said: String, picture: Bitmap): String? = try {
     graph.ai.omni.ask(picture, "$said\nAnswer in one or two short sentences, as you would say them out loud.", null, 160, 512).first.takeIf { it.isNotBlank() }
 } catch (cancelled: kotlinx.coroutines.CancellationException) {
     throw cancelled
