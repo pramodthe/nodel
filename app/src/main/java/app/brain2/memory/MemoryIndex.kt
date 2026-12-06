@@ -27,7 +27,7 @@ import androidx.room.RoomDatabase
  * @property textHash A hash of the whole note text, so an unchanged note is not put in twice.
  * @property onDevice True if its facts must be extracted on the phone only (it mentions health).
  * @property state [PENDING], [DONE], [FAILED], or [SAVED] for a message that is kept without extraction.
- * @property model The model that extracted it, e.g. "Qwen3.5-4B (NPU)"; null until done.
+ * @property model The model that extracted it, e.g. "LFM3-1.7B (NPU)"; null until done.
  */
 @Entity(tableName = "MemoryMessage", indices = [Index("note_id"), Index("state")])
 data class MemoryMessage(

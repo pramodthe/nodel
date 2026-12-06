@@ -33,7 +33,7 @@ object DebugHooks {
      */
     @androidx.compose.runtime.Composable
     fun Lab(context: android.content.Context, cloud: Boolean, lines: List<String>, log: (String) -> Unit, autoSpike: String?) {
-        app.brain2.spike.SpikeLab(androidx.compose.runtime.remember { app.brain2.spike.SpikeRunner(AppGraph.get(context).ai, log) },
+        app.brain2.spike.SpikeLab(androidx.compose.runtime.remember { app.brain2.spike.SpikeRunner(context, AppGraph.get(context).ai, log) },
             androidx.compose.runtime.remember { app.brain2.spike.Day1Spikes(context, log) }, cloud, lines, autoSpike)
     }
 

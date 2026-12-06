@@ -31,7 +31,7 @@ class AiException(val failure: AiFailure, cause: Throwable) : Exception("${failu
  * @param context The app's context, for the model file and the saved cloud key.
  */
 class AiClient(context: Context) {
-    /** Qwen3.5-4B on the phone (Qualcomm GenieX: NPU, then GPU, then CPU). */
+    /** LFM3-1.7B on the phone (llama.cpp in its own engine process: NPU, then CPU). */
     val local = LocalLlm(context.applicationContext)
 
     /** The optional cloud tier (Fireworks, the user's own key). */
@@ -138,8 +138,8 @@ class AiClient(context: Context) {
         return AiResult(r, Source.IN_CLOUD, r.ms)
     }
 
-    /** The phone's model, for the ledger and the settings screen, e.g. "Qwen3.5-4B (NPU)". */
-    fun onDeviceModelName(): String = "Qwen3.5-4B" + local.unit.takeIf { it.isNotEmpty() }?.let { " (${it.uppercase()})" }.orEmpty()
+    /** The phone's model, for the ledger and the settings screen, e.g. "LFM3-1.7B (NPU)". */
+    fun onDeviceModelName(): String = "LFM3-1.7B" + local.unit.takeIf { it.isNotEmpty() }?.let { " (${it.uppercase()})" }.orEmpty()
 
     /** "READY" when the phone's model is downloaded, else "NOT_DOWNLOADED". */
     fun modelStatus(): String = if (local.isInstalled()) "READY" else "NOT_DOWNLOADED"

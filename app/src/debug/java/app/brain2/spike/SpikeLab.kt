@@ -64,7 +64,7 @@ fun SpikeLab(
         Text(if (cloud) "Cloud: Fireworks key saved" else "Cloud: no Fireworks key (phone only)", style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(enabled = !busy, onClick = { run { runner.status() } }) { Text("Status") }
-            OutlinedButton(enabled = !busy, onClick = { run { runner.download() } }) { Text("Download Qwen") }
+            OutlinedButton(enabled = !busy, onClick = { run { runner.download() } }) { Text("Download model") }
             OutlinedButton(enabled = !busy, onClick = { run { runner.warmUp() } }) { Text("Warm up") }
             OutlinedButton(enabled = !busy, onClick = { run { runner.hello() } }) { Text("Hello") }
             OutlinedButton(enabled = !busy, onClick = { run { day1.sttStatus() } }) { Text("STT status") }
@@ -96,6 +96,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "download" -> runner.download()
                 "warmup" -> runner.warmUp()
                 "hello" -> runner.hello()
+                "cancel" -> runner.cancel()
                 "stt-status" -> day1.sttStatus()
                 "stt-download" -> day1.sttDownload()
                 "stt-download-basic" -> day1.sttDownload(com.google.mlkit.genai.speechrecognition.SpeechRecognizerOptions.Mode.MODE_BASIC)

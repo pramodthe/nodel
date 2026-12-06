@@ -18,7 +18,7 @@ android {
         applicationId = "app.brain2"
         minSdk = 31          // platform on-device SpeechRecognizer
         targetSdk = 37
-        // Qwen runs on the Snapdragon NPU (GenieX), and the memory library ships Relate for arm64 only: no other ABIs.
+        // The models run on the Snapdragon NPU (llama.cpp), and the memory library ships Relate for arm64 only: no other ABIs.
         ndk { abiFilters += listOf("arm64-v8a") }
         versionCode = 5
         versionName = "0.1.4"
@@ -51,8 +51,14 @@ android {
         buildConfig = true
     }
 
+    // The engine bridge (app/src/main/cpp): opens llama.cpp's server library, fetched by scripts/fetch-llama-android.sh.
+    ndkVersion = "30.0.16248370"
+    externalNativeBuild {
+        cmake { path = file("src/main/cpp/CMakeLists.txt") }
+    }
+
     packaging {
-        // GenieX loads its plugins and the Hexagon (NPU) libraries from the extracted native-library directory.
+        // The NPU (Hexagon DSP) loads its half of llama.cpp (libggml-htp-vNN.so) from the extracted native-library folder.
         jniLibs { useLegacyPackaging = true }
         resources {
             // Jar metadata that Google's auth libraries (brought in by ADK) each ship; the app doesn't read it.
@@ -97,8 +103,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    // On-device language model: Qwen3.5-4B on the Snapdragon NPU through Qualcomm GenieX (GPU/CPU fallback).
-    implementation("com.qualcomm.qti:geniex-android:0.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // On-device STT (ML Kit GenAI, used when available) and embeddings (EmbeddingGemma via MediaPipe)
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")

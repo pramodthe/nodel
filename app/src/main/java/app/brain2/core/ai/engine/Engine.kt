@@ -1,0 +1,102 @@
+package app.brain2.core.ai.engine
+
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.SecureRandom
+
+/**
+ * One of Nodel's model engines: a llama.cpp server in its own process ([EngineService]), reached over the phone's own
+ * 127.0.0.1 with a key only Nodel knows.
+ *
+ * The key matters because any app on the phone can open 127.0.0.1: each start gets a fresh random key (llama-server's
+ * `--api-key`), and the endpoints that could show recent prompts (`/slots`) or a chat page are turned off. The key
+ * travels inside Nodel (the server is started in-process, so it is on no process list).
+ *
+ * @property process The process name after the app's, e.g. "llm" for "app.brain2:llm".
+ * @property port The local port, e.g. 9951.
+ */
+enum class Engine(val process: String, val port: Int, private val service: Class<out EngineService>) {
+    LLM("llm", 9951, LlmEngineService::class.java);
+
+    @Volatile private var key: String = ""
+
+    /** True if this engine's process is running (it may still be loading its model). */
+    fun isRunning(context: Context): Boolean = context.getSystemService(ActivityManager::class.java)
+        .runningAppProcesses.orEmpty().any { it.processName == "${context.packageName}:$process" }
+
+    /**
+     * Starts the engine with [args] (the server's command line without host, port or key, e.g. the model and device)
+     * and a fresh key. Returns at once; wait with [awaitReady]. An engine already running is left as it is: [stop] it
+     * first to change its arguments.
+     */
+    fun start(context: Context, args: List<String>) {
+        key = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        val all = args + listOf("--api-key", key, "--no-slots", "--no-webui")
+        context.startForegroundService(Intent(context, service).setAction(EngineService.ACTION_START)
+            .putStringArrayListExtra(EngineService.EXTRA_ARGS, ArrayList(all)))
+    }
+
+    /** Stops the engine if it runs, and waits (up to 10 s) for its process to end, so its memory is free. */
+    suspend fun stop(context: Context) {
+        if (!isRunning(context)) return
+        context.startService(Intent(context, service).setAction(EngineService.ACTION_STOP))
+        val t0 = System.currentTimeMillis()
+        while (isRunning(context) && System.currentTimeMillis() - t0 < 10_000) delay(100)
+    }
+
+    /**
+     * Waits until the engine has loaded its model and answers.
+     *
+     * @return True when ready; false if its process ended first (the model failed to load) or after [timeoutMs].
+     */
+    suspend fun awaitReady(context: Context, timeoutMs: Long): Boolean = withContext(Dispatchers.IO) {
+        val t0 = System.currentTimeMillis()
+        delay(200)
+        while (System.currentTimeMillis() - t0 < timeoutMs) {
+            // Only "can't connect yet" means not ready; any other error is a bug and is thrown.
+            val up = try { request("GET", "/health", null, 1_000).first == 200 } catch (e: IOException) { false }
+            if (up) return@withContext true
+            if (!isRunning(context) && System.currentTimeMillis() - t0 > 2_000) return@withContext false
+            delay(250)
+        }
+        false
+    }
+
+    /**
+     * Sends one request to the engine and returns the HTTP status and body. It blocks: call it off the main thread.
+     *
+     * @param body JSON text for a POST, or null for a GET.
+     * @param timeoutMs How long the answer may take, e.g. a generation's time limit.
+     * @param onConnection Called with the open connection, so a caller can disconnect it to cancel (the server then
+     *     stops generating).
+     * @throws IOException If the engine can't be reached or the connection breaks.
+     */
+    fun request(method: String, path: String, body: String?, timeoutMs: Int,
+                onConnection: (HttpURLConnection) -> Unit = {}): Pair<Int, String> {
+        val c = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
+        onConnection(c)
+        c.requestMethod = method
+        c.connectTimeout = 2_000
+        c.readTimeout = timeoutMs
+        if (key.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $key")
+        if (body != null) {
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            c.outputStream.use { it.write(body.toByteArray()) }
+        }
+        val code = c.responseCode
+        val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+        return code to text
+    }
+
+    /** The server's own log for this engine, in Nodel's private storage. */
+    fun logFile(context: Context) = File(context.filesDir, "engine-$process.log")
+}

@@ -126,7 +126,7 @@ enum class DeviceTool(val id: String, val tier: Tier, val description: String, v
 enum class Engine(val label: String) {
     RULES("Understood instantly on this phone"),
     FUNCTION_GEMMA("Understood on this phone by FunctionGemma"),
-    NANO("Understood on this phone by Qwen"),
+    NANO("Understood on this phone by LFM3"),
     CLOUD("Understood by the cloud model · names hidden"),
 }
 

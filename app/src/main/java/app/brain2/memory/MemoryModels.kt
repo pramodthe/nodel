@@ -36,7 +36,7 @@ interface MemoryModels {
      */
     suspend fun textOnPhone(prompt: String): String
 
-    /** The phone's model, e.g. "Qwen3.5-4B (NPU)". */
+    /** The phone's model, e.g. "LFM3-1.7B (NPU)". */
     suspend fun phoneModelName(): String
 
     /**

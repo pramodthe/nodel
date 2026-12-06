@@ -8,15 +8,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Downloads the on-device language model (Qwen3.5-4B, 2.6 GB) from its public Hugging Face repository, once, with
+ * Downloads the on-device language model (LFM3-1.7B, 1.8 GB) from Liquid AI's public Hugging Face repository, once, with
  * resume (HTTP Range) and a size check. Nothing about the user is sent: it is a plain file download.
  */
 object ModelInstaller {
     /** One model file to download: what to call it on screen, where it comes from, where it goes, its exact size. */
     data class Spec(val label: String, val url: String, val file: File, val bytes: Long)
 
-    /** Qwen3.5-4B (GGUF, Q4_0) for the NPU. */
-    fun llm(local: LocalLlm) = Spec("Qwen3.5-4B for the NPU (2.6 GB)",
+    /** LFM3-1.7B (GGUF, Q8_0) for the NPU. */
+    fun llm(local: LocalLlm) = Spec("LFM3-1.7B for the NPU (1.8 GB)",
         "https://huggingface.co/${LocalLlm.MODEL_REPO}/resolve/main/${LocalLlm.MODEL_FILE}", local.modelFile, LLM_BYTES)
 
     /** Whether [s] is fully downloaded. */
@@ -61,5 +61,5 @@ object ModelInstaller {
         "ready"
     }
 
-    private const val LLM_BYTES = 2_583_221_408L
+    private const val LLM_BYTES = 1_846_238_496L   // LFM3-1.7B-Q8_0.gguf
 }

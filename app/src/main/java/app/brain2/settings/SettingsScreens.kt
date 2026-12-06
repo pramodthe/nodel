@@ -113,11 +113,11 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     val t = LocalTokens.current
     val nanoReady = nano == "READY"
     val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
-    // The phone's language model (Qwen3.5-4B, 2.6 GB), downloaded once; the download resumes if it is interrupted.
+    // The phone's language model (LFM3-1.7B, 1.8 GB), downloaded once; the download resumes if it is interrupted.
     fun getNano() = scope.launch {
         nanoProgress = 0f
         runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local)) { nanoProgress = it } }
-            .onFailure { nano = "download failed"; android.util.Log.w("Brain2Models", "Qwen download failed", it) }
+            .onFailure { nano = "download failed"; android.util.Log.w("Brain2Models", "model download failed", it) }
         nanoProgress = -1f
         runCatching { graph.ai.warmUp() }
         if (nano != "download failed") nano = graph.ai.modelStatus()
@@ -138,7 +138,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
                 SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes on this phone", when {
                     nanoReady -> "Ready"; nanoProgress in 0f..0.999f -> "Downloading… ${(nanoProgress * 100).toInt()}%"; nano == "checking…" -> "Checking…"
-                    nano == "download failed" -> "Didn't download. Try again."; else -> "A 2.6 GB download, once"
+                    nano == "download failed" -> "Didn't download. Try again."; else -> "A 1.8 GB download, once"
                 }, nanoReady, nanoProgress, if (nanoReady || nanoProgress in 0f..0.999f) null else ("Get it" to { getNano() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
@@ -361,7 +361,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         Text("How Nodel works", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
             val nanoOk = nano.startsWith("READY")
-            // The model's status ("READY, Qwen3.5-4B (NPU)") in plain words; the raw value stays in the model lab.
+            // The model's status ("READY, LFM3-1.7B (NPU)") in plain words; the raw value stays in the model lab.
             val nanoShown = when {
                 llmProgress in 0f..0.999f -> "downloading ${(llmProgress * 100).toInt()}%"
                 nanoOk -> "Ready"
@@ -369,16 +369,16 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 else -> "Not downloaded yet"
             }
             YouRow(Icons.Outlined.Memory, t.violet, "The AI on this phone",
-                if (showModels) "What each model does, and whether it's ready" else if (nanoOk) "Qwen is ready. Tap for every model and tool." else "Qwen: ${nanoShown.lowercase()}",
+                if (showModels) "What each model does, and whether it's ready" else if (nanoOk) "LFM3 is ready. Tap for every model and tool." else "LFM3: ${nanoShown.lowercase()}",
                 { showModels = !showModels }, last = !showModels)
             if (showModels) {
-                YouStatus("Qwen3.5-4B", "Understands your notes, questions and requests, on the NPU", nanoShown, nanoOk)
-                if (!nanoOk && llmProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download Qwen3.5-4B",
-                    "2.6 GB, once (Wi-Fi recommended). Nodel understands your notes with it.", {
+                YouStatus("LFM3-1.7B", "Understands your notes, questions and requests, on the NPU", nanoShown, nanoOk)
+                if (!nanoOk && llmProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-1.7B",
+                    "1.8 GB, once (Wi-Fi recommended). Nodel understands your notes with it.", {
                         scope.launch {
                             llmProgress = 0f
                             runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local)) { llmProgress = it } }
-                                .onFailure { android.util.Log.w("Brain2Models", "Qwen download failed", it) }
+                                .onFailure { android.util.Log.w("Brain2Models", "model download failed", it) }
                             llmProgress = -1f
                             nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName()
                         }

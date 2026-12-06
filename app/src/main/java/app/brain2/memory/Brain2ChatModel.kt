@@ -52,7 +52,7 @@ class Brain2ChatModel(
     @Volatile var lastFailure: AiFailure? = null
         private set
 
-    /** The model that answered the last call, e.g. "Qwen3.5-4B (NPU)" or "accounts/fireworks/models/qwen3p8-max"; "" before the first call. */
+    /** The model that answered the last call, e.g. "LFM3-1.7B (NPU)" or "accounts/fireworks/models/qwen3p8-max"; "" before the first call. */
     @Volatile var lastModel: String = ""
         private set
 
