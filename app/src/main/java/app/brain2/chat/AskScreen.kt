@@ -81,6 +81,7 @@ import app.brain2.home.AttachButton
 import app.brain2.live.ChatWithVisor
 import app.brain2.live.LiveMessage
 import app.brain2.live.LiveState
+import app.brain2.live.fadeTopEdge
 import app.brain2.home.PhotoTaker
 import app.brain2.home.rememberPhotoTaker
 import app.brain2.notes.dayLabel
@@ -194,26 +195,24 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
     }
 
     Box(Modifier.fillMaxSize().background(t.canvas)) {
-        // A soft pastel glow behind the conversation.
-        Box(Modifier.fillMaxWidth().height(420.dp).background(Brush.verticalGradient(
-            listOf(androidx.compose.ui.graphics.Color(0xFFE8E4FF), androidx.compose.ui.graphics.Color(0xFFFDE8F1), t.canvas))))
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
-            ChatHeader(status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
-                canClear = !live && turns.isNotEmpty(), onBack = { if (live) liveSince = null else onBack() },
-                onClear = { chat.clear()?.let { cleared = it } })
-            ChatWithVisor(graph, chat, live, onStart = {
+            ChatWithVisor(graph, chat, live, status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
+                onBack = { liveSince = null },
+                header = { ChatHeader(live = live, canClear = !live && turns.isNotEmpty(), onBack = onBack, onClear = { chat.clear()?.let { cleared = it } }) },
+                onStart = {
                 voice.release()
                 focusManager.clearFocus()
                 keyboard?.hide()
                 liveSince = System.currentTimeMillis()
-            }, onEnd = { liveSince = null }) { session ->
+            }, onEnd = { liveSince = null }, typing = draft.isNotBlank(), busy = last?.busy == true,
+                answered = last?.takeIf { !it.busy && it.question.isNotBlank() }?.at, empty = turns.isEmpty()) { session, visorHeight ->
                 val since = liveSince
                 val priorTurns = if (since == null) turns else turns.filter { it.at < since }
                 LaunchedEffect(session, session?.lines?.size, itemCount) {
                     if (session != null && session.lines.isNotEmpty() && itemCount > 0)
                         list.animateScrollToItem(itemCount - 1)
                 }
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth().fadeTopEdge(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = visorHeight + 8.dp, bottom = 12.dp)) {
                     if (turns.isEmpty() && session == null) item { Welcome(chat.starters) { send(it) } }
                     if (priorTurns.isEmpty() && session != null && session.lines.isEmpty() && session.state == LiveState.LISTENING) item {
                         Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
@@ -255,16 +254,12 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
 }
 
 @Composable
-internal fun ChatHeader(status: String?, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
-    val t = LocalTokens.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
-        Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Nodel", style = MaterialTheme.typography.titleMedium)
-            Text(status ?: "On this phone", style = MaterialTheme.typography.labelSmall, color = if (status != null) t.link else t.muted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear) else Spacer(Modifier.size(48.dp))
+internal fun ChatHeader(live: Boolean, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
+    // The middle is Nodel's visor, drawn over this row; in Live, Back floats over the grown visor instead.
+    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!live) RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
+        Spacer(Modifier.weight(1f))
+        if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear)
     }
 }
 
