@@ -2,7 +2,7 @@ package app.brain2.agent.device
 
 /**
  * The fast path: common phone commands understood by rules, with no model call (instant, private, deterministic).
- * Anything these rules don't fully parse goes to FunctionGemma or the phone's model.
+ * Anything these rules don't fully parse goes to the phone's models (d1, then LFM3 for the fields).
  */
 object DeviceRules {
 
@@ -428,10 +428,6 @@ object DeviceRules {
         if (MESSAGE_VIA.containsMatchIn(n) && !Regex("^(?:tell|ask) (?:me|us)\\b").containsMatchIn(n)) return true
         return DEVICE_START.containsMatchIn(n) && DEVICE_NOUN.containsMatchIn(n)
     }
-
-    /** Requests FunctionGemma's Mobile Actions fine-tune was trained for (it always calls one of its seven tools). */
-    fun inFunctionGemmaDomain(text: String): Boolean =
-        Regex("\\b(?:flash ?light|torch|lights?|wi-?fi|calendar|meeting|appointment|event|schedule|map|maps|where is|email|e-mail|contact)\\b").containsMatchIn(norm(text))
 
     fun panelOf(s: String) = when {
         s.startsWith("wi") -> "wifi"; s.startsWith("blue") -> "bluetooth"; s == "nfc" -> "nfc"

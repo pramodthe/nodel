@@ -39,7 +39,7 @@ adb shell am start -n app.brain2/.MainActivity --es ask "'Who is Priya?'"   # as
 adb shell am start -n app.brain2/.MainActivity --es screen ledger           # open a screen
 adb shell am start -n app.brain2/.MainActivity --es spike hello             # load the phone's model and ask it one word
 adb shell am start -n app.brain2/.MainActivity --es spike cancel            # cancel a long generation and log how many tokens the engine wrote
-adb shell am start -n app.brain2/.MainActivity --es spike b14               # phone-actions benchmark (spike/ folder; also b16)
+adb shell am start -n app.brain2/.MainActivity --es spike b14               # phone-actions benchmark: pipeline, LFM3 alone, d1 + LFM3 (spike/ folder; also b16 documents, router)
 adb shell am start -n app.brain2/.MainActivity --ez memory_dump true        # memory's sources and how many parts wait to be learned
 adb shell am start -n app.brain2/.MainActivity --ez demo_fill true          # load Maya's synthetic demo data
 ```
@@ -58,9 +58,9 @@ One Android app, no server. State lives in two places on the phone: a **Room dat
 
 **Capture → memory.** Anything captured is saved first, then processed by a durable Room job queue (`pipeline/ProcessingQueue`) that survives process death and backs off when the model is busy: OCR, chunking, embeddings (LFM2.5-Embedding). Every note and document is a **source** of the graph (`memory/sources/SourceSync`): added at once, then learned a part at a time, one LFM3 call per part (about 6 s for a short part); editing a note re-learns it, deleting it forgets only the facts it taught. Learning runs in the foreground drainer while Nodel is open, and in `SourceLearnWorker`, which goes foreground (with a notification) when started while the app is visible so it can finish the backlog in the background. `memory/LfmExtraction` learns a message: LFM3 lists the entities and preferences (a grammar allows only words of the message or names memory knows, and exact quotes), code lists every fact relate-memory's ontology allows between them, and d1 answers yes or no to each (and to whether each current fact ended); without d1 one LFM3 call extracts everything (much worse). `memory/ExtractionCleanup` then drops pronoun names, facts whose quote is negated, and facts about the user whose quote shows someone else acting; relate-memory keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact text. What may be stored is relate-memory's ontology (`docs/ontology.md`); the whole flow is in `docs/extraction-pipeline.md`.
 
-**Ask.** `chat/ChatViewModel` sends each message through `agent/Router` (rules first, then LFM3) to one agent:
+**Ask.** `chat/ChatViewModel` sends each message through `agent/Router` (rules first, then d1 choosing among `RouterPrompts.helpers`; LFM3 without d1) to one agent:
 - memory: a known person goes straight to the graph (a person card); otherwise the memory agent (`memory/MemoryAgent`: relate-memory's own `Agent`, LFM3, no tools) answers on the phone. It falls back to an on-phone hybrid search over note pieces (`retrieval/`) with `[n]` citations;
-- device: `agent/device/` (rules → FunctionGemma via LiteRT-LM if the model file is present → LFM3; a validator, tiers and undo);
+- device: `agent/device/` (rules → d1 chooses the action among `DevicePrompts.TOOLS` and LFM3 fills in its fields → without d1, LFM3 alone; a validator, tiers and undo);
 - tasks (notes, to-dos), health (`health/`, code + LFM3), general (`agent/general/`).
 - `agent/loop/` is the background check-in loop: rule-based follow-ups for appointments in documents and prescription repeats.
 

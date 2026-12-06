@@ -8,8 +8,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Model proposes, code verifies (design.md §9.2): every device call — from rules, FunctionGemma or the phone's
- * model — passes through here. Required arguments are checked, dates and durations are resolved on the phone (models
+ * Model proposes, code verifies (design.md §9.2): every device call — from the rules or the phone's models —
+ * passes through here. Required arguments are checked, dates and durations are resolved on the phone (models
  * copy phrases; they never compute dates), and anything unclear becomes one short question instead of a guess.
  */
 object DeviceValidator {
@@ -295,7 +295,7 @@ object DeviceValidator {
     internal fun nextOccurrence(t: LocalTime, now: LocalDateTime): LocalDateTime =
         LocalDateTime.of(now.toLocalDate(), t).let { if (it.isAfter(now)) it else it.plusDays(1) }
 
-    /** FunctionGemma returns ISO date-times; the rules and the phone's model copy the phrase, resolved here. */
+    /** The rules and the phone's model copy the phrase (an ISO date-time is accepted too), resolved here. */
     internal fun startOf(w: String, now: LocalDateTime): LocalDateTime? {
         runCatching { return LocalDateTime.parse(w.trim()).withSecond(0) }
         val r = DateResolver.resolve(spoken(w), now) ?: return null

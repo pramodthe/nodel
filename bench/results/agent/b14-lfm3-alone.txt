@@ -1,0 +1,11 @@
+  [nano-only] WRONG TOOL ring_phone (NANO): Ring Daniel
+  [nano-only] CLARIFY "Who should the email go to?" (NANO): Send an email to gemma@example.com with the subject invoice 17
+  [nano-only] CLARIFY "Brighter or dimmer?" (NANO): Turn on Bluetooth
+  [nano-only] WRONG TOOL play_music (NANO): Skip this song
+  [nano-only] WRONG TOOL play_music (NANO): Play music
+  [nano-only] CLARIFY "What should I search for?" (NANO): Open Spotify
+[nano-only] exact tool+args 48/54 (88%) · wrong tool 3 · wrong args 0 · asked 3 · not understood 0 · understand p50 1442 ms p90 2867 ms
+  [held-out] CLARIFY "Who should the email go to?" (NANO): Shoot Jonah an email about the invoice
+[held-out] exact tool+args 17/18 (94%) · wrong tool 0 · wrong args 0 · asked 1 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 2125 ms
+[held-out negatives] wrongly routed to DEVICE: 0/8
+B14 done → /storage/emulated/0/Android/data/app.brain2/files/b14.txt

@@ -3,7 +3,6 @@ package app.brain2.agent.device
 import android.content.Context
 import android.util.Log
 import app.brain2.agent.device.DeviceIntent
-import app.brain2.agent.device.FunctionGemma
 import app.brain2.agent.tasks.Agent
 import app.brain2.agent.tasks.AgentOutcome
 import app.brain2.agent.tasks.PlanArgs
@@ -12,7 +11,6 @@ import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.AiException
 import app.brain2.core.data.AuditLog
 import app.brain2.core.data.Brain2Database
-import com.google.ai.edge.litertlm.tool
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -23,8 +21,8 @@ import kotlinx.serialization.json.Json
  * The device agent (spec/agent-architecture.md §3.2): request → a validated plan → run → audit.
  * Understanding, cheapest and most private first:
  *   1. rules (no model),
- *   2. FunctionGemma on LiteRT-LM (if the model file is installed and the request is in its seven-tool domain),
- *   3. the phone's model, with structured output.
+ *   2. d1 chooses the action, and the language model fills in its fields (none for an action without any),
+ *   3. without d1 on the phone, the language model does both in one call, with structured output.
  */
 class DeviceAgent(
     context: Context,
@@ -32,19 +30,19 @@ class DeviceAgent(
     private val ai: AiClient,
     private val agent: Agent,
 ) {
-    val functionGemma = FunctionGemma(context)
     private val exec = DeviceExecutor(context)
     private val json = Json { encodeDefaults = false; ignoreUnknownKeys = true }
 
+    /**
+     * Understands one request: what to do, validated on the phone.
+     *
+     * @param useRules False skips the rules, to measure the models alone (DeviceBench).
+     * @param useDecider False skips d1, to measure the language model alone.
+     */
     suspend fun understand(request: String, now: LocalDateTime = LocalDateTime.now(), useRules: Boolean = true,
-                           useFunctionGemma: Boolean = true): Understanding {
+                           useDecider: Boolean = true): Understanding {
         if (useRules) DeviceRules.parse(request)?.let { return DeviceValidator.validate(it, now) }
-        if (useFunctionGemma && functionGemma.isInstalled() && DeviceRules.inFunctionGemmaDomain(request)) {
-            runCatching { functionGemma.call(request, now) }.onFailure { Log.w("Brain2Device", "FunctionGemma failed", it) }.getOrNull()?.let { c ->
-                val v = DeviceValidator.validate(c, now)
-                if (v !is Understanding.NotUnderstood) return v
-            }
-        }
+        if (useDecider && ai.decider.isInstalled()) return withDecider(request, now)
         val r = try { ai.deviceIntent(request, today(now)) } catch (e: AiException) {
             return Understanding.NotUnderstood("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now")
         }
@@ -53,6 +51,28 @@ class DeviceAgent(
             ?.let { return Understanding.Clarify(it, Engine.NANO) }
         val call = toCall(r.value, request) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
         return DeviceValidator.validate(call, now)
+    }
+
+    // d1 chooses the action among every tool (or none); the language model fills in only that tool's fields.
+    private suspend fun withDecider(request: String, now: LocalDateTime): Understanding {
+        val probs = try {
+            ai.decider.choose("Request: $request", DevicePrompts.D1_QUESTION, DevicePrompts.d1Options())
+        } catch (e: AiException) {
+            return Understanding.NotUnderstood("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now")
+        }
+        val (id, p) = probs.maxByOrNull { it.value } ?: return Understanding.NotUnderstood("The model on this phone didn't answer")
+        Log.i("Brain2Device", "d1 \"$request\" → $id (%.2f)".format(p))
+        val tool = DeviceTool.of(id) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
+        val fields = if (DevicePrompts.TOOLS[tool.id]?.fields.isNullOrEmpty()) DeviceIntent(tool = tool.id) else try {
+            ai.deviceArgs(request, today(now), tool.id).value.also { Log.i("Brain2Device", "phone model fields → $it") }
+        } catch (e: AiException) {
+            return Understanding.NotUnderstood("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now")
+        }
+        val call = toCall(fields, request, Engine.D1) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
+        val v = DeviceValidator.validate(call, now)
+        // Something the action needs is missing: the model's own question, if it wrote one, is more natural.
+        val question = fields.clarification?.takeIf { it.isNotBlank() && !it.equals("null", true) }
+        return if (v is Understanding.Clarify && question != null) Understanding.Clarify(question, Engine.D1) else v
     }
 
     /** One understanding per step: several when the rules split the message ("turn on the torch and set a timer for 5 minutes"). */
@@ -92,7 +112,7 @@ class DeviceAgent(
     }
 
     /** Maps the phone's model's flat structured output onto the registry's parameters. */
-    internal fun toCall(d: DeviceIntent, request: String): DeviceCall? {
+    internal fun toCall(d: DeviceIntent, request: String, engine: Engine = Engine.NANO): DeviceCall? {
         val tool = DeviceTool.of(d.tool) ?: return null
         val a = when (tool) {
             DeviceTool.SET_TIMER -> mapOf("duration" to (d.duration ?: d.time), "label" to d.title)
@@ -129,7 +149,7 @@ class DeviceAgent(
             DeviceTool.SEARCH_APP -> mapOf("app" to d.app, "query" to (d.title ?: d.message), "browser" to d.option)
             else -> emptyMap()
         }
-        return DeviceCall(tool, a.mapNotNull { (k, v) -> v?.let { k to it } }.toMap(), Engine.NANO)
+        return DeviceCall(tool, a.mapNotNull { (k, v) -> v?.let { k to it } }.toMap(), engine)
     }
 
     companion object {

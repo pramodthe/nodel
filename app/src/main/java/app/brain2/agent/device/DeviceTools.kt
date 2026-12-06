@@ -14,9 +14,8 @@ enum class Tier { T0, T1, T2 }
 data class Param(val name: String, val description: String, val required: Boolean = false)
 
 /**
- * The device tool registry: the single definition that the rules, FunctionGemma, the phone's model and the
- * validator all read. Tool ids and parameters of the seven Mobile Actions tools match Google's FunctionGemma
- * fine-tune exactly (turn_on_flashlight … create_contact), so that model works unchanged.
+ * The device tool registry: the single definition that the rules, the phone's models (d1 and LFM3, through
+ * DevicePrompts.TOOLS) and the validator all read.
  */
 enum class DeviceTool(val id: String, val tier: Tier, val description: String, val label: String, val params: List<Param> = emptyList()) {
     FLASHLIGHT_ON("turn_on_flashlight", Tier.T0, "Turns the flashlight on.", "Flashlight"),
@@ -117,15 +116,13 @@ enum class DeviceTool(val id: String, val tier: Tier, val description: String, v
 
     companion object {
         fun of(id: String?) = id?.trim()?.lowercase()?.let { s -> entries.firstOrNull { it.id == s } }
-        /** The seven tools Google's FunctionGemma "Mobile Actions" fine-tune was trained on. */
-        val MOBILE_ACTIONS = setOf(FLASHLIGHT_ON, FLASHLIGHT_OFF, CREATE_EVENT, SHOW_MAP, SEND_EMAIL, CREATE_CONTACT, OPEN_WIFI)
     }
 }
 
 /** Which component understood the request (shown under the result, and recorded in the audit log). */
 enum class Engine(val label: String) {
     RULES("Understood instantly on this phone"),
-    FUNCTION_GEMMA("Understood on this phone by FunctionGemma"),
+    D1("Understood on this phone: d1 chose it, LFM3 filled it in"),
     NANO("Understood on this phone by LFM3"),
 }
 

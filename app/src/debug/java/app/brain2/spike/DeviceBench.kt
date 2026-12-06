@@ -16,8 +16,9 @@ import kotlinx.coroutines.delay
  *  - Device cases: exact tool + key arguments (after on-phone resolution).
  *  - Negative cases (memory, general, Brain2 actions): must never be routed to DEVICE (a wrong execution would be worse
  *    than a missed one).
- * Two configurations: the full pipeline (rules first) and the phone's model alone (rules and FunctionGemma off), so the
- * model's own accuracy is visible. FunctionGemma is measured on its seven-tool domain when the model is installed.
+ * Configurations: the full pipeline (rules first, then d1 and LFM3), and with the rules off the models alone: LFM3 in
+ * one call ("lfm3-only"), and d1 choosing the action with LFM3 filling in its fields ("d1+lfm3"), so each one's own
+ * accuracy is visible.
  */
 class DeviceBench(private val context: Context, private val log: (String) -> Unit) {
     /** [check] gets the plan; returns null when right, else what was wrong. */
@@ -132,16 +133,16 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
         val now = LocalDateTime.now()
         val out = StringBuilder()
         fun line(s: String) { log(s); out.appendLine(s) }
-        line("B14 device actions — ${device.size} device requests, ${negatives.size} negatives · FunctionGemma installed: ${g.device.functionGemma.isInstalled()}")
+        line("B14 device actions — ${device.size} device requests, ${negatives.size} negatives · d1 on the phone: ${g.ai.decider.isInstalled()}")
 
-        suspend fun score(label: String, rulesOn: Boolean, fgOn: Boolean, subset: List<Case>) {
+        suspend fun score(label: String, rulesOn: Boolean, d1On: Boolean, subset: List<Case>) {
             var right = 0; var wrongTool = 0; var wrongArgs = 0; var clarify = 0; var missed = 0; var routeMiss = 0
             val lat = mutableListOf<Long>()
             for (c in subset) {
                 val route = g.router.route(c.request)
                 if (rulesOn && route.intent != Intent.DEVICE) { routeMiss++; line("  [$label] ROUTE ${route.intent}/${route.by}: ${c.request}"); continue }
                 val t0 = System.currentTimeMillis()
-                val u = g.device.understand(c.request, now, useRules = rulesOn, useFunctionGemma = fgOn)
+                val u = g.device.understand(c.request, now, useRules = rulesOn, useDecider = d1On)
                 lat += System.currentTimeMillis() - t0
                 when (u) {
                     is Understanding.Ready -> {
@@ -153,7 +154,6 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
                     is Understanding.Clarify -> { clarify++; line("  [$label] CLARIFY \"${u.question}\" (${u.engine}): ${c.request}") }
                     is Understanding.NotUnderstood -> { missed++; line("  [$label] MISSED ${u.reason}: ${c.request}") }
                 }
-                if (!rulesOn || u.let { it is Understanding.Ready && it.plan.engine != app.brain2.agent.device.Engine.RULES }) delay(1500)   // Nano burst limit
             }
             val n = subset.size
             val sorted = lat.sorted()
@@ -161,26 +161,22 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
                 (if (rulesOn) " · routed elsewhere $routeMiss" else "") + " · understand p50 ${sorted.getOrNull(sorted.size / 2)} ms p90 ${sorted.getOrNull(sorted.size * 9 / 10)} ms")
         }
 
-        score("pipeline", rulesOn = true, fgOn = true, subset = device)
+        score("pipeline", rulesOn = true, d1On = true, subset = device)
 
         var leaks = 0
         for (q in negatives) {
             val r = g.router.route(q)
             if (r.intent == Intent.DEVICE) { leaks++; line("  [negatives] ROUTED TO DEVICE (${r.by}): $q") }
-            if (r.by == "nano") delay(1500)
         }
         line("[negatives] wrongly routed to DEVICE: $leaks/${negatives.size}")
 
-        score("nano-only", rulesOn = false, fgOn = false, subset = device)
-        if (g.device.functionGemma.isInstalled()) {
-            score("functiongemma", rulesOn = false, fgOn = true, subset = device.filter { it.tool in DeviceTool.MOBILE_ACTIONS })
-        }
-        score("held-out", rulesOn = true, fgOn = true, subset = heldOut)
+        score("lfm3-only", rulesOn = false, d1On = false, subset = device)
+        score("d1+lfm3", rulesOn = false, d1On = true, subset = device)
+        score("held-out", rulesOn = true, d1On = true, subset = heldOut)
         var hoLeaks = 0
         for (q in heldOutNegatives) {
             val r = g.router.route(q)
             if (r.intent == Intent.DEVICE) { hoLeaks++; line("  [held-out negatives] ROUTED TO DEVICE (${r.by}): $q") }
-            if (r.by == "nano") delay(1500)
         }
         line("[held-out negatives] wrongly routed to DEVICE: $hoLeaks/${heldOutNegatives.size}")
         File(context.getExternalFilesDir(null), "b14.txt").writeText(out.toString())

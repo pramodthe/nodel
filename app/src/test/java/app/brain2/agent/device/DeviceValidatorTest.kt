@@ -45,10 +45,10 @@ class DeviceValidatorTest {
         assertTrue(v(DeviceTool.MEDIA, "action" to "dance") is Understanding.Clarify)
     }
 
-    @Test fun eventsAcceptPhrasesAndFunctionGemmaIsoTimes() {
+    @Test fun eventsAcceptPhrasesAndIsoTimes() {
         val a = plan(v(DeviceTool.CREATE_EVENT, "title" to "Lunch with Priya", "datetime" to "tomorrow at 1pm", "place" to "Bond Street café"))
         assertEquals(LocalDateTime.of(2026, 11, 23, 13, 0), a.at); assertEquals(LocalDateTime.of(2026, 11, 23, 14, 0), a.end)
-        val b = plan(v(DeviceTool.CREATE_EVENT, "title" to "Team sync", "datetime" to "2026-11-27T14:00:00", engine = Engine.FUNCTION_GEMMA))
+        val b = plan(v(DeviceTool.CREATE_EVENT, "title" to "Team sync", "datetime" to "2026-11-27T14:00:00", engine = Engine.D1))
         assertEquals(LocalDateTime.of(2026, 11, 27, 14, 0), b.at)
         assertTrue("past", v(DeviceTool.CREATE_EVENT, "title" to "X", "datetime" to "2026-11-20T10:00:00") is Understanding.Clarify)
     }

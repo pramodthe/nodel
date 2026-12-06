@@ -1,0 +1,24 @@
+B14 device actions — 54 device requests, 20 negatives · d1 on the phone: true
+[pipeline] exact tool+args 54/54 (100%) · wrong tool 0 · wrong args 0 · asked 0 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 3 ms
+[negatives] wrongly routed to DEVICE: 0/20
+  [lfm3-only] WRONG TOOL ring_phone (NANO): Ring Daniel
+  [lfm3-only] CLARIFY "Who should the email go to?" (NANO): Email Tom about the Leeds deck saying it's ready
+  [lfm3-only] CLARIFY "Who should the email go to?" (NANO): Send an email to gemma@example.com with the subject invoice 17
+  [lfm3-only] CLARIFY "Where do you want to go?" (NANO): Take me home
+  [lfm3-only] WRONG TOOL play_music (NANO): Skip this song
+  [lfm3-only] CLARIFY "What should I play?" (NANO): Play music
+  [lfm3-only] CLARIFY "What should I search for?" (NANO): Open Spotify
+[lfm3-only] exact tool+args 47/54 (87%) · wrong tool 2 · wrong args 0 · asked 5 · not understood 0 · understand p50 1639 ms p90 2929 ms
+  [d1+lfm3] CLARIFY "Who should the email go to?" (D1): Email Tom about the Leeds deck saying it's ready
+  [d1+lfm3] CLARIFY "Who should the email go to?" (D1): Send an email to gemma@example.com with the subject invoice 17
+  [d1+lfm3] WRONG TOOL show_map (D1): Navigate to Brighton station
+  [d1+lfm3] CLARIFY "Who should I call?" (D1): Take me home
+  [d1+lfm3] WRONG ARGS action='play' (want ~'pause') (D1): Pause the music
+  [d1+lfm3] CLARIFY "What should I play?" (D1): Play music
+  [d1+lfm3] WRONG TOOL do_not_disturb (D1): mute
+  [d1+lfm3] WRONG TOOL take_photo (D1): Launch the camera app
+[d1+lfm3] exact tool+args 46/54 (85%) · wrong tool 3 · wrong args 1 · asked 4 · not understood 0 · understand p50 1251 ms p90 2434 ms
+  [held-out] CLARIFY "Who should the email go to?" (D1): Shoot Jonah an email about the invoice
+[held-out] exact tool+args 17/18 (94%) · wrong tool 0 · wrong args 0 · asked 1 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 2674 ms
+[held-out negatives] wrongly routed to DEVICE: 0/8
+B14 done → /storage/emulated/0/Android/data/app.brain2/files/b14.txt

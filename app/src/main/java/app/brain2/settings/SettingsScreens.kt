@@ -196,13 +196,10 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     LaunchedEffect(Unit) { nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName() }
     var showExport by remember { mutableStateOf(false) }
     var llmProgress by remember { mutableFloatStateOf(-1f) }
-    var fgInstalled by remember { mutableStateOf(graph.device.functionGemma.isInstalled()) }
-    var fgBusy by remember { mutableStateOf(false) }
+    var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
+    var d1Progress by remember { mutableFloatStateOf(-1f) }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
     var embedFailed by remember { mutableStateOf(false) }
-    val fgImport = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch { fgBusy = true; runCatching { graph.device.functionGemma.import(uri) }; fgInstalled = graph.device.functionGemma.isInstalled(); fgBusy = false }
-    }
 
     Column(Modifier.fillMaxSize().pageWash(t, Fur.you).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -331,7 +328,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         YouGroup {
             YouRow(Icons.Outlined.Lock, t.link, "What left this phone", "Every request sent off this phone, word for word", onLedger, last = true)
         }
-        // The models and tools behind Brain2: one row, opened on demand (status, the optional FunctionGemma model, the demo
+        // The models and tools behind Brain2: one row, opened on demand (status, the d1 model, the demo
         // memory and the model lab), so the page stays about the user.
         Text("How Nodel works", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
@@ -368,10 +365,19 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 val stt = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
                 YouStatus("Speech to text", "Turns voice notes into text", if (stt) "on this phone" else "unavailable, type instead", stt)
                 YouStatus("Text recognition (ML Kit)", "Reads photos, receipts and letters", "built in", true)
-                YouStatus("FunctionGemma", "Phone commands, on this phone (optional)", if (fgBusy) "copying" else if (fgInstalled) "ready" else "not added", fgInstalled)
+                YouStatus("d1 decision model", "Chooses phone actions and where each message goes, and checks what memory learns",
+                    if (d1Progress in 0f..0.999f) "downloading ${(d1Progress * 100).toInt()}%" else if (d1Ok) "ready" else "not downloaded", d1Ok)
                 YouStatus("Organising notes", "Runs in the background on this phone", drainer.lastError ?: "no problems", drainer.lastError == null)
-                if (!fgInstalled) YouRow(Icons.Outlined.TaskAlt, t.mint, "Add the FunctionGemma model", "Mobile Actions .litertlm from Hugging Face (Gemma terms). Phone commands work without it.",
-                    { fgImport.launch(arrayOf("*/*")) })
+                if (!d1Ok && d1Progress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download d1",
+                    "1.8 GB, once. Without it, the language model makes these choices, more slowly and less well.", {
+                        scope.launch {
+                            d1Progress = 0f
+                            runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider)) { d1Progress = it } }
+                                .onFailure { android.util.Log.w("Brain2Models", "d1 download failed", it) }
+                            d1Progress = -1f
+                            d1Ok = graph.ai.decider.isInstalled()
+                        }
+                    })
                 // Memory and search by meaning both need this model, and onboarding is the only other place it is offered.
                 if (!embedOk && embedProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM2.5-Embedding",
                     "380 MB, once. Your memory and finding notes by meaning need it.", {
