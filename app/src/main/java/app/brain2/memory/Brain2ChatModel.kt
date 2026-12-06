@@ -13,9 +13,9 @@ import kotlinx.serialization.json.JsonObject
 /**
  * The phone's model as the memory library's LLM.
  *
- * The library calls this once per message to extract facts, and for summaries and its agent's answers. Extraction
- * uses structured output (a grammar keeps a small model to the JSON shape), and the result is handed back as the JSON
- * the library reads. No tool calling: `tools` are ignored, so the library's agent runs without tools.
+ * The library calls this once per message to extract facts, and for summaries and its agent's answers. Extraction is
+ * [LfmExtraction] (LFM3 names what the message mentions, d1 decides the facts) when d1 is on the phone, else one LFM3
+ * call with structured output; either way the result is handed back as the JSON the library reads. No tool calling: `tools` are ignored, so the library's agent runs without tools.
  *
  * @param models The phone's model (see [MemoryModels]); [AiMemoryModels] in the app.
  * @param patience How many long waits (30 s, 60 s, …) to sit through when the model is busy before giving up, e.g. 0
@@ -50,8 +50,12 @@ class Brain2ChatModel(
         val extraction = temperature == 0.0 && rest.size == 1 && "\"relations\"" in system && "\"entities\"" in system
         lastFailure = null
         val reply = patiently {
-            if (!extraction) models.textOnPhone(if (system.isEmpty()) text else "$system\n\n$text")
-            else ExtractionCleanup.clean(JSON.encodeToString(MemExtraction.serializer(), models.extractOnPhone("$system\n\n## The message\n$text")))
+            when {
+                !extraction -> models.textOnPhone(if (system.isEmpty()) text else "$system\n\n$text")
+                // LFM3 names things and d1 decides the facts (see LfmExtraction); without d1, one LFM3 call does all.
+                models.canDecide() -> ExtractionCleanup.clean(LfmExtraction.extract(system, text, models))
+                else -> ExtractionCleanup.clean(JSON.encodeToString(MemExtraction.serializer(), models.extractOnPhone("$system\n\n## The message\n$text")))
+            }
         }
         lastModel = models.phoneModelName()
         return AssistantReply(reply)

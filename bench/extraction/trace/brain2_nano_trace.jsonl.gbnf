@@ -1,0 +1,11 @@
+root ::= o-memextraction
+o-memextraction ::= "{" ws "\"entities\":" ws ( "[" ws ( o-mementity ( "," ws o-mementity )* )? ws "]" ) "," ws "\"relations\":" ws ( "[" ws ( o-memrelation ( "," ws o-memrelation )* )? ws "]" ) "," ws "\"ended\":" ws ( "[" ws ( o-memended ( "," ws o-memended )* )? ws "]" ) "," ws "\"preferences\":" ws ( "[" ws ( o-mempreference ( "," ws o-mempreference )* )? ws "]" ) ws "}"
+o-mementity ::= "{" ws "\"name\":" ws str "," ws "\"type\":" ws ("\"PERSON\"" | "\"ORGANIZATION\"" | "\"LOCATION\"" | "\"EVENT\"" | "\"OBJECT\"") "," ws "\"aliases\":" ws ( "[" ws ( str ( "," ws str )* )? ws "]" ) ws "}"
+o-memrelation ::= "{" ws "\"source\":" ws str "," ws "\"type\":" ws str "," ws "\"target\":" ws str "," ws "\"confidence\":" ws num "," ws "\"evidence\":" ws str ws "}"
+o-memended ::= "{" ws "\"source\":" ws str "," ws "\"type\":" ws str "," ws "\"target\":" ws str "," ws "\"correction\":" ws bool "," ws "\"evidence\":" ws str ws "}"
+o-mempreference ::= "{" ws "\"category\":" ws ("\"food\"" | "\"drink\"" | "\"diet_health\"" | "\"accommodation\"" | "\"transport\"" | "\"activities\"" | "\"schedule\"" | "\"budget\"" | "\"communication\"" | "\"other\"") "," ws "\"preference\":" ws str ( "," ws "\"context\":" ws ( str | "null" ) )? ( "," ws "\"replaces\":" ws ( str | "null" ) )? "," ws "\"confidence\":" ws num "," ws "\"evidence\":" ws str ws "}"
+str ::= "\"" ( [^"\\\x7F\x00-\x1F] | "\\" ["\\/bfnrt] )* "\""
+int ::= "-"? [0-9]{1,12}
+num ::= "-"? [0-9]{1,12} ( "." [0-9]{1,6} )?
+bool ::= "true" | "false"
+ws ::= " "?

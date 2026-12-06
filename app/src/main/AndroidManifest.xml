@@ -189,5 +189,13 @@
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
         </service>
+        <!-- The decision model's engine (d1), likewise in a process of its own. -->
+        <service
+            android:name=".core.ai.engine.D1EngineService"
+            android:process=":d1"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
+        </service>
     </application>
 </manifest>

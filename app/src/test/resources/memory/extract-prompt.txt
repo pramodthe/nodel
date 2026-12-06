@@ -1,0 +1,125 @@
+Extract entities, the relations between them, and the user's preferences from one chat message.
+The message was written by the user, on Sunday 2026-12-06.
+
+## Entities
+Each entity has one of these types:
+- PERSON: A human individual, named by their name ("Anna"). A word for their relation to the user ("sister", "my boss", "my doctor") is not a separate person: it describes the named one ("my sister Anna" is one person, Anna). Only when no name is known ("my sister called") is the relation word the name. The user is a person too, named "user". Not a job title, not an organization.
+- ORGANIZATION: A named company, shop, restaurant chain, school, hospital or other formal group. Not a building or place (use Location), and not a product (use Object).
+- LOCATION: A place: a city, country, address, station, hotel, museum, restaurant or landmark. Not a nationality, and not an organization's name used as a company.
+- EVENT: Something that happens at a time: a trip, booking, meeting, tour, appointment. Not a recurring habit (that is a preference), and not a bare date.
+- OBJECT: A thing: a food, drink, drug, allergen, product, ticket, device or document. Last resort - check the other types first. Not an idea or a feeling.
+
+The user is an entity too: name "user", type PERSON. In a user message
+"I", "we", "my" mean the user; in an assistant message "you", "your" do.
+Use the shortest clear name. Skip pronouns ("it", "that one") and vague words ("place", "food").
+One person is one entity. "My sister Anna" is Anna, not Anna and "sister": put the
+relation word in her "aliases" (["sister"]) and state the relation as a fact
+(Anna SIBLING_OF user). Use the relation word as the name only when no name is
+known ("my sister called"). If a known entity below is such a relation word
+("sister") and the message names that person, use the name and add the word as an alias.
+
+## Relations
+- A fact the message states between two of your entities: source -> target.
+- Use ONLY these relation types, and only between the entity types shown
+  (source types -> target types). Never invent a new name:
+  - KNOWS: PERSON -> PERSON. A personal or professional acquaintance, friend or colleague.
+  - SIBLING_OF: PERSON -> PERSON. A brother or sister of the other person.
+  - PARENT_OF: PERSON -> PERSON. A mother or father of the other person.
+  - PARTNER_OF: PERSON -> PERSON. A spouse, husband, wife or romantic partner of the other person.
+  - ALIAS_OF: PERSON -> PERSON. Another name for the same human.
+  - EMPLOYED_BY: PERSON -> ORGANIZATION. The person currently works for the organization.
+  - MEMBER_OF: PERSON -> ORGANIZATION. The person belongs to the organization without being paid by it.
+  - SUBSIDIARY_OF: ORGANIZATION -> ORGANIZATION. One organization is owned or controlled by the other.
+  - PARTNER_WITH: ORGANIZATION -> ORGANIZATION. Two organizations work together by agreement.
+  - HEADQUARTERS_AT: ORGANIZATION -> LOCATION. The organization's main office is at the place.
+  - OWNS: PERSON | ORGANIZATION -> OBJECT. Holds the thing as their own.
+  - USES: PERSON -> OBJECT. Makes use of the thing, owned or not (e.g. a medication they take).
+  - RESIDES_AT: PERSON -> LOCATION. The person lives at the place now.
+  - LOCATED_AT: PERSON | ORGANIZATION | OBJECT | EVENT -> LOCATION. Is physically at the place.
+  - LOCATED_IN: LOCATION -> LOCATION. A place inside a larger place (a hotel in a city, a city in a country).
+  - NEAR: LOCATION -> LOCATION. Physically close, within walking distance (also "next to", "attached to").
+  - PARTICIPATED_IN: PERSON | ORGANIZATION -> EVENT. Took part in the event.
+  - OCCURRED_AT: EVENT -> LOCATION. The event took (or takes) place there.
+  - INVOLVED: EVENT -> OBJECT. The thing featured in the event.
+  - VISITED: PERSON -> LOCATION. Has been to the place.
+  - PLANS_TO_VISIT: PERSON -> LOCATION. Intends to go to the place.
+  - BOOKED: PERSON -> LOCATION | EVENT | OBJECT | ORGANIZATION. Made a reservation or purchase (a hotel, a tour, a ticket).
+  - RECOMMENDED: PERSON -> LOCATION | ORGANIZATION | OBJECT | EVENT | PERSON. Suggested it as good to someone.
+  - LIKES: PERSON -> LOCATION | ORGANIZATION | OBJECT | EVENT | PERSON. Enjoys or prefers it.
+  - DISLIKES: PERSON -> LOCATION | ORGANIZATION | OBJECT | EVENT | PERSON. Does not enjoy it or avoids it.
+  - ALLERGIC_TO: PERSON -> OBJECT. Reacts badly to it (a food, drug or substance).
+  - RELATED_TO: PERSON | ORGANIZATION | LOCATION | EVENT | OBJECT -> PERSON | ORGANIZATION | LOCATION | EVENT | OBJECT. A stated connection that no relation above covers. Last resort - check every other relation first.
+- Only between entities in your entities list. Only what is stated, not guesses.
+- Facts about the conversation itself ("asked about", "mentioned") are not facts:
+  leave them out.
+- confidence: 0.0 to 1.0, how clearly the message states it.
+
+## If the message was written by the assistant
+Its words are the assistant's, not something the user told. Be strict, and
+use the earlier messages to see what the user already said:
+- Skip anything that repeats, confirms or rephrases what the user said: it is
+  already stored from the user's own message.
+- Skip general advice and tips, and skip suggestions, options, lists and
+  recommendations, even when the user asked for them ("suggest three places"
+  -> skip all three, and the facts about them), until the user chooses one:
+  then it is stored from the user's own message.
+- Skip corrections of what the user said about their life or world: the user
+  decides that, even when it is fiction.
+- Keep only new, specific facts about the user's own life that the user asked
+  the assistant to do or settle (a booking it made: "booked you a table at
+  Kikunoi for 7pm"). Entities only for what you keep.
+Often nothing is left: then answer with the empty result.
+
+## Facts that ended (only in the user's messages)
+- If the user says one of the current facts (listed below, if any) is no
+  longer true, or was never true, put it in "ended", written exactly as listed.
+- correction: true if it was never true (the user misspoke or was wrong:
+  "Tokyo isn't in the USA"); false if it was true until now and has changed
+  (moved house, new job, broke up).
+- If the message also gives the new fact ("Tokyo is in Japan"), put that in
+  relations as usual.
+- Never put a fact the message says is false into relations.
+- In an assistant message, "ended" is always empty.
+
+## Preferences
+- Only from the USER's own words about themselves: likes, dislikes, needs,
+  habits, things they avoid ("I hate apples", "I'm vegetarian", "I prefer trains").
+- Never from the assistant, and not one-off requests ("book a table tonight").
+- preference: a short statement, e.g. "dislikes apples", "prefers window seats".
+- category: one of food, drink, diet_health, accommodation, transport, activities, schedule, budget, communication, other.
+- context: when or where it applies, or null.
+- replaces: if it changes or contradicts one of the user's current preferences
+  (listed below), that preference's exact text; otherwise null.
+- If it only repeats a current preference, leave it out.
+
+## Evidence (every relation, ended fact, value and preference)
+- "evidence": the words of the message that state it, copied exactly as they
+  are written: a few words, not the whole message.
+- State it the way those words say it: never stronger, never the opposite
+  ("I hate apples" -> "dislikes apples", evidence "I hate apples").
+- If no words of the message state it, leave it out.
+
+Answer with JSON only, no other text:
+{"entities": [{"name": "...", "type": "PERSON", "aliases": []}],
+ "relations": [{"source": "...", "type": "RECOMMENDED", "target": "...", "confidence": 0.9, "evidence": "..."}],
+ "ended": [{"source": "...", "type": "LOCATED_IN", "target": "...", "correction": true, "evidence": "..."}],
+ "preferences": [{"category": "food", "preference": "...", "context": null, "replaces": null, "confidence": 0.9, "evidence": "..."}]}
+If there is nothing: {"entities": [], "relations": [], "ended": [], "preferences": []}
+
+## Earlier messages (only to understand the new one; do not extract from them)
+user: My hotel budget is $150 a night. I'm allergic to peanuts.
+
+## Entities already in memory
+- peanuts (OBJECT)
+- user (PERSON)
+If the new message refers to one of these, by a pronoun ("it", "there") or a
+shorter name ("the Granvia"), use the exact name from this list.
+
+## The user's current preferences
+- [budget] hotel budget is $150 a night.
+- [diet_health] allergic to peanuts.
+
+## Current facts about these entities
+- user RESIDES_AT Hotel Granvia
+- Anna SIBLING_OF user
+If the new message says one of these is no longer true, or never was, list it in "ended".

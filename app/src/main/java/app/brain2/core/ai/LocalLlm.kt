@@ -112,24 +112,13 @@ class LocalLlm(private val context: Context) {
         ready = false; unit = ""
     }
 
-    // Starts the engine if needed: NPU first, then CPU. An engine left from an earlier run of Nodel has a key this
-    // process doesn't know, so it is restarted.
+    // Starts the engine if needed: NPU first, then CPU (see Engine.load).
     private suspend fun ensure() {
         if (ready) return
         if (!isInstalled()) throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("$MODEL_FILE is not downloaded"))
-        Engine.LLM.stop(context)
-        for ((u, args) in UNITS) {
-            val t0 = SystemClock.elapsedRealtime()
-            Engine.LLM.start(context, listOf("-m", modelFile.path, "-c", "$CONTEXT", "-np", "1", "--reasoning", "off") + args)
-            if (Engine.LLM.awaitReady(context, LOAD_TIMEOUT_MS)) {
-                ready = true; unit = u
-                Log.i(TAG, "$MODEL_FILE loaded on ${u.uppercase()} in ${SystemClock.elapsedRealtime() - t0} ms")
-                return
-            }
-            Log.w(TAG, "load on $u failed; log: ${Engine.LLM.logFile(context).takeIf { it.exists() }?.readLines()?.takeLast(3)}")
-            Engine.LLM.stop(context)
-        }
-        throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("$MODEL_FILE failed to load"))
+        unit = Engine.LLM.load(context, listOf("-m", modelFile.path, "-c", "$CONTEXT", "-np", "1", "--reasoning", "off"),
+            UNITS, LOAD_TIMEOUT_MS, TAG) ?: throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("$MODEL_FILE failed to load"))
+        ready = true
     }
 
     companion object {
@@ -145,8 +134,8 @@ class LocalLlm(private val context: Context) {
          */
         private const val CONTEXT = 8192
         private const val LOAD_TIMEOUT_MS = 90_000L
-        // Where the model may run, best first. The NPU (Hexagon) is the phone's AI processor.
-        private val UNITS = listOf(
+        /** Where a model may run, best first. The NPU (Hexagon) is the phone's AI processor. */
+        internal val UNITS = listOf(
             "npu" to listOf("--device", "HTP0", "-ngl", "99"),
             "cpu" to listOf("--device", "none", "-ngl", "0"),
         )

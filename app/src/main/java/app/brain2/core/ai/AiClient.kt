@@ -27,6 +27,9 @@ class AiClient(context: Context) {
     /** LFM3-1.7B on the phone (llama.cpp in its own engine process: NPU, then CPU). */
     val local = LocalLlm(context.applicationContext)
 
+    /** d1 on the phone: answers questions with a probability per answer, without writing (see [Decider]). */
+    val decider = Decider(context.applicationContext)
+
     /**
      * A typed answer from the phone's model, for raw text.
      *

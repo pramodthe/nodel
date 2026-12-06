@@ -24,7 +24,8 @@ import java.security.SecureRandom
  * @property port The local port, e.g. 9951.
  */
 enum class Engine(val process: String, val port: Int, private val service: Class<out EngineService>) {
-    LLM("llm", 9951, LlmEngineService::class.java);
+    LLM("llm", 9951, LlmEngineService::class.java),
+    D1("d1", 9952, D1EngineService::class.java);
 
     @Volatile private var key: String = ""
 
@@ -95,6 +96,30 @@ enum class Engine(val process: String, val port: Int, private val service: Class
         val code = c.responseCode
         val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
         return code to text
+    }
+
+    /**
+     * Starts the engine with [args] on the first unit of [units] that loads it, e.g. the NPU, then the CPU. An engine
+     * left from an earlier run of Nodel has a key this process doesn't know, so it is stopped first.
+     *
+     * @param units Where the model may run, best first, as (name, the server's arguments for it), e.g.
+     *     ("npu", ["--device", "HTP0", "-ngl", "99"]).
+     * @param tag The log tag for what happened, e.g. "Brain2Llm".
+     * @return The unit it loaded on, e.g. "npu"; null if it loaded on none.
+     */
+    suspend fun load(context: Context, args: List<String>, units: List<Pair<String, List<String>>>, timeoutMs: Long, tag: String): String? {
+        stop(context)
+        for ((unit, unitArgs) in units) {
+            val t0 = System.currentTimeMillis()
+            start(context, args + unitArgs)
+            if (awaitReady(context, timeoutMs)) {
+                android.util.Log.i(tag, "$name loaded on ${unit.uppercase()} in ${System.currentTimeMillis() - t0} ms")
+                return unit
+            }
+            android.util.Log.w(tag, "$name: load on $unit failed; log: ${logFile(context).takeIf { it.exists() }?.readLines()?.takeLast(3)}")
+            stop(context)
+        }
+        return null
     }
 
     /** The server's own log for this engine, in Nodel's private storage. */

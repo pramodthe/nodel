@@ -181,14 +181,16 @@ object DebugHooks {
             val question = intent.getStringExtra("memory_ask"); val forget = intent.getBooleanExtra("memory_forget", false)
             listOf("memory_add", "memory_dump", "memory_ask", "memory_forget").forEach(intent::removeExtra)
             // --es memory_gold nano: the extraction gold set (gold.json in the app's external files folder) through the
-            // phone's model; the results go to brain2_nano_results.json.
+            // phone's model; the results go to brain2_nano_results.json, every prompt and raw answer to brain2_nano_trace.jsonl.
             intent.getStringExtra("memory_gold")?.let { how ->
                 intent.removeExtra("memory_gold")
                 activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // the gold set takes a while
                 val dir = activity.getExternalFilesDir(null) ?: return@let
                 graph.scope.launch {
                     app.brain2.memory.MemoryDebug.gold(java.io.File(dir, "gold.json"), java.io.File(dir, "brain2_${how}_results.json"), "brain2-$how") {
-                        app.brain2.memory.Brain2ChatModel(app.brain2.memory.AiMemoryModels(graph.ai), patience = 6)
+                        // Every extraction prompt and raw answer, for study (see RecordingModels).
+                        app.brain2.memory.Brain2ChatModel(app.brain2.memory.RecordingModels(app.brain2.memory.AiMemoryModels(graph.ai),
+                            java.io.File(dir, "brain2_${how}_trace.jsonl")), patience = 6)
                     }
                 }
             }

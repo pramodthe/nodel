@@ -89,3 +89,6 @@ abstract class EngineService : Service() {
 
 /** The language model's engine (LFM3), in process ":llm". */
 class LlmEngineService : EngineService() { override val engine = Engine.LLM }
+
+/** The decision model's engine (d1), in process ":d1". */
+class D1EngineService : EngineService() { override val engine = Engine.D1 }

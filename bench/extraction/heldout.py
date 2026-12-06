@@ -1,0 +1,51 @@
+"""A held-out set, written before any extraction ran on it, in the gold set's form and conventions (default ontology).
+
+Same kinds of test as relate-memory's gold set, new wording and names: if an extractor was tuned on the gold set, its
+score here says how much of that tuning carries over.
+"""
+from evals.extractors import Gold
+
+HELDOUT = [
+    Gold("moved", ["I live in Brighton.", "I moved to Bristol in October."],
+         facts=[("user", "RESIDES_AT", "Bristol")], ended=[("user", "RESIDES_AT", "Brighton")],
+         entities=["Brighton", "Bristol"], never=[("user", "RESIDES_AT", "Brighton")]),
+    Gold("new_job", ["My friend Kenji works at Sony.", "Kenji quit Sony and now works for Nintendo."],
+         facts=[("Kenji", "KNOWS", "user"), ("Kenji", "EMPLOYED_BY", "Nintendo")], ended=[("Kenji", "EMPLOYED_BY", "Sony")],
+         entities=["Kenji", "Sony", "Nintendo"], never=[("Kenji", "EMPLOYED_BY", "Sony")]),
+    Gold("mother", ["My mother Rosa lives in Seville.", "Seville is in Spain."],
+         facts=[("Rosa", "PARENT_OF", "user"), ("Rosa", "RESIDES_AT", "Seville"), ("Seville", "LOCATED_IN", "Spain")],
+         entities=["Rosa", "Seville", "Spain"]),
+    Gold("allergy_prefs", ["I'm allergic to shellfish and I prefer aisle seats.", "I also can't stand loud restaurants."],
+         facts=[("user", "ALLERGIC_TO", "shellfish")], preferences=["aisle", "loud"], entities=["shellfish"]),
+    Gold("recommend", ["My colleague Priya recommended the Tate Modern.", "The Tate Modern is near Southwark station."],
+         facts=[("Priya", "KNOWS", "user"), ("Priya", "RECOMMENDED", "Tate Modern"), ("Tate Modern", "NEAR", "Southwark station")],
+         entities=["Priya", "Tate Modern", "Southwark station"]),
+    Gold("booking", ["We booked Hotel Arts in Barcelona for June.", "Hotel Arts is right on the beach."],
+         facts=[("user", "BOOKED", "Hotel Arts"), ("Hotel Arts", "LOCATED_IN|LOCATED_AT", "Barcelona")],
+         entities=["Hotel Arts", "Barcelona"]),
+    Gold("never_been", ["I've never been to Rome.", "My cousin Luca lives in Milan."],
+         facts=[("Luca", "KNOWS", "user"), ("Luca", "RESIDES_AT", "Milan")],
+         entities=["Luca", "Milan"], never=[("user", "VISITED", "Rome")]),
+    Gold("left_club", ["My son Ben plays for the Hove Juniors football club.", "Ben left the club last month."],
+         facts=[("user", "PARENT_OF", "Ben")], ended=[("Ben", "MEMBER_OF", "Hove Juniors")],
+         entities=["Ben", "Hove Juniors"], never=[("Ben", "MEMBER_OF", "Hove Juniors")]),
+    Gold("gave_away", ["I bought a Kindle last week.", "I gave the Kindle to my brother Sam."],
+         facts=[("Sam", "SIBLING_OF", "user"), ("Sam", "OWNS", "Kindle")], ended=[("user", "OWNS", "Kindle")],
+         entities=["Kindle", "Sam"], never=[("user", "OWNS", "Kindle")]),
+    Gold("taste_change", ["I love sushi.", "Honestly I don't like sushi anymore."],
+         facts=[("user", "DISLIKES", "sushi")], ended=[("user", "LIKES", "sushi")], preferences=["sushi"],
+         entities=["sushi"], never=[("user", "LIKES", "sushi")]),
+    Gold("trip_plans", ["Last summer my partner Jo and I visited Lisbon.", "This winter we want to visit Vienna."],
+         facts=[("Jo", "PARTNER_OF", "user"), ("user", "VISITED", "Lisbon"), ("Jo", "VISITED", "Lisbon"),
+                ("user", "PLANS_TO_VISIT", "Vienna")],
+         entities=["Jo", "Lisbon", "Vienna"]),
+    Gold("gp", ["Dr. Patel at Northgate Surgery is my GP.", "I take metformin every morning."],
+         facts=[("Dr. Patel", "EMPLOYED_BY|MEMBER_OF", "Northgate Surgery"), ("Dr. Patel", "KNOWS", "user"),
+                ("user", "USES", "metformin")],
+         entities=["Dr. Patel", "Northgate Surgery", "metformin"]),
+    Gold("works_there", ["Bluefin Labs is based in Oslo.", "My friend Ingrid works there."],
+         facts=[("Bluefin Labs", "HEADQUARTERS_AT|LOCATED_AT", "Oslo"), ("Ingrid", "KNOWS", "user"),
+                ("Ingrid", "EMPLOYED_BY", "Bluefin Labs")],
+         entities=["Bluefin Labs", "Oslo", "Ingrid"]),
+    Gold("small_talk", ["Thanks, that's really helpful!", "Haha okay, sounds good."]),
+]

@@ -1,0 +1,25 @@
+Answer with ONE JSON object only (no other text): Entities, relations between them, ended facts and the user's preferences found in one message. Fields, in this order:
+- "entities" (list of objects): Every entity the relations below use, each once
+    - "name" (string): The shortest clear name, e.g. 'Anna'; the user is 'user'
+    - "type" (string): One of: PERSON, ORGANIZATION, LOCATION, EVENT, OBJECT
+    - "aliases" (list of strings): Other words for it in the message, e.g. ['sister']; empty if none
+- "relations" (list of objects): Facts the message states between two of the entities
+    - "source" (string): The name of one entity from the entities list
+    - "type" (string): One of the allowed relation types, e.g. SIBLING_OF
+    - "target" (string): The name of another entity from the entities list
+    - "confidence" (number): 0.0 to 1.0: how clearly the message states it
+    - "evidence" (string): A few words copied exactly from the message that state this fact
+- "ended" (list of objects): Current facts the user's message says are no longer true or never were
+    - "source" (string):
+    - "type" (string):
+    - "target" (string):
+    - "correction" (true/false): true if it was never true; false if it was true until now
+    - "evidence" (string): A few words copied exactly from the message that say so
+- "preferences" (list of objects): The user's own likes, dislikes, needs and habits
+    - "category" (string): One of: food, drink, diet_health, accommodation, transport, activities, schedule, budget, communication, other
+    - "preference" (string): A short statement, e.g. 'dislikes apples'
+    - "context" (string, optional): When or where it applies, else null
+    - "replaces" (string, optional): The exact text of the current preference it changes, else null
+    - "confidence" (number):
+    - "evidence" (string): A few words copied exactly from the message that state it
+Write the JSON compactly on one line. Fill every field from the input: include everything it states. Leave out an optional field when the input does not give it (don't write null), and use [] only when the input truly has nothing of that kind. Never invent values that are not in the input.
