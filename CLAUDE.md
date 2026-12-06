@@ -70,7 +70,7 @@ One Android app, no server. State lives in two places on the phone: a **Room dat
 
 **UI.** Jetpack Compose with tokens in `core/ui/Theme`; generative cards are A2UI v0.9 surfaces (`genui/`). The Memory screen shows relate-memory's own graph viewer in a WebView with network loads blocked, restyled by `GraphSkin`.
 
-Longer reading: `README.md` (very long; Architecture, The models, Setup, Project layout and Status sections), `spec/requirements.md`, `spec/design.md`, `spec/agent-architecture.md`, `spec/agent-v2.md` (the context graph and the ADK agent; the specs predate the switch from Gemini to Qwen). `spec/tasks.md`, `spec/strategy.md`, `docs/devpost.md` and `docs/video-script.md` are private and git-ignored; keep them out of commits.
+Longer reading: `README.md` (very long; Architecture, The models, Setup, Project layout and Status sections) and `docs/`. The design specs in `spec/` (requirements, design, agent architecture, agent-v2, tasks, strategy) are private and git-ignored, kept only on the author's machine and written for the earlier Gemini version; so are `docs/devpost.md` and `docs/video-script.md`. Keep them out of commits.
 
 ## Working here
 

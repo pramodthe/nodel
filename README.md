@@ -187,7 +187,7 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 3. **Qwen** with structured output: a grammar lets it pick one tool and copy the arguments, and nothing else.
 4. **The cloud model with native function calling**, only when you tap "Try with the cloud model" (with a key). The request is redacted (names become tokens) and listed in the privacy ledger.
 
-"Turn on a light" means the phone's flashlight. Smart-home lights need the Google Home APIs (a Google hub and Matter devices) and are planned for later. The full design and the decisions behind it are in [`spec/agent-architecture.md`](spec/agent-architecture.md).
+"Turn on a light" means the phone's flashlight. Smart-home lights need the Google Home APIs (a Google hub and Matter devices) and are planned for later.
 
 ### Nodel everywhere
 
@@ -206,7 +206,7 @@ The box isn't only inside the app:
 - **Quick Settings tile**: pull down, tap *Ask Nodel*, speak. If the phone is locked, it asks you to unlock first.
 - **Your digital assistant**: pick Nodel in *Settings › Default apps › Digital assistant app*, and the phone's assist gesture opens Nodel, already listening.
 - **Morning brief** (off until you turn it on in *You*): at 8:00, one notification with what Nodel suggests today. It is made on the phone, and stays silent when there's nothing to say.
-- **Check-ins** (off until you turn it on in *You*): Nodel's always-on loop (see above, and [`spec/agent-v2.md` §3.8](spec/agent-v2.md)). One inbox, one WorkManager worker, timers, and an outbox with quiet hours and a daily budget, in its own small database (`loop.db`).
+- **Check-ins** (off until you turn it on in *You*): Nodel's always-on loop (see above). One inbox, one WorkManager worker, timers, and an outbox with quiet hours and a daily budget, in its own small database (`loop.db`).
 
 Nodel never adds these on its own: *You › Nodel everywhere* opens Android's own prompt for each one, and you confirm there.
 
@@ -493,7 +493,7 @@ Typical answers take **8–12 s** on the reference phone; sealing a request take
 - **The pipeline is durable:** notes are saved first, then processed by a Room job queue that survives process death and backs off when the model is busy.
 - **arm64-v8a only:** GenieX, Qualcomm's NPU libraries and Relate are built for it.
 
-Specs: [`spec/requirements.md`](spec/requirements.md) · [`spec/design.md`](spec/design.md) · [`spec/agent-architecture.md`](spec/agent-architecture.md) · [`spec/agent-v2.md`](spec/agent-v2.md) (the context graph and the ADK agent).
+More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory may store](docs/ontology.md) · [Your memory on your laptop](docs/memory-on-laptop.md).
 
 ## The models: what runs where, and why
 
@@ -710,7 +710,6 @@ Each feature keeps its prompts, answer schema and model calls in one *Model.kt n
 app/src/debug/           adb test hooks (DebugHooks), memory checks, the catalogue tour, the benchmarks and model lab
 docs/                    how a note becomes memory, what memory may store, your memory on a laptop
 bench/results/           benchmark reports
-spec/                    requirements, design, tasks
 testdata/maya/           the synthetic golden set
 ```
 
@@ -725,7 +724,7 @@ testdata/maya/           the synthetic golden set
 | ‡ Health: profile and goals, meals from a photo (the cloud model, with a key) or words (on the phone), Health Connect + step counter, weight, health agent | Working on the reference device; photo estimates not yet benchmarked |
 | UI v3: Home, Notes, note page, assistant, Cypher graph browser (expand / collapse / hide, ring actions, live layout, node and relationship details), You | Working on the reference device |
 | Removed in the relate-memory rewrite | Reflect, Deep look, the person page and people list, the review screen, answer screens written by the cloud model (person, path, timeline, promise, money and decision cards, and the reminder / event / note / expense forms), to-dos and decisions extracted from notes |
-| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time (health ones on the phone only); editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Spec: [`spec/agent-v2.md`](spec/agent-v2.md) |
+| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time (health ones on the phone only); editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches |
 | Export my memory | Working on the reference device (6 Dec): one fresh `.rl` file through the share sheet, "memories only" (610 KB for 99 facts) or with the notes' text; opened with the `relate` CLI and served read-only over MCP (`read_cypher`, `get_schema`; writes refused) on a Mac |
 | Ask's memory agent | On the phone by default (Qwen, no tools). With a key and cloud memory on: Google ADK for Kotlin with relate-memory's ADK memory service on Fireworks, every request sealed (names as tokens, health left out); typical answers were 8–12 s with cloud Gemini (not yet measured on Fireworks); questions whose answer is in a health note are answered on the phone from the notes |
 | ‡ Think ahead | Needs a cloud key. A small ADK agent on the cloud model thinks with the context graph (preloaded, plus up to 3 memory searches) and asks a question only when it finds one, e.g. a passport expiring before a trip or a letter's wrong weekday; verified with Gemini 4 Hydrogen, not yet on Fireworks. Names of people are hidden in every request. The evening look-ahead with Google Search is off: the cloud tier has no search tool |

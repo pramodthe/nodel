@@ -31,9 +31,8 @@ docs/devpost.md
 docs/video-script.md
 segments.zip
 
-# Private planning notes (kept locally, not published)
-spec/tasks.md
-spec/strategy.md
+# Private planning notes and design specs (kept locally, not published)
+spec/
 
 # AI coding-tool folders (local setup, not part of the app)
 .agents/
