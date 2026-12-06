@@ -24,6 +24,11 @@ annotation class Guide(val description: String)
 @Target(AnnotationTarget.PROPERTY)
 annotation class MinItems(val n: Int)
 
+/** A list field the grammar lets hold at most [n] items, so a model can't list on until it runs out of tokens. */
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+annotation class MaxItems(val n: Int)
+
 /**
  * Structured output for the on-device model: from a @Serializable class it builds
  *  - a GBNF grammar that only admits JSON of exactly that shape (fixed keys in order, enums from "One of:" guides),
@@ -71,7 +76,7 @@ object Schema {
         rules[name] = ""   // reserve (recursion guard)
         val n = d.elementsCount
         val field = (0 until n).map { i ->
-            "\"\\\"${d.getElementName(i)}\\\":\" ws " + valueRule(d.getElementDescriptor(i), guide(d, i), rules, minItems(d, i))
+            "\"\\\"${d.getElementName(i)}\\\":\" ws " + valueRule(d.getElementDescriptor(i), guide(d, i), rules, minItems(d, i), maxItems(d, i))
         }
         // Keys stay in declared order; an optional field (nullable with a default) may be left out instead of written
         // as null, which saved ~10% of extraction output. tail(i): fields i.. after one is written (comma first);
@@ -92,7 +97,7 @@ object Schema {
     /** A field the model may omit: nullable and defaulted, so decoding fills in null. */
     private fun optional(d: SerialDescriptor, i: Int) = d.isElementOptional(i) && d.getElementDescriptor(i).isNullable
 
-    private fun valueRule(d: SerialDescriptor, guide: String?, rules: MutableMap<String, String>, min: Int = 0): String {
+    private fun valueRule(d: SerialDescriptor, guide: String?, rules: MutableMap<String, String>, min: Int = 0, max: Int = 0): String {
         val inner = when (d.kind) {
             PrimitiveKind.STRING -> oneOf(guide)?.joinToString(" | ", "(", ")") { "\"\\\"$it\\\"\"" } ?: "str"
             PrimitiveKind.INT, PrimitiveKind.LONG, PrimitiveKind.SHORT, PrimitiveKind.BYTE -> "int"
@@ -100,7 +105,9 @@ object Schema {
             PrimitiveKind.BOOLEAN -> "bool"
             StructureKind.LIST -> {
                 val e = valueRule(d.getElementDescriptor(0), null, rules)
-                if (min >= 1) """( "[" ws $e ( "," ws $e )* ws "]" )""" else """( "[" ws ( $e ( "," ws $e )* )? ws "]" )"""
+                // More after the first: any number, or up to max - 1 when the field has a [MaxItems].
+                val more = if (max >= 1) "{0,${max - 1}}" else "*"
+                if (min >= 1) """( "[" ws $e ( "," ws $e )$more ws "]" )""" else """( "[" ws ( $e ( "," ws $e )$more )? ws "]" )"""
             }
             StructureKind.CLASS, StructureKind.OBJECT -> objectRule(d, rules)
             else -> "str"
@@ -117,6 +124,7 @@ object Schema {
     }
 
     private fun minItems(d: SerialDescriptor, i: Int) = d.getElementAnnotations(i).filterIsInstance<MinItems>().firstOrNull()?.n ?: 0
+    private fun maxItems(d: SerialDescriptor, i: Int) = d.getElementAnnotations(i).filterIsInstance<MaxItems>().firstOrNull()?.n ?: 0
 
     private fun guide(d: SerialDescriptor, i: Int) = d.getElementAnnotations(i).filterIsInstance<Guide>().firstOrNull()?.description
 

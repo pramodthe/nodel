@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 object HealthPrompts {
     const val FOOD_VERSION = "food.v2"
 
-    /** A meal photo, for the vision model (LFM3-VL), with what the user said about it if anything. */
+    /** A meal photo, for the meal-photo model (LFM3-VL), with what the user said about it if anything. */
     // The vision model took a receipt and a blank wall for meals when told the photo was one (food.v1): it decides first.
     fun food(hint: String?): String = fillPrompt("""
         The user took this photo to log what they eat. First decide whether it shows food or drink. If it shows something
@@ -67,6 +67,7 @@ data class FoodAnalysis(
     @Guide(description = "A short name for the meal, e.g. 'Pepperoni pizza, 2 slices' or 'Porridge with banana'")
     val dish: String = "",
     @Guide(description = "Each food or drink visible, with its estimated portion and nutrition")
+    @app.brain2.core.ai.MaxItems(8)
     val items: List<FoodItem> = emptyList(),
     @Guide(description = "Total energy in kcal for everything in the photo")
     val kcal: Int = 0,
@@ -99,7 +100,7 @@ data class FoodItem(
     companion object
 }
 
-/** A meal photo, estimated by the vision model (LFM3-VL) on the phone. */
+/** A meal photo, estimated by the meal-photo model (LFM3-VL) on the phone. */
 suspend fun AiClient.foodPhoto(photo: android.graphics.Bitmap, hint: String?): AiResult<FoodAnalysis> =
     onDeviceVisionObject(FoodAnalysis.serializer(), photo, HealthPrompts.food(hint), maxTokens = 1000)
 

@@ -31,4 +31,9 @@ class SchemaTest {
         val entities = Schema.decode(MemExtraction.serializer(), out).entities
         assertEquals(listOf("Anna" to "PERSON", "Hove" to "LOCATION"), entities.map { it.name to it.type })
     }
+
+    @Test fun aMealAnswerHoldsAtMostEightItems() {
+        val g = Schema.grammar(app.brain2.health.FoodAnalysis.serializer().descriptor)
+        assertTrue(g, g.contains("{0,7}"))
+    }
 }
