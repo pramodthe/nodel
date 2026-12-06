@@ -505,9 +505,9 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 | **B14 phone actions** as Nodel runs them (rules first): 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17/18 / 0/28 | 54/54 (Qwen alone: 17 of the first 18) |
 | B14's 54 requests, models only (no rules): d1 + LFM3 / LFM3 alone | **48/54** (0 wrong actions; 6 times it asks) / 47/54 | not run |
 | Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20); LFM3 alone 30/37 / 14/20 | not run |
-| **B16 documents** (8): types / appointments | 8/8 / 0/2 (6 Dec; see below) | |
+| **B16 documents** (8): types / appointments / totals | **8/8** / **2/2** / **4/4** | |
 | … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
-| … time until all 8 captures were sorted | 25 s (581 s before learning waited for sorting) | |
+| … time until all 8 captures were sorted | 25–36 s (581 s before learning waited for sorting) | |
 | Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |
 | **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 23 s (17 s for the first, with the engine start) | not possible (text only) |
 | Engines: LFM3 load / writing speed; d1 choice; one embedding | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms | Qwen: about 5 s / 14 tokens a second |
@@ -518,7 +518,7 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 - For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Both sets scored as shown after that change. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48/54 (none).
 - Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory.
 - The models can answer differently between runs; the router and phone-action results above are single runs.
-- B16's appointments were 0/2 on 6 Dec because its documents carried fixed dates that had passed, and Nodel keeps only future appointments; the dates are now set from the day of the run, and a unit test finds both appointments in B16's own texts. Receipt totals are now taken by a rule (the model read the Waitrose total as the first price). B16 has not been re-run on the phone since: it needs the phone unlocked, so that Nodel is in the foreground to sort what it captures.
+- B16's appointments were 0/2 on 6 Dec because its documents carried fixed dates that had passed, and Nodel keeps only future appointments; the dates are now set from the day of the run. Receipt totals are now taken by a rule (the model read the Waitrose total as the first price). B16's scores above are from two runs on 7 Dec, after those fixes, with the same results. Its one retrieval miss: "the receipt for the groceries" finds Waitrose second, because LFM3's caption doesn't say what was bought. Its held-out requests were already seen in November. Details in [`bench/results/documents`](bench/results/documents/b16.md).
 - Meal photos: an earlier prompt that called every photo a meal named 6 of 7 dishes in about 11 s, but found meals in both non-food pictures; the details are in [`bench/results/vision`](bench/results/vision/meals.md).
 - Running benchmarks back to back heats the phone: they were run one at a time, at a battery temperature under about 40 °C, and stopped at 45 °C.
 

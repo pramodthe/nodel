@@ -140,9 +140,17 @@ object DocReader {
         Regex("\\b\\d{1,2}[/.\\-]\\d{1,2}[/.\\-]\\d{2,4}\\b|\\b\\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9} \\d{4}\\b|\\b[A-Za-z]{3,9} \\d{1,2}(?:st|nd|rd|th)?,? \\d{4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b")
             .find(text)?.value)
 
-    /** A short title: the model's caption, else the type with the merchant or the first meaningful line. */
+    /**
+     * The merchant the model copied from the text, on one line. The model can copy across a line break of the
+     * recognised text ("SOUTHERN⏎e-ticket", a clinic's name above its hospital trust's); the first line is the name.
+     * Null when it gave none, or the word "null".
+     */
+    fun merchant(raw: String?): String? =
+        raw?.lines()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }?.takeIf { !it.equals("null", true) }
+
+    /** A short title on one line: the model's caption, else the type with the merchant or the first meaningful line. */
     fun title(type: String, caption: String?, merchant: String?, text: String): String {
-        caption?.trim()?.trimEnd('.')?.takeIf { it.length in 4..80 && !it.equals("null", true) }?.let { return it }
+        caption?.replace(Regex("\\s+"), " ")?.trim()?.trimEnd('.')?.takeIf { it.length in 4..80 && !it.equals("null", true) }?.let { return it }
         // A noun that reads well in "<noun> from <who>": a medical document is usually a letter, an invoice a bill.
         val label = when (type) { Type.MEDICAL -> "Letter"; Type.INVOICE -> "Bill"; Type.OTHER, Type.PHOTO -> "Document"; else -> Type.label(type) }
         merchant?.takeIf { it.isNotBlank() && !it.equals("null", true) }?.let { return "$label from $it" }

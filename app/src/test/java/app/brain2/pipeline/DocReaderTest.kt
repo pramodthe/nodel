@@ -71,6 +71,16 @@ class DocReaderTest {
         assertEquals("no total word", null, DocReader.total("Room 2.50\n£1.00 £2.00 £3.00"))
     }
 
+    @Test fun merchantAndTitleStayOnOneLine() {
+        // As LFM3 copied them in B16 on 7 Dec, across a line break of the recognised text.
+        assertEquals("SOUTHERN", DocReader.merchant("SOUTHERN\ne-ticket"))
+        assertEquals("Fernhill Neurology Clinic", DocReader.merchant(" Fernhill Neurology Clinic\nRoyal Sussex County Hospital NHS Trust"))
+        assertEquals(null, DocReader.merchant("null"))
+        assertEquals(null, DocReader.merchant(" \n "))
+        assertEquals("Ticket from SOUTHERN", DocReader.title("ticket", null, DocReader.merchant("SOUTHERN\ne-ticket"), ""))
+        assertEquals("Ticket from SOUTHERN e-ticket", DocReader.title("ticket", "Ticket from SOUTHERN\ne-ticket.", null, ""))
+    }
+
     @Test fun printedDates() {
         assertEquals("2026-11-22", DocReader.printedDate(receipt))
         assertEquals("2026-11-18", DocReader.printedDate(clinic))

@@ -142,13 +142,14 @@ class ForegroundDrainer(
         val docDate = ok(r?.date)?.takeIf { runCatching { java.time.LocalDate.parse(it) }.isSuccess } ?: app.brain2.pipeline.DocReader.printedDate(note.text)
         val base = docDate?.let { java.time.LocalDate.parse(it) } ?: java.time.LocalDate.parse(note.noteDate)
         val appt = app.brain2.pipeline.DocReader.appointment(note.text, base) ?: ok(r?.appointment)?.let { app.brain2.pipeline.DocReader.appointment(it, base) }
-        val title = app.brain2.pipeline.DocReader.title(type, ok(r?.caption), ok(r?.merchant), note.text)
+        val merchant = app.brain2.pipeline.DocReader.merchant(r?.merchant)
+        val title = app.brain2.pipeline.DocReader.title(type, ok(r?.caption), merchant, note.text)
         val total = app.brain2.pipeline.DocReader.total(note.text) ?: ok(r?.total)
-        db.docs().upsert(app.brain2.core.data.NoteDoc(note.id, type, title, docDate, ok(r?.merchant), total,
+        db.docs().upsert(app.brain2.core.data.NoteDoc(note.id, type, title, docDate, merchant, total,
             appt?.at?.toString(), appt?.what, pages, System.currentTimeMillis()))
         val line = buildString {
             append(if (isDoc) DOC_MARK else PHOTO_MARK).append(title.trimEnd('.'))
-            listOfNotNull(ok(r?.merchant)?.takeIf { !title.contains(it, true) }, total, docDate).takeIf { it.isNotEmpty() }
+            listOfNotNull(merchant?.takeIf { !title.contains(it, true) }, total, docDate).takeIf { it.isNotEmpty() }
                 ?.let { append(" — ").append(it.joinToString(", ")) }
             append('.')
         }
