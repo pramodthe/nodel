@@ -123,6 +123,9 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider)) +
         app.brain2.core.ai.ModelInstaller.omni(graph.ai.omni)
     val nanoLeftGb = nanoSpecs.filterNot(app.brain2.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
+    // How many of the three models are still to download (LFM3-Omni is two files, one model).
+    val modelsLeft = listOf(nanoSpecs.take(1), nanoSpecs.drop(1).take(1), nanoSpecs.drop(2))
+        .count { files -> files.any { !app.brain2.core.ai.ModelInstaller.installed(it) } }
     fun getNano() = scope.launch {
         nanoProgress = 0f
         runCatching { app.brain2.core.ai.ModelInstaller.installAll(nanoSpecs) { nanoProgress = it } }
@@ -158,7 +161,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
                 SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes, photos and voice on this phone", when {
                     nanoReady -> "Ready"; nanoProgress in 0f..0.999f -> "Downloading… ${(nanoProgress * 100).toInt()}%"; nano == "checking…" -> "Checking…"
-                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (three models)".format(nanoLeftGb)
+                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (%s)".format(nanoLeftGb, listOf("one model", "two models", "three models")[(modelsLeft - 1).coerceIn(0, 2)])
                 }, nanoReady, nanoProgress, if (nanoReady || nanoProgress in 0f..0.999f) null else ("Get it" to { getNano() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
