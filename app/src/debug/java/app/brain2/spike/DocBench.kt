@@ -27,35 +27,45 @@ import kotlinx.coroutines.delay
  * The documents stay in Brain2 as demo data; re-runs reuse them.
  */
 class DocBench(private val context: Context, private val log: (String) -> Unit) {
-    private data class Doc(val key: String, val type: String, val pdf: Boolean, val date: LocalDate, val pages: List<List<String>>, val appt: LocalDateTime? = null)
+    private data class Doc(val key: String, val type: String, val pdf: Boolean, val date: LocalDate, val pages: List<List<String>>, val appt: LocalDateTime? = null,
+                                 val total: String? = null)
+
+    // The appointments are ahead of the day B16 runs (the pipeline keeps only future ones): fixed dates passed on
+    // 2026-12-06, after which every run found 0 of 2.
+    private val today = LocalDate.now()
+    private val bloodTest = today.plusDays(10)
+    private val review = today.plusDays(100)
+    private val departure = today.plusDays(5)
+    private fun long(d: LocalDate) = d.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.UK))
+    private fun dmy(d: LocalDate) = d.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.UK))
 
     private val docs = listOf(
         Doc("argos", Type.RECEIPT, false, LocalDate.of(2026, 11, 22), listOf(listOf("ARGOS", "Brighton Churchill Square", "", "Kettle 1.7L stainless      £32.00",
-            "", "TOTAL                      £32.00", "VISA CONTACTLESS ****4417", "", "Thank you for shopping with us", "22/11/2026  14:08"))),
+            "", "TOTAL                      £32.00", "VISA CONTACTLESS ****4417", "", "Thank you for shopping with us", "22/11/2026  14:08")), total = "£32.00"),
         Doc("lamp", Type.RECEIPT, false, LocalDate.of(2026, 11, 14), listOf(listOf("LIGHTHOUSE HOME STORE", "12 Kensington Gardens, Brighton", "",
-            "Desk lamp LH-200            £24.99", "Bulb E27 warm               £3.50", "", "TOTAL                      £28.49", "Card payment", "14/11/2026"))),
+            "Desk lamp LH-200            £24.99", "Bulb E27 warm               £3.50", "", "TOTAL                      £28.49", "Card payment", "14/11/2026")), total = "£28.49"),
         Doc("warranty", Type.WARRANTY, false, LocalDate.of(2026, 11, 14), listOf(listOf("LIGHTHOUSE HOME STORE", "2-YEAR WARRANTY", "",
             "Product: Desk lamp", "Model no: LH-200", "Serial number: 99812-B", "Date of purchase: 14/11/2026", "", "Keep this card with your proof of purchase."))),
         Doc("waitrose", Type.RECEIPT, false, LocalDate.of(2026, 10, 17), listOf(listOf("WAITROSE & PARTNERS", "Western Road, Hove", "",
             "Sourdough loaf              £2.80", "Free range eggs x12         £3.95", "Oat milk                    £1.90", "Cherry tomatoes             £2.10",
-            "", "TOTAL                      £10.75", "VISA ****4417", "17/10/2026"))),
+            "", "TOTAL                      £10.75", "VISA ****4417", "17/10/2026")), total = "£10.75"),
         Doc("clinic", Type.MEDICAL, true, LocalDate.of(2026, 11, 18), listOf(
             listOf("Fernhill Neurology Clinic", "Royal Sussex County Hospital · NHS Trust", "", "18 November 2026", "", "Dear Ms Maya Hart,",
                 "", "Thank you for attending your annual review with Dr A. Okafor.", "Your seizures have been well controlled since March.",
-                "", "Please attend:", "Blood test: Friday 4 December 2026 at 9:15", "Outpatients, Level 2, Barry Building", "",
+                "", "Please attend:", "Blood test: ${long(bloodTest)} at 9:15", "Outpatients, Level 2, Barry Building", "",
                 "Please continue levetiracetam (Keppra) 500 mg twice daily."),
-            listOf("Next review: 12 March 2027 at 10:30 with Dr A. Okafor.", "", "If you have a seizure lasting more than five minutes,",
+            listOf("Next review: ${dmy(review)} at 10:30 with Dr A. Okafor.", "", "If you have a seizure lasting more than five minutes,",
                 "call 999.", "", "Yours sincerely,", "", "Outpatients team", "Fernhill Neurology Clinic")),
-            LocalDateTime.of(2026, 12, 4, 9, 15)),
+            bloodTest.atTime(9, 15)),
         Doc("prescription", Type.PRESCRIPTION, false, LocalDate.of(2026, 11, 20), listOf(listOf("BOOTS PHARMACY", "North Street, Brighton", "",
             "PRESCRIPTION — dispensed 20/11/2026", "Patient: Maya Hart", "", "Levetiracetam 500 mg tablets", "Quantity: 56", "Take one tablet twice daily",
             "", "Repeat medication — next due 18/12/2026"))),
         Doc("ticket", Type.TICKET, false, LocalDate.of(2026, 11, 21), listOf(listOf("SOUTHERN", "e-ticket", "", "Brighton  →  London Victoria",
-            "Off-Peak Return · Adult", "Valid on 27 November 2026", "Departure: Friday 27 November 2026 08:12", "Coach C · Seat 42",
-            "Booking reference: KX4T9P")), LocalDateTime.of(2026, 11, 27, 8, 12)),
+            "Off-Peak Return · Adult", "Valid on ${dmy(departure)}", "Departure: ${long(departure)} 08:12", "Coach C · Seat 42",
+            "Booking reference: KX4T9P")), departure.atTime(8, 12)),
         Doc("octopus", Type.INVOICE, true, LocalDate.of(2026, 11, 10), listOf(listOf("Octopus Energy", "", "Invoice 4471 · 10 November 2026",
             "Maya Hart, Flat 3, 41 Ditchling Rise, Brighton", "", "Electricity 1 Oct – 31 Oct 2026      £61.40", "Gas 1 Oct – 31 Oct 2026            £22.80",
-            "", "Amount due: £84.20", "Due date: 1 December 2026", "Paid by direct debit"))),
+            "", "Amount due: £84.20", "Due date: 1 December 2026", "Paid by direct debit")), total = "£84.20"),
     )
 
     private data class Case(val q: String, val expect: String, val heldOut: Boolean = false)
@@ -137,15 +147,17 @@ class DocBench(private val context: Context, private val log: (String) -> Unit) 
 
         // 3. Types and appointments.
         var typeOk = 0; var apptOk = 0; val apptWanted = docs.count { it.appt != null }
+        var totalOk = 0; val totalWanted = docs.count { it.total != null }
         for (d in docs) {
             val nd = g.db.docs().get(ids.getValue(d.key))
             val tOk = nd?.type == d.type; if (tOk) typeOk++
             val a = nd?.appointmentAt?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
             val aOk = d.appt == null || a == d.appt; if (d.appt != null && aOk) apptOk++
-            line("  ${d.key}: type ${nd?.type}${if (tOk) "" else " (want ${d.type})"} · title \"${nd?.title}\" · date ${nd?.docDate} · ${nd?.merchant ?: "-"} ${nd?.total ?: ""}" +
+            val mOk = d.total == null || nd?.total?.replace(" ", "") == d.total; if (d.total != null && mOk) totalOk++
+            line("  ${d.key}: type ${nd?.type}${if (tOk) "" else " (want ${d.type})"} · title \"${nd?.title}\" · date ${nd?.docDate} · ${nd?.merchant ?: "-"} ${nd?.total ?: ""}${if (mOk) "" else " (want total ${d.total})"}" +
                 (if (d.appt != null || a != null) " · appointment $a${if (aOk) "" else " (want ${d.appt})"}" else ""))
         }
-        line("[types] $typeOk/${docs.size} · [appointments] $apptOk/$apptWanted")
+        line("[types] $typeOk/${docs.size} · [appointments] $apptOk/$apptWanted · [totals] $totalOk/$totalWanted")
 
         // 4. Retrieval.
         val byId = ids.entries.associate { (k, v) -> v to k }

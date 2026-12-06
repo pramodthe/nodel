@@ -49,11 +49,14 @@ class ForegroundDrainer(
 
     private val _status = MutableStateFlow(DrainerStatus())
     val status: StateFlow<DrainerStatus> = _status
-    private var loop: kotlinx.coroutines.Job? = null
+    @Volatile private var loop: kotlinx.coroutines.Job? = null
     /** ErrorCode 9 means "busy" *or* "out of quota"; several in a row across jobs is treated as quota. */
     private var consecutiveBusy = 0
     @Volatile private var pausedUntil = 0L
     private var pauses = 0
+
+    /** Whether the drainer is working through the queue now, i.e. Nodel is in the foreground. */
+    val running: Boolean get() = loop?.isActive == true
 
     override fun onStart(owner: LifecycleOwner) {
         if (loop?.isActive == true) return
@@ -140,11 +143,12 @@ class ForegroundDrainer(
         val base = docDate?.let { java.time.LocalDate.parse(it) } ?: java.time.LocalDate.parse(note.noteDate)
         val appt = app.brain2.pipeline.DocReader.appointment(note.text, base) ?: ok(r?.appointment)?.let { app.brain2.pipeline.DocReader.appointment(it, base) }
         val title = app.brain2.pipeline.DocReader.title(type, ok(r?.caption), ok(r?.merchant), note.text)
-        db.docs().upsert(app.brain2.core.data.NoteDoc(note.id, type, title, docDate, ok(r?.merchant), ok(r?.total),
+        val total = app.brain2.pipeline.DocReader.total(note.text) ?: ok(r?.total)
+        db.docs().upsert(app.brain2.core.data.NoteDoc(note.id, type, title, docDate, ok(r?.merchant), total,
             appt?.at?.toString(), appt?.what, pages, System.currentTimeMillis()))
         val line = buildString {
             append(if (isDoc) DOC_MARK else PHOTO_MARK).append(title.trimEnd('.'))
-            listOfNotNull(ok(r?.merchant)?.takeIf { !title.contains(it, true) }, ok(r?.total), docDate).takeIf { it.isNotEmpty() }
+            listOfNotNull(ok(r?.merchant)?.takeIf { !title.contains(it, true) }, total, docDate).takeIf { it.isNotEmpty() }
                 ?.let { append(" — ").append(it.joinToString(", ")) }
             append('.')
         }

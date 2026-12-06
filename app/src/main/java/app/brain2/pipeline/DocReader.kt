@@ -108,6 +108,33 @@ object DocReader {
         return null
     }
 
+    private val AMOUNT = Regex("""([£$€])\s?(\d{1,6}(?:,\d{3})*\.\d{2})\b""")
+    private val TOTAL_WORD = Regex("""\b(?:total|amount due|balance due|to pay)\b""", RegexOption.IGNORE_CASE)
+    private val NOT_TOTAL = Regex("""\b(?:sub-?total|savings|discount|vat|tax)\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * The total printed on a receipt or bill, e.g. "£10.75", found without a model; null when the text doesn't show it
+     * clearly (then the phone's model's reading is used).
+     *
+     * Text recognition often reads a receipt's prices as a column of their own, after every item name and the word
+     * TOTAL, so the model, reading in order, took the first price for the total. Two cases are clear: a total line with
+     * its amount on it; or an amount that is exactly the sum of all the amounts before it (the items).
+     */
+    fun total(text: String): String? {
+        for (line in text.lines()) {
+            if (!TOTAL_WORD.containsMatchIn(line) || NOT_TOTAL.containsMatchIn(line)) continue
+            AMOUNT.findAll(line).lastOrNull()?.let { return it.value.replace(" ", "") }
+        }
+        if (!TOTAL_WORD.containsMatchIn(text)) return null
+        val amounts = AMOUNT.findAll(text).map { it.value.replace(" ", "") to it.groupValues[2].replace(",", "").toBigDecimal() }.toList()
+        var sum = java.math.BigDecimal.ZERO
+        for ((i, a) in amounts.withIndex()) {
+            if (i >= 2 && a.second.compareTo(sum) == 0) return a.first
+            sum += a.second
+        }
+        return null
+    }
+
     /** The date printed on the document (first date-like text), as YYYY-MM-DD. */
     fun printedDate(text: String): String? = DateResolver.normalizeDate(
         Regex("\\b\\d{1,2}[/.\\-]\\d{1,2}[/.\\-]\\d{2,4}\\b|\\b\\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9} \\d{4}\\b|\\b[A-Za-z]{3,9} \\d{1,2}(?:st|nd|rd|th)?,? \\d{4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b")

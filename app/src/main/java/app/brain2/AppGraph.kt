@@ -75,10 +75,13 @@ class AppGraph private constructor(val context: Context) {
             }
         },
         // A captured note or document is read and sorted before memory learns: sorting needs the phone's model, and a long part
-        // took 15 s or more, so eight documents took nearly ten minutes to sort while learning ran between them.
+        // took 15 s or more, so eight documents took nearly ten minutes to sort while learning ran between them. Sorting
+        // runs only in the foreground drainer, so learning gives way to it only while that runs: in the background, waiting
+        // for it stalled learning until Nodel was opened again. Text recognition (OCR) runs in the background too.
         othersFirst = {
-            db.jobs().earliestPending(listOf(app.brain2.core.data.Job.Kind.OCR, app.brain2.core.data.Job.Kind.EXTRACT))
-                ?.let { it <= app.brain2.pipeline.ProcessingQueue.now() } == true
+            val kinds = if (drainer.running) listOf(app.brain2.core.data.Job.Kind.OCR, app.brain2.core.data.Job.Kind.EXTRACT)
+                else listOf(app.brain2.core.data.Job.Kind.OCR)
+            db.jobs().earliestPending(kinds)?.let { it <= app.brain2.pipeline.ProcessingQueue.now() } == true
         })
 
     /** What memory learned from each note, for the note page. */
