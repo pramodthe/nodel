@@ -82,6 +82,7 @@ class LiveSession(
         if (!omni.isInstalled()) { problem = "Nodel can't hear you yet: get LFM3-Omni in You, under Models."; state = LiveState.STOPPED; return }
         scope.launch(Dispatchers.IO) { runCatching { omni.warmUp() }.onFailure { Log.w(TAG, "warm-up failed: ${it.message}") } }
         state = LiveState.LISTENING
+        LiveActivity.on.value = true
         startMic()
     }
 
@@ -90,6 +91,7 @@ class LiveSession(
         micJob?.cancel(); turnJob?.cancel()
         stopSound()
         state = LiveState.STOPPED
+        LiveActivity.on.value = false
     }
 
     /** Stops Nodel's reply (or its thinking) and listens again. */
@@ -160,19 +162,31 @@ class LiveSession(
         }
     }
 
-    // One exchange: write down what was said, answer it, say the answer, listen again.
+    /**
+     * Debug builds' Live test: one turn from recorded speech, as if the microphone had heard it (16 kHz mono PCM, no
+     * header), waiting until Nodel has finished saying the reply.
+     */
+    internal suspend fun hearForTest(pcm: ByteArray) { state = LiveState.THINKING; turn(pcm) }
+
+    // One exchange: write down what was said, answer it, say the answer, listen again. The log has the timings only,
+    // never the words.
     private suspend fun turn(pcm: ByteArray) {
         try {
+            val t0 = SystemClock.elapsedRealtime()
             val wav = File(cacheDir, "live-turn.wav")
             withContext(Dispatchers.IO) { wav.writeBytes(app.brain2.core.ai.Wav.withHeader(pcm, RATE)) }
             val said = omni.transcribe(wav).trim().also { wav.delete() }
-            if (said.isEmpty()) { state = LiveState.LISTENING; return }
+            if (said.isEmpty()) { state = LiveState.LISTENING; Log.i(TAG, "turn: no words in ${pcm.size / (RATE * 2)} s"); return }
+            val heard = SystemClock.elapsedRealtime()
             lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
             val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null
             val reply = (picture?.let { look(said, it) } ?: answer(said)).let(LiveReplies::forSpeech)
+            val answered = SystemClock.elapsedRealtime()
             lines += LiveLine(false, reply)
             state = LiveState.SPEAKING
-            speak(reply)
+            val firstSound = speak(reply)
+            Log.i(TAG, "turn: written down in ${heard - t0} ms, answered in ${answered - heard} ms" +
+                (if (picture != null) " (from the camera)" else "") + ", first sound ${firstSound - answered} ms later")
         } catch (e: AiException) {
             Log.w(TAG, "turn failed: ${e.failure}", e)
             lines += LiveLine(false, "Sorry, I couldn't do that just now.")
@@ -182,7 +196,8 @@ class LiveSession(
     }
 
     // Says [text] a sentence at a time (the first sound comes sooner), then waits until the speaker has played it all.
-    private suspend fun speak(text: String) = withContext(Dispatchers.IO) {
+    // Returns when the first sound was made (elapsed realtime).
+    private suspend fun speak(text: String): Long = withContext(Dispatchers.IO) {
         val t = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
@@ -192,18 +207,22 @@ class LiveSession(
             .setTransferMode(AudioTrack.MODE_STREAM).build()
         track = t
         var frames = 0L
+        var first = 0L
         try {
             t.play()
+            val start = SystemClock.elapsedRealtime()
             for (sentence in LiveReplies.sentences(text)) {
                 coroutineContext.ensureActive()
-                omni.speak(sentence) { pcm -> t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
+                omni.speak(sentence) { pcm -> if (first == 0L) first = SystemClock.elapsedRealtime(); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
             }
+            Log.i(TAG, "speech: ${"%.1f".format(frames / LocalOmni.SPEECH_RATE.toFloat())} s made in ${SystemClock.elapsedRealtime() - start} ms")
             val until = SystemClock.elapsedRealtime() + frames * 1000 / LocalOmni.SPEECH_RATE + 2_000
             while (isActive && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < until) delay(50)
         } finally {
             if (track === t) track = null
             runCatching { t.stop() }; t.release()
         }
+        first
     }
 
     private fun stopSound() {

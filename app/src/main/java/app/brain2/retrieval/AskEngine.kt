@@ -169,10 +169,16 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
          * library's prompts). Ask then searches the notes, or says it couldn't find it.
          */
         internal fun declined(reply: String): Boolean {
-            val r = reply.trim().lowercase()
+            // The model can write a curly apostrophe ("don’t"); the patterns are written with a straight one.
+            val r = reply.trim().lowercase().replace('’', '\'')
             val first = r.split(Regex("(?<=[.!?])\\s")).first()
-            return r.isEmpty() || AskPrompts.NOT_FOUND.lowercase() in r || SOFT_REFUSAL.containsMatchIn(r) || DONT_KNOW.containsMatchIn(first)
+            if (r.isEmpty() || AskPrompts.NOT_FOUND.lowercase() in r || SOFT_REFUSAL.containsMatchIn(r) || DONT_KNOW.containsMatchIn(first)) return true
+            // Opening with an offer to go and look, with "I don't have that" further on, is a non-answer too ("I can look up
+            // who Priya is in your notes if you'd like. I don't have that information right now."). An answer that comes
+            // first and offers more after it ("Priya is your sister. … I can look it up") is still an answer.
+            return OFFER.containsMatchIn(first) && r.split(Regex("(?<=[.!?])\\s")).any { DONT_KNOW.containsMatchIn(it) || SOFT_REFUSAL.containsMatchIn(it) }
         }
+        private val OFFER = Regex("\\b(?:i can|i could|i'll|i will|let me) (?:look|check|search)\\b")
         // A first sentence saying it doesn't have, know or remember it: "I don't have that in my memory."
         private val DONT_KNOW = Regex("^(?:(?:i'm |i am )?sorry,? )?(?:i (?:do not|don't|can't|cannot|couldn't|could not) (?:have|remember|recall|know|find|see)\\b" +
             "|there(?:'s| is) no (?:record|note|information))|\\bin my memory\\b")

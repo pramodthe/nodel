@@ -238,7 +238,7 @@ private fun LiveButton(icon: ImageVector, label: String, action: String = label,
  *
  * @return The spoken form of whatever answered it (see [LiveReplies.spoken]).
  */
-private suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String = withContext(Dispatchers.Main) {
+internal suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String = withContext(Dispatchers.Main) {
     if (!chat.ask(said)) return@withContext "I'm still working on the last one."
     val turn = chat.turns.last()
     withTimeoutOrNull(120_000) { snapshotFlow { turn.busy }.first { !it } } ?: return@withContext "That's taking a while. It's on the Ask screen."

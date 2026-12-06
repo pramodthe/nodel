@@ -1,0 +1,35 @@
+# Live mode, end to end
+
+`LiveBench` (`--es spike live`, debug builds): five requests spoken by a macOS voice (`say -v Samantha`, 16 kHz WAV in
+the app's `files/live/`) go through Live as if the microphone had heard them: LFM3-Omni writes each down, Ask's
+conversation answers it (phone actions really run), and LFM3-Omni says the reply out loud. Only the microphone and the
+pause detector are skipped. realme GT 7 Pro, 7 December 2026.
+
+| Said | Run 1 | Run 4 (after the fixes) |
+|---|---|---|
+| "What day is it today?" | "Today is Monday 7 December 2026." · 18.2 s whole turn | same · **5.7 s** |
+| "Turn on the flashlight." | "Flashlight on" · 5.0 s | same · **2.4 s** |
+| "Turn off the flashlight." | "Flashlight off" · 4.8 s | same · **2.4 s** |
+| "Who is Priya?" (nobody of that name in memory) | the general agent: "I can look up who Priya is in your notes if you'd like…" · 25.8 s | **"I couldn't find that in your notes."** · 11.8 s |
+| "Remind me to call the dentist tomorrow at 10." | "Done." (a form waited in Ask) · 4.3 s | **"It's ready on the Ask screen for you to check and confirm."** · 6.0 s |
+
+A whole turn includes saying the reply. In run 4, LFM3-Omni wrote each request down in 0.3–0.5 s, word for word, and
+the first sound came 0.11–0.14 s after the answer was ready.
+
+**What was wrong, and the fix:**
+
+| Problem | Fix |
+|---|---|
+| The speech was made 3–4 times slower than it plays (4.0 s of speech took 14.6 s), so it would stutter: after each turn, memory learned from it with LFM3 and d1 on the NPU while Omni spoke | While Live is on (`LiveActivity`), learning from chat turns and from notes waits until it ends. Speech is now made as fast as it plays. |
+| "Who is Priya?" about someone memory doesn't know went to the general agent (the router's d1) | A who-is question stays with memory, which also searches the notes. |
+| The memory agent then wrote "I can look up who Priya is… I don't have that information", which wasn't taken as "nothing found" (it opened with an offer, and used a curly apostrophe) | `AskEngine.declined` takes an opening offer with a refusal after it as a non-answer, and reads curly apostrophes; Ask then searches the notes and says plainly it found nothing. |
+| Live said "Done." for a form waiting to be confirmed | It says the form is on the Ask screen to check and confirm. |
+
+Also measured the same morning: a 43-second voice note, cut in two at a pause, written down in 4.6 s with 1% of words
+wrong ([`../voice/omni-run4-long.txt`](../voice/omni-run4-long.txt)).
+
+**Not covered:** the microphone's pause detector in a real room with a real voice (it worked in use, and ignores room
+noise since the no-speech fix), Live with the camera answering from a picture, and replies that need a confirmation
+by voice (they wait in Ask).
+
+Raw output: [`live-run1.txt`](live-run1.txt), [`live-run2.txt`](live-run2.txt), [`live-run4.txt`](live-run4.txt).

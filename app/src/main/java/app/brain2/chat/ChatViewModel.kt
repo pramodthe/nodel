@@ -61,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
@@ -175,7 +176,9 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             } else {
                 val handled = forced == null && (agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
-                if (!handled) route(turn, request, forced, allowSave, pin)
+                // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
+                // and says plainly when it finds nothing; the router's model sent it to the general agent.
+                if (!handled) route(turn, request, forced ?: Intent.MEMORY.takeIf { app.brain2.memory.WhoIs.asks(request) != null }, allowSave, pin)
             }
             // Every turn goes into memory and is learned from, whichever agent answered.
             remember(turn)
@@ -216,6 +219,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         Log.i(TAG, "chat turn in memory (${saved.messages.size} message(s)); learning from it")
         turn.learnedFrom = true
         graph.scope.launch(Dispatchers.Main) {
+            // During Live, learning waits until the conversation ends: next to it on the NPU, Live's voice stutters.
+            app.brain2.live.LiveActivity.on.first { !it }
             val ids = runCatching { graph.memoryAgent.learnFrom(saved) }
                 .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "couldn't learn from the chat turn", it) }
                 .getOrNull().orEmpty()

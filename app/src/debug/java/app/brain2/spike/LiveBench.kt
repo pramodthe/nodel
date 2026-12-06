@@ -1,0 +1,47 @@
+package app.brain2.spike
+
+import android.content.Context
+import android.os.SystemClock
+import app.brain2.AppGraph
+import app.brain2.chat.ChatViewModel
+import app.brain2.live.LiveSession
+import app.brain2.live.answerThroughAsk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withContext
+
+/**
+ * Debug builds only: Live mode end to end, from recorded speech instead of the microphone. Each `*.wav` (16 kHz mono)
+ * in the app's external `files/live/` folder is one thing said to Nodel, in name order; Live writes it down with
+ * LFM3-Omni, answers it through Ask's conversation (so the turns appear in Ask, and phone actions really run), and says
+ * the reply out loud. Logs what was heard, the reply, and the session's timings (tag Brain2Live). Started with
+ * `--es spike live`. Only the microphone and the pause detector are skipped.
+ */
+class LiveBench(private val context: Context, private val log: (String) -> Unit) {
+    suspend fun run() = withContext(Dispatchers.Main) {
+        val g = AppGraph.get(context)
+        if (!g.ai.omni.isInstalled()) { log("[live] LFM3-Omni isn't in files/models/"); return@withContext }
+        val clips = context.getExternalFilesDir("live")?.listFiles { f -> f.name.endsWith(".wav") }?.sortedBy { it.name }.orEmpty()
+        log("[live] ${clips.size} clips")
+        val chat = ChatViewModel(g)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        val session = LiveSession(scope, context.cacheDir, g.ai.omni, answer = { said -> answerThroughAsk(chat, said) },
+            look = { _, _ -> null }, frame = { null })
+        g.ai.omni.warmUp()
+        app.brain2.live.LiveActivity.on.value = true   // as session.start() does
+        for (wav in clips) {
+            val pcm = withContext(Dispatchers.IO) { wav.readBytes() }.let { it.copyOfRange(44, it.size) }
+            val before = session.lines.size
+            val t0 = SystemClock.elapsedRealtime()
+            session.hearForTest(pcm)
+            val said = session.lines.drop(before).firstOrNull { it.fromUser }?.text ?: "(nothing heard)"
+            val reply = session.lines.drop(before).firstOrNull { !it.fromUser }?.text ?: "(no reply)"
+            log("  [live] ${wav.nameWithoutExtension}: heard \"$said\" → \"$reply\" · whole turn ${SystemClock.elapsedRealtime() - t0} ms")
+        }
+        session.stop()   // also lets the held learning run
+        scope.cancel()
+        log("[live] done")
+    }
+}

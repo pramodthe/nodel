@@ -57,6 +57,8 @@ object LiveReplies {
         turn.saved?.let { return "Got it. I'll remember that." }
         turn.done?.let { return it }
         turn.pastReply?.let { return it }
+        // A form to check and submit (a reminder, a plan): nothing happens until the user taps it.
+        turn.screen?.let { return "It's ready on the Ask screen for you to check and confirm." }
         return "Done."
     }
 
