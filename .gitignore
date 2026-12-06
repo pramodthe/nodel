@@ -46,3 +46,4 @@ skills-lock.json
 # llama.cpp engine libraries, fetched by scripts/fetch-llama-android.sh
 app/src/main/jniLibs/
 app/.cxx/
+__pycache__/

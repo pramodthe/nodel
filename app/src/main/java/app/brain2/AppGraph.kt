@@ -151,7 +151,7 @@ class AppGraph private constructor(val context: Context) {
             launch { runCatching { app.brain2.agent.loop.Loop.start(context) }.onFailure { android.util.Log.w(app.brain2.agent.loop.Loop.TAG, "start failed", it) } }
             launch { policy.policy.collect { ranker.weights = it.ranker } }
             reembedIfModelChanged()
-            // EmbeddingGemma's model file, from before Nodel's models were Liquid's: nothing reads it any more.
+            // The old embedding model's file, from before Nodel's models were Liquid's: nothing reads it any more.
             java.io.File(context.filesDir, "models/embedding_gemma.task").delete()
             launch(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.addObserver(drainer) }
             // The memory file is closed while the app is in the background: Android can kill the process without warning.

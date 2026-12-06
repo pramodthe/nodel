@@ -528,7 +528,7 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 - Meal photos: an earlier prompt that called every photo a meal named 6 of 7 dishes in about 11 s, but found meals in both non-food pictures; the details are in [`bench/results/vision`](bench/results/vision/meals.md).
 - Running benchmarks back to back heats the phone: they were run one at a time, at a battery temperature under about 40 °C, and stopped at 45 °C.
 
-**Earlier measurements** (November 2026, with Gemini Nano on the phone and cloud Gemini, on pipelines since replaced; kept as a record in `bench/results`): retrieval Recall@5 95% (hybrid) vs 90% (keyword) vs 80% (vectors); answers 72% key-point coverage, 90% valid citations, 5 of 5 refusals; receipts 15/15 fields; memory facts F1 0.37 (Nano) and 0.90 (cloud Gemini, names hidden).
+**Earlier measurements** (November 2026, with Google's on-device and cloud models, on pipelines since replaced; kept as a record in `bench/results`): retrieval Recall@5 95% (hybrid) vs 90% (keyword) vs 80% (vectors); answers 72% key-point coverage, 90% valid citations, 5 of 5 refusals; receipts 15/15 fields; memory facts F1 0.37 (on the phone) and 0.90 (cloud, names hidden).
 
 ## Privacy model and honest limits
 
@@ -647,7 +647,7 @@ testdata/maya/           the synthetic golden set
 | Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, "memories only" or with the notes' text; opened with the `relate` CLI and served read-only over MCP on a Mac |
 | Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7) |
-| Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, FunctionGemma |
+| Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model |
 | Not done | Voice through an audio model (speech is Android's on-device recognizer); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
 
 ## Disclosure

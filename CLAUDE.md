@@ -73,10 +73,10 @@ One Android app, no server. State lives in two places on the phone: a **Room dat
 
 **UI.** Jetpack Compose with tokens in `core/ui/Theme`; generative cards are A2UI v0.9 surfaces (`genui/`). The Memory screen shows relate-memory's own graph viewer in a WebView with network loads blocked, restyled by `GraphSkin`.
 
-Longer reading: `README.md` (very long; Architecture, The models, Setup, Project layout and Status sections) and `docs/`. The design specs in `spec/` (requirements, design, agent architecture, agent-v2, tasks, strategy) are private and git-ignored, kept only on the author's machine and written for the earlier Gemini version; so are `docs/devpost.md` and `docs/video-script.md`. Keep them out of commits.
+Longer reading: `README.md` (very long; Architecture, The models, Setup, Project layout and Status sections) and `docs/`. The design specs in `spec/` (requirements, design, agent architecture, agent-v2, tasks, strategy) are private and git-ignored, kept only on the author's machine and written for the earlier version built on Google's models; so are `docs/devpost.md` and `docs/video-script.md`. Keep them out of commits.
 
 ## Working here
 
 - Nodel is the hackathon entry; before committing or pushing, check which branch is checked out. `main` is the published app; work can happen on a feature branch (e.g. `upgrade`) and fast-forward `main`.
 - Synthetic demo data only: the persona is Maya (`testdata/maya/`, `demo/`). Never put real personal data in code, tests or fixtures.
-- Writing style in code comments, KDoc and docs is plain, short English that says what something does and why, with honest limits stated. Match it. In the README, say which results were measured on this build and which were measured earlier with Gemini.
+- Writing style in code comments, KDoc and docs is plain, short English that says what something does and why, with honest limits stated. Match it. In the README, say which results were measured on this build and which were measured earlier with Google's models.
