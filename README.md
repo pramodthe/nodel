@@ -509,7 +509,7 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 | … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
 | … time until all 8 captures were sorted | 25–36 s (581 s before learning waited for sorting) | |
 | Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |
-| **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 23 s (17 s for the first, with the engine start) | not possible (text only) |
+| **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 13 s (16 s for the first, with the engine start) | not possible (text only) |
 | Engines: LFM3 load / writing speed; d1 choice; one embedding | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms | Qwen: about 5 s / 14 tokens a second |
 
 **Read these honestly:**
