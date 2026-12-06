@@ -1,7 +1,6 @@
 package app.brain2.settings
 
 import android.content.Context
-import android.speech.SpeechRecognizer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -42,6 +40,7 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -107,6 +106,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     var embedder by remember { mutableStateOf(if (graph.embedder.isAvailable()) "ready" else "not downloaded") }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
     var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
+    var omniOk by remember { mutableStateOf(graph.ai.omni.isInstalled()) }
     var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
     var visionProgress by remember { mutableFloatStateOf(-1f) }
     var visionFailed by remember { mutableStateOf(false) }
@@ -114,12 +114,14 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     LaunchedEffect(Unit) { nano = graph.ai.modelStatus() }
 
     val t = LocalTokens.current
-    // Understanding needs both: LFM3 writes, d1 decides (fact learning scored 0.22 with LFM3 alone, 0.79 with d1).
-    val nanoReady = nano == "READY" && d1Ok
+    // Understanding needs all three: LFM3 writes, d1 decides (fact learning scored 0.22 with LFM3 alone, 0.79 with d1),
+    // and LFM3-Omni reads photos and documents and hears voice.
+    val nanoReady = nano == "READY" && d1Ok && omniOk
     val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
-    // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, downloaded once and together;
-    // a download resumes if it is interrupted.
-    val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider))
+    // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, and LFM3-Omni (1.5 GB), downloaded
+    // once and together; a download resumes if it is interrupted.
+    val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider)) +
+        app.brain2.core.ai.ModelInstaller.omni(graph.ai.omni)
     val nanoLeftGb = nanoSpecs.filterNot(app.brain2.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
     fun getNano() = scope.launch {
         nanoProgress = 0f
@@ -127,14 +129,16 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             .onFailure { nano = "download failed"; android.util.Log.w("Brain2Models", "model download failed", it) }
         nanoProgress = -1f
         d1Ok = graph.ai.decider.isInstalled()
+        omniOk = graph.ai.omni.isInstalled()
+        app.brain2.pipeline.OcrWorker.kick(ctx)   // photos and documents kept before Omni arrived
         runCatching { graph.ai.warmUp() }
         if (nano != "download failed") nano = graph.ai.modelStatus()
     }
-    // Optional: the vision model (LFM3-VL-2B, 2 GB) reads meal photos; without it a meal is estimated from words.
+    // Optional: the meal-photo model (LFM3-VL-2B, 2 GB); without it a meal is estimated from words.
     fun getVision() = scope.launch {
         visionFailed = false; visionProgress = 0f
         runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.vision(graph.ai.vision)) { visionProgress = it } }
-            .onFailure { visionFailed = true; android.util.Log.w("Brain2Models", "vision model download failed", it) }
+            .onFailure { visionFailed = true; android.util.Log.w("Brain2Models", "meal-photo model download failed", it) }
         visionProgress = -1f
         visionOk = graph.ai.vision.isInstalled()
     }
@@ -152,9 +156,9 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge, color = t.muted)
             Spacer(Modifier.height(4.dp))
             Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes on this phone", when {
+                SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes, photos and voice on this phone", when {
                     nanoReady -> "Ready"; nanoProgress in 0f..0.999f -> "Downloading… ${(nanoProgress * 100).toInt()}%"; nano == "checking…" -> "Checking…"
-                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (two models)".format(nanoLeftGb)
+                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (three models)".format(nanoLeftGb)
                 }, nanoReady, nanoProgress, if (nanoReady || nanoProgress in 0f..0.999f) null else ("Get it" to { getNano() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
@@ -223,6 +227,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     var d1Progress by remember { mutableFloatStateOf(-1f) }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
     var embedFailed by remember { mutableStateOf(false) }
+    var omniOk by remember { mutableStateOf(graph.ai.omni.isInstalled()) }
+    var omniProgress by remember { mutableFloatStateOf(-1f) }
     var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
     var visionProgress by remember { mutableFloatStateOf(-1f) }
 
@@ -387,17 +393,27 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                     embedFailed -> "download failed"
                     else -> "not downloaded"
                 }, embedOk)
-                val stt = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
-                YouStatus("Speech to text", "Turns voice notes into text", if (stt) "on this phone" else "unavailable, type instead", stt)
-                YouStatus("Text recognition (ML Kit)", "Reads photos, receipts and letters", "built in", true)
-                YouStatus("LFM3-VL-2B", "Reads meal photos (optional; without it, say what you ate)",
+                YouStatus("LFM3-Omni-2B", "Looks at photos, reads documents and writes down what you say",
+                    if (omniProgress in 0f..0.999f) "downloading ${(omniProgress * 100).toInt()}%" else if (omniOk) "ready" else "not downloaded", omniOk)
+                if (!omniOk && omniProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-Omni-2B",
+                    "1.5 GB, once. Without it, Nodel can't read photos and documents or hear voice notes. It starts when needed and stops a minute and a half later.", {
+                        scope.launch {
+                            omniProgress = 0f
+                            runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.omni(graph.ai.omni)) { omniProgress = it } }
+                                .onFailure { android.util.Log.w("Brain2Models", "Omni download failed", it) }
+                            omniProgress = -1f
+                            omniOk = graph.ai.omni.isInstalled()
+                            app.brain2.pipeline.OcrWorker.kick(ctx)
+                        }
+                    })
+                YouStatus("LFM3-VL-2B", "Looks at meal photos (optional; without it, say what you ate)",
                     if (visionProgress in 0f..0.999f) "downloading ${(visionProgress * 100).toInt()}%" else if (visionOk) "ready" else "not downloaded", visionOk)
                 if (!visionOk && visionProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-VL-2B",
                     "2 GB, once. It starts when you add a meal photo and stops a minute and a half later.", {
                         scope.launch {
                             visionProgress = 0f
                             runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.vision(graph.ai.vision)) { visionProgress = it } }
-                                .onFailure { android.util.Log.w("Brain2Models", "vision model download failed", it) }
+                                .onFailure { android.util.Log.w("Brain2Models", "meal-photo model download failed", it) }
                             visionProgress = -1f
                             visionOk = graph.ai.vision.isInstalled()
                         }

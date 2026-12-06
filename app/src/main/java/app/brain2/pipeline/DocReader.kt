@@ -142,11 +142,12 @@ object DocReader {
 
     /**
      * The merchant the model copied from the text, on one line. The model can copy across a line break of the
-     * recognised text ("SOUTHERN⏎e-ticket", a clinic's name above its hospital trust's); the first line is the name.
-     * Null when it gave none, or the word "null".
+     * recognised text ("SOUTHERN⏎e-ticket", a clinic's name above its hospital trust's), or across table cells, which the
+     * text reader joins with " | " ("BOOTS PHARMACY | North Street, Brighton"); the first line, and its first cell, is
+     * the name. Null when it gave none, or the word "null".
      */
     fun merchant(raw: String?): String? =
-        raw?.lines()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }?.takeIf { !it.equals("null", true) }
+        raw?.lines()?.map { it.substringBefore(" | ").trim() }?.firstOrNull { it.isNotEmpty() }?.takeIf { !it.equals("null", true) }
 
     /** A short title on one line: the model's caption, else the type with the merchant or the first meaningful line. */
     fun title(type: String, caption: String?, merchant: String?, text: String): String {

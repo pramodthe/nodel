@@ -96,5 +96,8 @@ class D1EngineService : EngineService() { override val engine = Engine.D1 }
 /** The embedding model's engine (LFM2.5-Embedding), in process ":embed". */
 class EmbedEngineService : EngineService() { override val engine = Engine.EMBED }
 
-/** The vision model's engine (LFM3-VL), in process ":vl"; stopped when idle (see LocalVlm). */
+/** LFM3-Omni's engine (photos, the text in them, and voice), in process ":omni"; stopped when idle (see LocalOmni). */
+class OmniEngineService : EngineService() { override val engine = Engine.OMNI }
+
+/** The meal-photo model's engine (LFM3-VL), in process ":vl"; stopped when idle (see LocalVlm). */
 class VlEngineService : EngineService() { override val engine = Engine.VL }

@@ -32,7 +32,7 @@ class AppGraph private constructor(val context: Context) {
     val queue = ProcessingQueue(db)
     val embedder = LfmEmbedder(context)
     val recorder = VoiceRecorder(context)
-    val transcriber = Transcriber(context)
+    val transcriber = Transcriber(ai.omni)
     val drainer: ForegroundDrainer by lazy {
         ForegroundDrainer(ai, { id, text -> notes.updateText(id, text) }, db, queue, { embedder.modelId }, scope, memoryStep = { sources.step() })
     }
@@ -79,8 +79,9 @@ class AppGraph private constructor(val context: Context) {
         // runs only in the foreground drainer, so learning gives way to it only while that runs: in the background, waiting
         // for it stalled learning until Nodel was opened again. Text recognition (OCR) runs in the background too.
         othersFirst = {
-            val kinds = if (drainer.running) listOf(app.brain2.core.data.Job.Kind.OCR, app.brain2.core.data.Job.Kind.EXTRACT)
-                else listOf(app.brain2.core.data.Job.Kind.OCR)
+            // Reading a photo waits for LFM3-Omni; without it, those jobs wait and learning mustn't wait behind them.
+            val ocr = if (ai.omni.isInstalled()) listOf(app.brain2.core.data.Job.Kind.OCR) else emptyList()
+            val kinds = if (drainer.running) ocr + app.brain2.core.data.Job.Kind.EXTRACT else ocr
             db.jobs().earliestPending(kinds)?.let { it <= app.brain2.pipeline.ProcessingQueue.now() } == true
         })
 

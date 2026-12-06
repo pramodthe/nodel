@@ -119,7 +119,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val photos = rememberPhotoTaker(onPhoto = { chat.askPhoto(it) }, onFile = { u, m -> chat.askDoc(u, m) })
     var voiceError by remember { mutableStateOf<String?>(null) }
-    val voice = remember { VoiceInput(ctx, onPartial = { draft = it }, onFinal = { send(it) }, onError = { voiceError = it }) }
+    val voice = remember { VoiceInput(ctx, onFinal = { send(it) }, onError = { voiceError = it }) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { voice.release() } }
     fun listenNow() {
         when {
@@ -198,7 +198,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
             // Just cleared: the whole conversation can come back for a few seconds.
             cleared?.let { past -> UndoBar("Conversation cleared", Modifier) { chat.restore(past); cleared = null } }
             chat.focus?.let { f -> PinnedNote(f.label, onClear = chat::unpin) }
-            Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; chat.focus != null -> "Ask about it…"; else -> "Ask or tell Nodel anything…" },
+            Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; voice.writing -> "Writing down what you said…"; chat.focus != null -> "Ask about it…"; else -> "Ask or tell Nodel anything…" },
                 listening = voice.listening, canSend = draft.isNotBlank() && !chat.busy, photos = photos, inputFocus = inputFocus,
                 onSend = { send(draft) }, onMic = ::listenNow)
         }

@@ -4,7 +4,7 @@ How a note becomes entities and facts in Nodel's memory graph. Memory is [relate
 
 ```mermaid
 flowchart TD
-  N[Note saved<br/>text · voice · share · photo OCR] --> J[(Durable job queue<br/>Room)]
+  N[Note saved<br/>text · voice and photos read by LFM3-Omni · share] --> J[(Durable job queue<br/>Room)]
   J --> C[Chunker + LFM2.5-Embedding<br/>pieces of the note, for Ask]
   J --> S[SourceSync<br/>the note becomes a source, learned a part at a time]
   S --> T[LFM3-1.7B names the things<br/>grammar: words of the message or known names, exact quotes]

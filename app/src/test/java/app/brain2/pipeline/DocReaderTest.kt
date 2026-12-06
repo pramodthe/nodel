@@ -75,6 +75,7 @@ class DocReaderTest {
         // As LFM3 copied them in B16 on 7 Dec, across a line break of the recognised text.
         assertEquals("SOUTHERN", DocReader.merchant("SOUTHERN\ne-ticket"))
         assertEquals("Fernhill Neurology Clinic", DocReader.merchant(" Fernhill Neurology Clinic\nRoyal Sussex County Hospital NHS Trust"))
+        assertEquals("BOOTS PHARMACY", DocReader.merchant("BOOTS PHARMACY | North Street, Brighton"))
         assertEquals(null, DocReader.merchant("null"))
         assertEquals(null, DocReader.merchant(" \n "))
         assertEquals("Ticket from SOUTHERN", DocReader.title("ticket", null, DocReader.merchant("SOUTHERN\ne-ticket"), ""))

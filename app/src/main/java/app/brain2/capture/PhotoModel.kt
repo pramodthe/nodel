@@ -11,8 +11,9 @@ import kotlin.coroutines.resumeWithException
 // How photo sorting decides what a photo shows, on the phone, without a language model: one camera for everything.
 
 /**
- * Sorts a photo from what ML Kit finds in it on the phone: its text (OCR) and its image labels (ML Kit's bundled
- * labeller, e.g. "Food", "Pizza", "Coffee"). The phone's language model reads text only, so it can't look at photos.
+ * Sorts a photo from what is found in it on the phone: its image labels (ML Kit's bundled labeller, e.g. "Food",
+ * "Pizza", "Coffee") and, where the caller has it, its text. Ask's camera passes no text (LFM3-Omni reads it later, too
+ * slowly to wait for), so there a photo is a meal or not by its labels alone.
  */
 object PhotoKinds {
     /** Bumped when the rules change. */

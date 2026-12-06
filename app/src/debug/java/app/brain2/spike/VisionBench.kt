@@ -13,7 +13,7 @@ import app.brain2.health.foodPhoto
 import java.io.File
 
 /**
- * Debug builds only: meal photos read by the vision model (LFM3-VL-2B), with the language model loaded beside it, as
+ * Debug builds only: meal photos read by the meal-photo model (LFM3-VL-2B), with the language model loaded beside it, as
  * when Nodel is open.
  *
  * Reads every `*.jpg` in the app's external `files/vision/` folder (push them first; the file name, minus `food-` and
@@ -38,7 +38,7 @@ class VisionBench(private val context: Context, private val log: (String) -> Uni
     suspend fun run() {
         val graph = AppGraph.get(context)
         val ai = graph.ai
-        if (!ai.vision.isInstalled()) { log("[vision] the vision model isn't in files/models/ (${ai.vision.modelFile.name})"); return }
+        if (!ai.vision.isInstalled()) { log("[vision] the meal-photo model isn't in files/models/ (${ai.vision.modelFile.name})"); return }
         ai.warmUp()
         val dir = context.getExternalFilesDir("vision")
         val photos = dir?.listFiles { f -> f.name.endsWith(".jpg") }?.sortedBy { it.name }.orEmpty()

@@ -8,7 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Downloads an on-device model (LFM3-1.7B, d1-2B, LFM2.5-Embedding or LFM3-VL-2B) from Liquid AI's public Hugging Face repositories, once, with
+ * Downloads an on-device model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-Omni-2B or LFM3-VL-2B) from Liquid AI's public Hugging Face repositories, once, with
  * resume (HTTP Range) and a size check. Nothing about the user is sent: it is a plain file download.
  */
 object ModelInstaller {
@@ -28,7 +28,13 @@ object ModelInstaller {
         "https://huggingface.co/${app.brain2.core.ai.LfmEmbedder.MODEL_REPO}/resolve/main/${app.brain2.core.ai.LfmEmbedder.MODEL_FILE}",
         e.modelFile, EMBED_BYTES)
 
-    /** LFM3-VL-2B (GGUF, Q8_0) and its image part: reads photos. Two files. */
+    /** LFM3-Omni-2B (GGUF, 4-bit Q4_0) and its image and audio part: photos, the text in them, voice. Two files. */
+    fun omni(o: LocalOmni) = listOf(
+        Spec("LFM3-Omni-2B (1.0 GB)", "https://huggingface.co/${LocalOmni.MODEL_REPO}/resolve/main/${LocalOmni.MODEL_FILE}", o.modelFile, OMNI_BYTES),
+        Spec("LFM3-Omni-2B image and audio part (510 MB)", "https://huggingface.co/${LocalOmni.MODEL_REPO}/resolve/main/${LocalOmni.MMPROJ_FILE}",
+            o.mmprojFile, OMNI_MMPROJ_BYTES))
+
+    /** LFM3-VL-2B (GGUF, Q8_0) and its image part: looks at meal photos (optional). Two files. */
     fun vision(v: LocalVlm) = listOf(
         Spec("LFM3-VL-2B (1.8 GB)", "https://huggingface.co/${LocalVlm.MODEL_REPO}/resolve/main/${LocalVlm.MODEL_FILE}", v.modelFile, VL_BYTES),
         Spec("LFM3-VL-2B image part (200 MB)", "https://huggingface.co/${LocalVlm.MODEL_REPO}/resolve/main/${LocalVlm.MMPROJ_FILE}",
@@ -99,6 +105,8 @@ object ModelInstaller {
     private const val LLM_BYTES = 1_846_238_496L   // LFM3-1.7B-Q8_0.gguf
     private const val D1_BYTES = 1_846_240_576L    // d1-2B-Q8_0.gguf
     private const val EMBED_BYTES = 379_216_640L   // LFM2.5-Embedding-350M-Q8_0.gguf
-    private const val VL_BYTES = 1_846_238_496L     // LFM3-VL-2B-Q8_0.gguf
-    private const val VL_MMPROJ_BYTES = 203_031_872L  // mmproj-LFM3-VL-2B-Q8_0.gguf
+    private const val OMNI_BYTES = 1_049_617_920L         // LFM3-Omni-2B-Q4_0.gguf
+    private const val OMNI_MMPROJ_BYTES = 506_842_528L    // mmproj-LFM3-Omni-2B-Q8_0.gguf
+    private const val VL_BYTES = 1_846_238_496L           // LFM3-VL-2B-Q8_0.gguf
+    private const val VL_MMPROJ_BYTES = 203_031_872L      // mmproj-LFM3-VL-2B-Q8_0.gguf
 }

@@ -12,33 +12,26 @@ import androidx.work.WorkerParameters
 import app.brain2.AppGraph
 import app.brain2.core.data.Job
 import app.brain2.core.data.Note
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
- * Photo notes (R13): ML Kit Text Recognition v2 (bundled, in-process) runs in WorkManager — no AICore
- * restriction. The OCR text becomes the note text, then the note joins the normal extraction queue
- * (the phone's model then reads that text to structure receipts).
+ * Photo and document notes (R13): LFM3-Omni reads the text in each photo or PDF page on the phone, in WorkManager. The
+ * text becomes the note text, then the note joins the normal queue (the language model then reads that text to sort
+ * receipts, letters and tickets). Without LFM3-Omni on the phone the notes wait, unread, until it arrives.
  */
 class OcrWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val g = AppGraph.get(applicationContext)
+        if (!g.ai.omni.isInstalled()) { Log.i(TAG, "LFM3-Omni isn't on the phone: photos and documents wait to be read"); return Result.success() }
         while (true) {
             val job = g.queue.next(Job.Kind.OCR) ?: break
             val note = g.db.notes().get(job.noteId)
             if (note?.mediaPath == null) { g.queue.done(job); continue }
             try {
                 val file = File(note.mediaPath)
-                val rows = StringBuilder()
-                val text = (if (note.kind == Note.Kind.DOCUMENT) recognizePdf(applicationContext, file, rows = rows) else recognize(applicationContext, file, rows)).trim()
-                // The same text rebuilt as table rows (left to right, top to bottom), beside the file: lab reports are read from it.
-                runCatching { File(file.path + ".rows.txt").writeText(rows.toString()) }
+                // Tables come back with their cells on one line, joined with " | ", which lab reports and medicines are read from.
+                val text = (if (note.kind == Note.Kind.DOCUMENT) recognizePdf(applicationContext, file) else recognize(applicationContext, file)).trim()
                 g.notes.updateText(note.id, text.ifBlank { "(photo with no readable text)" })
                 g.queue.done(job)
                 Log.i(TAG, "note ${note.id}: OCR ${text.length} chars")
@@ -75,41 +68,25 @@ class OcrWorker(context: Context, params: WorkerParameters) : CoroutineWorker(co
             return flat
         }
 
-        /** A PDF, page by page (at most [maxPages]): rendered on the phone, then read with the same on-device OCR. */
-        suspend fun recognizePdf(context: Context, file: File, maxPages: Int = 12, rows: StringBuilder? = null): String {
+        /** A PDF, page by page (at most [maxPages]): rendered on the phone, then read by LFM3-Omni. */
+        suspend fun recognizePdf(context: Context, file: File, maxPages: Int = 12): String {
             val n = app.brain2.capture.PdfPages.count(file).coerceAtMost(maxPages)
             val pages = mutableListOf<String>()
             for (i in 0 until n) {
-                val t = recognize(context, app.brain2.capture.PdfPages.render(file, i), rows).trim()
+                val t = recognize(context, app.brain2.capture.PdfPages.render(file, i)).trim()
                 pages += if (n > 1) "Page ${i + 1}\n$t" else t
             }
             return pages.joinToString("\n\n")
         }
 
-        suspend fun recognize(context: Context, file: File, rows: StringBuilder? = null): String = recognize(context, loadBitmap(file), rows)
+        suspend fun recognize(context: Context, file: File): String = recognize(context, loadBitmap(file))
 
         /**
-         * The text in [bitmap], in ML Kit's block order. When [rows] is given, the same lines are also appended to it
-         * regrouped into visual rows (lines whose middles sit on the same height, left to right, joined with " | "),
-         * so a table's columns stay on one row: "TSH | 6.8 | mIU/L | 0.40 - 4.00".
+         * The text in [bitmap], read by LFM3-Omni on the phone: line by line, a table's cells on one line joined with " | ".
+         *
+         * @return The text; empty if there is none.
+         * @throws app.brain2.core.ai.AiException MODEL_UNAVAILABLE if LFM3-Omni isn't on the phone or won't load.
          */
-        suspend fun recognize(context: Context, bitmap: Bitmap, rows: StringBuilder? = null): String {
-            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-            try {
-                val image = InputImage.fromBitmap(bitmap, 0)
-                return suspendCancellableCoroutine { cont ->
-                    recognizer.process(image)
-                        .addOnSuccessListener { r ->
-                            if (rows != null) {
-                                val lines = r.textBlocks.flatMap { it.lines }.mapNotNull { l -> l.boundingBox?.let { it to l.text } }
-                                rows.append(app.brain2.health.LabParser.rows(lines.map { (b, t) -> app.brain2.health.LabParser.Box(b.left, b.top, b.right, b.bottom, t) }))
-                                rows.append("\n")
-                            }
-                            cont.resume(r.text)
-                        }
-                        .addOnFailureListener { cont.resumeWithException(it) }
-                }
-            } finally { recognizer.close() }
-        }
+        suspend fun recognize(context: Context, bitmap: Bitmap): String = AppGraph.get(context).ai.omni.readText(bitmap)
     }
 }

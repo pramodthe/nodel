@@ -1,0 +1,12 @@
+[vision] 7 photos in /storage/emulated/0/Android/data/app.brain2/files/vision
+  [vision] first photo, engine start included: 18555 ms
+  [vision] ✓ Eq_it_na_pizza_margherita_sep2005_sml → "Margherita pizza" 245 kcal (180-290) · tomato sauce generous layer covering most of the pizza, mozzarella cheese melted patches, roughly half the surface, fresh basil leaves a small cluster in the ce · food=true · 18546 ms
+  [vision] ✓ Fried_egg__sunny_side_up → "Fried egg" 425 kcal (350-500) · egg yolk 1 large, egg white 1 large, egg oil 1 tbsp · food=true · 9166 ms
+  [vision] ✓ Hamburger__black_bg_ → "Beef burger with lettuce" 335 kcal (280-390) · beef patty 1 thick patty, lettuce 1 generous leaf, bun 1 whole roll · food=true · 10681 ms
+  [vision] ✓ Oatmeal → "Oatmeal" 660 kcal (550-740) · oats 1 cup, water 1 cup, oil 1 tbsp, butter 1 tbsp, sugar 1 tbsp, sodium 1 tbsp · food=true · 15338 ms
+  [vision] ✓ Salad_platter → "Mediterranean salad with bread" 735 kcal (600-900) · Lettuce large handful, Dried tomatoes 2 pieces, Feta cheese 2 cubes, Green bell pepper 1 medium, Olive 1 small, Baked beets 1 large, Tomato 1 small, Bread slice · food=true · 16211 ms
+  [vision] ✓ Spaghetti_bolognese__hozinja_ → "Spaghetti with tomato sauce and grated cheese" 345 kcal (300-400) · spaghetti 1 cup, tomato sauce 1 cup, grated cheese 1 tablespoon, basil leaf garnish 1 large leaf · food=true · 12357 ms
+  [vision] ✓ Sushi_platter → "Sushi platter" 470 kcal (380-540) · Sushi rolls (maki) 12 pieces, Sashimi tuna slices 3 slices, Sashimi shrimp 2 pieces, Sashimi octopus pieces 2 pieces, Sashimi salmon slices 2 slices, Sashimi ee · food=true · 18678 ms
+  [vision] not food: receipt → food=true "Milk, Bread, Batteries" 635 kcal · 11222 ms
+  [vision] not food: wall → food=true "Pepperoni pizza, 2 slices" 430 kcal · 10005 ms
+[vision] dishes named 7/7 · non-food called food 2/2 · failed 0 · per photo p50 15338 ms (engine warm)

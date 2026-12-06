@@ -1,0 +1,162 @@
+[
+ {
+  "kind": "doc",
+  "key": "argos",
+  "ms": 5938,
+  "wer": 0.0,
+  "keys": "8/8",
+  "missing": [],
+  "mlkit_wer": 0.0,
+  "mlkit_keys": "8/8",
+  "mlkit_missing": [],
+  "prompt_ms": 3826,
+  "tok_s": 27.0,
+  "text": "ARGOS\nBrighton Churchill Square\nKettle 1.7L stainless £32.00\nTOTAL £32.00\nVISA CONTACTLESS ****4417\nThank you for shopping with us\n22/11/2026 14:08"
+ },
+ {
+  "kind": "doc",
+  "key": "lamp",
+  "ms": 5380,
+  "wer": 0.0,
+  "keys": "7/7",
+  "missing": [],
+  "mlkit_wer": 0.35,
+  "mlkit_keys": "7/7",
+  "mlkit_missing": [],
+  "prompt_ms": 3304,
+  "tok_s": 26.8,
+  "text": "LIGHTHOUSE HOME STORE\n12 Kensington Gardens, Brighton\nDesk lamp LH-200 £24.99\nBulb E27 warm £3.50\nTOTAL £28.49\nCard payment\n14/11/2026"
+ },
+ {
+  "kind": "doc",
+  "key": "warranty",
+  "ms": 5535,
+  "wer": 0.0,
+  "keys": "5/5",
+  "missing": [],
+  "mlkit_wer": 0.0,
+  "mlkit_keys": "5/5",
+  "mlkit_missing": [],
+  "prompt_ms": 3309,
+  "tok_s": 26.8,
+  "text": "LIGHTHOUSE HOME STORE\n2-YEAR WARRANTY\nProduct: Desk lamp\nModel no: LH-200\nSerial number: 99812-B\nDate of purchase: 14/11/2026\nKeep this card with your proof of purchase."
+ },
+ {
+  "kind": "doc",
+  "key": "waitrose",
+  "ms": 6581,
+  "wer": 0.0,
+  "keys": "10/10",
+  "missing": [],
+  "mlkit_wer": 0.4,
+  "mlkit_keys": "10/10",
+  "mlkit_missing": [],
+  "prompt_ms": 3928,
+  "tok_s": 26.7,
+  "text": "WAITROSE & PARTNERS\nWestern Road, Hove\nSourdough loaf £2.80\nFree range eggs x12 £3.95\nOat milk £1.90\nCherry tomatoes £2.10\nTOTAL £10.75\nVISA ****4417\n17/10/2026"
+ },
+ {
+  "kind": "doc",
+  "key": "clinic",
+  "ms": 8121,
+  "wer": 0.0,
+  "keys": "3/3",
+  "missing": [],
+  "mlkit_wer": 0.034,
+  "mlkit_keys": "3/3",
+  "mlkit_missing": [],
+  "prompt_ms": 4411,
+  "tok_s": 26.6,
+  "text": "Fernhill Neurology Clinic\nRoyal Sussex County Hospital · NHS Trust\n18 November 2026\nDear Ms Maya Hart,\nThank you for attending your annual review with Dr A. Okafor.\nYour seizures have been well controlled since March.\nPlease attend:\nBlood test: Thursday 17 December 2026 at 9:15\nOutpatients, Level 2, Barry Building\nPlease continue levetiracetam (Keppra) 500 mg twice daily."
+ },
+ {
+  "kind": "doc",
+  "key": "prescription",
+  "ms": 6544,
+  "wer": 0.0,
+  "keys": "5/5",
+  "missing": [],
+  "mlkit_wer": 0.0,
+  "mlkit_keys": "5/5",
+  "mlkit_missing": [],
+  "prompt_ms": 3964,
+  "tok_s": 26.6,
+  "text": "BOOTS PHARMACY\nNorth Street, Brighton\nPRESCRIPTION — dispensed 20/11/2026\nPatient: Maya Hart\nLevetiracetam 500 mg tablets\nQuantity: 56\nTake one tablet twice daily\nRepeat medication — next due 18/12/2026"
+ },
+ {
+  "kind": "doc",
+  "key": "ticket",
+  "ms": 5801,
+  "wer": 0.0,
+  "keys": "5/5",
+  "missing": [],
+  "mlkit_wer": 0.0,
+  "mlkit_keys": "5/5",
+  "mlkit_missing": [],
+  "prompt_ms": 3303,
+  "tok_s": 26.7,
+  "text": "SOUTHERN\ne-ticket\nBrighton → London Victoria\nOff-Peak Return · Adult\nValid on 12 December 2026\nDeparture: Saturday 12 December 2026 08:12\nCoach C · Seat 42\nBooking reference: KX4T9P"
+ },
+ {
+  "kind": "doc",
+  "key": "octopus",
+  "ms": 8142,
+  "wer": 0.0,
+  "keys": "7/7",
+  "missing": [],
+  "mlkit_wer": 0.098,
+  "mlkit_keys": "7/7",
+  "mlkit_missing": [],
+  "prompt_ms": 4587,
+  "tok_s": 26.7,
+  "text": "Octopus Energy\nInvoice 4471 · 10 November 2026\nMaya Hart, Flat 3, 41 Ditchling Rise, Brighton\nElectricity 1 Oct – 31 Oct 2026 £61.40\nGas 1 Oct – 31 Oct 2026 £22.80\nAmount due: £84.20\nDue date: 1 December 2026\nPaid by direct debit"
+ },
+ {
+  "kind": "voice",
+  "key": "call",
+  "ms": 1007,
+  "wer": 0.071,
+  "tok_s": 27.1,
+  "text": "Remind me to call the furnal clinic on Thursday about my blood test results."
+ },
+ {
+  "kind": "voice",
+  "key": "gym",
+  "ms": 1101,
+  "wer": 0.294,
+  "tok_s": 27.1,
+  "text": "I went to the gym at 7 this morning and ran 5 kilometers in 28 minutes."
+ },
+ {
+  "kind": "voice",
+  "key": "mum",
+  "ms": 1192,
+  "wer": 0.059,
+  "tok_s": 27.1,
+  "text": "Mum's birthday is on the 3rd of March and she wants the blue scarf from the market."
+ },
+ {
+  "kind": "voice",
+  "key": "priya",
+  "ms": 1189,
+  "wer": 0.444,
+  "tok_s": 27.2,
+  "text": "Ria's new flat is at 41 Dishing Rise, and the phone number ends in 239."
+ },
+ {
+  "kind": "voice",
+  "key": "spent",
+  "ms": 1274,
+  "wer": 0.25,
+  "tok_s": 27.1,
+  "text": "I spent 32 pounds at Argus on the new kettle, and the old one goes to the recycling center."
+ },
+ {
+  "kind": "voice",
+  "key": "voice-note",
+  "ms": 2592,
+  "wer": 0.065,
+  "tok_s": 27.1,
+  "text": "Quick note before I forget, Dr. Okafor called this afternoon and moved my appointment to Tuesday the third at 10:30. I need to pick up the new prescription from the pharmacy on Western Road before Friday and remind Priya that I still have her umbrella."
+ }
+]

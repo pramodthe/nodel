@@ -102,8 +102,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Health (task 54): steps, active calories, workouts and weight from Health Connect, read on the phone
     implementation("androidx.health.connect:connect-client:1.1.0")
-    // Photos: bundled on-device OCR, and on-device image labels to tell a meal from a document (no model download)
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Photos: on-device image labels to tell a meal from anything else (bundled, no model download). The text in photos
+    // is read by LFM3-Omni.
     implementation("com.google.mlkit:image-labeling:17.0.9")
 
     // Memory: relate-memory on an embedded Relate graph file, with its own agent.

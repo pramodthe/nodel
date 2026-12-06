@@ -197,7 +197,15 @@
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
         </service>
-        <!-- The vision model's engine (LFM3-VL), likewise in a process of its own; stopped when idle. -->
+        <!-- LFM3-Omni's engine (photos, the text in them, voice), likewise in a process of its own; stopped when idle. -->
+        <service
+            android:name=".core.ai.engine.OmniEngineService"
+            android:process=":omni"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
+        </service>
+        <!-- The meal-photo model's engine (LFM3-VL), likewise in a process of its own; stopped when idle. -->
         <service
             android:name=".core.ai.engine.VlEngineService"
             android:process=":vl"

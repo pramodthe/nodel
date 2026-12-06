@@ -27,13 +27,16 @@ class AiClient(context: Context) {
     /** LFM3-1.7B on the phone (llama.cpp in its own engine process: NPU, then CPU). */
     val local = LocalLlm(context.applicationContext)
 
-    /** LFM3-VL on the phone: reads photos (see [LocalVlm]); its engine stops when idle. */
+    /** LFM3-Omni on the phone: reads the text in photos and documents, writes down voice (see [LocalOmni]); its engine stops when idle. */
+    val omni = LocalOmni(context.applicationContext)
+
+    /** LFM3-VL on the phone: looks at meal photos (see [LocalVlm]); optional; its engine stops when idle. */
     val vision = LocalVlm(context.applicationContext)
 
     /**
-     * A typed answer about a photo from the vision model, with the class's grammar, as [onDeviceObject] for text.
+     * A typed answer about a photo from the meal-photo model (LFM3-VL), with the class's grammar, as [onDeviceObject] for text.
      *
-     * @throws AiException MODEL_UNAVAILABLE if the vision model isn't downloaded; OTHER if it fails or writes something
+     * @throws AiException MODEL_UNAVAILABLE if LFM3-VL isn't on the phone; OTHER if it fails or writes something
      *   that isn't the requested JSON.
      */
     suspend fun <T> onDeviceVisionObject(serializer: KSerializer<T>, photo: android.graphics.Bitmap, prompt: String,

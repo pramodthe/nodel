@@ -1,0 +1,14 @@
+[vision] 7 photos in /storage/emulated/0/Android/data/app.brain2/files/vision
+  [vision] first photo, engine start included: 11226 ms
+  [vision] ✓ Eq_it_na_pizza_margherita_sep2005_sml → "Margherita pizza" 280 kcal (220-340) · tomato sauce generous layer, mozzarella cheese melted patches, basil leaves a few leaves, mozzarella dollop one round piece, pizza crust one large round crust · food=true · 11218 ms
+  [vision] ✓ Fried_egg__sunny_side_up → "Fried egg" 360 kcal (280-420) · egg 1 large, egg yolk 1, egg white 1, oil 1 tbsp, butter 1 tsp, sauce 1 tbsp, dressing 1 tsp · food=true · 8553 ms
+  [vision] ✓ Hamburger__black_bg_ → "Burger" 325 kcal (250-400) · ground beef patty 1 thick patty, lettuce 1 bunch, burger bun 1 whole · food=true · 7223 ms
+  [vision] FAILED Oatmeal: OTHER Expected end of the array ']', but had 'EOF' instead at path: $.items
+JSON input: .....al", "portion": "a small serving", "grams": 50, "kcal": 100}
+  [vision] ✓ Salad_platter → "Salad with bread and cheese" 430 kcal (380-480) · lettuce 1 cup, dried tomatoes 2 pieces, feta cheese 1 cup, beet slices 2 pieces, green beans 1 cup, olive 1 piece, cherry tomato 1 piece, bread slices 3 slices · food=true · 11111 ms
+  [vision] ✓ Spaghetti_bolognese__hozinja_ → "Spaghetti with tomato sauce, basil garnish" 410 kcal (350-470) · spaghetti 1 cup, tomato sauce 1 cup, grated cheese 1 tablespoon, basil leaf 1 large leaf, olive oil 1 teaspoon, garlic 1 clove, sodium salt · food=true · 10958 ms
+  [vision] FAILED Sushi_platter: OTHER Expected end of the array ']', but had 'EOF' instead at path: $.items
+JSON input: .....sea urchin", "portion": "2 pieces", "grams": 60, "kcal": 15}
+  [vision] not food: receipt → food=true "Breakfast" 300 kcal · 7472 ms
+  [vision] not food: wall → food=true "Pepperoni pizza" 540 kcal · 8848 ms
+[vision] dishes named 5/7 · non-food called food 2/2 · failed 2 · per photo p50 10958 ms (engine warm)

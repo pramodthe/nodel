@@ -16,13 +16,13 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 
 **Everything runs on the phone. Nothing you write leaves it.**
 
-- **Four small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU.
+- **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU.
 - **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
 - **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With LFM3 naming the things, code listing every fact the ontology allows between them and d1 answering yes or no to each, it scores **0.79** (0.80 on a held-out set), in 4.5 s a message: higher than the 4B model this replaced (0.52).
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
-**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (ML Kit reads its text and labels): a meal goes to the health log, while a receipt or a letter is read and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
+**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (by ML Kit's image labels): a meal goes to the health log, while a receipt or a letter is read by LFM3-Omni and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
 
 Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
@@ -68,7 +68,7 @@ Second-brain templates make you the librarian: you file, tag and link every page
 
 | Second brain | What Nodel does | How |
 |---|---|---|
-| **Capture** | Anything, in seconds, with no organising | Text, voice (on-device speech-to-text), share sheet (text, images, PDFs), photos and documents (on-device OCR, then LFM3 reads the text; a meal photo is read by LFM3-VL) |
+| **Capture** | Anything, in seconds, with no organising | Text, voice (written down on the phone by LFM3-Omni), share sheet (text, images, PDFs), photos and documents (LFM3-Omni reads the text, then LFM3 sorts it; a meal photo is read by LFM3-VL) |
 | **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. LFM3 names the things, d1 decides which facts the note states; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
 | **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Nodel suggests what a document says is coming |
 | **Express** | Answers and acts | Cited answers; health, lab-report and medicine cards (A2UI); reminders and calendar events you confirm; everything audited and undoable |
@@ -82,7 +82,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 - **Greeting and date.**
 - **Nodel remembers for you**: the mascot and one line on what Nodel does. There's no text box on Home, so it's never mistaken for a chat; typing and asking live in one place, **Ask** (the mascot button).
   - In Ask, type or say anything. Nodel talks with you and learns what you tell it, answers questions and does phone actions, in one conversation.
-  - Add a photo there, and Nodel sorts it on the phone (ML Kit reads its text and labels). A meal goes to the health agent; anything else is kept as a note and read on the phone.
+  - Add a photo there, and Nodel sorts it on the phone (ML Kit's image labels). A meal goes to the health agent; anything else is kept as a note, and LFM3-Omni reads its text on the phone. A photo taken for a meal by mistake is kept as a photo once the meal-photo model says it isn't food.
 - **Nodel suggests**: up to three things, each with one tap.
   - An appointment found in a letter or ticket in the next 7 days → *Add to calendar*.
   - The meal you haven't logged at this time of day, if you log meals → *Log lunch*.
@@ -97,7 +97,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 
 
 - Opens on a pastel hero with the animated mascot: "What should we remember today?", plus suggestion chips built from your own memory (people, to-dos, money, plans).
-- **You** type, tap the mic and speak (on-device speech recognition, nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
+- **You** type, tap the mic and speak (LFM3-Omni writes down what you said when you stop, about a second later; nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
 - **Each message goes to the right agent** (see [below](#talking-to-nodel-five-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions.
 - **Nodel** answers on the left in white cards:
   1. a **cited reply**, where every `[n]` opens the exact note; a health, lab-report or medicine question also gets a card (see the [catalog](#cards-the-component-catalog));
@@ -202,12 +202,12 @@ Receipts, clinic letters, prescriptions, tickets, bills and warranties are the t
 **Keeping them**
 - **Ways in:** take a photo, pick one from the gallery, **Add a document** (a PDF or a scan), or **share** images and PDFs from any app, one or several at a time.
 - **Storage:** everything is copied into Nodel's private storage on the phone. Nothing is uploaded, and *Delete everything* removes it.
-- **Reading:** every page is read on the phone. PDF pages are rendered with Android's PdfRenderer, then read with ML Kit text recognition, which is bundled and on-device.
+- **Reading:** every page is read on the phone by **LFM3-Omni**, which copies the text line by line, with a table's cells on one line joined with " | ". PDF pages are rendered with Android's PdfRenderer first. About 5–7 s a page.
 
 **Working out what it is** (on the phone, at capture)
 - **Rules first.** Weighted cue words decide the **type**: receipt, medical, prescription, ticket, invoice or bill, warranty, letter, ID, photo, or other.
 - **Then LFM3**, which reads the recognised text (the first pages of a PDF), fills in the shop or clinic, the printed date and a one-line title. It decides the type only when the rules are unsure.
-- **Totals and appointments are taken by rules**, not by the model. Text recognition often reads a receipt's prices as a column of their own after the word TOTAL, and the model took the first price for the total; a rule takes the total line's amount, or the amount that is exactly the sum of the prices before it. Appointments a document mentions ("Blood test: Friday 4 December 2026 at 9:15") are found by rules and resolved on the phone; only future ones are kept.
+- **Totals and appointments are taken by rules**, not by the model. Text recognition can read a receipt's prices as a column of their own after the word TOTAL (ML Kit did, before LFM3-Omni), and the model then took the first price for the total; a rule takes the total line's amount, or the amount that is exactly the sum of the prices before it. Appointments a document mentions ("Blood test: Friday 4 December 2026 at 9:15") are found by rules and resolved on the phone; only future ones are kept.
 - **The details are stored in their own table,** and a caption line is added to the note, so the item is findable by meaning and by keywords. People, places and organisations in it join the memory graph as with any note.
 
 **How the agent knows what to retrieve**
@@ -228,7 +228,7 @@ Within the filter, items are ranked by the content words, by Nodel's hybrid sear
 - **Answering questions:** "How much was the kettle?" is answered from the receipt by the memory agent.
 - **Routing:** find / show me / where's / I need / do I have plus a receipt, letter, scan, photo and similar always go to memory, never to a phone action.
 
-Documents are read from their recognised text, not from the picture: ML Kit's text is exact, and LFM3 reads it faster than the vision model reads a page. The vision model is used for meal photos. Video isn't supported yet.
+Documents are sorted from their text, not from the picture: LFM3-Omni copies the text, then LFM3 and the rules read it. Meal photos go to LFM3-VL. Video isn't supported yet.
 
 ### Health: meals, movement and goals
 
@@ -258,7 +258,7 @@ Nodel keeps a private health log next to your memory, and the assistant can talk
 - These cards are **laid out on the phone**, chosen from the kind of question.
 
 **Blood tests from your lab reports**
-- Add a lab report to Documents (a PDF or a photo). Nodel reads it on the phone: ML Kit finds the text, the lines are put back into table rows by their position on the page, and **rules** (no model) take each test, value, unit and printed reference range. A row without a unit or a range isn't taken as a result.
+- Add a lab report to Documents (a PDF or a photo). Nodel reads it on the phone: LFM3-Omni copies the text with each table row on one line, and **rules** (no model) take each test, value, unit and printed reference range. (Not yet measured on a real lab report since LFM3-Omni replaced ML Kit.) A row without a unit or a range isn't taken as a result.
 - **High, low or in range is worked out in code** from the report's own range. The numbers are copied from the page, never written by a model. Common OCR misreads of units ("mlUL" for mIU/L) are corrected.
 - Nothing is stored apart from the document: each report is read again when needed, so adding or deleting one shows at once.
 - In the assistant, or from **Blood tests** on the Health tab:
@@ -314,7 +314,7 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 - A privacy summary with the mascot.
 - **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Nodel set and every action, with undo), and the **Memory graph**.
-- **The AI on this phone**: the status of each model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-VL-2B, speech to text, ML Kit text recognition) with a download button for any that is missing, and of the pipeline.
+- **The AI on this phone**: the status of each model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-Omni-2B, LFM3-VL-2B) with a download button for any that is missing, and of the pipeline.
 - **Delete everything**: type DELETE to confirm. Notes, memories and the ledger are wiped; models are kept.
 
 <br clear="right">
@@ -361,7 +361,7 @@ flowchart TB
   subgraph Phone["On the phone: nothing leaves it"]
     direction TB
     CAP["Capture<br/>text · voice · share · photos · PDFs"] --> Q[("Durable job queue<br/>Room")]
-    Q --> OCR["OCR, sorting, embeddings"]
+    Q --> OCR["Reading photos (LFM3-Omni), sorting, embeddings"]
     OCR --> SRC["Sources<br/>notes and documents · calendar · starred contacts"]
     SRC --> SYNC["SourceSync<br/>save · learn a part at a time · forget"]
     SYNC --> LX["LfmExtraction<br/>LFM3 names things · code lists the possible facts · d1 says yes or no"]
@@ -378,6 +378,7 @@ flowchart TB
       LFM["LFM3-1.7B<br/>writes"]
       D1["d1-2B<br/>decides"]
       EMB["LFM2.5-Embedding<br/>finds"]
+      OMNI["LFM3-Omni-2B<br/>reads photos · hears voice"]
       VL["LFM3-VL-2B<br/>sees meals (optional)"]
     end
   end
@@ -441,16 +442,17 @@ More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory m
 
 ## The models: what runs where, and why
 
-### Four small models, each for what it does well
+### Five small models, each for what it does well
 
 | Model (Liquid AI) | Size | Does | Used for |
 |---|---|---|---|
 | **LFM3-1.7B** | 1.8 GB (Q8_0) | Writes | Names in a message, the fields of a phone action, a document's details, answers from memory and the notes, general and health questions, summaries and translations |
 | **d1-2B** | 1.8 GB (Q8_0) | Decides: answers yes/no and choice questions with a probability each, without writing | Which facts a message states and which have ended; which agent gets a message; which phone action, and its closed choices |
 | **LFM2.5-Embedding-350M** | 380 MB (Q8_0) | Turns text into 1,024 numbers | Finding notes and memories by meaning |
-| **LFM3-VL-2B** | 2 GB with its image part (Q8_0), optional | Reads a picture | Meal photos |
+| **LFM3-Omni-2B** | 1.5 GB with its image and audio part (4-bit Q4_0) | Copies the text in a picture; writes down speech | Photos and PDF pages, voice notes, speaking to Ask |
+| **LFM3-VL-2B** | 2 GB with its image part (Q8_0), optional | Looks at a picture | Meal photos |
 
-ML Kit (bundled, on the phone) reads text in photos and PDFs and labels photos; Android's on-device speech recognition turns voice into text.
+One Google library remains: ML Kit's bundled image labeller tells a meal photo from anything else (no text, no download). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
 
 **Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79) and faster (4.5 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
 
@@ -464,7 +466,9 @@ ML Kit (bundled, on the phone) reads text in photos and PDFs and labels photos; 
 | Learn a note, document or chat message | | LFM3 names the things, d1 decides the facts |
 | Answer from memory or the notes | | LFM3, with what memory recalled |
 | Understand a phone command | yes | d1 chooses the action and its closed choices; LFM3 fills in the rest |
-| Sort a photo (meal, document, other) | | ML Kit text and labels, no language model |
+| Sort a photo (meal or not) | | ML Kit image labels, no language model |
+| Read the text in a photo or PDF page | | LFM3-Omni |
+| Write down a voice note or what you say to Ask | | LFM3-Omni |
 | Read a document or receipt | type, total, dates, appointments | LFM3 (shop, title, printed date) |
 | Estimate a meal photo | | LFM3-VL; without it, LFM3 from your words |
 | Estimate a typed meal, health and general questions | logging and totals | LFM3 |
@@ -507,7 +511,9 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 | Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20); LFM3 alone 30/37 / 14/20 | not run |
 | **B16 documents** (8): types / appointments / totals | **8/8** / **2/2** / **4/4** | |
 | … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
-| … time until all 8 captures were sorted | 25–36 s (581 s before learning waited for sorting) | |
+| … time until all 8 captures were sorted | 84 s with LFM3-Omni reading them (25–36 s with ML Kit; 581 s before learning waited for sorting) | |
+| **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page (ML Kit: 11%, mostly prices out of order / 50/50) | |
+| **Voice** (6 clips: 5 spoken by macOS voices, 1 recorded note): real mistakes / time for a 5-second clip | LFM3-Omni **7%** of words / 0.8 s (numbers as digits don't count; the misses are names and a spoken phone number) | |
 | Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |
 | **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 13 s (16 s for the first, with the engine start) | not possible (text only) |
 | Engines: LFM3 load / writing speed; d1 choice; one embedding | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms | Qwen: about 5 s / 14 tokens a second |
@@ -558,7 +564,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 **Release build:** `./gradlew :app:assembleRelease` gives `app/build/outputs/apk/release/app-release.apk`. It is signed with your own key when a `keystore.properties` file sits at the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never committed), otherwise with the debug key, which is fine for installing and judging but not for a store. Release builds ignore the `adb` test hooks (adding notes, loading the demo, benchmarks) unless they come from Nodel's own screens.
 
 1. **First run:** no account, nothing to configure.
-   - Open Nodel. Onboarding downloads **LFM3-1.7B and d1-2B** together (3.7 GB, once; Wi-Fi recommended) and **LFM2.5-Embedding** (380 MB), and offers **LFM3-VL-2B** for meal photos (2 GB, optional). All come from Liquid AI's public Hugging Face repositories and resume if interrupted. Each can also be downloaded later in You → The AI on this phone.
+   - Open Nodel. Onboarding downloads **LFM3-1.7B, d1-2B and LFM3-Omni-2B** together (5.2 GB, once; Wi-Fi recommended) and **LFM2.5-Embedding** (380 MB), and offers **LFM3-VL-2B** for meal photos (2 GB, optional). All come from Liquid AI's public Hugging Face repositories and resume if interrupted. Each can also be downloaded later in You → The AI on this phone.
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
@@ -588,7 +594,7 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
   AppGraph.kt            wiring: database, queue, models, memory
   MainActivity.kt        navigation, launch shortcuts
   core/ai/               AiClient (the one door to the models): LocalLlm (LFM3), Decider (d1), Embedder (LFM2.5-Embedding),
-                         LocalVlm (LFM3-VL), Schema (typed answers as a grammar), ModelInstaller (downloads), fillPrompt
+                         MediaModel: LocalOmni (LFM3-Omni), LocalVlm (LFM3-VL); Schema (typed answers as a grammar), ModelInstaller (downloads), fillPrompt
   core/ai/engine/        llama.cpp's server in an app process per model: Engine, EngineService (+ cpp/server_bridge.cpp)
   core/data/             the Room database: notes, to-dos, audit log, ledger, health log
   core/privacy/          NameSpotter (names in text), HealthWords
@@ -632,7 +638,7 @@ testdata/maya/           the synthetic golden set
 
 | Area | State |
 |---|---|
-| **Models (this build)** | Four Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M and (optional) LFM3-VL-2B. No cloud tier. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
+| **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B. No cloud tier. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
 | Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
 | Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
@@ -647,12 +653,12 @@ testdata/maya/           the synthetic golden set
 ## Disclosure
 
 - Code, specs and benchmark harnesses were written with the help of an AI coding assistant (Claude Code), directed and reviewed by the author. No app templates were used.
-- Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M and LFM3-VL-2B (GGUF, LFM Open License v1.0), downloaded at runtime from Hugging Face, never bundled.
+- Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and LFM3-VL-2B (GGUF, LFM Open License v1.0), downloaded at runtime from Hugging Face, never bundled.
 - Libraries:
   - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), release b13024's Snapdragon Android build, which runs the models on the NPU; fetched by `scripts/fetch-llama-android.sh`, not in git;
   - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on Relate 1.4.0, an embedded graph database, built from source for Android (see relate-memory's `kotlin/scripts/build-relate-android.sh`);
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
-  - ML Kit Text Recognition and Image Labeling, kotlinx.serialization.
+  - ML Kit Image Labeling, kotlinx.serialization.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
 - The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the one at the top of this README. The app icon (`app/src/main/res/drawable/ic_launcher_*.xml`) is a teal lowercase n with a dot for a memory node, on midnight navy, one drawing for the standard, round and themed icons; it was proposed in pull request #1 and developed from an AI-generated sketch. The 3D model, its script and renders are kept out of the repository.
 - Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the catalog started from the A2UI / Lynx GenUI catalogs.
