@@ -31,6 +31,11 @@ class SourceSync(
     private val model: Brain2ChatModel,
     private val connectors: List<Connector>,
     private val enabled: (Connector) -> Boolean = { true },
+    /**
+     * True while something captured waits to be sorted (its type, title and dates), which needs the same model:
+     * learning waits for it, so a new note or document is organised first. Read before each part.
+     */
+    private val othersFirst: suspend () -> Boolean = { false },
 ) {
     private val learning = Mutex()
     // A busy or rate-limited model fails every source alike: then nothing is tried until this time (epoch ms).
@@ -106,6 +111,7 @@ class SourceSync(
      */
     suspend fun step(now: Long = System.currentTimeMillis()): Long = learning.withLock {
         if (now < restUntil) return@withLock restUntil
+        if (othersFirst()) return@withLock now + YIELD_MS
         // What the user wrote comes first, then the calendar and contacts.
         val waiting = sources().filter { it.pending > 0 && it.id !in givenUp }
             .sortedBy { s -> if (s.id.startsWith(app.brain2.memory.sources.NotesConnector.PREFIX)) 0 else 1 }
@@ -154,6 +160,8 @@ class SourceSync(
     companion object {
         const val TAG = "Brain2Memory"
         const val MAX_ATTEMPTS = 6
+        /** How long learning waits before looking again while captured notes are being sorted. */
+        private const val YIELD_MS = 2_000L
         /** Failures of the model's availability, not of a part. */
         private val RESTING = setOf(AiFailure.BUSY, AiFailure.QUOTA, AiFailure.MODEL_UNAVAILABLE, AiFailure.BACKGROUND_BLOCKED)
 

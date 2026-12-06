@@ -73,6 +73,12 @@ class AppGraph private constructor(val context: Context) {
                 is app.brain2.memory.sources.ContactsConnector -> app.brain2.memory.MemoryPrefs.contacts(context)
                 else -> true
             }
+        },
+        // A captured note or document is read and sorted before memory learns: sorting needs the phone's model, and a long part
+        // took 15 s or more, so eight documents took nearly ten minutes to sort while learning ran between them.
+        othersFirst = {
+            db.jobs().earliestPending(listOf(app.brain2.core.data.Job.Kind.OCR, app.brain2.core.data.Job.Kind.EXTRACT))
+                ?.let { it <= app.brain2.pipeline.ProcessingQueue.now() } == true
         })
 
     /** What memory learned from each note, for the note page. */
