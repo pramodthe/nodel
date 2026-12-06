@@ -100,8 +100,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    // On-device STT (ML Kit GenAI, used when available)
-    implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")
     // Health (task 54): steps, active calories, workouts and weight from Health Connect, read on the phone
     implementation("androidx.health.connect:connect-client:1.1.0")
     // Photos: bundled on-device OCR, and on-device image labels to tell a meal from a document (no model download)

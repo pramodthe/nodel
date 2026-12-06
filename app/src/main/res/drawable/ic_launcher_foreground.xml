@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brain2's app icon: the whole mascot, horns included, inside the adaptive icon's safe zone (66 dp circle of 108 dp), on the
-     blue-to-violet background. Insets in percent (not a bitmap item size, which some launchers stretch, nor dp, which breaks at other icon sizes) keep it in proportion. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/mascot"
-    android:insetLeft="22%" android:insetRight="22%"
-    android:insetTop="21%" android:insetBottom="25%" />
+<!-- Nodel's arch and memory node share a silhouette for full-color and themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#58E0CB"
+        android:pathData="M34.1,32.4 C37.65,32.4 40.5,35.25 40.5,38.8 C40.5,42.35 37.65,45.2 34.1,45.2 C30.55,45.2 27.7,42.35 27.7,38.8 C27.7,35.25 30.55,32.4 34.1,32.4 Z" />
+    <path
+        android:fillColor="#58E0CB"
+        android:pathData="M28,57 C28,51.9 31.4,48.4 36.4,48.2 C38.4,48.1 39,47.6 39.9,45.7 C43.6,38.1 50.5,33.4 59.1,33.4 C71,33.4 79.7,42.7 79.7,56.1 L79.7,69.7 C79.7,73.1 77,75.7 73.7,75.7 C70.4,75.7 67.8,73.1 67.8,69.7 L67.8,55.7 C67.8,49.2 64.3,44.3 59,44.3 C51.2,44.3 45,54.2 42.4,67.6 C41.5,72.6 38.9,75.8 35.1,75.8 C30.9,75.8 28,72.9 28,68.7 Z" />
+</vector>

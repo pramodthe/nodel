@@ -5,14 +5,6 @@ import android.os.Debug
 import android.os.SystemClock
 import android.util.Log
 import app.brain2.demo.DemoNotes
-import com.google.mlkit.genai.common.DownloadStatus
-import com.google.mlkit.genai.common.FeatureStatus
-import com.google.mlkit.genai.common.audio.AudioSource
-import com.google.mlkit.genai.speechrecognition.SpeechRecognition
-import com.google.mlkit.genai.speechrecognition.SpeechRecognizerOptions
-import com.google.mlkit.genai.speechrecognition.SpeechRecognizerResponse
-import com.google.mlkit.genai.speechrecognition.speechRecognizerOptions
-import com.google.mlkit.genai.speechrecognition.speechRecognizerRequest
 import java.io.File
 import java.util.Locale
 import kotlin.math.sqrt
@@ -26,85 +18,9 @@ import kotlinx.coroutines.withContext
  */
 class Day1Spikes(val context: Context, val log: (String) -> Unit) {
 
-    // ---------- 5.2 Speech-to-text: ML Kit GenAI Speech Recognition ----------
+    // ---------- 5.2 Speech-to-text: the platform's on-device recognizer ----------
 
-    private fun sttClient(mode: Int) = SpeechRecognition.getClient(speechRecognizerOptions {
-        locale = Locale.US
-        preferredMode = mode
-    })
-
-    private fun modeName(mode: Int) = if (mode == SpeechRecognizerOptions.Mode.MODE_ADVANCED) "ADVANCED" else "BASIC"
-
-    private fun statusName(s: Int) = when (s) {
-        FeatureStatus.AVAILABLE -> "AVAILABLE"
-        FeatureStatus.DOWNLOADABLE -> "DOWNLOADABLE"
-        FeatureStatus.DOWNLOADING -> "DOWNLOADING"
-        FeatureStatus.UNAVAILABLE -> "UNAVAILABLE"
-        else -> "UNKNOWN($s)"
-    }
-
-    suspend fun sttStatus() {
-        for (mode in listOf(SpeechRecognizerOptions.Mode.MODE_ADVANCED, SpeechRecognizerOptions.Mode.MODE_BASIC)) {
-            runCatching { sttClient(mode).use { statusName(it.checkStatus()) } }
-                .onSuccess { log("STT ${modeName(mode)} status = $it") }
-                .onFailure { log("STT ${modeName(mode)} status FAILED: ${it.javaClass.simpleName}: ${it.message}") }
-        }
-    }
-
-    suspend fun sttDownload(mode: Int = SpeechRecognizerOptions.Mode.MODE_ADVANCED) {
-        sttClient(mode).use { c ->
-            var last = 0L
-            c.download().collect { s ->
-                when (s) {
-                    is DownloadStatus.DownloadStarted -> log("STT ${modeName(mode)} download started: ${s.bytesToDownload / 1_000_000} MB")
-                    is DownloadStatus.DownloadProgress -> {
-                        val mb = s.totalBytesDownloaded / 1_000_000
-                        if (mb - last >= 20) { last = mb; log("STT downloaded $mb MB") }
-                    }
-                    is DownloadStatus.DownloadCompleted -> log("STT ${modeName(mode)} download complete")
-                    is DownloadStatus.DownloadFailed -> log("STT download FAILED: $s")
-                    else -> log("STT download: $s")
-                }
-            }
-        }
-    }
-
-    /** Transcribes the bundled synthetic voice note in both modes; reports latency and word error rate. */
-    suspend fun sttTranscribe() {
-        val wav = File(context.cacheDir, "voice-note.wav")
-        context.assets.open("spike/voice-note.wav").use { i -> wav.outputStream().use { i.copyTo(it) } }
-        val reference = context.assets.open("spike/voice-note.txt").bufferedReader().readText().trim()
-        for (mode in listOf(SpeechRecognizerOptions.Mode.MODE_ADVANCED, SpeechRecognizerOptions.Mode.MODE_BASIC)) {
-            val name = modeName(mode)
-            try {
-                sttClient(mode).use { c ->
-                    val status = c.checkStatus()
-                    if (status != FeatureStatus.AVAILABLE) { log("STT $name skipped: ${statusName(status)}"); return@use }
-                    val t0 = SystemClock.elapsedRealtime()
-                    val text = StringBuilder()
-                    var partials = 0
-                    c.startRecognition(speechRecognizerRequest { audioSource = AudioSource.fromFile(wav) }).collect { r ->
-                        when (r) {
-                            is SpeechRecognizerResponse.PartialTextResponse -> partials++
-                            is SpeechRecognizerResponse.FinalTextResponse -> text.append(r.text).append(' ')
-                            is SpeechRecognizerResponse.ErrorResponse -> log("STT $name error: ${r.e.message}")
-                            else -> {}
-                        }
-                    }
-                    val ms = SystemClock.elapsedRealtime() - t0
-                    val hyp = text.toString().trim()
-                    val wer = wer(reference, hyp)
-                    log("STT $name: ${ms} ms, partials=$partials, WER=${"%.1f".format(wer * 100)}%")
-                    log("  → $hyp")
-                    Log.i(BENCH, "stt mode=$name ms=$ms wer=$wer audioSec=${audioSeconds(wav)}")
-                }
-            } catch (e: Exception) {
-                log("STT $name FAILED: ${e.javaClass.simpleName}: ${e.message}")
-            }
-        }
-    }
-
-    /** Fallback: platform on-device SpeechRecognizer fed from the WAV file (API 33+ EXTRA_AUDIO_SOURCE). */
+    /** The platform's on-device SpeechRecognizer fed from the WAV file (API 33+ EXTRA_AUDIO_SOURCE). */
     suspend fun platformStt(lang: String = "en-US") = withContext(Dispatchers.Main) {
         val available = android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
         log("Platform STT on-device available = $available")
