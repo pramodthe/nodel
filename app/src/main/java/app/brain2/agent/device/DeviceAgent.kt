@@ -63,10 +63,18 @@ class DeviceAgent(
         val (id, p) = probs.maxByOrNull { it.value } ?: return Understanding.NotUnderstood("The model on this phone didn't answer")
         Log.i("Brain2Device", "d1 \"$request\" → $id (%.2f)".format(p))
         val tool = DeviceTool.of(id) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
-        val fields = if (DevicePrompts.TOOLS[tool.id]?.fields.isNullOrEmpty()) DeviceIntent(tool = tool.id) else try {
+        val needsText = !DevicePrompts.TOOLS[tool.id]?.fields.isNullOrEmpty() && tool.id !in DevicePrompts.OPTION_ONLY
+        var fields = if (!needsText) DeviceIntent(tool = tool.id) else try {
             ai.deviceArgs(request, today(now), tool.id).value.also { Log.i("Brain2Device", "phone model fields → $it") }
         } catch (e: AiException) {
             return Understanding.NotUnderstood("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now")
+        }
+        // A closed choice (play or pause, on or off, which settings page…) is d1's, as the action was.
+        DevicePrompts.OPTIONS[tool.id]?.let { choices ->
+            val pick = runCatching { ai.decider.choose("Request: $request", DevicePrompts.OPTION_QUESTION, choices) }
+                .getOrNull()?.maxByOrNull { it.value }?.key
+            Log.i("Brain2Device", "d1 option for ${tool.id} → $pick")
+            if (pick != null && pick != DevicePrompts.UNSAID) fields = fields.copy(option = pick)
         }
         val call = toCall(fields, request, Engine.D1) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
         val v = DeviceValidator.validate(call, now)

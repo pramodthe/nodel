@@ -1,0 +1,12 @@
+# The same sets, d1 + LFM3 only, 2026-12-07 00:07, realme GT 7 Pro.
+# Build: d1 also chooses each action's closed choice (DevicePrompts.OPTIONS); LFM3's grammar is narrowed to the action d1 chose.
+  [models-held-out d1+lfm3] CLARIFY "Where do you want to go?" (D1): Navigate home
+[models-held-out d1+lfm3] exact tool+args 36/37 (97%) · wrong tool 0 · wrong args 0 · asked 1 · not understood 0 · understand p50 1440 ms p90 3158 ms
+[models-held-out-2 d1+lfm3] exact tool+args 20/20 (100%) · wrong tool 0 · wrong args 0 · asked 0 · not understood 0 · understand p50 1502 ms p90 2995 ms
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Email Tom about the Leeds deck saying it's ready
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Send an email to gemma@example.com with the subject invoice 17
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Write an email to Dr Okafor asking to move my appointment
+  [b14 d1+lfm3] CLARIFY "Where do you want to go?" (D1): Directions to the Lanes on foot
+  [b14 d1+lfm3] CLARIFY "Where do you want to go?" (D1): Take me home
+  [b14 d1+lfm3] CLARIFY "What should I play?" (D1): Play music
+[b14 d1+lfm3] exact tool+args 48/54 (88%) · wrong tool 0 · wrong args 0 · asked 6 · not understood 0 · understand p50 1590 ms p90 3054 ms

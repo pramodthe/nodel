@@ -113,6 +113,78 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
         Case("Wake me at 6", DeviceTool.SET_ALARM, at(6)),
         Case("Call Rosa", DeviceTool.CALL, has("person", "Rosa")),
     )
+    /**
+     * Phone requests for the models alone (rules off), written on 2026-12-06 before the d1 action descriptions were
+     * changed after B14: new wording across every kind of action, so the change can be checked on requests it wasn't
+     * made from. Same conventions as [device] (e.g. "Launch the camera app" is open_app, "Take me home" directions).
+     */
+    private val heldOutModels = listOf(
+        Case("Get me directions to the Royal Pavilion", DeviceTool.DIRECTIONS, has("destination", "Royal Pavilion")),
+        Case("Navigate home", DeviceTool.DIRECTIONS, has("destination", "home")),
+        Case("Show me the way to Preston Park on foot", DeviceTool.DIRECTIONS, has("destination", "Preston Park")),
+        Case("Where's the closest petrol station", DeviceTool.SHOW_MAP, has("query", "petrol station")),
+        Case("Mute the music", DeviceTool.VOLUME, has("action", "mute")),
+        Case("Set the phone to vibrate", DeviceTool.RINGER_MODE, has("mode", "vibrate")),
+        Case("Open the camera", DeviceTool.OPEN_APP, has("app", "camera")),
+        Case("Snap a photo", DeviceTool.TAKE_PHOTO),
+        Case("Film this", DeviceTool.RECORD_VIDEO),
+        Case("Write an email to Daniel saying the flat is ours", DeviceTool.SEND_EMAIL, has("to", "Daniel")),
+        Case("Email Priya the photos from Saturday", DeviceTool.SEND_EMAIL, has("to", "Priya")),
+        Case("Message Anna: running 10 minutes late", DeviceTool.SEND_MESSAGE, both(has("person", "Anna"), has("message", "10 minutes late"))),
+        Case("Ask Ben if he wants pizza tonight", DeviceTool.SEND_MESSAGE, has("person", "Ben")),
+        Case("Ring Mum", DeviceTool.CALL, has("person", "Mum")),
+        Case("Give Rosa a call", DeviceTool.CALL, has("person", "Rosa")),
+        Case("Put on some Taylor Swift", DeviceTool.PLAY_MUSIC, has("query", "Taylor Swift")),
+        Case("Stop the music", DeviceTool.MEDIA, has("action", "pause")),
+        Case("Go back to the previous song", DeviceTool.MEDIA, has("action", "previous")),
+        Case("Turn the screen brightness down", DeviceTool.BRIGHTNESS),
+        Case("Make the torch dimmer", DeviceTool.FLASHLIGHT_LEVEL),
+        Case("Turn off the flashlight", DeviceTool.FLASHLIGHT_OFF),
+        Case("I can't find my phone, make it ring", DeviceTool.RING),
+        Case("How much charge do I have left", DeviceTool.BATTERY),
+        Case("Don't disturb me until 9", DeviceTool.DO_NOT_DISTURB),
+        Case("Open Instagram", DeviceTool.OPEN_APP, has("app", "Instagram")),
+        Case("Look up cat videos on YouTube", DeviceTool.SEARCH_APP),
+        Case("Go to bbc.co.uk", DeviceTool.OPEN_WEBSITE),
+        Case("Add Kate to my contacts, her number is 07700 900123", DeviceTool.CREATE_CONTACT),
+        Case("Am I free on Thursday afternoon", DeviceTool.FREE_TIME),
+        Case("Move my dentist appointment to Friday at 3", DeviceTool.MOVE_EVENT),
+        Case("Cancel the team lunch on Wednesday", DeviceTool.DELETE_EVENT),
+        Case("Turn off auto rotate", DeviceTool.AUTO_ROTATE),
+        Case("Share where I am with Jo", DeviceTool.SHARE_LOCATION, has("person", "Jo")),
+        Case("Copy that", DeviceTool.COPY_TEXT),
+        Case("Open the wifi settings", DeviceTool.OPEN_WIFI),
+        Case("Snooze the alarm for 10 minutes", DeviceTool.SNOOZE_ALARM),
+        Case("What's on my calendar tomorrow", DeviceTool.READ_CALENDAR),
+    )
+
+    /**
+     * A third set, written on 2026-12-06 after [heldOutModels] had been used to change the field-filling step and the
+     * action descriptions, and before running either change: the clean check of both.
+     */
+    private val heldOutModels2 = listOf(
+        Case("Take me to the train station", DeviceTool.DIRECTIONS, has("destination", "train station")),
+        Case("Where is Hove Lagoon on the map", DeviceTool.SHOW_MAP, has("query", "Hove Lagoon")),
+        Case("Turn the volume all the way up", DeviceTool.VOLUME, has("action", "max")),
+        Case("Put my phone on silent", DeviceTool.RINGER_MODE, has("mode", "silent")),
+        Case("Launch the clock app", DeviceTool.OPEN_APP, has("app", "clock")),
+        Case("Take a selfie", DeviceTool.TAKE_PHOTO),
+        Case("Phone the dentist", DeviceTool.CALL, has("person", "dentist")),
+        Case("Text Jo that dinner is at 8", DeviceTool.SEND_MESSAGE, has("person", "Jo")),
+        Case("Send an email to Rosa about the school trip", DeviceTool.SEND_EMAIL, has("to", "Rosa")),
+        Case("Play some Miles Davis", DeviceTool.PLAY_MUSIC, has("query", "Miles Davis")),
+        Case("Pause this", DeviceTool.MEDIA, has("action", "pause")),
+        Case("Skip to the next one", DeviceTool.MEDIA, has("action", "next")),
+        Case("Make the screen brighter", DeviceTool.BRIGHTNESS),
+        Case("Set a timer for 25 minutes", DeviceTool.SET_TIMER, secs(1500)),
+        Case("Wake me up at 7 tomorrow", DeviceTool.SET_ALARM, at(7)),
+        Case("Search Amazon for running shoes", DeviceTool.SEARCH_APP),
+        Case("Turn do not disturb off", DeviceTool.DO_NOT_DISTURB),
+        Case("What's Priya's phone number", DeviceTool.LOOKUP_CONTACT),
+        Case("Show my alarms", DeviceTool.SHOW_ALARMS),
+        Case("Is my battery charging", DeviceTool.BATTERY),
+    )
+
     private val heldOutNegatives = listOf(
         "What time did I get up on Saturday?", "Did Priya text me back?", "What's a good name for a cat?", "Who did I have lunch with on Friday?",
         "How long does it take to boil an egg?", "What did Tom ask me to send?", "Explain what a context graph is", "Where did I park?",
@@ -128,7 +200,8 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
         "Why did I stop texting Jonah?", "When is Mum's birthday?",
     )
 
-    suspend fun b14() {
+    /** B14, or with [modelsOnly] just the models (both ways) on [heldOutModels], [heldOutModels2] and B14's own requests. */
+    suspend fun b14(modelsOnly: Boolean = false, d1Only: Boolean = false) {
         val g = AppGraph.get(context)
         val now = LocalDateTime.now()
         val out = StringBuilder()
@@ -161,6 +234,21 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
                 (if (rulesOn) " · routed elsewhere $routeMiss" else "") + " · understand p50 ${sorted.getOrNull(sorted.size / 2)} ms p90 ${sorted.getOrNull(sorted.size * 9 / 10)} ms")
         }
 
+        if (d1Only) {
+            score("models-held-out d1+lfm3", rulesOn = false, d1On = true, subset = heldOutModels)
+            score("models-held-out-2 d1+lfm3", rulesOn = false, d1On = true, subset = heldOutModels2)
+            score("b14 d1+lfm3", rulesOn = false, d1On = true, subset = device)
+            return
+        }
+        if (modelsOnly) {
+            score("models-held-out lfm3", rulesOn = false, d1On = false, subset = heldOutModels)
+            score("models-held-out d1+lfm3", rulesOn = false, d1On = true, subset = heldOutModels)
+            score("models-held-out-2 lfm3", rulesOn = false, d1On = false, subset = heldOutModels2)
+            score("models-held-out-2 d1+lfm3", rulesOn = false, d1On = true, subset = heldOutModels2)
+            score("b14 lfm3", rulesOn = false, d1On = false, subset = device)
+            score("b14 d1+lfm3", rulesOn = false, d1On = true, subset = device)
+            return
+        }
         score("pipeline", rulesOn = true, d1On = true, subset = device)
 
         var leaks = 0
@@ -173,6 +261,8 @@ class DeviceBench(private val context: Context, private val log: (String) -> Uni
         score("lfm3-only", rulesOn = false, d1On = false, subset = device)
         score("d1+lfm3", rulesOn = false, d1On = true, subset = device)
         score("held-out", rulesOn = true, d1On = true, subset = heldOut)
+        score("models-held-out lfm3", rulesOn = false, d1On = false, subset = heldOutModels)
+        score("models-held-out d1+lfm3", rulesOn = false, d1On = true, subset = heldOutModels)
         var hoLeaks = 0
         for (q in heldOutNegatives) {
             val r = g.router.route(q)

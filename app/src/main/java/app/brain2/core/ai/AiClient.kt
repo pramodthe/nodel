@@ -37,13 +37,16 @@ class AiClient(context: Context) {
      *   shown to the model and its shape becomes the grammar.
      * @param prompt The task and its input, e.g. the router's prompt with the message.
      * @param maxTokens The longest answer, in tokens, e.g. 1024 for extraction.
+     * @param grammar The grammar of the answer; the class's own by default. A caller may narrow it, e.g. to one value of a
+     *     closed field.
      * @return The answer, decoded.
      * @throws AiException MODEL_UNAVAILABLE if the model isn't downloaded or won't load; OTHER if it stalled or wrote
      *   something that isn't the requested JSON.
      */
-    suspend fun <T> onDeviceObject(serializer: KSerializer<T>, prompt: String, maxTokens: Int = 768): AiResult<T> {
+    suspend fun <T> onDeviceObject(serializer: KSerializer<T>, prompt: String, maxTokens: Int = 768,
+                                   grammar: String = Schema.grammar(serializer.descriptor)): AiResult<T> {
         val d = serializer.descriptor
-        val g = local.generate(SYSTEM, prompt + "\n\n" + Schema.instructions(d), Schema.grammar(d), maxTokens)
+        val g = local.generate(SYSTEM, prompt + "\n\n" + Schema.instructions(d), grammar, maxTokens)
         val value = try { Schema.decode(serializer, g.text) } catch (e: Exception) { throw AiException(AiFailure.OTHER, e) }
         return AiResult(value, Source.ON_DEVICE, g.ms)
     }

@@ -1,0 +1,41 @@
+# B14 + new held-out sets, models only (no rules), 2026-12-06 23:43, realme GT 7 Pro.
+# Build: device.v6 descriptions, LFM3 fills fields with the full tool list; before d1 made the closed choices.
+# Stopped by the heat guard (battery 45.5 C) during the last set (b14 d1+lfm3).
+  [models-held-out lfm3] CLARIFY "Where do you want to go?" (NANO): Navigate home
+  [models-held-out lfm3] CLARIFY "Where do you want to go?" (NANO): Show me the way to Preston Park on foot
+  [models-held-out lfm3] WRONG TOOL vibrate_phone (NANO): Set the phone to vibrate
+  [models-held-out lfm3] WRONG TOOL ring_phone (NANO): Ring Mum
+  [models-held-out lfm3] WRONG ARGS action='play' (want ~'pause') (NANO): Stop the music
+  [models-held-out lfm3] WRONG TOOL play_music (NANO): Go back to the previous song
+  [models-held-out lfm3] WRONG TOOL open_website (NANO): Open Instagram
+[models-held-out lfm3] exact tool+args 30/37 (81%) · wrong tool 4 · wrong args 1 · asked 2 · not understood 0 · understand p50 1424 ms p90 2828 ms
+  [models-held-out d1+lfm3] CLARIFY "Where do you want to go?" (D1): Navigate home
+  [models-held-out d1+lfm3] CLARIFY "Where do you want to go?" (D1): Show me the way to Preston Park on foot
+  [models-held-out d1+lfm3] CLARIFY "Play, pause, next or previous?" (D1): Stop the music
+  [models-held-out d1+lfm3] CLARIFY "Play, pause, next or previous?" (D1): Go back to the previous song
+  [models-held-out d1+lfm3] CLARIFY "Turn Do Not Disturb on or off?" (D1): Don't disturb me until 9
+  [models-held-out d1+lfm3] CLARIFY "What should I search for?" (D1): Look up cat videos on YouTube
+  [models-held-out d1+lfm3] CLARIFY "Turn auto-rotate on or off?" (D1): Turn off auto rotate
+[models-held-out d1+lfm3] exact tool+args 30/37 (81%) · wrong tool 0 · wrong args 0 · asked 7 · not understood 0 · understand p50 1604 ms p90 2924 ms
+  [models-held-out-2 lfm3] WRONG ARGS action='up' (want ~'max') (NANO): Turn the volume all the way up
+  [models-held-out-2 lfm3] WRONG TOOL set_volume (NANO): Put my phone on silent
+  [models-held-out-2 lfm3] CLARIFY "How long should the timer be?" (NANO): Text Jo that dinner is at 8
+  [models-held-out-2 lfm3] WRONG TOOL snooze_alarm (NANO): Pause this
+  [models-held-out-2 lfm3] MISSED That doesn't look like something I can do on this phone: Skip to the next one
+  [models-held-out-2 lfm3] CLARIFY "Turn Do Not Disturb on or off?" (NANO): Turn do not disturb off
+[models-held-out-2 lfm3] exact tool+args 14/20 (70%) · wrong tool 2 · wrong args 1 · asked 2 · not understood 1 · understand p50 1618 ms p90 3070 ms
+  [models-held-out-2 d1+lfm3] WRONG ARGS action='up' (want ~'max') (D1): Turn the volume all the way up
+  [models-held-out-2 d1+lfm3] CLARIFY "Ring, vibrate or silent?" (D1): Put my phone on silent
+  [models-held-out-2 d1+lfm3] CLARIFY "Turn Do Not Disturb on or off?" (D1): Turn do not disturb off
+[models-held-out-2 d1+lfm3] exact tool+args 17/20 (85%) · wrong tool 0 · wrong args 1 · asked 2 · not understood 0 · understand p50 1670 ms p90 3127 ms
+  [b14 lfm3] WRONG TOOL ring_phone (NANO): Ring Daniel
+  [b14 lfm3] CLARIFY "Who should the email go to?" (NANO): Send an email to gemma@example.com with the subject invoice 17
+  [b14 lfm3] CLARIFY "Where do you want to go?" (NANO): Directions to the Lanes on foot
+  [b14 lfm3] CLARIFY "Where do you want to go?" (NANO): Take me home
+  [b14 lfm3] WRONG TOOL play_music (NANO): Skip this song
+  [b14 lfm3] CLARIFY "What should I play?" (NANO): Play music
+  [b14 lfm3] CLARIFY "What should I search for?" (NANO): Open Spotify
+[b14 lfm3] exact tool+args 47/54 (87%) · wrong tool 2 · wrong args 0 · asked 5 · not understood 0 · understand p50 1687 ms p90 2928 ms
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Email Tom about the Leeds deck saying it's ready
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Send an email to gemma@example.com with the subject invoice 17
+  [b14 d1+lfm3] CLARIFY "Who should the email go to?" (D1): Write an email to Dr Okafor asking to move my appointment

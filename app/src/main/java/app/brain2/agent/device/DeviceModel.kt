@@ -3,6 +3,7 @@ package app.brain2.agent.device
 import app.brain2.core.ai.AiClient
 import app.brain2.core.ai.AiException
 import app.brain2.core.ai.AiResult
+import app.brain2.core.ai.Schema
 import app.brain2.core.ai.Source
 import app.brain2.core.ai.fillPrompt
 import app.brain2.core.ai.Generable
@@ -13,7 +14,7 @@ import kotlinx.serialization.Serializable
 
 /** The device agent's prompts, versioned. */
 object DevicePrompts {
-    const val DEVICE_VERSION = "device.v5"
+    const val DEVICE_VERSION = "device.v6"
 
     /** One phone action: what it does (all d1 reads) and the fields it needs (for the language model). */
     data class Help(val what: String, val fields: String)
@@ -29,22 +30,22 @@ object DevicePrompts {
         "read_calendar" to Help("Say what is in the calendar on a day.", "time = the day."),
         "find_free_time" to Help("Find free time in the calendar on a day.", "time = the day; duration = how long."),
         "create_contact" to Help("Save a new contact.", "person = the name; message = phone number or email if given."),
-        "call" to Help("Phone someone.", "person = who to call."),
+        "call" to Help("Phone a person (\"call Rosa\", \"ring Mum\").", "person = who to call."),
         "send_message" to Help("Send a text message, also to ask or tell a person something (\"ask Rosa if…\", \"tell Tom…\").", "person = who; message = the words to send."),
         "send_email" to Help("Write an email.", "person = who; title = subject; message = body."),
-        "show_map" to Help("Show a place on the map.", "place = what to show."),
-        "get_directions" to Help("Get directions to a place.", "place = destination; option = driving, walking, bicycling or transit."),
+        "show_map" to Help("Show where a place is, or what is nearby, on the map; not the way there.", "place = what to show."),
+        "get_directions" to Help("Get directions or navigate to a place, home included (\"take me to…\", \"how do I get to…\").", "place = destination; option = driving, walking, bicycling or transit."),
         "open_wifi_settings" to Help("Open the Wi-Fi settings.", ""),
         "open_settings" to Help("Open a settings page (Wi-Fi, Bluetooth, internet, volume, NFC, battery, display or location).", "option = which panel."),
-        "control_media" to Help("Play, pause or skip what is playing.", "option = play, pause, next or previous."),
-        "set_volume" to Help("Change the volume.", "option = up, down, mute, unmute or max; sound = media, ringtone, alarm or notification."),
-        "open_app" to Help("Open an app.", "app = the app's name."),
-        "take_photo" to Help("Open the camera to take a photo.", ""),
+        "control_media" to Help("Play, pause, stop or skip the music or video that is playing.", "option = play, pause, next or previous."),
+        "set_volume" to Help("Change or mute the volume (\"mute\", \"turn it up\").", "option = up, down, mute, unmute or max; sound = media, ringtone, alarm or notification."),
+        "open_app" to Help("Open an app, the camera or clock app included.", "app = the app's name."),
+        "take_photo" to Help("Take a photo now (\"take a picture\", \"snap a photo\").", ""),
         "open_website" to Help("Open a web page.", "place = the web address or the site's name; option = the browser, if said."),
         "search_in_app" to Help("Search inside an app or site (YouTube, Spotify, Amazon, Google, the web).", "app = which one; title = what to search for."),
-        "vibrate_phone" to Help("Make the phone buzz.", "duration = how long, if said."),
-        "ring_phone" to Help("Ring the phone loudly so the user can find it.", ""),
-        "set_ringer_mode" to Help("Switch the phone to ring, vibrate or silent.", "option = ring, vibrate or silent."),
+        "vibrate_phone" to Help("Make the phone buzz once, now.", "duration = how long, if said."),
+        "ring_phone" to Help("Make this phone ring loudly so the user can find it; not a call to someone.", ""),
+        "set_ringer_mode" to Help("Switch the phone to ring, vibrate or silent mode (\"put it on vibrate\", \"silent mode\").", "option = ring, vibrate or silent."),
         "battery_status" to Help("Say how much battery is left and whether it is charging.", ""),
         "dismiss_alarm" to Help("Turn off an alarm.", "time = which one, if said."),
         "snooze_alarm" to Help("Snooze the ringing alarm.", "duration = how long."),
@@ -54,13 +55,51 @@ object DevicePrompts {
         "copy_text" to Help("Copy some words.", "message = what to copy (\"that\" for your last answer)."),
         "lookup_contact" to Help("Look up a contact's phone number or email.", "person = whose details; option = number or email."),
         "set_flashlight_brightness" to Help("Make the flashlight brighter or dimmer.", "option = low, medium, high, brighter, dimmer or a percentage."),
-        "do_not_disturb" to Help("Turn do not disturb on or off.", "option = on or off; time = until when, if said."),
+        "do_not_disturb" to Help("Turn do not disturb on or off, to hold calls and notifications for a while.", "option = on or off; time = until when, if said."),
         "set_brightness" to Help("Change the screen brightness.", "option = up, down, max, min or a percentage."),
         "set_auto_rotate" to Help("Turn the screen's auto-rotate on or off.", "option = on or off."),
         "move_calendar_event" to Help("Move an event already in the calendar to a new time.", "title = which event; time = the new time."),
         "delete_calendar_event" to Help("Delete an event from the calendar.", "title = which event; time = which day, if said."),
         "share_location" to Help("Send the user's current location to someone.", "person = who."),
     )
+
+    /**
+     * The closed choice some actions have (their option field), each value with what it means, for d1 to choose:
+     * a small model left these empty and asked ("Play, pause, next or previous?" for "Stop the music"). [UNSAID] means
+     * the request doesn't say, and leaves the field to the language model or empty.
+     */
+    val OPTIONS: Map<String, Map<String, String>> = mapOf(
+        "control_media" to mapOf("play" to "Start or resume playing.", "pause" to "Pause or stop what is playing.",
+            "next" to "Skip to the next track.", "previous" to "Go back to the previous track."),
+        "set_volume" to mapOf("up" to "Louder.", "down" to "Quieter.", "mute" to "Silence the sound.",
+            "unmute" to "Turn the sound back on.", "max" to "As loud as it goes."),
+        "set_ringer_mode" to mapOf("ring" to "Ring normally.", "vibrate" to "Vibrate, without ringing.",
+            "silent" to "No ringing and no vibration."),
+        "do_not_disturb" to mapOf("on" to "Turn do not disturb on.", "off" to "Turn do not disturb off."),
+        "set_auto_rotate" to mapOf("on" to "Turn auto-rotate on.", "off" to "Turn auto-rotate off."),
+        "set_brightness" to mapOf("up" to "Brighter.", "down" to "Dimmer.", "max" to "As bright as it goes.",
+            "min" to "As dim as it goes.", UNSAID to "A level given as a number or percentage."),
+        "set_flashlight_brightness" to mapOf("low" to "Low.", "medium" to "Medium.", "high" to "High.",
+            "brighter" to "Brighter than now.", "dimmer" to "Dimmer than now.", UNSAID to "A level given as a number or percentage."),
+        "get_directions" to mapOf("driving" to "By car.", "walking" to "On foot.", "bicycling" to "By bike.",
+            "transit" to "By bus, train or other public transport.", UNSAID to "The request doesn't say how."),
+        "lookup_contact" to mapOf("number" to "Their phone number.", "email" to "Their email address."),
+        "open_settings" to mapOf("wifi" to "Wi-Fi.", "bluetooth" to "Bluetooth.", "internet" to "Mobile data, the internet or airplane mode.",
+            "volume" to "Sound and volume.", "nfc" to "NFC.", "battery" to "Battery.", "display" to "The display or screen.",
+            "location" to "Location."),
+    )
+
+    /** The value of an [OPTIONS] choice that means the request doesn't say. */
+    const val UNSAID = "unsaid"
+
+    /** d1's question for an action's closed choice. */
+    const val OPTION_QUESTION = "Which of these does the user want?"
+
+    /**
+     * Actions whose only field is their closed choice, with no free value (a percentage) either: d1 decides them whole,
+     * without the language model.
+     */
+    val OPTION_ONLY = setOf("control_media", "set_ringer_mode", "set_auto_rotate", "open_settings")
 
     /** "none": not an action, so d1 can say so. */
     const val NONE = "none"
@@ -91,16 +130,12 @@ object DevicePrompts {
     """, "request" to request, "today" to today, "rules" to RULES,
         "tools" to TOOLS.entries.joinToString("\n") { (id, h) -> "- $id: ${h.what}" + if (h.fields.isEmpty()) "" else " ${h.fields}" })
 
-    /** The fields of one chosen action (d1 chose it), for the phone's model to fill from the request. */
-    fun args(request: String, today: String, tool: String): String = fillPrompt("""
-        The user asked their Android phone for something, and Nodel will do this: {{tool}}: {{what}}
-        Fill in its fields from the request: {{fields}} Today is {{today}}.
-        Copy names, places, times, durations and message words exactly as the user wrote them. Never compute dates.
-        Leave the other fields null. If something the action needs is missing, ask one short question in clarification.
-
-        Request: {{request}}
-    """, "request" to request, "today" to today, "tool" to tool, "what" to (TOOLS[tool]?.what ?: ""),
-        "fields" to (TOOLS[tool]?.fields ?: ""))
+    /**
+     * The fields of the action d1 chose, for the phone's model to fill from the request: the whole tool list (with it,
+     * LFM3 fills fields far better than shown one action alone, which made it leave them empty and ask), and the action.
+     */
+    fun args(request: String, today: String, tool: String): String =
+        device(request, today) + "\nNodel will do this action: $tool. Fill in its fields."
 }
 
 /**
@@ -139,7 +174,15 @@ data class DeviceIntent(
  * writes in its own tool field.
  */
 suspend fun AiClient.deviceArgs(request: String, today: String, tool: String): AiResult<DeviceIntent> =
-    onDeviceObject(DeviceIntent.serializer(), DevicePrompts.args(request, today, tool), maxTokens = 200).let { it.copy(value = it.value.copy(tool = tool)) }
+    onDeviceObject(DeviceIntent.serializer(), DevicePrompts.args(request, today, tool), maxTokens = 200,
+        grammar = withTool(Schema.grammar(DeviceIntent.serializer().descriptor), tool)).let { it.copy(value = it.value.copy(tool = tool)) }
+
+/**
+ * [grammar] with its tool field narrowed to [tool], so the model fills in the fields of the action d1 chose instead of
+ * choosing another (or none, and leaving every field empty).
+ */
+internal fun withTool(grammar: String, tool: String): String =
+    grammar.replaceFirst(Regex("""("\\"tool\\":" ws )\("\\"[a-z_]+\\""(?: \| "\\"[a-z_]+\\"")*\)"""), "$1\"\\\\\"$tool\\\\\"\"")
 
 /** Device action with the phone's model (raw request, on the phone only): structured output stands in for function calling. */
 suspend fun AiClient.deviceIntent(request: String, today: String): AiResult<DeviceIntent> =
