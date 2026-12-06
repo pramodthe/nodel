@@ -16,6 +16,22 @@ enum class Intent { DEVICE, KEPT_ACTION, MEMORY, GENERAL, HEALTH, SAVE }
  * saved is ~1 s). Returns null when only a model can tell.
  */
 object RouterRules {
+    // "Hey Nodel, …", "OK Brain2: …", "Nodel, …": the app's name used as a wake word at the start of a message.
+    private val WAKE = Regex("^\\s*(?:(?:hey|hi|hello|ok|okay|yo)[,!]?\\s+)?(?:nodel|brain2)\\b[,:!.]?\\s*", RegexOption.IGNORE_CASE)
+
+    /**
+     * Removes the app's name used as a wake word at the start of a message, so every agent reads the request itself.
+     *
+     * @param text What the user typed or said, e.g. "Hey Nodel, who is Priya?".
+     * @return The request with its first letter capitalised, e.g. "Who is Priya?". Unchanged when nothing follows the
+     *   name ("Hey Nodel" stays a greeting) or the message doesn't start with it.
+     */
+    fun withoutWakeWord(text: String): String {
+        val m = WAKE.find(text) ?: return text
+        val rest = text.substring(m.range.last + 1).trim()
+        return if (rest.isEmpty()) text else rest.replaceFirstChar { it.uppercaseChar() }
+    }
+
     private val GREETING = Regex("^(?:hi|hello|hey|hiya|yo|good (?:morning|afternoon|evening|night)|thanks|thank you|cheers|how are you|who are you|what can you do|what are you|are you there)\\b")
     private val STRONG_GENERAL = Regex("^(?:tell me (?:a|another) (?:joke|story|fun fact)|(?:write|compose)\\b|translate\\b|spell\\b|calculate\\b|convert\\b|what(?:'s| is) \\d|[\\d\\s+*/x().%-]+=?$)")
     private val WORLD = Regex("^(?:what is (?:a|an|the)\\b|what's (?:a|an|the)\\b|what are\\b|who (?:was|were|invented|wrote|discovered|painted|founded)\\b|when (?:was|did (?!i\\b|we\\b))|where (?:is|are) the\\b|how (?:many|much is|far|tall|old is|do you|does|long does it take)\\b|define\\b|explain\\b|what does .+ mean|why (?:is|are|do|does) (?:the|a|an)\\b)")

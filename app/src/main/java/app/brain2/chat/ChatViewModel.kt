@@ -133,7 +133,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
      * @return False if nothing was started: the text is blank, or the last turn is still busy.
      */
     fun ask(text: String, force: Intent? = null, allowSave: Boolean = true): Boolean {
-        val question = text.trim()
+        // "Hey Nodel, who is Priya?" is asked as "Who is Priya?": the name is how the user calls the app, not the request.
+        val question = RouterRules.withoutWakeWord(text.trim())
         if (question.isBlank() || busy) return false
         if (app.brain2.memory.MemoryPrefs.oneAgent(graph.context)) {
             val turn = Turn(question)

@@ -167,3 +167,18 @@ class RouterRulesTest {
         assertTrue("a question about tastes is asked, not told", !RouterRules.tells("Do I like apples?"))
     }
 }
+
+class WakeWordTest {
+    @Test fun theAppsNameAtTheStartIsDropped() {
+        assertEquals("Who is Priya?", RouterRules.withoutWakeWord("Hey Nodel, who is Priya?"))
+        assertEquals("Turn on the torch", RouterRules.withoutWakeWord("nodel turn on the torch"))
+        assertEquals("What's on tomorrow?", RouterRules.withoutWakeWord("OK Brain2: what's on tomorrow?"))
+    }
+
+    @Test fun aGreetingOrAnotherStartStaysAsItIs() {
+        assertEquals("Hey Nodel", RouterRules.withoutWakeWord("Hey Nodel"))
+        assertEquals("Hey, how are you?", RouterRules.withoutWakeWord("Hey, how are you?"))
+        assertEquals("Ask Nodel about Priya", RouterRules.withoutWakeWord("Ask Nodel about Priya"))
+        assertEquals("Nodelkin is a word", RouterRules.withoutWakeWord("Nodelkin is a word"))
+    }
+}
