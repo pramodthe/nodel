@@ -38,50 +38,37 @@ class RouterBench(private val context: Context, private val log: (String) -> Uni
         "how long do I boil an egg" to "general", "what does procrastinate mean" to "general",
     )
 
-    // The router prompt's own descriptions (RouterPrompts.route), as d1's options.
-    private val options = mapOf(
-        "device" to "The user wants the phone to DO something now: alarm, timer, flashlight, calendar, call, text, email, maps, " +
-            "directions, settings, music, volume, open an app, take a photo.",
-        "memory" to "The user ASKS about their OWN life: their notes, people they know, what they did, said, decided, bought or " +
-            "promised, or plans they made.",
-        "health" to "The user's own food, calories, diet, weight, steps, exercise or fitness.",
-        "save" to "The user TELLS Nodel something about their life to keep, and asks nothing: a fact, a plan, what happened, a " +
-            "promise, a number, where they put something. Never a request or a command.",
-        "general" to "Anything else: facts about the world, explanations, advice, writing help, maths, jokes, chit-chat.",
-    )
-
     suspend fun run() {
         val graph = AppGraph.get(context)
         val names = runCatching { app.brain2.memory.KnownNames.read(graph.memory) }.getOrDefault(emptyList())
         graph.ai.warmUp(); graph.ai.decider.warmUp()
         var lfmOk = 0; var d1Ok = 0; var lfmMs = 0L; var d1Ms = 0L
-        var left = 0; var lfmLeftOk = 0; var d1LeftOk = 0
+        var left = 0; var lfmLeftOk = 0; var d1LeftOk = 0; var routerOk = 0
         for ((text, want) in cases) {
             val rules = RouterRules.quick(text, RouterRules.nameKeys(names))
             val t0 = SystemClock.elapsedRealtime()
             val lfm = runCatching { graph.ai.route(text).value.intent.trim().lowercase() }.getOrDefault("error")
             val t1 = SystemClock.elapsedRealtime()
-            val probs = runCatching { graph.ai.decider.choose(state(text, names), "Which helper should handle this message?", options) }
-                .getOrDefault(emptyMap())
+            val named = names.filter { RouterRules.mentions(text, listOf(it)) }
+            val probs = runCatching { graph.ai.decider.choose(app.brain2.agent.RouterPrompts.state(text, named),
+                app.brain2.agent.RouterPrompts.QUESTION, app.brain2.agent.RouterPrompts.helpers()) }.getOrDefault(emptyMap())
             val t2 = SystemClock.elapsedRealtime()
             val d1 = probs.maxByOrNull { it.value }?.key ?: "error"
+            // The router as the app runs it: rules, then d1. A told fact goes to memory, which learns it.
+            val routed = graph.router.route(text).intent.name.lowercase()
+            val wantRouted = if (want == "save") "memory" else want
+            if (routed == wantRouted) routerOk++
             lfmMs += t1 - t0; d1Ms += t2 - t1
             if (lfm == want) lfmOk++
             if (d1 == want) d1Ok++
             if (rules == null) { left++; if (lfm == want) lfmLeftOk++; if (d1 == want) d1LeftOk++ }
             log("${if (d1 == want) "✓" else "✗"}d1 ${if (lfm == want) "✓" else "✗"}lfm \"$text\" want $want · rules ${rules?.name?.lowercase() ?: "-"} · " +
-                "lfm $lfm ${t1 - t0} ms · d1 $d1 (%.2f) ${t2 - t1} ms".format(probs[d1] ?: 0.0))
+                "lfm $lfm ${t1 - t0} ms · d1 $d1 (%.2f) ${t2 - t1} ms · router $routed".format(probs[d1] ?: 0.0))
         }
         val n = cases.size
         log("[router] LFM3 $lfmOk/$n (avg ${lfmMs / n} ms) · d1 $d1Ok/$n (avg ${d1Ms / n} ms) · left by the rules: $left, " +
-            "LFM3 $lfmLeftOk/$left, d1 $d1LeftOk/$left")
+            "LFM3 $lfmLeftOk/$left, d1 $d1LeftOk/$left · the app's router (rules, then d1) $routerOk/$n")
         android.util.Log.i("Brain2Bench", "router lfm=$lfmOk d1=$d1Ok n=$n lfmMs=${lfmMs / n} d1Ms=${d1Ms / n} left=$left lfmLeft=$lfmLeftOk d1Left=$d1LeftOk")
-    }
-
-    // The message, and the names in it that memory knows (they make a question about the user's own life).
-    private fun state(text: String, names: List<String>): String {
-        val named = names.filter { RouterRules.mentions(text, listOf(it)) }
-        return "Message: $text" + if (named.isEmpty()) "" else "\nIn the user's memory: " + named.joinToString("; ")
     }
 
 }

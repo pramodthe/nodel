@@ -1,0 +1,40 @@
+✓d1 ✓lfm "can you make it brighter in here" want device · rules - · lfm device 437 ms · d1 device (0.93) 95 ms · router device
+✓d1 ✓lfm "wake me at 6:45 tomorrow" want device · rules device · lfm device 370 ms · d1 device (0.97) 97 ms · router device
+✓d1 ✓lfm "I need some light" want device · rules device · lfm device 364 ms · d1 device (0.94) 94 ms · router device
+✓d1 ✓lfm "call mum" want device · rules device · lfm device 368 ms · d1 device (0.98) 96 ms · router device
+✓d1 ✓lfm "text Priya that I'm running late" want device · rules device · lfm device 371 ms · d1 device (0.96) 97 ms · router device
+✓d1 ✓lfm "how do I get to Brighton station" want device · rules device · lfm device 366 ms · d1 device (0.75) 96 ms · router device
+✓d1 ✓lfm "play some jazz" want device · rules device · lfm device 396 ms · d1 device (0.99) 98 ms · router device
+✓d1 ✓lfm "turn the volume down a bit" want device · rules device · lfm device 369 ms · d1 device (0.99) 93 ms · router device
+✓d1 ✓lfm "take a selfie" want device · rules - · lfm device 365 ms · d1 device (0.99) 92 ms · router device
+✓d1 ✓lfm "what did Priya say about the flat" want memory · rules - · lfm memory 370 ms · d1 memory (0.78) 97 ms · router memory
+✓d1 ✗lfm "when is my next appointment" want memory · rules memory · lfm general 368 ms · d1 memory (0.73) 91 ms · router memory
+✓d1 ✗lfm "who recommended the hotel" want memory · rules - · lfm general 365 ms · d1 memory (0.54) 91 ms · router memory
+✓d1 ✓lfm "what did I spend at Argos" want memory · rules memory · lfm memory 374 ms · d1 memory (0.77) 94 ms · router memory
+✓d1 ✓lfm "did I ever reply to Tom" want memory · rules memory · lfm memory 368 ms · d1 memory (0.77) 98 ms · router memory
+✗d1 ✓lfm "where did I put the spare key" want memory · rules memory · lfm memory 370 ms · d1 save (0.83) 96 ms · router memory
+✓d1 ✓lfm "what's my sister's name" want memory · rules memory · lfm memory 369 ms · d1 memory (0.94) 92 ms · router memory
+✗d1 ✓lfm "what was the name of that ramen place" want memory · rules - · lfm memory 364 ms · d1 general (0.65) 95 ms · router general
+✓d1 ✓lfm "how many calories have I had today" want health · rules health · lfm health 372 ms · d1 health (0.98) 92 ms · router health
+✓d1 ✓lfm "am I on track with my weight" want health · rules health · lfm health 366 ms · d1 health (0.96) 94 ms · router health
+✓d1 ✓lfm "how many steps did I do" want health · rules health · lfm health 365 ms · d1 health (0.97) 94 ms · router health
+✓d1 ✗lfm "log 2 eggs and toast" want health · rules health · lfm memory 367 ms · d1 health (0.76) 92 ms · router health
+✓d1 ✗lfm "what should I eat to hit my protein goal" want health · rules health · lfm memory 369 ms · d1 health (0.91) 93 ms · router health
+✓d1 ✓lfm "the spare key is under the blue pot" want save · rules memory · lfm save 365 ms · d1 save (0.94) 95 ms · router memory
+✓d1 ✗lfm "I lent Jonah 60 pounds" want save · rules memory · lfm memory 367 ms · d1 save (0.49) 91 ms · router memory
+✓d1 ✗lfm "my passport expires in March" want save · rules memory · lfm memory 363 ms · d1 save (0.66) 97 ms · router memory
+✓d1 ✓lfm "Priya's birthday is on the 3rd of May" want save · rules memory · lfm save 365 ms · d1 save (0.87) 97 ms · router memory
+✓d1 ✗lfm "parked on level 3" want save · rules memory · lfm device 365 ms · d1 save (0.53) 94 ms · router memory
+✓d1 ✓lfm "what's the capital of Peru" want general · rules general · lfm general 364 ms · d1 general (0.99) 96 ms · router general
+✓d1 ✓lfm "tell me a joke" want general · rules general · lfm general 362 ms · d1 general (1.00) 94 ms · router general
+✓d1 ✓lfm "explain photosynthesis briefly" want general · rules general · lfm general 360 ms · d1 general (0.99) 93 ms · router general
+✓d1 ✓lfm "write a haiku about rain" want general · rules general · lfm general 362 ms · d1 general (0.98) 94 ms · router general
+✓d1 ✓lfm "how many grams in an ounce" want general · rules general · lfm general 362 ms · d1 general (0.94) 94 ms · router general
+✓d1 ✓lfm "thanks!" want general · rules general · lfm general 363 ms · d1 general (0.71) 94 ms · router general
+✓d1 ✓lfm "is it rude to text after 10pm" want general · rules - · lfm general 365 ms · d1 general (0.89) 94 ms · router general
+✓d1 ✓lfm "translate good morning into Spanish" want general · rules general · lfm general 371 ms · d1 general (0.95) 97 ms · router general
+✓d1 ✓lfm "who wrote Pride and Prejudice" want general · rules general · lfm general 365 ms · d1 general (0.98) 95 ms · router general
+✓d1 ✓lfm "what's a good name for a cat" want general · rules general · lfm general 369 ms · d1 general (0.94) 96 ms · router general
+✓d1 ✓lfm "how long do I boil an egg" want general · rules memory · lfm general 363 ms · d1 general (0.63) 92 ms · router memory
+✓d1 ✓lfm "what does procrastinate mean" want general · rules general · lfm general 402 ms · d1 general (0.94) 94 ms · router general
+[router] LFM3 32/39 (avg 369 ms) · d1 37/39 (avg 94 ms) · left by the rules: 6, LFM3 5/6, d1 5/6 · the app's router (rules, then d1) 37/39

@@ -191,7 +191,9 @@ object RouterRules {
 }
 
 /**
- * Rules first; the phone's model only for what the rules can't place. Defaults to the memory agent.
+ * Rules first; for what the rules can't place, d1 chooses the helper (the language model when d1 isn't on the phone).
+ * Defaults to the memory agent. On a benchmark of 39 messages asked alone (RouterBench), d1 chose right 37 times in about
+ * 100 ms, the language model 32 times in about 375 ms.
  *
  * @param knownNames The names memory knows for people, places and organisations, with their aliases (see
  *     [app.brain2.memory.KnownNames]); read on every message.
@@ -204,17 +206,23 @@ class Router(private val ai: AiClient, private val knownNames: suspend () -> Lis
         // The names Nodel's memory knows: a question that mentions one is about the user's own life.
         val names = RouterRules.nameKeys(runCatching { knownNames() }.getOrDefault(emptyList()))
         RouterRules.quick(text, names)?.takeIf { allowSave || it != Intent.SAVE }?.let { return Decision(it, "rules") }
-        val r = runCatching { ai.route(text) }.getOrNull() ?: return Decision(Intent.MEMORY, "default")
-        var choice = r.value.intent.trim().lowercase()
-        // A small model sometimes files a request as something to keep ("Book a haircut next Saturday at 11"). A request or
-        // a question never is, and neither is anything after "I was asking": ask once more without that option.
-        if (choice == "save" && (!allowSave || RouterRules.asksOrRequests(text)))
-            choice = runCatching { ai.route(text, withSave = false) }.getOrNull()?.value?.intent?.trim()?.lowercase() ?: "memory"
+        val withD1 = ai.decider.isInstalled()
+        val named = names.filter { RouterRules.mentions(text, listOf(it)) }
+        suspend fun ask(withSave: Boolean): String? = runCatching {
+            if (withD1) ai.decider.choose(RouterPrompts.state(text, named), RouterPrompts.QUESTION, RouterPrompts.helpers(withSave))
+                .maxByOrNull { it.value }?.key
+            else ai.route(text, withSave).value.intent.trim().lowercase()
+        }.getOrNull()
+        var choice = ask(withSave = true) ?: return Decision(Intent.MEMORY, "default")
+        // A model sometimes files a request or a question as something to keep ("Book a haircut next Saturday at 11",
+        // "where did I put the spare key"). A request or a question never is, and neither is anything after "I was
+        // asking": ask once more without that option.
+        if (choice == "save" && (!allowSave || RouterRules.asksOrRequests(text))) choice = ask(withSave = false) ?: "memory"
         // The model's "save" means something told to keep: memory learns it; only an explicit request makes a note.
         val intent = when (choice) {
             "device" -> Intent.DEVICE; "general" -> Intent.GENERAL; "health" -> Intent.HEALTH
             "save" -> if (RouterRules.isNote(text)) Intent.SAVE else Intent.MEMORY; else -> Intent.MEMORY
         }
-        return Decision(intent, "nano")
+        return Decision(intent, if (withD1) "d1" else "nano")
     }
 }
