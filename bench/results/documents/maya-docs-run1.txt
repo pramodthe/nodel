@@ -1,0 +1,45 @@
+[maya] 13 documents
+[maya] all read and sorted in 144 s
+  [maya] blood-test-2026-02-12: processed · medical · "Lab report for thyroid and blood tests for Maya Hart" · date 2026-02-10 · Sussex Pathology 
+  [maya] blood-test-2026-06-15: processed · medical · "Medical report from Sussex Pathology for Thyroid and other tests" · date 2026-06-15 · Sussex Pathology 
+  [maya] blood-test-2026-11-12: processed · medical · "Lab report for Maya Hart's blood tests at Royal Sussex County Hospital" · date 2026-11-11 · Sussex Pathology 
+  [maya] fernhill-clinic-letter: processed · medical · "Clinic letter about annual review and upcoming blood test" · date 2026-11-18 · Fernhill Neurology Clinic  · appointment 2027-03-12T10:30
+  [maya] lab-report-photo-2026-09-02: processed · medical · "Letter from Brighton Health Diagnostics" · date 2026-09-02 · Brighton Health Diagnostics 
+  [maya] octopus-energy-bill: processed · invoice · "Invoice from Octopus Energy for electricity and gas bills" · date 2026-11-10 · Octopus Energy £84.20
+  [maya] prescription-label-boots: processed · prescription · "Prescription for Levetiracetam tablets from Boots Pharmacy" · date 2026-11-20 · BOOTS PHARMACY 
+  [maya] receipt-argos-kettle: processed · receipt · "Receipt for a kettle from Argos" · date 2026-11-22 · ARGOS £32.00
+  [maya] receipt-lighthouse-lamp: processed · receipt · "Receipt for a desk lamp and bulb from Lighthouse Home Store" · date 2026-11-14 · LIGHTHOUSE HOME STORE £28.49
+  [maya] receipt-waitrose: processed · receipt · "Receipt for a grocery list from WAITROSE & PARTNERS" · date 2026-10-17 · WAITROSE & PARTNERS £10.75
+  [maya] repeat-prescription-2026-11-15: processed · prescription · "Repeat prescription for Maya Hart at Preston Park Surgery" · date 2026-11-15 · Preston Park Surgery 
+  [maya] train-ticket-southern: processed · ticket · "Ticket from SOUTHERN" · date 2026-11-27 · SOUTHERN 
+  [maya] warranty-lamp: processed · warranty · "2-year warranty for Desk lamp model LH-200, serial 99812-B" · date 2026-11-14 · LIGHTHOUSE HOME STORE 
+[maya] lab reports: 4
+  [maya] 2026-02-10 Sussex Pathology: 12 results; out of range: Thyroid Stimulating Hormone (TSH) 3.9 IN_RANGE, Free T4 13.1 IN_RANGE, Vitamin D, 25-Hydroxy 38 LOW, Total Cholesterol 5.2 HIGH, LDL Cholesterol 3.2 HIGH, HDL Cholesterol 1.5 IN_RANGE, HbA1c 36 IN_RANGE, Haemoglobin 131 IN_RANGE, Ferritin 42 IN_RANGE, Vitamin B12 310 IN_RANGE, Sodium 139 IN_RANGE, eGFR 92 IN_RANGE
+    Thyroid Stimulating Hormone (TSH) 3.9 mIU/L · Free T4 13.1 pmol/L · Vitamin D, 25-Hydroxy 38 nmol/L · Total Cholesterol 5.2 mmol/L · LDL Cholesterol 3.2 mmol/L · HDL Cholesterol 1.5 mmol/L · HbA1c 36 mmol/mol · Haemoglobin 131 g/L · Ferritin 42 ug/L · Vitamin B12 310 ng/L · Sodium 139 mmol/L · eGFR 92 mL/min
+  [maya] 2026-06-15 Sussex Pathology: 12 results; out of range: Thyroid Stimulating Hormone (TSH) 5.1 HIGH, Free T4 12.4 IN_RANGE, Vitamin D, 25-Hydroxy 29 LOW, Total Cholesterol 5.4 HIGH, LDL Cholesterol 3.5 HIGH, HDL Cholesterol 1.4 IN_RANGE, HbA1c 38 IN_RANGE, Haemoglobin 126 IN_RANGE, Ferritin 28 IN_RANGE, Vitamin B12 280 IN_RANGE, Sodium 140 IN_RANGE, eGFR 90 IN_RANGE
+    Thyroid Stimulating Hormone (TSH) 5.1 mIU/L · Free T4 12.4 pmol/L · Vitamin D, 25-Hydroxy 29 nmol/L · Total Cholesterol 5.4 mmol/L · LDL Cholesterol 3.5 mmol/L · HDL Cholesterol 1.4 mmol/L · HbA1c 38 mmol/mol · Haemoglobin 126 g/L · Ferritin 28 ug/L · Vitamin B12 280 ng/L · Sodium 140 mmol/L · eGFR 90 mL/min
+  [maya] 2026-09-02 Brighton Health Diagnostics: 14 results; out of range: Haemoglobin 109 LOW, White Cell Count 11.8 HIGH, Platelets 250 IN_RANGE, MCV 79 LOW, Neutrophils 8.1 HIGH, Sodium 141 IN_RANGE, Potassium 4.3 IN_RANGE, Creatinine 72 IN_RANGE, eGFR 86 IN_RANGE, ALT 52 HIGH, Bilirubin 9 IN_RANGE, Albumin 41 IN_RANGE, Ferritin 19 IN_RANGE, CRP <5 IN_RANGE
+    Haemoglobin 109 g/L · White Cell Count 11.8 · Platelets 250 · MCV 79 fl · Neutrophils 8.1 · Sodium 141 mmol/L · Potassium 4.3 mmol/L · Creatinine 72 umol/L · eGFR 86 mL/min · ALT 52 U/L · Bilirubin 9 umol/L · Albumin 41 g/L · Ferritin 19 ug/L · CRP <5 mg/L
+  [maya] 2026-11-11 Sussex Pathology: 12 results; out of range: Thyroid Stimulating Hormone (TSH) 6.8 HIGH, Free T4 11.2 LOW, Vitamin D, 25-Hydroxy 22 LOW, Total Cholesterol 5.6 HIGH, LDL Cholesterol 3.8 HIGH, HDL Cholesterol 1.1 LOW, HbA1c 39 IN_RANGE, Haemoglobin 118 IN_RANGE, Ferritin 14 LOW, Vitamin B12 265 IN_RANGE, Sodium 138 IN_RANGE, eGFR 88 IN_RANGE
+    Thyroid Stimulating Hormone (TSH) 6.8 mIU/L · Free T4 11.2 pmol/L · Vitamin D, 25-Hydroxy 22 nmol/L · Total Cholesterol 5.6 mmol/L · LDL Cholesterol 3.8 mmol/L · HDL Cholesterol 1.1 mmol/L · HbA1c 39 mmol/mol · Haemoglobin 118 g/L · Ferritin 14 ug/L · Vitamin B12 265 ng/L · Sodium 138 mmol/L · eGFR 88 mL/min
+[maya] medicines: 3
+  [maya] Colecalciferol 1,000 unit capsules · Take ONE capsule daily · dispensed 2026-11-15 · repeat due null · Preston Park Surgery
+  [maya] Ferrous fumarate 210 mg tablets · Take one tablet twice a day · dispensed 2026-11-15 · repeat due null · Preston Park Surgery
+  [maya] Levetiracetam 500 mg tablets · Take one tablet twice daily · dispensed 2026-11-20 · repeat due 2026-12-18 · BOOTS PHARMACY
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "What's my TSH?" → "Your Thyroid Stimulating Hormone (TSH) was 6.8 mIU/L, above the lab's range of 0.40 – 4.00. Last time it was 5.1." · 326 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "Is my vitamin D low?" → "Your Vitamin D, 25-Hydroxy was 22 nmol/L, below the lab's range of 50 – 125. Last time it was 29." · 286 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "When is my levetiracetam repeat due?" → "Levetiracetam 500 mg: "Take one tablet twice daily". 56 dispensed on 20 Nov, which lasts until about 18 Dec. The repeat is due 18 Dec, in 11 days." · 172 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "What medicines am I on?" → "You have 3 medicines on your prescriptions. Colecalciferol 1,000 unit: "Take ONE capsule daily". 28 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · 157 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "Show me the receipt for the kettle" → "I found one document. They're on the Ask screen." · 435 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "When is my train?" → "I couldn't find that in your notes." · 54274 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "How much was the energy bill?" → "I can look up your energy bill in your notes. I don’t have access to your personal records or live data like bills. Please check your phone’s billing app or statements for that amount. If you need help finding it, let me know!" · 21394 ms
+chat turn in memory (2 message(s)); learning from it
+  [maya] Q "Find my blood test letter" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · 337 ms
+[maya] done

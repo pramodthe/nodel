@@ -174,7 +174,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 brain2Action(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (agenda(turn) || whoIs(turn) || form(turn) ||
+                val handled = forced == null && (docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -292,6 +292,24 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     // "Who is Priya?": what memory knows about a person, straight from the graph on the phone (no model, nothing sent).
+    // "How much was the energy bill?", "When is my train?": one detail of a stored document, answered from its fields
+    // on the phone (no model), with the document's card under the answer. Nothing found: the usual agents answer.
+    private suspend fun docFact(turn: Turn): Boolean {
+        val ask = app.brain2.retrieval.DocFacts.asks(turn.question) ?: return false
+        val docs = runCatching { app.brain2.retrieval.DocFinder(graph.db).find(ask.query, emptyList(), limit = 1) }.getOrDefault(emptyList())
+        val d = docs.firstOrNull() ?: return false
+        // A past departure isn't kept as an appointment: read it again from the document, as of the day before it.
+        val printed = runCatching { LocalDate.parse(d.date.take(10)) }.getOrNull()
+        val time = d.appointmentAt ?: printed?.let { day ->
+            graph.db.notes().get(d.noteId)?.text?.let { app.brain2.pipeline.DocReader.appointment(it, day, day.minusDays(1).atStartOfDay())?.at }
+        }
+        turn.pastReply = app.brain2.retrieval.DocFacts.answer(ask, d, time) ?: return false
+        turn.pastFoot = "From the ${ask.query.label} on this phone. Nothing was sent."
+        turn.outcome = AskOutcome.Documents(ask.query, docs, emptyList(), emptyMap())
+        Log.i(ROUTER, "\"${turn.question}\" → DOC ${ask.detail}")
+        return true
+    }
+
     private suspend fun whoIs(turn: Turn): Boolean {
         val name = app.brain2.memory.WhoIs.asks(turn.question) ?: return false
         turn.status = "Looking in your memory, on this phone"

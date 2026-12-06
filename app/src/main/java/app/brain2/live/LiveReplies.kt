@@ -44,8 +44,17 @@ object LiveReplies {
             is AskOutcome.Answer -> return o.text
             is AskOutcome.NotFound -> return "I couldn't find that in your notes."
             is AskOutcome.Failed -> return o.message.ifBlank { "I couldn't answer that just now." }
-            is AskOutcome.Found -> return if (o.citations.isEmpty()) "I couldn't find any notes about that." else "I found ${count(o.citations.size, "note")}. They're on the Ask screen."
-            is AskOutcome.Documents -> return if (o.docs.isEmpty()) "I couldn't find that document." else "I found ${count(o.docs.size, "document")}. They're on the Ask screen."
+            is AskOutcome.Found -> return when (o.citations.size) {
+                0 -> "I couldn't find any notes about that."
+                1 -> "I found one note. It's on the Ask screen."
+                else -> "I found ${count(o.citations.size, "note")}. They're on the Ask screen."
+            }
+            // A detail answered from the document ("came to £84.20") is the reply; otherwise, where to look.
+            is AskOutcome.Documents -> return turn.pastReply ?: when (o.docs.size) {
+                0 -> "I couldn't find that document."
+                1 -> "I found it. It's on the Ask screen."
+                else -> "I found ${count(o.docs.size, "document")}. They're on the Ask screen."
+            }
             null -> {}
         }
         when (val a = turn.agent) {

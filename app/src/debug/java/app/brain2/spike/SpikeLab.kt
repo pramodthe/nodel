@@ -107,6 +107,8 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "speak" -> app.brain2.spike.VoiceBench(day1.context, day1.log).speak()
                 "live" -> app.brain2.spike.LiveBench(day1.context, day1.log).run()
                 "live-camera" -> app.brain2.spike.LiveBench(day1.context, day1.log).run(camera = true)
+                "tidy" -> app.brain2.spike.MayaDocsBench(day1.context, day1.log).tidy()
+                "maya-docs" -> app.brain2.spike.MayaDocsBench(day1.context, day1.log).run()
                 "b4" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b4()
                 "b6" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b6()
             }
