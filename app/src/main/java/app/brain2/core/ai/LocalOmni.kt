@@ -57,7 +57,7 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
             }
             val (text, ms) = request(audio, LISTEN_PROMPT, null, LISTEN_TOKENS)
             t += ms
-            text.trim().takeIf { it.isNotEmpty() }?.let(parts::add)
+            text.trim().takeIf { it.isNotEmpty() && !it.trimEnd('.').equals(NO_SPEECH, ignoreCase = true) }?.let(parts::add)
         }
         Log.i(tag, "wrote down ${"%.1f".format(pcm.size / (RATE * 2.0))} s of audio in $t ms")
         return parts.joinToString(" ")
@@ -99,7 +99,11 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
         private const val READ_PROMPT = "Copy all the text in this image exactly as printed, line by line, keeping every " +
             "number, date and symbol. Put each row of a table on one line, with \" | \" between its cells. Output only " +
             "the text. If there is no text, answer: $NO_TEXT"
-        private const val LISTEN_PROMPT = "Transcribe this recording exactly, word for word. Output only the words spoken."
+        /** What the model answers for a recording in which nobody speaks (the listening prompt asks for exactly this). */
+        const val NO_SPEECH = "(no speech)"
+        // Without the last sentence, a recording of room noise came back described ("The hum of machinery fills the air.").
+        private const val LISTEN_PROMPT = "Write down the words spoken in this recording, exactly, word for word. Output only " +
+            "those words. Do not describe sounds or noise. If nobody speaks any words, answer exactly: $NO_SPEECH"
         private const val MIN_BYTES = 900_000_000L
         private const val MIN_MMPROJ_BYTES = 400_000_000L
         private const val CONTEXT = 8192

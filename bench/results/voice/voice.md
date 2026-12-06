@@ -29,6 +29,7 @@ accurate and faster, so Nodel uses it (1.0 GB, plus 0.5 GB for the image and aud
 | B16 documents, read by LFM3-Omni and sorted by the pipeline | types 8/8, appointments 2/2, totals 4/4, retrieval top-1 11/12, top-3 12/12, held-out 6/6 (the same as with ML Kit); all 8 sorted in 84 s (25–36 s with ML Kit) | [`b16-omni-run1.txt`](../documents/b16-omni-run1.txt) |
 | Voice (`--es spike voice`): 6 clips through Nodel's voice-note path | real mistakes 7% of words (numbers as digits and British/American spellings not counted); 0.7–0.8 s for 5–6 s of speech, 1.8 s for 14 s; the engine loads in 2.2 s | [`omni-run1.txt`](omni-run1.txt) |
 | The same 6 clips again, after LFM3-Omni and LFM3-VL were given one engine base (`MediaModel`) | unchanged: 7%, median 0.8 s | [`omni-run2.txt`](omni-run2.txt) |
+| Room noise (7 Dec): two 3-second clips with no words, a machine hum and plain hiss, next to the 6 speech clips | before: Live turned the room's hum into "The hum of machinery fills the air." and sent it to Ask; now the listening prompt asks for "(no speech)" and both clips come back empty (0.3 s). The speech clips: real mistakes 9% (7% before; "I went to the gym at seven" lost "at seven"), median 0.77 s | [`omni-run3-noise.txt`](omni-run3-noise.txt) |
 | Speaking (`--es spike speak`): one sentence through `/tts`, as Live mode does | first sound after 116 ms; 6.4 s of speech made as fast as it plays | — |
 
 The voice clips: five sentences spoken by macOS voices (`say`, British and American, 4.5–6.3 s) and one recorded

@@ -149,6 +149,8 @@ class LiveSession(
                         withContext(Dispatchers.Main) { state = LiveState.THINKING; turnJob = scope.launch { turn(pcm) } }
                     }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e   // the session was stopped: not a failure
             } catch (e: Exception) {
                 Log.w(TAG, "microphone failed", e)
                 withContext(Dispatchers.Main) { problem = "Nodel couldn't use the microphone."; state = LiveState.STOPPED }
