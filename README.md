@@ -4,7 +4,7 @@
 
 *A node for your noodle.* Nodel was called Brain2 until December 2026; you'll still see that name in the code (the package `app.brain2`, classes such as `Brain2Database`).
 
-**Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Qwen3.5-4B, running on the phone's NPU**, organises it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
+**Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
 - who and what is in your notes: people, places, organisations and things, and the facts between them, like "Rosa is Daniel's sister";
 - what is true now, and what it replaced;
@@ -14,45 +14,23 @@ Every fact is backed by an exact quote from your own note.
 
 Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Nodel answers from the graph on the phone, with citations ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
 
-**On the phone by default; the cloud only if you ask for it:**
+**Everything runs on the phone. Nothing you write leaves it.**
 
-- **The phone does everything out of the box.** Qwen3.5-4B (Qualcomm GenieX, on the Snapdragon NPU) reads your notes, learns the facts and names in them, routes each message and answers. Phone actions are understood and run on the phone too, so "turn on the flashlight" works at once, with no network. Without a cloud key, nothing leaves the phone.
-- **The cloud is optional, with your own key.** Add a [Fireworks AI](https://fireworks.ai) key in *You* and a bigger model can organise notes, answer from memory (a **Google ADK agent**) and *Think ahead*, but only after every name in the text was replaced by a token.
-- **The phone makes the cloud safe.** Nodel can hide your names from the cloud only because the model on the phone found them first. Every cloud request that carries your text goes through one function, `CloudPayload.seal()`, which swaps names for tokens and blocks the request if anything leaks. Each one is listed, word for word, in a ledger you can read.
-- **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words.
+- **Four small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU.
+- **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
+- **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With LFM3 naming the things, code listing every fact the ontology allows between them and d1 answering yes or no to each, it scores **0.79** (0.80 on a held-out set), in 4.5 s a message: higher than the 4B model this replaced (0.52).
+- **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
-**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (ML Kit reads its text and labels): a meal goes to the health log, while a receipt or a letter is read on the phone and never leaves it. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
+**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (ML Kit reads its text and labels): a meal goes to the health log, while a receipt or a letter is read and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
 
 Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
-Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only, so nothing leaves the phone. *You → What check-ins did* lists what's coming up and every time it woke.
-
-With a cloud key saved, turn on **Think ahead** as well, and Nodel thinks about each new thing you add, on its own: a reminder, an appointment in a letter, or a note about something coming up. A small agent on the cloud model looks at it **with your memory at hand**: what the context graph knows about it is put in first, and the agent searches memory itself for what this kind of thing depends on (for a trip: your passport; for a test: what you were told). It decides whether there is one thing you'll probably need to do or know before it that nobody wrote down, and usually decides there's nothing. Examples from the reference phone (with the earlier cloud model, Gemini; not yet re-run on Fireworks):
-- **Maya's clinic letter:** *"Did the clinic say whether you need to fast before the blood test?"*
-- **A flight reminder, with a passport note somewhere else in memory:** *"Your passport expires on 20 January 2027. Have you checked if it meets Portugal's validity requirements for your trip?"* Without memory it only asked about online check-in.
-- **Maya's letter, read against the calendar:** *"The letter says Thursday 4 December, but 4 December is Friday. Have you checked with the clinic which day it is?"*
-
-You can also **ask for it in the chat**. *"Is there anything I should sort out before my flight to Lisbon?"* finds the reminder and runs the same agent with your memory: *"Have you checked if your passport is valid long enough for the trip? Your note says your passport expires on 20 January 2027, which is less than six weeks after your flight."*
-
-(An evening look-ahead that checked tomorrow's plans against the news with Google Search is switched off in this build: the Fireworks tier has no search tool. See [Status](#status).)
-
-The principle: **noticing is the AI's to do on its own; acting needs your tap.** The question comes as a check-in, so it follows the same quiet hours and daily budget, and it is dropped if the reminder is done first. Each request is in *What left this phone*.
-
-**Connect the dots.** A second brain doesn't need to watch your whole life. It needs to remember the small things you tell it, connect them, and ask when something is missing. Each time you write or save a note, the same agent searches memory for earlier pieces that connect with it. Usually it says nothing. When two or more pieces from different days add up to something you haven't said, it asks one gentle question. On the reference phone (with the earlier cloud model), three notes on three days gave:
-
-> *"Since you're unhappy with your job, are you thinking of turning your freelance work into a startup or starting something new?"*
-> • Monday 23 November: you said you really want to start your own business
-> • Wednesday 25 November: you saved an article about how startups are being built
-> • Friday 27 November: you said you're unhappy with your current job
-
-It is a guess, so it asks, with **Yes** and **No** on the notification. Your answer is kept as a note, so memory learns it: asked afterwards *"What am I planning to do about my work?"*, Nodel answered from it. A new piece that sharpens a question still waiting replaces it; one you already answered isn't asked again. It never guesses about health, sexuality, religion, politics or other people's private lives, looks at no more than 12 notes a day, and runs only with Think ahead on.
+Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only. *You → What check-ins did* lists what's coming up and every time it woke.
 
 Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions.
 
-It also keeps a **private health log**: describe a meal (or, with a cloud key, snap it) and Nodel estimates its calories and nutrition; steps and active calories come from Health Connect; your profile, goals and history stay on the phone.
-
-Without a cloud key, nothing leaves the phone. With one, names still never leave: the cloud only ever sees text with every name replaced by a token, or no content at all. Notes about health are never sent (unless you turn on *Think ahead*, which sends each new item, health ones included, with every name hidden), and organising stays on the phone unless you switch on **You → Organise notes with the cloud model**. The one deliberate exception is a **meal photo**, which, with a key, you send to the cloud model to estimate its calories (only the photo; it's listed in the privacy ledger).
+It also keeps a **private health log**: snap a meal or describe it and Nodel estimates its calories and nutrition on the phone; steps and active calories come from Health Connect; your profile, goals and history stay on the phone.
 
 Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
@@ -70,7 +48,7 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 - [Talking to Nodel: five agents, one assistant](#talking-to-nodel-five-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
 - [Cards: the component catalog](#cards-the-component-catalog)
-- [Architecture](#architecture): the big picture, one question end to end, the context graph, the ADK agent, the privacy layer
+- [Architecture](#architecture): the big picture, one question end to end, the context graph, how a message becomes facts, running on a phone
 - [The models: what runs where, and why](#the-models-what-runs-where-and-why)
 - [Design system](#design-system)
 - [Benchmarks](#benchmarks-reference-device-synthetic-data)
@@ -90,8 +68,8 @@ Second-brain templates make you the librarian: you file, tag and link every page
 
 | Second brain | What Nodel does | How |
 |---|---|---|
-| **Capture** | Anything, in seconds, with no organising | Text, voice (on-device speech-to-text), share sheet (text, images, PDFs), photos and documents (on-device OCR, then Qwen reads the text) |
-| **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. A model proposes them; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
+| **Capture** | Anything, in seconds, with no organising | Text, voice (on-device speech-to-text), share sheet (text, images, PDFs), photos and documents (on-device OCR, then LFM3 reads the text; a meal photo is read by LFM3-VL) |
+| **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. LFM3 names the things, d1 decides which facts the note states; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
 | **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Nodel suggests what a document says is coming |
 | **Express** | Answers and acts | Cited answers; health, lab-report and medicine cards (A2UI); reminders and calendar events you confirm; everything audited and undoable |
 
@@ -132,21 +110,21 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 ### Talking to Nodel: five agents, one assistant
 
 
-Every message first goes to a **router** on the phone. Rules decide most messages instantly; Qwen decides only the ones the rules can't place. A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note (on the phone if it's about health), but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
+Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
 
 What memory may store is **Nodel's ontology** (`assets/memory/brain2-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
 
-**Summarise, rewrite, translate.** With a note pinned, "summarise it", "rewrite this as a polite email to Tom", "make it more formal", "fix the grammar" or "translate it into Spanish" work on the note's exact text, not on facts remembered about it. Adjustments ("more formal", "now in Japanese") apply to what Nodel just wrote; new pieces (a summary, an email) are made from the note. Text after a colon works too ("translate into French: see you at six"). Qwen writes it on the phone and the card says "Nothing was sent", with Copy. If the text is too long for the phone, the card offers the cloud model (with a key): names are hidden before it goes and put back on the phone, and it's listed in What left this phone.
+**Summarise, rewrite, translate.** With a note pinned, "summarise it", "rewrite this as a polite email to Tom", "make it more formal", "fix the grammar" or "translate it into Spanish" work on the note's exact text, not on facts remembered about it. Adjustments ("more formal", "now in Japanese") apply to what Nodel just wrote; new pieces (a summary, an email) are made from the note. Text after a colon works too ("translate into French: see you at six"). LFM3 writes it on the phone and the card says "Nothing was sent", with Copy. A text longer than about 4,000 characters is too long for one call on the phone, and the card says so.
 
 The assistant keeps the thread: a follow-up ("What did she pay back?") is searched and answered with the question before it. On a note page, **Ask about this note** pins that note to the conversation (an "Asking about this note" marker appears in the thread; nothing earlier is cleared), so "What did I promise him?" is answered from it first.
 
 | Agent | Handles | Example | Runs on |
 |---|---|---|---|
-| **Device** | Doing things on the phone | "Turn on the flashlight", "Set an alarm for 6:30", "Text Daniel I'm running late" | Rules, FunctionGemma or Qwen on the phone; the cloud model only if you tap for it (with a key) |
-| **Nodel actions** | Notes and to-dos | "Remind me to call Daniel tomorrow at 6", "Note that the boiler was serviced" | Qwen on the phone |
-| **Memory** | Questions about your own life | "Why did I turn down the Leeds job?" | Your notes and memory + Qwen (as above) |
-| **Health** | Your food, calories, weight, steps and exercise | "I had two slices of pizza for lunch", "How many calories today?", "What should I have for dinner?" | Rules + your health log on the phone; Qwen for open questions; meal photos estimated by the cloud model with a key ([below](#health-meals-movement-and-goals)) |
-| **General** | Everything else | "What time is it in San Francisco?" (the phone's clock), "Translate good morning into Spanish" | The **clock** answers times and dates anywhere on the phone, with no model. Everything else: Qwen on the phone. It never sees your notes. (Web search is off in this build: the cloud tier has no search tool.) |
+| **Device** | Doing things on the phone | "Turn on the flashlight", "Set an alarm for 6:30", "Text Daniel I'm running late" | Rules; then d1 chooses the action and LFM3 fills in its details |
+| **Nodel actions** | Notes and to-dos | "Remind me to call Daniel tomorrow at 6", "Note that the boiler was serviced" | Rules and LFM3 |
+| **Memory** | Questions about your own life | "Why did I turn down the Leeds job?" | The memory graph (relate-memory) + LFM3 |
+| **Health** | Your food, calories, weight, steps and exercise | "I had two slices of pizza for lunch", "How many calories today?", "What should I have for dinner?" | Rules + your health log; LFM3 for open questions; meal photos read by LFM3-VL ([below](#health-meals-movement-and-goals)) |
+| **General** | Everything else | "What time is it in San Francisco?" (the phone's clock), "Translate good morning into Spanish" | The **clock** answers times and dates anywhere, with no model. Everything else: LFM3. It never sees your notes, and it has no web search, so it says when a question needs live data. |
 
 **What the device agent can do: 40 phone tools.**
 - **Instant:** flashlight on/off and brighter or dimmer, timer, show alarms, snooze, read the calendar for a day, find free time, battery level, vibrate.
@@ -179,13 +157,11 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 - **Phone commands stay out of memory.** Their results ("Battery at 100%") are true only for a moment, so they are not saved to memory's chat.
 - **Every action is in the Activity log** with what was understood, by which engine, and Undo where possible.
 
-**How a command is understood (cheapest and most private first):**
+**How a command is understood (cheapest first):**
 1. **Rules**: about 100 phrasings for flashlight, timers, alarms, calendar, calls, texts, email, maps, settings, media, music, volumes, sound modes, Do Not Disturb, the screen, battery, contacts, sharing, location, apps, websites and searches. Instant, no model.
-2. **FunctionGemma 270M** on LiteRT-LM: Google's function-calling Gemma, in its "Mobile Actions" fine-tune. Optional: see [Setup](#setup).
-   - Real on-device function calling for its seven tools.
-   - Because its training data contains no "no action" examples, it always calls a tool. So it is never the router; Nodel only asks it about requests the router already classified as phone actions in its domain.
-3. **Qwen** with structured output: a grammar lets it pick one tool and copy the arguments, and nothing else.
-4. **The cloud model with native function calling**, only when you tap "Try with the cloud model" (with a key). The request is redacted (names become tokens) and listed in the privacy ledger.
+2. **d1 chooses the action.** Each of the 40 actions (and "none of these") is described in a sentence (`DevicePrompts.TOOLS`), and d1 gives each a probability in one pass. Where an action has a closed choice (play or pause, on or off, ring, vibrate or silent, which settings page), d1 chooses that too.
+3. **LFM3 fills in the rest**: the person, the message, the time, the place. Its grammar allows only the action d1 chose and JSON of that action's shape, so it can't wander to another tool. An action with nothing left to fill needs no LFM3 call.
+4. Without d1 on the phone, LFM3 picks the action and fills it in, in one call.
 
 "Turn on a light" means the phone's flashlight. Smart-home lights need the Google Home APIs (a Google hub and Matter devices) and are planned for later.
 
@@ -215,7 +191,7 @@ Nodel never adds these on its own: *You › Nodel everywhere* opens Android's ow
 - **Notes** lists every note as a card, grouped by day: how it was captured (text, voice, photo, shared) with a coloured icon, the time, a title from its first sentence, the rest with Nodel's highlights, and a status ("3 remembered", "Organising on this phone", or "Couldn't organise · tap to retry").
 - **The note page** has two tabs:
   - **Details**: a big title; property rows for date, how it was captured, the people, places and things in it, and status; then your full text with the exact phrases Nodel relied on highlighted. Voice notes have a play button.
-  - **What Nodel learned**: each extracted fact as a card with its type (Event, Decision, Commitment, Purchase…), the date, the people in it, an *On-device* or *Cloud · redacted* badge, and a quick action such as *Remind me*. Uncertain facts ask **Keep** or **Forget**. Tap a fact to highlight its words in the note.
+  - **What Nodel learned**: each fact memory took from the note, as a card. Tap a fact to highlight its words in the note.
 - Edit a note and Nodel re-organises it. Notes can be moved to the trash.
 
 ### Documents and photos: keeping them, and finding them again
@@ -230,8 +206,8 @@ Receipts, clinic letters, prescriptions, tickets, bills and warranties are the t
 
 **Working out what it is** (on the phone, at capture)
 - **Rules first.** Weighted cue words decide the **type**: receipt, medical, prescription, ticket, invoice or bill, warranty, letter, ID, photo, or other.
-- **Then Qwen**, which reads the recognised text (the first pages of a PDF), fills in the shop or clinic, the total, the printed date and a one-line title. It decides the type only when the rules are unsure.
-- **Appointments** a document mentions ("Blood test: Friday 4 December 2026 at 9:15") are found by rules and resolved on the phone.
+- **Then LFM3**, which reads the recognised text (the first pages of a PDF), fills in the shop or clinic, the printed date and a one-line title. It decides the type only when the rules are unsure.
+- **Totals and appointments are taken by rules**, not by the model. Text recognition often reads a receipt's prices as a column of their own after the word TOTAL, and the model took the first price for the total; a rule takes the total line's amount, or the amount that is exactly the sum of the prices before it. Appointments a document mentions ("Blood test: Friday 4 December 2026 at 9:15") are found by rules and resolved on the phone; only future ones are kept.
 - **The details are stored in their own table,** and a caption line is added to the note, so the item is findable by meaning and by keywords. People, places and organisations in it join the memory graph as with any note.
 
 **How the agent knows what to retrieve**
@@ -252,7 +228,7 @@ Within the filter, items are ranked by the content words, by Nodel's hybrid sear
 - **Answering questions:** "How much was the kettle?" is answered from the receipt by the memory agent.
 - **Routing:** find / show me / where's / I need / do I have plus a receipt, letter, scan, photo and similar always go to memory, never to a phone action.
 
-Video isn't supported yet. The model on the phone reads text only, so there's no on-device image or video understanding; a later version could keep a video with its audio transcript and the text from a few frames.
+Documents are read from their recognised text, not from the picture: ML Kit's text is exact, and LFM3 reads it faster than the vision model reads a page. The vision model is used for meal photos. Video isn't supported yet.
 
 ### Health: meals, movement and goals
 
@@ -279,7 +255,7 @@ Nodel keeps a private health log next to your memory, and the assistant can talk
   | **HealthWeek** | seven days of calories against the target, average steps, days logged | "How was my week?" |
   | **WeightTrend** | weigh-ins as a line, the latest, and the distance to your goal | "How's my weight?", "I weigh 72 kg" |
 
-- These cards are **laid out on the phone only**, chosen from the kind of question. They're left out of the catalogue menu the cloud layout writer sees, so the cloud model never learns a health screen exists (a unit test checks this).
+- These cards are **laid out on the phone**, chosen from the kind of question.
 
 **Blood tests from your lab reports**
 - Add a lab report to Documents (a PDF or a photo). Nodel reads it on the phone: ML Kit finds the text, the lines are put back into table rows by their position on the page, and **rules** (no model) take each test, value, unit and printed reference range. A row without a unit or a range isn't taken as a result.
@@ -288,7 +264,7 @@ Nodel keeps a private health log next to your memory, and the assistant can talk
 - In the assistant, or from **Blood tests** on the Health tab:
   - "Show my blood test results" gives **LabReport**: how many results are high, low and in range, with the ones outside the range first, each with its range and the value last time (↑ or ↓).
   - Tap one, or ask "What's my TSH?", for **LabTest**: the latest value against the lab's range and every earlier report as bars.
-  - "Explain my TSH result" (or the button on the card) has **Qwen explain it on the phone**: what the test measures, and that the result is above or below the lab's range. The facts in the prompt come from the report and code. Nodel says plainly that it doesn't diagnose, and ends with "Ask your doctor what it means for you." Lab results never go to the cloud.
+  - "Explain my TSH result" (or the button on the card) has **LFM3 explain it on the phone**: what the test measures, and that the result is above or below the lab's range. The facts in the prompt come from the report and code. Nodel says plainly that it doesn't diagnose, and ends with "Ask your doctor what it means for you."
 - The sample reports used in the demo are fictional and say so on the page.
 
 **Medicines from your prescriptions**
@@ -298,23 +274,20 @@ Nodel keeps a private health log next to your memory, and the assistant can talk
 - In Ask: "what medicines am I on?", "when is my levetiracetam repeat due?". Nodel only repeats what the prescription says; for questions about a medicine it points to the pharmacist or GP.
 
 **How a meal photo is estimated**
-1. The photo is shrunk to 1,024 px. Re-encoding it drops the location and camera data.
-2. **The cloud model** (Fireworks, with your own key; structured output `FoodAnalysis`) names each food, estimates portions and returns kcal with a low–high range, protein, carbs, fat, fibre, sugars, sodium and a one-line note.
-   - Only the photo and a fixed prompt are sent: never your profile, weight, goals or history.
-   - Every request is in the privacy ledger.
-3. **Without a key** (or when the cloud isn't reachable), Qwen on the phone estimates the meal from your words; it can't see the photo, so Nodel asks you to describe it.
-4. **Code checks the estimate** before you see it:
+1. **LFM3-VL-2B reads the photo on the phone** (an optional 2 GB download, at onboarding or in You). The photo is shrunk to 768 px and re-encoded, which drops the location and camera data, and it goes to the model's engine on the phone, nothing else. With a grammar for `FoodAnalysis`, the model names each food, estimates portions and returns kcal with a low–high range, protein, carbs, fat, fibre, sugars, sodium and a one-line note, or says it isn't food.
+   - Its engine starts on the first photo and stops a minute and a half after the last one, so the 2 GB model isn't kept in memory next to the others. The first photo takes about 17 s, later ones 10–25 s on the reference phone.
+2. **Without the vision model**, LFM3 estimates the meal from your words; it can't see the photo, so Nodel asks you to describe it.
+3. **Code checks the estimate** before you see it:
    - the total must match the items;
    - protein, carbs and fat must add up to the calories (if not, the estimate is marked low confidence);
    - the range must contain the estimate;
    - absurd values are clamped.
-5. You choose how much you ate (¼ to 2×) and which meal, then tap **Log**. Nothing is logged before that. The card also says how the meal fits your day ("After this, about 640 kcal left").
+4. You choose how much you ate (¼ to 2×) and which meal, then tap **Log**. Nothing is logged before that. The card also says how the meal fits your day ("After this, about 640 kcal left").
 
 **Talking about it**
 - **Logging and totals are answered by code** from your log: "How many calories have I had today?", "Did I hit my step goal this week?", "How much protein yesterday?", "Have I lost any weight?".
-- **Open questions go to Qwen on the phone** with a health context built from your log: "What should I have for dinner?", "How's my diet this week?".
+- **Open questions go to LFM3 on the phone** with a health context built from your log: "What should I have for dinner?", "How's my diet this week?".
   - The context holds your profile, target, today's meals and macros, the last 7 days, steps and the weight trend. Every number is computed in code.
-  - It never goes to the cloud.
   - The prompt rules out medical advice, diagnoses and extreme diets.
 - Questions that name a person ("What did Priya eat at the party?") or ask about your past ("When did I last go to the gym?") stay with the memory agent.
 
@@ -341,20 +314,14 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 - A privacy summary with the mascot.
 - **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Nodel set and every action, with undo), and the **Memory graph**.
-- **On this phone**: the status of each model (Qwen3.5-4B, EmbeddingGemma, speech to text, ML Kit text recognition, the optional cloud model), the Fireworks key and of the pipeline.
+- **The AI on this phone**: the status of each model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-VL-2B, speech to text, ML Kit text recognition) with a download button for any that is missing, and of the pipeline.
 - **Delete everything**: type DELETE to confirm. Notes, memories and the ledger are wiped; models are kept.
 
 <br clear="right">
 
 ### The privacy ledger
 
-
-Every request that *could* reach the cloud is listed with its exact payload, its route (stayed on the phone, sent redacted, or blocked), its size and the model. The headline **"Unredacted text sent: N characters"** is recomputed from every sent payload. It counts:
-
-- names of **people, places, organisations and health items** Nodel knows *today* (so it also catches a name learned after a request was sent);
-- phone numbers, emails, addresses, postcodes, card and ID numbers.
-
-Generic "things" Nodel learned later (a sofa, a kettle) are not counted, because they don't identify anyone.
+*What left this phone* lists every request Nodel sends off the phone, word for word, with a headline count of identifying text sent. In this build nothing is sent (every model runs on the phone), so it shows zero. It stays for any future feature that uses the network, which must record each request there.
 
 <br clear="right">
 
@@ -362,12 +329,10 @@ Generic "things" Nodel learned later (a sofa, a kettle) are not counted, because
 
 Answers come with a card when a card shows it better: a person, how two people are connected, what you still need to do, what you spent, what happened last week, why you decided something, and health, lab-report and medicine answers. A request to do something gets an editable form: *"Remind me to call Priya tomorrow at 6pm"*, *"Plan dinner with Priya on Friday"*, *"Log £12.50 for lunch"*, *"Make a note that…"*. Nothing happens until you tap the form's button.
 
-How a card is made (generative UI, R30):
+How a card is made, all on the phone:
 
-1. **Gather, on the phone.** `Gatherer` collects the records the question could need, from memory's graph (people, facts with your own words and the note each came from) and Nodel's records (to-dos, receipts, notes).
-2. **Lay out at once, on the phone.** A default card appears straight away.
-3. **Write, in the cloud** (with a key). The cloud model sees only the data's *shape* (paths, kinds, counts), with names hidden as tokens, and writes which components show which records, e.g. `who = PersonHeader(d.person)`. It never writes a value: the phone fills every name, number and quote. The request is in *What left this phone* as "genui".
-4. **Check.** `Gate` refuses any component that isn't listed or doesn't accept that data, with one repair round. Health, lab and medicine cards are never offered to the writer.
+1. **Gather.** `Gatherer` collects the records the question could need, from memory's graph (people, facts with your own words and the note each came from) and Nodel's records (to-dos, receipts, notes).
+2. **Lay out.** Rules pick the components for the kind of question and the data found (`GenUiWriter.onPhone`); no model writes a card, so every name, number and quote on it is copied from your data.
 
 A card is sent as **A2UI v0.9** messages and rendered natively by Jetpack `androidx.a2ui` with Nodel's own Compose catalog (`Brain2Catalog`, id `https://kept.app/a2ui/catalogs/brain2/v2`). Each component takes one `data` binding and an optional `title`. The footnote under a card says who laid it out. In debug builds, `--ez catalog_tour true` shows all 29 components in Ask, filled from the phone's data.
 
@@ -387,153 +352,125 @@ A tap inside a card (open a note, explain a result, set a repeat reminder) goes 
 
 ## Architecture
 
-Nodel is one Android app with no server of its own. Everything it knows lives in two files on the phone: a Room database (notes, documents, to-dos, the health log, the privacy ledger) and a **context graph** (`memory.rl`, an embedded graph database). Without a cloud key nothing leaves the phone. With one, the only things that leave are model requests, and every one of them passes through one privacy layer first.
+Nodel is one Android app with no server of its own. Everything it knows lives in two files on the phone: a Room database (notes, documents, to-dos, the health log, the privacy ledger) and a **context graph** (`memory.rl`, an embedded graph database). Every model runs on the phone; the network is used only to download them.
 
 ### The big picture
 
 ```mermaid
 flowchart TB
-  subgraph Phone["On the phone"]
+  subgraph Phone["On the phone: nothing leaves it"]
     direction TB
     CAP["Capture<br/>text · voice · share · photos · PDFs"] --> Q[("Durable job queue<br/>Room")]
-    Q --> OCR["OCR, typing, embeddings<br/>(on the phone)"]
+    Q --> OCR["OCR, sorting, embeddings"]
     OCR --> SRC["Sources<br/>notes and documents · calendar · starred contacts"]
     SRC --> SYNC["SourceSync<br/>save · learn a part at a time · forget"]
-    SYNC --> CG[("Context graph<br/>relate-memory · one graph file · Cypher<br/>sources · facts with quotes · history · preferences")]
-    ASK["Ask<br/>text or voice"] --> RT{"Router<br/>rules, then Qwen"}
-    RT -->|memory| MA["Memory agent<br/>Google ADK + relate-memory"]
+    SYNC --> LX["LfmExtraction<br/>LFM3 names things · code lists the possible facts · d1 says yes or no"]
+    LX --> CG[("Context graph<br/>relate-memory · one graph file · Cypher<br/>sources · facts with quotes · history · preferences")]
+    ASK["Ask<br/>text, voice or a photo"] --> RT{"Router<br/>rules, then d1"}
+    RT -->|memory| MA["Memory agent<br/>relate-memory + LFM3"]
     RT -->|find a document| DOC["Document finder<br/>typed fields + hybrid search"]
-    RT -->|phone action| DEV["Device agent<br/>rules · FunctionGemma · Qwen<br/>validator · tiers · undo"]
-    RT -->|health| HL["Health agent<br/>code + Qwen"]
-    RT -->|general| GEN["General agent<br/>clock · Qwen"]
+    RT -->|phone action| DEV["Device agent<br/>rules · d1 chooses · LFM3 fills in<br/>validator · tiers · undo"]
+    RT -->|health| HL["Health agent<br/>code + LFM3 · meal photos: LFM3-VL"]
+    RT -->|general| GEN["General agent<br/>clock · LFM3"]
     CG <--> MA
-    MA -.->|nothing found| NOTES["Notes search<br/>answers on the phone"]
-    subgraph PRIV["Privacy layer: the only way out"]
-      SEAL["CloudPayload.seal / PrivateModel<br/>names → tokens · health lines dropped · leak checks"]
-      LED[("Privacy ledger<br/>every request, word for word")]
+    MA -.->|nothing found| NOTES["Notes search<br/>answers with citations"]
+    subgraph ENG["llama.cpp engines, one app process each, on the NPU"]
+      LFM["LFM3-1.7B<br/>writes"]
+      D1["d1-2B<br/>decides"]
+      EMB["LFM2.5-Embedding<br/>finds"]
+      VL["LFM3-VL-2B<br/>sees meals (optional)"]
     end
-    SYNC -.->|ordinary part, cloud on| SEAL
-    MA -.->|cloud on| SEAL
-    SEAL --> LED
-    QWEN["Qwen3.5-4B<br/>(Snapdragon NPU, GenieX)"]
-    SYNC -->|every part by default · health always · names| QWEN
-    MA --> QWEN
-    HL --> QWEN
-    GEN --> QWEN
   end
-  SEAL -.->|"text with names as tokens"| FB["Fireworks AI<br/>optional · your own key"]
-  FB -.->|"answer with tokens; names put back on the phone"| SEAL
 ```
 
 ### How one question is answered
-
-By default the memory agent answers on the phone: Qwen reads what memory recalled for the question and answers, with no tools and nothing sent. With a cloud key saved and **Organise notes with the cloud model** on, the same question goes to the ADK agent in the cloud, names hidden:
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant U as You
-  participant R as Router (phone)
-  participant M as Memory agent (phone)
-  participant P as PrivateModel (phone)
-  participant F as Fireworks (your key)
+  participant R as Router
+  participant M as Memory agent
+  participant G as Context graph
+  participant L as LFM3-1.7B
   U->>R: "How much does Jonah owe me?"
-  R->>M: a memory question (rules)
-  M->>M: Qwen checks the names in it<br/>closest matches from health notes? → answer on the phone instead
-  M->>P: ADK request: question + what memory recalled + last 6 turns + memory tools
-  P->>P: names → [PERSON_4] … · health lines dropped · leak checks · ledger entry
-  P->>F: sealed request (OpenAI-compatible chat completion)
-  F-->>P: answer or a tool call, with tokens
-  P-->>M: names put back
-  M->>M: tool calls run on the phone graph (at most 3 rounds)
-  M-->>U: "Jonah owes you £60 … pay you back on the 28th" (cloud · names hidden)
+  R->>M: a memory question (rules; d1 when the rules can't tell)
+  M->>G: recall: the closest facts, preferences and note parts (LFM2.5-Embedding + the graph)
+  G-->>M: "Jonah owes the user £60", with the note it came from
+  M->>L: the question + what memory recalled
+  L-->>M: the answer
+  M-->>U: "Jonah owes you £60 …", with citations (answered on this phone)
 ```
+
+If memory recalls nothing useful, Ask answers from the notes instead: a hybrid search (vectors + full text + graph) over note pieces, answered by LFM3 with `[n]` citations. A question about a person memory knows goes straight to the graph and comes back as a person card.
 
 ### The context graph: every note is a source
 
 Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0, the author's open-source memory library, on an embedded Relate graph file (`memory.rl`, Cypher), built for Android arm64.
 
 - **Sources.** Every note and document is a *source* (`addSource`): searchable at once, then learned one part at a time (`learnSource`). Calendar events and starred contacts are sources too, each behind a switch in Settings (off by default). A `Connector` interface (`memory/sources/`) adds more; Gmail is the interface only so far.
-- **Facts quote their words.** A model proposes entities, facts and preferences; the library keeps a fact only if its evidence quote is found in the source's exact words. Each fact links to the source it came from.
-- **Memory follows your notes.** Editing a note forgets what its old text taught and learns the new text; a fact it had ended becomes current again. Deleting a note forgets only its facts (what something else also said stays). A source with an author (an email from Anna) never changes *your* facts or preferences. These six behaviours are checked on the phone by `SourceEvidenceTest`.
-- **Where learning runs.** Every part is learned by Qwen on the phone, one model call per part (about 35 s on the reference phone). With a cloud key and cloud organising on, ordinary parts are learned by the cloud model after the phone has hidden every name in them; health sources stay on the phone either way. Learning runs while Nodel is open and in a background job that shows a "learning your notes" notification while it works.
-- **Export.** `memory/MemoryExport.kt` closes the memory file for a moment, copies it, and writes a fresh Relate file with only what is live (Relate leaves deleted data in a file's free space, so a plain copy could carry deleted notes); "memories only" leaves out the notes' full text and the vectors made from it, keeping each fact's quote. Checked by reading the exported files' bytes: no note-only text in a "memories only" export. Opening it on a laptop and over MCP: [`docs/memory-on-laptop.md`](docs/memory-on-laptop.md).
+- **Facts quote their words.** The models propose entities, facts and preferences; the library keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact words. Each fact links to the source it came from.
+- **Memory follows your notes.** Editing a note forgets what its old text taught and learns the new text; a fact it had ended becomes current again. Deleting a note forgets only its facts (what something else also said stays). A source with an author (an email from Anna) never changes *your* facts or preferences. These behaviours are checked on the phone by `SourceEvidenceTest`.
+- **Where learning runs.** On the phone, while Nodel is open and in a background job that shows a "learning your notes" notification while it works. A new capture is sorted first (its type, title and dates), and learning waits for it, so a document is filed within seconds.
+- **Export.** `memory/MemoryExport.kt` closes the memory file for a moment, copies it, and writes a fresh Relate file with only what is live (Relate leaves deleted data in a file's free space, so a plain copy could carry deleted notes); "memories only" leaves out the notes' full text and the vectors made from it, keeping each fact's quote. Opening it on a laptop and over MCP: [`docs/memory-on-laptop.md`](docs/memory-on-laptop.md).
 - **The graph screen** is relate-memory's own viewer (`graphHtml`) in a WebView with network loads blocked, restyled to Nodel's look from outside the library (`GraphSkin`).
 
-### Ask's memory agent: Google ADK + relate-memory
+### How a message becomes facts
 
-The memory agent (`memory/adk/AdkMemoryAgent.kt`) is a **Google ADK for Kotlin** `LlmAgent` built from relate-memory's ADK memory service (`RelateMemoryService`):
+`memory/LfmExtraction` splits the work by what each model is good at. LFM3-1.7B, asked to write all the facts of a message as JSON, named the right things but stated almost none of them (0.22 facts F1). d1 can't write, but it answers a yes-or-no question well and fast, many at a time.
 
-| Piece | What it does |
-|---|---|
-| Recall | ADK's `PreloadMemoryTool`: the 10 closest memories (facts, preferences, past answers, source parts, each named) go into the request before any tool call |
-| Tools | relate-memory's (`search_memory`, `get_entity_relations`, `get_entity_mentions`, `find_entities`, `get_preference_history`) and Nodel's `find_documents` (typed, read-only; medical letters and prescriptions left out) |
-| Limits | a model wrapper applies them to every request: the last 6 chat turns, at most 3 rounds of tool calls, little "thinking" (ADK ignores requests changed in a callback, so they can't live there) |
-| Model | ADK's OpenAI-compatible model, pointed at Fireworks with your own key; used only with a key and cloud memory on |
-| Privacy | `PrivateModel` around that model: every part sealed, health lines dropped, each request in the ledger, names put back in the answer and in tool arguments |
-| Learning | `remember()` saves the turn and a reasoning trace (for 👍/👎); it learns facts from the turn only when the message tells something ("I moved to Osaka"), not from a plain question |
+1. **LFM3 names the things.** It lists the people, places, organisations and things the message names, and the user's preferences, under a grammar that allows only words of the message or names memory already knows, and exact quotes.
+2. **Code lists the candidates.** For every pair of things, every fact type relate-memory's ontology allows between their kinds ("Rosa SIBLING_OF Daniel", "Rosa LIVES_IN Lisbon"…), each as a plain sentence.
+3. **d1 answers yes or no to each**, and to whether each fact memory already holds about them has ended. Up to 16 questions go in one pass.
+4. **Rules keep one fact per pair**: a specific fact at d1 ≥ 0.6 wins over a vague one, which needs ≥ 0.8; dates, amounts, feelings and generic words are never things.
+5. **The library checks** each fact's type and quote, as above.
 
-**When the cloud can't help, the phone answers.** If the closest matches are health notes (which the cloud never sees), or the cloud agent finds nothing, Ask answers from the notes on the phone instead: a hybrid search (vectors + full text + graph) over note pieces, answered with `[n]` citations. Health questions, and everything when cloud use is off (the default), go to Qwen on the phone.
-
-Typical answers take **8–12 s** on the reference phone; sealing a request takes under a second.
-
-### The privacy layer
-
-- **One door out.** Cloud-capable calls accept only a `CloudPayload`, whose constructor is private; `CloudPayload.seal()` is the only way to make one. The ADK agent's requests go through `PrivateModel`, which seals every part the same way.
-- **Which names are hidden.** Every person, place, organisation and health item in the graph, plus every name found in your words (Qwen lists them on the phone, and a rule adds capitalised words it missed). Names are tidied first ("Called Daniel" is Daniel; "Desk lamp" is not a name), and each distinctive part of a name is hidden too ("Carol" of "Aunt Carol").
-- **Health stays on the phone.** `HealthGuard` drops every line that came from a health note, has a health word, names something only health notes mention, or is a preference filed under health.
-- **Leak checks block, not warn.** Before sending: no known name or name part (A1), no phone number, email, address or card number (A3), a size cap (A4). If one fails, the request is not sent and the ledger records it as stopped.
-- **The ledger.** Every request is recorded with its route and its exact payload, and **You → What left this phone** shows it. Its headline rechecks everything ever sent against every name Nodel knows today (see the [honest limits](#privacy-model-and-honest-limits)).
+Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
 
 ### Running on a phone
 
-- **Qwen3.5-4B on the NPU.** A 2.6 GB GGUF (Q4_0) model, downloaded once at setup, run by Qualcomm GenieX on the Snapdragon NPU (GPU, then CPU, as fallbacks): it loads in about 5 s and writes about 14 tokens a second. One call at a time; a time limit stops a call that stalls.
-- **Typed answers by grammar.** Every structured answer (a route, a phone action, memory's facts) is a Kotlin class; a GBNF grammar built from it means the model can only write JSON of that shape (`core/ai/Schema.kt`).
+- **llama.cpp inside the app.** Each model runs as llama.cpp's server (release b13024, Snapdragon build) in an app process of its own: a foreground service with `android:process`, where a small JNI bridge calls the server library in-process, because Android doesn't let a separate program load the NPU's vendor library. Nodel reaches each engine on 127.0.0.1 with a key made at each start. An engine ends itself when Nodel is gone.
+- **On the NPU.** LFM3-1.7B loads in about 2 s and writes about 24 tokens a second; d1 chooses among a handful of options in about 0.1 s; an embedding takes about 23 ms. Each engine falls back to the CPU if the NPU can't load it.
+- **Heat.** Running three language-sized models at full load heated the reference phone to a battery temperature of 52 °C, so Nodel uses at most two at a time; the vision engine starts only for a meal photo and stops when idle.
+- **Typed answers by grammar.** Every structured answer (a phone action's fields, a document's details, a meal estimate, the things in a message) is a Kotlin class; `core/ai/Schema.kt` turns it into a GBNF grammar, so a model can only write JSON of that shape. d1's answers are probabilities over the options it was given, so it can't invent one.
 - **Learning in the background.** Started while Nodel is open, learning continues as foreground work with a notification until every note is learned. Some phones' battery managers freeze background apps anyway (ColorOS does, until *Allow background activity* is on for Nodel); then learning continues the next time Nodel is open.
 - **The pipeline is durable:** notes are saved first, then processed by a Room job queue that survives process death and backs off when the model is busy.
-- **arm64-v8a only:** GenieX, Qualcomm's NPU libraries and Relate are built for it.
+- **arm64-v8a only:** llama.cpp's NPU build and Relate are built for it.
 
 More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory may store](docs/ontology.md) · [Your memory on your laptop](docs/memory-on-laptop.md).
 
 ## The models: what runs where, and why
 
-### Why the phone first
+### Four small models, each for what it does well
 
-Nodel has two hard requirements: **your raw words stay on the phone**, and **it works with no account, no server and no network**. So the model that reads your notes runs on the phone, and the cloud is something you add, not something Nodel needs:
+| Model (Liquid AI) | Size | Does | Used for |
+|---|---|---|---|
+| **LFM3-1.7B** | 1.8 GB (Q8_0) | Writes | Names in a message, the fields of a phone action, a document's details, answers from memory and the notes, general and health questions, summaries and translations |
+| **d1-2B** | 1.8 GB (Q8_0) | Decides: answers yes/no and choice questions with a probability each, without writing | Which facts a message states and which have ended; which agent gets a message; which phone action, and its closed choices |
+| **LFM2.5-Embedding-350M** | 380 MB (Q8_0) | Turns text into 1,024 numbers | Finding notes and memories by meaning |
+| **LFM3-VL-2B** | 2 GB with its image part (Q8_0), optional | Reads a picture | Meal photos |
 
-- **Qwen3.5-4B on the NPU does the work.** Qualcomm GenieX runs it on the Snapdragon's NPU: about 5 s to load and about 14 tokens a second on the reference phone. Out of the box every model call is answered there, and nothing is sent.
-- **Typed answers by grammar.** Each structured answer is a Kotlin class; `core/ai/Schema.kt` turns it into a GBNF grammar, so the model can only write JSON of that shape (no stray keys, no invented relation types), and the same grammar is sent to the cloud model.
-- **A bigger model is optional, with your own key.** Paste a [Fireworks AI](https://fireworks.ai) key in *You → Cloud model*. There is no Nodel backend holding keys or data: the app calls Fireworks directly with your key, and only with requests that `CloudPayload.seal()` has stripped of names. Remove the key and Nodel is phone-only again.
-- **The agent framework speaks OpenAI-compatible chat.** Google ADK's OpenAI model runs the memory agent and Think ahead on Fireworks, behind the same privacy wrapper (`PrivateModel`).
-- **What it costs.** The phone's model is slower than a cloud one (about 35 s to learn a note, about 6 s to answer from your notes) and reads text only: photos are sorted by ML Kit, and a meal photo needs the cloud model. Web search is off: the cloud tier has no search tool.
+ML Kit (bundled, on the phone) reads text in photos and PDFs and labels photos; Android's on-device speech recognition turns voice into text.
+
+**Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79) and faster (4.5 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
 
 ### How each task is routed
 
-`core/ai/AiClient.kt` is the one door to both models. **Rule: raw text only reaches Qwen on the phone; anything sent to the cloud is sealed first, or is a photo you chose to send.**
+`core/ai/AiClient.kt` is the one door to the models. Nothing is sent off the phone.
 
-| Task | Input | Where | Output |
-|---|---|---|---|
-| Memory: list the names in a new source part or question | raw text | Qwen | `SpottedNames` |
-| Memory: learn a part of a note or document | raw text | **Qwen** (default) | `MemExtraction`: entities, facts, preferences |
-| Memory: learn an ordinary part, cloud organising on | the part with every name replaced by a token | Fireworks | the same; names put back on the phone |
-| **Memory agent** (Ask) | raw question + what memory recalled | **Qwen**, no tools (default) | text |
-| Memory agent, cloud on | the question, what memory recalled, the last 6 turns and tool results, all sealed by `PrivateModel` | Fireworks through ADK, up to 3 tool rounds | answer; names put back on the phone |
-| Answer from the notes (when memory finds nothing) | redacted numbered pieces of your notes | Qwen | text with `[n]` citations |
-| Read a document or receipt | OCR text | Qwen | `DocFields` |
-| Sort a photo | the photo | ML Kit on the phone (text + image labels), no language model | meal / document / other |
-| Parse a question | raw question | Qwen | `ParsedQuery` |
-| **Route a message** (only when rules can't) | raw message | Qwen | `RouteDecision`: device / memory / health / save / general |
-| **Understand a phone command** | raw request | rules → FunctionGemma → Qwen | `DeviceIntent` → validated on the phone |
-| **Phone command, cloud fallback** (on tap) | redacted request + the phone tools | Fireworks | a native tool call, arguments restored and validated on the phone |
-| **General question** | raw message (+ the last two exchanges) | Qwen | text |
-| **Estimate a meal photo** (with a key) | the **photo only** (downscaled, no location data) + a fixed prompt | Fireworks | `FoodAnalysis` → checked on the phone |
-| **Estimate a typed meal** | your words | Qwen, or Fireworks sealed with a key | `FoodAnalysis` |
-| **Health question** | your health log, summarised in code | Qwen | text |
-| **Think ahead** (with a key, opt-in) | each new item, names hidden | Fireworks through ADK | one question, or nothing |
+| Task | Rules first? | Model |
+|---|---|---|
+| Route a message (device, memory, health, save, general) | yes | d1 (LFM3 without d1) |
+| Learn a note, document or chat message | | LFM3 names the things, d1 decides the facts |
+| Answer from memory or the notes | | LFM3, with what memory recalled |
+| Understand a phone command | yes | d1 chooses the action and its closed choices; LFM3 fills in the rest |
+| Sort a photo (meal, document, other) | | ML Kit text and labels, no language model |
+| Read a document or receipt | type, total, dates, appointments | LFM3 (shop, title, printed date) |
+| Estimate a meal photo | | LFM3-VL; without it, LFM3 from your words |
+| Estimate a typed meal, health and general questions | logging and totals | LFM3 |
+| Find notes and memories by meaning | | LFM2.5-Embedding |
 
-Every answer shows where it was made (**Answered on this phone** / **the cloud model, names hidden**).
-
-Alongside Qwen, phone commands can also use **FunctionGemma 270M** on Google's LiteRT-LM runtime (on-device, optional), which gives real on-device function calling for the most common phone actions.
+Every answer says where it was made: **Answered on this phone**.
 
 ## Design system
 
@@ -556,69 +493,57 @@ The UI is native Jetpack Compose with one set of tokens (`core/ui/Theme.kt`), sh
 
 ## Benchmarks (reference device, synthetic data)
 
-> **These numbers were measured before the switch to Qwen and Fireworks,** with Gemini Nano on the phone and cloud Gemini; they are kept as a record and have not been re-run on this build yet. On this build, on the same phone: Qwen loads in about 5 s, learns a note in about 35 s, answers "Who is Priya?" from the memory graph in under 3 s, and scores **0.52 facts F1** on the 28-message memory gold set (Gemini Nano: 0.37; cloud Gemini with names hidden: 0.90), with entities F1 0.92, 4/4 preferences, 3/6 changed facts recorded as ended and 1 of 7 false facts kept.
+Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026. Raw results: [`bench/results`](bench/results) and [`bench/extraction`](bench/extraction/summary.md).
 
-Measured on a realme GT 7 Pro (Snapdragon 8 Elite, Gemini Nano 4 Fast via `STABLE`). Golden set: [`testdata/maya`](testdata/maya) — 40 notes, 25 questions, 10 action requests, 5 receipts, 23 gold relationships. Details: [`bench/results`](bench/results).
-
-**This branch replaced Nodel's own extraction, context graph and screen writer with relate-memory.** The rows marked † were measured on that earlier pipeline (branch `main`) and are kept as its record; they do not describe this branch. Memory extraction here was measured on a 28-message gold set: **0.90** facts F1 with cloud Gemini and names hidden, **0.37** with Gemini Nano alone.
-
-| Benchmark | Result | Target |
+| Benchmark | This build (Liquid models) | Before (Qwen3.5-4B on the phone, 4–5 Dec) |
 |---|---|---|
-| † B1 extraction: valid structured output / exact-quote evidence | 100% / 96% | ≥ 90% / ≥ 75% |
-| † B2 retrieval Recall@5 — hybrid vs keyword-only vs vector-only | **95%** vs 90% vs 80% | ≥ 75%, hybrid > keyword |
-| † B3 answers: key-point coverage / citation validity / refusals | 72% / 90% / 5 of 5 | ≥ 80% / ≥ 90% / 5 of 5 — coverage **not met** |
-| B4 agent: exact tool + arguments | 10/10 | ≥ 90% |
-| B6 receipts: merchant, date, total | 15/15 | ≥ 85% |
-| † **B10.1 relationships: precision / recall** (Nano alone: 6.5% / 17.4%) | **93.3%** / 60.9% | ≥ 85% / ≥ 70% — recall **not met** |
-| † **Supersession**: gold chains found / false links (102 facts) | **3/3** / 0 | — |
-| † **Decision traces**: kept promises found / wrong (4 on device) | **4/4** / 0 | — |
-| † **B13 generated screens**: valid / relevant / data values in the writer's input | **100%** / **95%** / **0** | — |
-| **B16 documents**: types / appointments / top-1 retrieval / held-out top-1 (run 1) | **8/8** / **2/2** / **12/12** / 5/6 | — |
-| **B14 phone actions**: exact tool + args, full pipeline / held-out / Gemini Nano alone; non-device messages routed to the device agent | **54/54** / 18/18 (17/17 still held out) / 51/54 (0 wrong tools); **0/28** | ≥ 90%, 0 wrong executions |
-| † Latency p50: extraction / Ask / screen writer / graph path query | 7.7 s / 5.4 s / 2.0 s / ~30 ms | ≤ 10 s / ≤ 6 s |
-| Privacy: unredacted characters sent, recomputed over every real payload (25 Nov) | **10** ("Carol", twice, before the fix below); 0 in the outline after it | 0 |
+| **Memory: facts F1**, relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.79** / **0.80** (LFM3 alone: 0.22) | 0.52 / not run |
+| … precision / recall (gold) | 0.76 / 0.83 | 0.52 / 0.53 |
+| … ended facts recorded / false facts kept / preferences (gold) | 4/6 / 1 of 7 / 3/4 | 3/6 / 1 of 7 / 4/4 |
+| … seconds per message | **4.5** | 12.7 |
+| **Router**: 39 messages with a known right agent, the model step alone | d1 **37/39** in about 0.1 s; LFM3 32/39 in about 0.4 s | not run |
+| **B14 phone actions** as Nodel runs them (rules first): 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17/18 / 0/28 | 54/54 (Qwen alone: 17 of the first 18) |
+| B14's 54 requests, models only (no rules): d1 + LFM3 / LFM3 alone | **48/54** (0 wrong actions; 6 times it asks) / 47/54 | not run |
+| Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20); LFM3 alone 30/37 / 14/20 | not run |
+| **B16 documents** (8): types / appointments | 8/8 / 0/2 (6 Dec; see below) | |
+| … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
+| … time until all 8 captures were sorted | 25 s (581 s before learning waited for sorting) | |
+| Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |
+| **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 23 s (17 s for the first, with the engine start) | not possible (text only) |
+| Engines: LFM3 load / writing speed; d1 choice; one embedding | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms | Qwen: about 5 s / 14 tokens a second |
 
 **Read these honestly:**
-- The notes below about extraction, relationships, answers, supersession, traces and Reflect are about the earlier pipeline (the † rows).
-- The data is synthetic and small.
-- Several fixes were made while looking at the same sets. They are general mechanisms, not per-case rules, but treat the numbers as optimistic.
-- Answer quality (B3) is the weakest area. Gemini Nano sometimes misreads a completed promise as open; Nodel now catches that one on the device.
-- Relationship recall misses facts that need reasoning across sentences.
-- The deterministic supersession and trace rules were checked pair by pair, and every false link found was turned into a unit test.
-- The benchmarks and the first real Reflect also found privacy bugs. Those were **blocked by our own assertions before anything was sent**. One later leak was not, and is described below.
-- B14's main set was used to find and fix phrasing gaps (run 1: 87%). The held-out set was written before the fixes and never tuned on. In run 3 one held-out phrase went to the memory agent, because Gemini Nano's routing differs between runs. After the `save` route was added (25 Nov), the first rerun scored 53/54: Nano filed "Book a haircut…" as something to keep. Requests and questions are now never kept (Nano is asked again without that option), and run 4 scored 54/54.
-- The health rules added on 23 Nov read four B14 calendar and contact phrases as food to log. A check before run 3 caught it; it is fixed and covered by tests. See [`bench/results/agent/b14.md`](bench/results/agent/b14.md).
-- **A real Reflect payload leaked a first name.** On 25 Nov we read the outline sent that day: the graph knew "Aunt Carol", but a fact said just "Carol", and the redactor only matched whole names. The same outline also carried a shop name from a receipt ("Waitrose") and a café name the graph never learned. The assertions passed because they checked whole names too. Now every distinctive part of a known name is hidden and checked, shop names from documents and other capitalised names in the outline become tokens, and leaving out health also leaves out facts that mention a known health item or involve a doctor. Unit tests cover each case with different names, and the ledger metric now counts name parts too, which is why it shows 10 characters for the earlier runs. Still a limit: a line can hint at something sensitive without naming it ("driving is not permitted").
-- The ledger metric counts identifying names (people, places, organisations, health items) and their distinctive parts, plus PII patterns. An earlier version also counted generic things learned later, such as "sofa" and "£950"; those appeared in one redacted Reflect outline sent before they became known entities. They identify no one, so they are no longer counted.
+- The data is synthetic and small, and several fixes were made while looking at the same sets. They are general mechanisms (a rule, a grammar, a description), not per-case answers, but treat the numbers as optimistic.
+- The memory held-out set was written before any run on it; one rule ("a specific fact wins over a vague one") then came from its errors, so 0.80 is after that change (its first run scored 0.74). The rule was checked on the gold set first.
+- For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Both sets scored as shown after that change. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48/54 (none).
+- Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory.
+- The models can answer differently between runs; the router and phone-action results above are single runs.
+- B16's appointments were 0/2 on 6 Dec because its documents carried fixed dates that had passed, and Nodel keeps only future appointments; the dates are now set from the day of the run, and a unit test finds both appointments in B16's own texts. Receipt totals are now taken by a rule (the model read the Waitrose total as the first price). B16 has not been re-run on the phone since: it needs the phone unlocked, so that Nodel is in the foreground to sort what it captures.
+- Meal photos: an earlier prompt that called every photo a meal named 6 of 7 dishes in about 11 s, but found meals in both non-food pictures; the details are in [`bench/results/vision`](bench/results/vision/meals.md).
+- Running benchmarks back to back heats the phone: they were run one at a time, at a battery temperature under about 40 °C, and stopped at 45 °C.
+
+**Earlier measurements** (November 2026, with Gemini Nano on the phone and cloud Gemini, on pipelines since replaced; kept as a record in `bench/results`): retrieval Recall@5 95% (hybrid) vs 90% (keyword) vs 80% (vectors); answers 72% key-point coverage, 90% valid citations, 5 of 5 refusals; receipts 15/15 fields; memory facts F1 0.37 (Nano) and 0.90 (cloud Gemini, names hidden).
 
 ## Privacy model and honest limits
 
-- **On the phone:** notes, recordings, photos, the graph, vectors, the ledger. Backups are disabled. *Delete everything* wipes it all.
-- **Without a cloud key, nothing leaves the phone.** Every model call is answered by Qwen on the phone.
-- **With your own Fireworks key, these can leave the phone (redacted):**
-  - a **meal photo** when you log a meal from a photo (your choice, no consent step: a plate identifies no one). Only the photo goes, never your profile, weight, goals or food history;
-  - a typed meal description, redacted;
-  - a phone command you send to the cloud with "Try with the cloud model", redacted;
-  - with **Organise notes with the cloud model** on: the text of an ordinary note, for memory's fact extraction, and Ask's memory questions, **with every name replaced by a token**: Qwen lists the names on the phone, a rule adds capitalised words it missed, and a note the phone can't check is not sent;
-  - with **Think ahead** on: each new item, names hidden.
-- **Never leaves the phone:** your health profile, goals, food log, weight, steps and Health Connect data. Health questions are answered by code or by Qwen on the phone. A note that mentions health (a wide word list, plus medical and prescription documents) is organised on the phone only.
-- **Checkable:** the [privacy ledger](#the-privacy-ledger) shows every payload, exactly as sent.
-- **What we don't claim:** anonymity of topic. The cloud can learn that *someone* asked about spending. Redaction relies on names Nodel knows.
-- **Rate limits:** with a key, cloud extraction can hit your Fireworks account's limits. The queue then rests and carries on later.
-- **No medical claims.** Nodel records what you wrote; it does not interpret health information.
-- **The ledger's recheck is strict, and finds older leaks.** It rechecks every payload ever sent against every name Nodel knows *today*. On the reference phone it finds 419 characters, all in requests sent before memory had learned those names (lower-case places from Maya's notes such as "seafront" and "old boathouse", learned later); the requests sent after the 30 Nov fixes contain none. Until 30 Nov this headline was computed on the main thread and never finished, so it showed 0.
-- **Answers vary.** The same question can be answered from memory in one run and fall back to the notes in another; a small model on the phone can cite the wrong note (seen once on 30 Nov: "What do I need to do for Mum's 60th?" answered with an invoice note). Names learned from a sentence's opening verb ("Lent Jonah") still appear as extra people in the graph.
+- **On the phone:** notes, recordings, photos, the graph, vectors, the health log, the ledger, and every model. Backups are disabled. *Delete everything* wipes it all (the models are kept).
+- **Nothing you write leaves the phone.** Every model runs on it. The network is used only to download the models from Liquid AI's public Hugging Face repositories: plain file downloads, with nothing about you in them.
+- **Checkable:** the [privacy ledger](#the-privacy-ledger) would list any request sent off the phone, word for word; in this build it stays at zero.
+- **The phone is the boundary.** Anyone who can open your unlocked phone can open Nodel; the data is as safe as the phone.
+- **Models can be wrong.** Every fact carries the quote it came from, and every answer its citations, so you can check. A small model can cite the wrong note or miss a fact a sentence implies.
+- **No medical claims.** Nodel records what you wrote and reads what your documents print; it does not interpret health information. Meal estimates can be 20–40% off, which is why each shows a range.
 
 ## Setup
 
 Requirements:
-- an Android phone with a **Snapdragon NPU** (tested on a Snapdragon 8 Elite; Qwen falls back to the GPU and then the CPU elsewhere, much more slowly), Android 12+ (minSdk 31), and about 3 GB free for the model;
+- an Android phone with a **Snapdragon NPU** (tested on a Snapdragon 8 Elite; elsewhere the models fall back to the CPU, much more slowly), Android 12+ (minSdk 31), and about 4 GB free for the models (6 GB with the optional photo model);
 - JDK 21;
 - the Android SDK (compileSdk 37.2). Android Studio is optional.
 
 ```bash
 git clone https://github.com/pramodthe/nodel.git && cd nodel
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # your SDK path
+scripts/fetch-llama-android.sh                                 # llama.cpp's Snapdragon build (37 MB) into jniLibs, once
 ./gradlew :app:installDebug
 ```
 
@@ -632,40 +557,29 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 
 **Release build:** `./gradlew :app:assembleRelease` gives `app/build/outputs/apk/release/app-release.apk`. It is signed with your own key when a `keystore.properties` file sits at the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never committed), otherwise with the debug key, which is fine for installing and judging but not for a store. Release builds ignore the `adb` test hooks (adding notes, loading the demo, benchmarks) unless they come from Nodel's own screens.
 
-1. **On the phone only:** works out of the box, with no account.
-   - Open Nodel. Onboarding downloads **Qwen3.5-4B** (2.6 GB, once, from Hugging Face: `unsloth/Qwen3.5-4B-GGUF`, resumable; Wi-Fi recommended) and **EmbeddingGemma** (184 MB, from Google's MediaPipe model storage, SHA-256 verified).
+1. **First run:** no account, nothing to configure.
+   - Open Nodel. Onboarding downloads **LFM3-1.7B and d1-2B** together (3.7 GB, once; Wi-Fi recommended) and **LFM2.5-Embedding** (380 MB), and offers **LFM3-VL-2B** for meal photos (2 GB, optional). All come from Liquid AI's public Hugging Face repositories and resume if interrupted. Each can also be downloaded later in You → The AI on this phone.
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
-   - Learning your notes takes about 35 s a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Optional: the cloud model (cloud organising with names hidden, meal photos, Think ahead, cloud fallback):**
-   - Get an API key at [fireworks.ai](https://fireworks.ai).
-   - In Nodel, **You → Cloud model**: paste the key (and, if you like, another model; the default is `accounts/fireworks/models/qwen3p8-max`). It is stored only on the phone.
-   - Then switch on **Organise notes with the cloud model** and **Think ahead** in You if you want them.
-3. **Optional: FunctionGemma for phone actions.** The model is gated on Hugging Face (Gemma terms), so Nodel can't download it for you. Phone actions work without it.
-   - Accept the terms on [litert-community/functiongemma-270m-ft-mobile-actions](https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions).
-   - Download `mobile_actions_q8_ekv1024.litertlm` (about 290 MB).
-   - Add it to the phone in one of two ways:
-     - Nodel → **You → Add the FunctionGemma model**; or
-     - `adb push mobile_actions_q8_ekv1024.litertlm /sdcard/Android/data/app.brain2/files/models/`.
-4. **Tests:** `./gradlew :app:testDebugUnitTest` runs 345 JVM tests:
+   - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 288 JVM tests:
+   - memory: fact learning with LFM3 and d1 (the candidates, the keep rules), name spotting, health-note rules, the graph browser's model and read-only check;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
-   - document reading and typed retrieval;
-   - device rules, the device validator and router rules;
-   - the brief, redaction, the names to hide, the answer verifier, dates;
-   - memory: name spotting, restoring names in the note's own spelling, health-note rules, the graph browser's model and read-only check;
+   - document reading (types, totals, appointments, dates) and typed retrieval;
+   - device rules, the device validator, the action descriptions and router rules;
    - the models' typed answers (the grammar built from each answer class) and photo sorting.
-5. **Launch shortcuts** (useful for demos and benchmarks):
+3. **Launch shortcuts** (useful for demos and benchmarks):
 
    | Command | Does |
    |---|---|
    | `adb shell am start -n app.brain2/.MainActivity --es ask "'Who is Priya?'"` | Opens the assistant and asks |
    | `adb shell am start -n app.brain2/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike b14` | Phone actions and routing benchmark (also `b16` for documents) |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike hello` | Loads Qwen and asks it (and the cloud model, if a key is saved) for one word |
+   | `adb shell am start -n app.brain2/.MainActivity --es spike b14` | Phone actions benchmark (also `b16` documents, `router`, `vision` meal photos) |
+   | `adb shell am start -n app.brain2/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
 
-   Or use Home → ⋯ → *Model lab*.
+   Or use You → The AI on this phone → *Model lab*.
 
-The build is arm64-v8a only (GenieX, Qualcomm's NPU libraries and Relate are built for it). The debug APK is about 250 MB, most of it Qualcomm's NPU runtime; the model itself is downloaded, never in the APK.
+The build is arm64-v8a only (llama.cpp's NPU build and Relate are built for it). The debug APK is about 130 MB; the models are downloaded, never in the APK.
 
 ## Project layout
 
@@ -673,23 +587,23 @@ The build is arm64-v8a only (GenieX, Qualcomm's NPU libraries and Relate are bui
 app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature (CoreImportsTest checks it)
   AppGraph.kt            wiring: database, queue, models, memory
   MainActivity.kt        navigation, launch shortcuts
-  core/ai/               AiClient (building blocks only): LocalLlm (Qwen3.5-4B on the NPU through GenieX), Fireworks
-                         (the optional cloud tier), Schema (typed answers as a grammar), ModelInstaller, fillPrompt
+  core/ai/               AiClient (the one door to the models): LocalLlm (LFM3), Decider (d1), Embedder (LFM2.5-Embedding),
+                         LocalVlm (LFM3-VL), Schema (typed answers as a grammar), ModelInstaller (downloads), fillPrompt
+  core/ai/engine/        llama.cpp's server in an app process per model: Engine, EngineService (+ cpp/server_bridge.cpp)
   core/data/             the Room database: notes, to-dos, audit log, ledger, health log
-  core/privacy/          Redactor, PII scanner, CloudPayload.seal, CloudScope (the names to hide), HealthWords
+  core/privacy/          NameSpotter (names in text), HealthWords
   core/time/             DateResolver, WorldClock
   core/ui/               Theme (tokens), Pages, Components, Highlight
-  agent/                 Router (+ RouterModel), Reminders
+  agent/                 Router (+ RouterModel: rules, then d1), Reminders
   agent/tasks/           the Nodel-action agent: notes and to-dos (allowlist, dates, audit, undo)
-  agent/general/         GeneralAgent: the clock and web search
-  agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceValidator, DeviceExecutor,
-                         DeviceAgent, FunctionGemma (LiteRT-LM)
-  memory/                relate-memory: the one memory file, Brain2ChatModel (Qwen on the phone, or the cloud model with
-                         names hidden, through MemoryModels), MemoryAgent (Qwen on the phone, or ADK in the cloud), Cypher queries
+  agent/general/         GeneralAgent: the clock and LFM3
+  agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceModel (d1's descriptions, LFM3's
+                         fields), DeviceValidator, DeviceExecutor, DeviceAgent
+  agent/loop/            check-ins: the always-on loop and its rule-based follow-ups
+  memory/                relate-memory: the one memory file, LfmExtraction (LFM3 + d1), Brain2ChatModel, MemoryAgent,
+                         KnownNames, Cypher queries, export
   memory/sources/        the context graph's sources: Connector, SourceSync (save, forget, learn a part at a time),
                          notes and documents, calendar and starred contacts (Settings switches), the learning job
-  memory/adk/            Ask's memory agent on Google ADK with relate-memory's RelateMemoryService; PrivateModel
-                         (names hidden, health left out, ledger); find_documents
   chat/                  the assistant: ChatViewModel (each message to the right agent), AskScreen (layout only),
                          the turn cards, the saved conversation
   retrieval/             hybrid ranker over note pieces, AskEngine, answer verifier, DocFinder (typed document retrieval)
@@ -703,13 +617,14 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
                          MemoryScreens (Cypher), GraphExplorer (Neo4j-style explorer)
   genui/                 A2UI: compile, the catalog and surface host (Brain2A2ui), health / lab / medicine surfaces, the brief
   home/                  Home, the bottom bar, the mascot
-  settings/              You: settings, privacy, the activity log
+  settings/              You and onboarding: settings, the models and their downloads, privacy, the activity log
   demo/                  Maya's demo memory
   launcher/              Nodel Home (the optional launcher)
 Each feature keeps its prompts, answer schema and model calls in one *Model.kt next to its code.
 app/src/debug/           adb test hooks (DebugHooks), memory checks, the catalogue tour, the benchmarks and model lab
+scripts/                 fetch-llama-android.sh (llama.cpp's Snapdragon build, not in git)
 docs/                    how a note becomes memory, what memory may store, your memory on a laptop
-bench/results/           benchmark reports
+bench/                   benchmark reports; extraction/ (the memory sets, variants and scoring)
 testdata/maya/           the synthetic golden set
 ```
 
@@ -717,35 +632,32 @@ testdata/maya/           the synthetic golden set
 
 | Area | State |
 |---|---|
-| **Models (this build)** | Qwen3.5-4B on the NPU (GenieX) for everything by default; Fireworks with your own key as an optional cloud tier. Tested on the reference phone on 4–5 Dec: Qwen loads in about 5 s, learns notes (about 35 s each, also in the background), answers from the memory graph and from the notes with citations, scores 0.52 facts F1 on the memory gold set (Nano: 0.37), and understands phone commands (54/54 with the full pipeline; 17 of the first 18 with Qwen alone). **The Fireworks path (cloud organising, the ADK agent, Think ahead, meal photos) is built but not yet tested on the phone.** Rows below marked ‡ were last verified with Gemini, before the switch |
-| Capture, durable pipeline, memory extraction (on the phone, or in the cloud with names hidden), memory graph, suggestions from documents | Working on the reference device; extraction re-tested with Qwen |
-| ‡ Assistant with cited answers, cards, agent, reminders, privacy ledger | Working on the reference device (answers from notes re-tested with Qwen) |
-| ‡ Router + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device (FunctionGemma path built; needs the model file to run) |
-| ‡ Health: profile and goals, meals from a photo (the cloud model, with a key) or words (on the phone), Health Connect + step counter, weight, health agent | Working on the reference device; photo estimates not yet benchmarked |
-| UI v3: Home, Notes, note page, assistant, Cypher graph browser (expand / collapse / hide, ring actions, live layout, node and relationship details), You | Working on the reference device |
-| Removed in the relate-memory rewrite | Reflect, Deep look, the person page and people list, the review screen, answer screens written by the cloud model (person, path, timeline, promise, money and decision cards, and the reminder / event / note / expense forms), to-dos and decisions extracted from notes |
-| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time (health ones on the phone only); editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches |
-| Export my memory | Working on the reference device (6 Dec): one fresh `.rl` file through the share sheet, "memories only" (610 KB for 99 facts) or with the notes' text; opened with the `relate` CLI and served read-only over MCP (`read_cypher`, `get_schema`; writes refused) on a Mac |
-| Ask's memory agent | On the phone by default (Qwen, no tools). With a key and cloud memory on: Google ADK for Kotlin with relate-memory's ADK memory service on Fireworks, every request sealed (names as tokens, health left out); typical answers were 8–12 s with cloud Gemini (not yet measured on Fireworks); questions whose answer is in a health note are answered on the phone from the notes |
-| ‡ Think ahead | Needs a cloud key. A small ADK agent on the cloud model thinks with the context graph (preloaded, plus up to 3 memory searches) and asks a question only when it finds one, e.g. a passport expiring before a trip or a letter's wrong weekday; verified with Gemini 4 Hydrogen, not yet on Fireworks. Names of people are hidden in every request. The evening look-ahead with Google Search is off: the cloud tier has no search tool |
-| Check-ins (always-on loop) | Working on the reference device: woke by itself with Nodel in the background, posted one merged nudge, its button opened the preview, *Not now* and the budget recorded; 30 days of Maya replayed with a fake clock (B15.7) |
-| Not done | Web search and the evening look-ahead (they need a search tool behind the cloud model); images on the phone (Qwen reads text only, so photos are sorted by ML Kit); plans that mix agents or need a model to plan them ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; background check-ins that use a model (today they use rules only), money-owed follow-ups, and medicine-dose and fall watches (agent-v2.md §3.3–3.6); adding or re-typing an edge by hand |
+| **Models (this build)** | Four Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M and (optional) LFM3-VL-2B. No cloud tier. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
+| Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
+| Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
+| Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
+| Health: profile and goals, meals from a photo (LFM3-VL) or words (LFM3), Health Connect + step counter, weight, health agent, lab reports, prescriptions | Working on the reference device |
+| UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
+| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches |
+| Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, "memories only" or with the notes' text; opened with the `relate` CLI and served read-only over MCP on a Mac |
+| Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7) |
+| Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, FunctionGemma |
+| Not done | Voice through an audio model (speech is Android's on-device recognizer); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
 
 ## Disclosure
 
 - Code, specs and benchmark harnesses were written with the help of an AI coding assistant (Claude Code), directed and reviewed by the author. No app templates were used.
+- Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M and LFM3-VL-2B (GGUF, LFM Open License v1.0), downloaded at runtime from Hugging Face, never bundled.
 - Libraries:
-  - Qwen3.5-4B (Apache-2.0), run on the phone by Qualcomm GenieX (`com.qualcomm.qti:geniex-android`); the model is downloaded at runtime from Hugging Face, never bundled;
-  - Google ADK for Kotlin and its OpenAI-compatible model, for the optional Fireworks AI tier (the user's own key);
+  - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), release b13024's Snapdragon Android build, which runs the models on the NPU; fetched by `scripts/fetch-llama-android.sh`, not in git;
   - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on Relate 1.4.0, an embedded graph database, built from source for Android (see relate-memory's `kotlin/scripts/build-relate-android.sh`);
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
-  - MediaPipe Tasks Text (EmbeddingGemma), ML Kit Text Recognition and Image Labeling, kotlinx.serialization;
-  - LiteRT-LM (`com.google.ai.edge.litertlm`) for FunctionGemma. The model itself is not bundled: it is subject to the Gemma Terms of Use and added by the user.
+  - ML Kit Text Recognition and Image Labeling, kotlinx.serialization.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
 - The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the app icon (`app/src/main/res/drawable/ic_launcher_*.xml`), on a navy background, and the picture at the top of this README. The 3D model, its script and renders are kept out of the repository.
-- Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the GenUI writer follows the "writer + gate" approach described by the OpenUI Sports project; the catalog started from the A2UI / Lynx GenUI catalogs.
-- All demo and benchmark data (Maya's notes, questions, receipts) is synthetic. Phone numbers use the UK reserved drama range (07700 900xxx); emails use `example.com`.
+- Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the catalog started from the A2UI / Lynx GenUI catalogs.
+- All demo and benchmark data (Maya's notes, questions, receipts) is synthetic. Phone numbers use the UK reserved drama range (07700 900xxx); emails use `example.com`. The meal photos used to test the vision model are public-domain or freely licensed pictures from Wikimedia Commons and are not in the repository.
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE). EmbeddingGemma is downloaded at runtime and is subject to the Gemma Terms of Use.
+Apache License 2.0 — see [LICENSE](LICENSE). The models are downloaded at runtime and are under Liquid AI's LFM Open License v1.0.
