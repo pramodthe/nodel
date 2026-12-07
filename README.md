@@ -46,7 +46,7 @@ baselines and the caveats are under [Benchmarks](#benchmarks-reference-device-sy
 
 | On the phone | Result | Compared with |
 |---|---|---|
-| **Ask:** Maya's 25 questions about her own life | **93%** of the key points; the right note cited for 16 of 20; about 6 s | 53% on the first complete run |
+| **Ask:** Maya's 25 questions about her own life | **85–93%** of the key points over the last four runs; the right note cited for 15–16 of 20; 4–6 s | 53% on the first complete run |
 | **Learning facts** from a message (gold set / held-out set) | facts F1 **0.86 / 0.80**, about 2 s a message | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **36/37**, never a wrong action | LFM3 alone: 30/37 |
@@ -427,8 +427,8 @@ sequenceDiagram
 
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
-a person card. On Maya's 25 test questions, Ask gets 93% of the key points (18 of 20 fully), cites the right note for 16
-of 20, and answers in about 6 s on the phone (`bench/results/memory/maya-questions.md`). A "Who is" card opens with
+a person card. On Maya's 25 test questions, Ask gets 85–93% of the key points over its last four runs (up to 18 of 20
+fully), cites the right note for 15–16 of 20, and answers in 4–6 s on the phone (`bench/results/memory/maya-questions.md`). A "Who is" card opens with
 one sentence from the notes that name the person ("Aunt Carol is Mum's younger sister."), above the graph's facts.
 
 ### The context graph: every note is a source
@@ -553,7 +553,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 - **Let the graph find the way, and the notes give the words.** A fact a small model learned can be wrong: the graph
   once held "you are Rosa's parent". So Ask doesn't answer from the graph's facts. It uses the graph's links to widen
   the search ("Daniel's sister" also searches Rosa), then LFM3 answers from the notes themselves and must cite them.
-  Ask now gets 93% of the key points on Maya's 25 questions; the twelve runs that took it there from 53% are in
+  Ask now gets 85–93% of the key points on Maya's 25 questions; the runs that took it there from 53% are in
   [the report](bench/results/memory/maya-questions.md).
 - **At 1.7B, the prompt's wording matters more than more context.** Replayed on the same sources, rewording the
   answer prompt ("answer first; connect only what a source connects") took key points from 37% to 60%. Cutting the
@@ -595,7 +595,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 | Benchmark | This build | Compared with |
 |---|---|---|
-| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **93%** of key points; all of them in 18/20; the right note cited in 16/20; "not in your notes" right in 4/5; median 5.8 s | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([12 runs](bench/results/memory/maya-questions.md)) |
+| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **93%** of key points; all of them in 18/20; the right note cited in 16/20; "not in your notes" right in 4/5; median 5.8 s (run 12). On the renamed app: 89% and 85% (runs 13–14; one question waits for contacts access) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([14 runs](bench/results/memory/maya-questions.md)) |
 | **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.86 / 0.80** (GLiNER2.5 + d1) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
 | … precision / recall (gold) | 0.82 / 0.90 | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
@@ -632,7 +632,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 **Read these honestly:**
 - The data is synthetic and small, and most fixes were made while looking at the same sets. They are general mechanisms (a rule, a grammar, a description, a prompt), not per-case answers, but treat the numbers as optimistic.
-- Maya's 25 questions were run twelve times, each change made after reading the misses. Runs differ by about one question. The questions were written before her documents, so one expects a note's appointment where her clinic letter now gives a later one. The one "not in your notes" miss left is arguable: "Dr Okafor's first name is A." (the letter says "Dr A Okafor").
+- Maya's 25 questions were run fourteen times, each change made after reading the misses. Runs differ by about one question (5 points). The questions were written before her documents, so one expects a note's appointment where her clinic letter now gives a later one. The one "not in your notes" miss left is arguable: "Dr Okafor's first name is A." (the letter says "Dr A Okafor").
 - The memory held-out set was written before any run on it; one rule ("a specific fact wins over a vague one") then came from its errors, so 0.80 is after that change (its first run scored 0.74). With GLiNER2.5, d1's preference question was reworded on the gold set's messages, so the held-out set's 3/3 is the fair check. The held-out set's remaining misses are mostly name forms ("Dr Patel" for "Dr. Patel"; 0.87 when those count).
 - For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48–49/54 (none).
 - Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory; Daniel's card doesn't say he is Priya's friend.
@@ -763,7 +763,7 @@ testdata/maya/           the synthetic golden set
 | Area | State |
 |---|---|
 | **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
-| Ask over your notes, people cards | Working on the reference device: 93% of the key points on Maya's 25 questions, with citations; a "Who is" card opens with a sentence from the notes |
+| Ask over your notes, people cards | Working on the reference device: 85–93% of the key points on Maya's 25 questions, with citations; a "Who is" card opens with a sentence from the notes |
 | Live mode (voice, and the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks |
 | Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
