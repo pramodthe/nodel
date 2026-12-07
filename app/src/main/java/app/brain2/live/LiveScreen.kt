@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -58,7 +57,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Composable
 internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, onStart: () -> Unit,
                            onEnd: () -> Unit, typing: Boolean = false, busy: Boolean = false, answered: Long? = null,
-                           empty: Boolean = false, status: String? = null, onBack: () -> Unit = onEnd,
+                           empty: Boolean = false, status: String? = null,
                            header: @Composable () -> Unit = {}, chatContent: @Composable ColumnScope.(LiveSession?, Dp) -> Unit) {
     val ctx = LocalContext.current
     var preview by remember { mutableStateOf<PreviewView?>(null) }
@@ -126,7 +125,7 @@ internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, 
         else -> VisorMood.IDLE
     }
     // At rest the visor is small, in the middle of the header; in Live it grows in place into a wide visor over the top of
-    // the conversation, which scrolls behind its glass. Back floats over it then.
+    // the conversation, which scrolls behind its glass. Live is left with End or the system's back gesture.
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val headerHeight = 64.dp
         val short = maxHeight < 420.dp
@@ -154,7 +153,7 @@ internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, 
         ChatVisor(live, mood, { session?.level ?: 0f }, cameraOn = session?.cameraOn == true, streaming = preview != null,
             status = status,
             onTap = {
-                // In Live a tap stops Nodel's reply, or mutes and unmutes; End and Back leave Live.
+                // In Live a tap stops Nodel's reply, or mutes and unmutes; End and the back gesture leave Live.
                 when {
                     session == null -> onStart()
                     session.state == LiveState.THINKING || session.state == LiveState.SPEAKING -> session.interrupt()
@@ -167,9 +166,6 @@ internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, 
                 session.cameraOn = false
                 Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
             })
-        }
-        if (live) Box(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 8.dp)) {
-            app.brain2.core.ui.RoundButton(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
         }
     }
 }

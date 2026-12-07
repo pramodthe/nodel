@@ -197,7 +197,6 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
     Box(Modifier.fillMaxSize().background(t.canvas)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
             ChatWithVisor(graph, chat, live, status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
-                onBack = { liveSince = null },
                 header = { ChatHeader(live = live, canClear = !live && turns.isNotEmpty(), onBack = onBack, onClear = { chat.clear()?.let { cleared = it } }) },
                 onStart = {
                 voice.release()
@@ -255,7 +254,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
 
 @Composable
 internal fun ChatHeader(live: Boolean, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
-    // The middle is Nodel's visor, drawn over this row; in Live, Back floats over the grown visor instead.
+    // The middle is Nodel's visor, drawn over this row; in Live the row is empty, under the grown visor.
     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         if (!live) RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
         Spacer(Modifier.weight(1f))
