@@ -54,6 +54,9 @@ internal object MemoryMap {
         // Finance's (finance/FinanceGraph).
         "Spending" to listOf("amount"), "Bill" to listOf("amount"), "Income" to listOf("invoice", "amount"), "Payment" to listOf("amount"),
         "Loan" to listOf("amount"), "Regular" to listOf("amount"), "Saving" to listOf("amount"), "Warranty" to listOf("product"),
+        // Personal's (personal/PersonalGraph): what each is, not its value (a password isn't shown on the graph).
+        "Identifier" to listOf("label"), "Secret" to listOf("label"), "ContactPoint" to listOf("label"), "Address" to listOf("label"),
+        "Expiry" to listOf("label"), "MedicalDetail" to listOf("label"),
     )
     private val FALLBACK_KEYS = listOf("name", "title", "type", "id")
     private const val CAPTION_CHARS = 44
@@ -119,6 +122,8 @@ internal object MemoryQueries {
             "OPTIONAL MATCH (p)-[l:DISPENSED_BY|PRESCRIBED_AT]->(e:Entity)\nRETURN p, pr, m, l, e",
         "Finance: who owes what" to "MATCH (l:Loan)-[b:BETWEEN]->(e:Entity)\nOPTIONAL MATCH (p:Payment)-[r:REPAYS]->(l)\n" +
             "OPTIONAL MATCH (i:Income)-[c:FOR_CLIENT]->(client:Entity)\nOPTIONAL MATCH (q:Payment)-[pays:PAYS]->(i)\nRETURN l, b, e, p, r, i, c, client, q, pays",
+        "Personal: details and whose" to "MATCH (n) WHERE n:Identifier OR n:ContactPoint OR n:Expiry OR n:Address OR n:MedicalDetail\n" +
+            "OPTIONAL MATCH (n)-[r:ISSUED_BY|CONTACT_OF|RENEWS_WITH]->(e:Entity)\nRETURN n, r, e",
         "Finance: spending" to "MATCH (s:Spending)\nOPTIONAL MATCH (s)-[a:AT]->(e:Entity)\nOPTIONAL MATCH (b:Bill)-[by:BILLED_BY]->(o:Entity)\nRETURN s, a, e, b, by, o",
         "Health: lab results" to "MATCH (r:LabReport)-[h:HAS_RESULT]->(t:LabResult)\nOPTIONAL MATCH (r)-[f:FROM_LAB]->(e:Entity)\n" +
             "RETURN r, h, t, f, e LIMIT 200",

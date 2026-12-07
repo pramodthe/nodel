@@ -1,0 +1,25 @@
+{"id":"p01","question":"What's my NHS number?","answerable":true,"key_points":["999 123 4567|9991234567"],"type":"id_number"}
+{"id":"p02","question":"When does my passport run out?","answerable":true,"key_points":["9 january 2036"],"type":"expiry"}
+{"id":"p03","question":"Where's my passport?","answerable":true,"key_points":["blue folder","desk drawer"],"type":"where"}
+{"id":"p04","question":"What's the Wi-Fi password?","answerable":true,"key_points":["tidal-orchid-58"],"type":"code"}
+{"id":"p05","question":"What's our Wi-Fi network called?","answerable":true,"key_points":["hart-home-5g"],"type":"code"}
+{"id":"p06","question":"What's the code for my bike lock?","answerable":true,"key_points":["4719|four seven one nine|4-7-1-9|4 7 1 9"],"type":"code"}
+{"id":"p07","question":"What's my bike's frame number?","answerable":true,"key_points":["wtu 2741 9k|wtu27419k"],"type":"id_number"}
+{"id":"p08","question":"What's my contents insurance policy number?","answerable":true,"key_points":["hm-55821-c"],"type":"id_number"}
+{"id":"p09","question":"When is my contents insurance up for renewal?","answerable":true,"key_points":["3 june 2027"],"type":"expiry"}
+{"id":"p10","question":"Who has my spare key?","answerable":true,"key_points":["okoye","39"],"type":"where"}
+{"id":"p11","question":"What's my patient number at the dentist?","answerable":true,"key_points":["sd-30417"],"type":"id_number"}
+{"id":"p12","question":"When's my next check-up at the dentist?","answerable":true,"key_points":["19 january","10:40"],"type":"appointment"}
+{"id":"p13","question":"What number do I call to change my dentist appointment?","answerable":true,"key_points":["01632 960 314|01632960314"],"type":"contact"}
+{"id":"p14","question":"What's Rosa's phone number?","answerable":true,"key_points":["07700 900123"],"type":"contact"}
+{"id":"p15","question":"What email did I give Rosa for the tenancy forms?","answerable":true,"key_points":["maya.example@example.com"],"type":"contact"}
+{"id":"p16","question":"Who's my emergency contact at work?","answerable":true,"key_points":["mum","07700 900456"],"type":"contact"}
+{"id":"p17","question":"What blood group am I?","answerable":true,"key_points":["o negative|o-negative|o neg"],"type":"medical"}
+{"id":"p18","question":"What am I allergic to?","answerable":true,"key_points":["penicillin"],"type":"medical"}
+{"id":"p19","question":"What will my new address be?","answerable":true,"key_points":["14 marlow terrace"],"type":"address"}
+{"id":"p20","question":"What's my blood donor number?","answerable":true,"key_points":["dn 5830 214|dn5830214"],"type":"id_number"}
+{"id":"p21","question":"What's my passport number?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"p22","question":"What's my National Insurance number?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"p23","question":"What's my driving licence number?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"p24","question":"What's the alarm code for the flat?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"p25","question":"What's my car's registration?","answerable":false,"key_points":[],"type":"not_recorded"}

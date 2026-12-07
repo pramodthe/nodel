@@ -5,16 +5,17 @@ nothing sent anywhere. Each number below links to a report with its method, its 
 
 In early December Nodel ran a 4B model (Qwen3.5-4B) through a vendor SDK, with Google's on-device models for text
 recognition, image labels and speech. It now runs five small Liquid AI models inside the app (llama.cpp on the NPU),
-plus GLiNER2.5 base for names, and keeps the user's health records and money as typed parts of its memory graph,
-checked by Relate. The tables compare the first measurement of each ability with the latest.
+plus GLiNER2.5 base for names, and keeps the user's health records, money and personal details (ID numbers, codes,
+contact details) as typed parts of its memory graph, checked by Relate. The tables compare the first measurement of each ability with the latest.
 
 ## At a glance
 
 | Ability | First measured | Now | Report |
 |---|---|---|---|
-| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **95%** (85–95% over the last six runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **98%** (85–98% over the last eight runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | **Health questions** on her lab reports and prescriptions | 45%, 1 of 5 "not recorded" right | **100%, 5 of 5**; held out: 12/12, 4 of 4 | [health](bench/results/health/health.md) |
 | **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96% | [finance](bench/results/finance/finance.md) |
+| **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83% | [personal](bench/results/personal/personal.md) |
 | **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.86 / 0.80**, 2.0 s | [extraction](bench/extraction/summary.md) |
 | Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
 | Learning Maya's 40 notes | 596 s | **217–295 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
@@ -23,7 +24,7 @@ checked by Relate. The tables compare the first measurement of each ability with
 | Phone actions as Nodel runs them (rules first) | 54/54 (Qwen) | **54/54**; held out 17–18/18 | [agent](bench/results/agent/b14.md) |
 | **Reading documents** (words wrong) | 11% (ML Kit) | **0%** (LFM3-Omni), 50/50 amounts and dates kept | [voice](bench/results/voice/voice.md) |
 | **Sorting a photo** (meal, document, other) | 22/24 (ML Kit, meal or not) | **24/24**, 0.7–1.0 s (d1) | [vision/photo-sort](bench/results/vision/photo-sort.md) |
-| **Live mode** (spoken requests, answered and spoken back) | 3/5 | **9/9** with filler and misheard words | [live](bench/results/live/live.md) |
+| **Live mode** (spoken requests, answered and spoken back) | 3/5 | **8–9/9** with filler and misheard words (a misheard fragment answered from a note in the last 2 runs) | [live](bench/results/live/live.md) |
 | "Who is Priya?" said aloud in Live | 32–37 s | **14 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | Maya's document questions (bill, ticket, labs, medicines) | 6/8 | **8/8** | [documents/maya-docs](bench/results/documents/maya-docs.md) |
 | Voice notes (words wrong that matter) | — | **6%**, under 1 s for 5 s of speech | [voice](bench/results/voice/voice.md) |
@@ -41,7 +42,8 @@ checked by Relate. The tables compare the first measurement of each ability with
   ignored), facts by relate-memory's own `score()`, phone actions by exact tool and arguments, photos and documents by
   their known type. A question the data doesn't answer is right only when Nodel says it doesn't know.
 - **Held-out sets** were written before their first run and, where stated, run once with no change to the code:
-  extraction (28 messages), phone actions (37 and 20 requests), health (16 questions), finance (16 and 16 questions).
+  extraction (28 messages), phone actions (37 and 20 requests), health (16 questions), finance (16 and 16 questions),
+  personal details (16 and 16 questions).
 
 ## What changed, and what each change bought
 
@@ -97,6 +99,22 @@ memory knows, and Cypher settles them: a payment back `REPAYS` a loan, a client'
 held-out sets found faults the main set hadn't (a debt read the wrong way round, one shared word matching the wrong
 record); after fixing them all three sets score 100%, so those are no longer held-out numbers.
 
+### Personal details: copied, never written
+
+| | Key points | "Not recorded" right | Median |
+|---|---|---|---|
+| Ask's search over the notes, LFM3 writing the answer | 68% | 4/5 | 1.7 s |
+| **Personal's graph**: values found by rule and copied, d1 choosing the record | **100%** | **5/5** | 0.3 s |
+| Held out 1 (16 questions, run once) | 92% | 3/4 | 0.38 s |
+| Held out 2 (16 new questions, run once) | 83% | 3/4 | 0.35 s |
+
+LFM3 answering from the right note still changed the value: "Hart‑Home‑5G" with non-breaking hyphens, a frame number
+missing its last part, her NHS number given for her National Insurance number. In Personal's graph each detail is an
+`Identifier`, `Secret`, `ContactPoint`, `Address`, `Expiry` or `MedicalDetail` node holding the exact words of the note
+or document, found by rules on the value's shape and its label, linked to who issued it or whose it is; d1 only chooses
+which record answers. The held-out sets caught a missing synonym ("internet" for Wi-Fi), a question Finance took ("gym
+membership number"), and d1's "none of these" deciding at even odds when a record matched only some words.
+
 ### Deciding instead of writing
 
 d1, a decision model, gives each option a probability in one pass, so it can't invent an option. It routed 37 of 39
@@ -122,6 +140,12 @@ of the time.
 - **Prompt rules for a small model's guesses.** Asking a card to always say who someone is to the user made it guess
   ("Aunt Carol is your friend's sister"); any quoted example was copied into every answer; a rule against "her friend
   Daniel" made Rosa "your sister". A check in code fixed it.
+- **GLiNER2.5 for exact values.** It marked every ID, code and phone number in Maya's data at 0.99–1.00 confidence, but
+  also names as ID numbers and blood-test names as blood groups, and took 290 s for 53 texts; rules on the value's
+  shape do it exactly in milliseconds.
+- **d1's "none of these" on partial matches.** Asked whether one of the records that share some of a question's words
+  answers it, d1 was close to even odds both ways (0.52 for none on a right record, a personal email given for "my work
+  email"); Personal now asks it only when no record's own words hold the whole question.
 - **Learning from every chat turn.** Questions were learned from too, and their assumptions became facts: "How much was
   my Netflix subscription?" taught "user MEMBER_OF Netflix". All 53 facts on the test phone that only chat messages
   stated came from benchmark questions. Now only a turn that tells Nodel something is learned from.
@@ -131,7 +155,7 @@ of the time.
 
 ## Read these honestly
 
-- **The data is synthetic and small:** Maya's 40 notes, 13 documents and a few dozen questions per benchmark. One
+- **The data is synthetic and small:** Maya's 47 notes, 16 documents and a few dozen questions per benchmark. One
   question is 4–5 points.
 - **One author** wrote the data, most question sets and the code. Held-out sets help, but a question set written by
   someone else, without seeing the code, would be the fairer test.
@@ -147,6 +171,7 @@ adb shell am start -n app.nodel/.MainActivity --es spike memory          # Maya'
 adb shell am start -n app.nodel/.MainActivity --es spike health          # 25 health questions (add her documents first: maya-docs)
 adb shell am start -n app.nodel/.MainActivity --es spike health-heldout  # 16 held-out health questions
 adb shell am start -n app.nodel/.MainActivity --es spike finance         # 25 finance questions (also finance-heldout, finance-heldout2)
+adb shell am start -n app.nodel/.MainActivity --es spike personal        # 25 personal-detail questions (also personal-heldout, personal-heldout2)
 adb shell am start -n app.nodel/.MainActivity --es spike b14             # phone actions; also router, b16, maya-docs, voice, live, photo-sort, routes
 adb shell am start -n app.nodel/.MainActivity --es memory_gold nano      # fact learning, relate-memory's gold set
 ```

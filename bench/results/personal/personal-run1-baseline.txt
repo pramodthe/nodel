@@ -1,0 +1,28 @@
+[personal] 25 questions · 4 lab reports, 3 medicines on the phone
+[personal] p01 ✓ id_number "What's my NHS number?" → "Your NHS number is 999 123 4567 [6]." · points 1/1 (with the card 1) · 14697 ms
+[personal] p02 ✗ expiry "When does my passport run out?" → "Your Preston Park Surgery ID document is dated 15 November 2026." · points 0/1 (with the card 0) · 1564 ms
+[personal] p03 ✗ where "Where's my passport?" → "I couldn't find that document." · points 0/2 (with the card 0) · 782 ms
+[personal] p04 ✗ code "What's the Wi-Fi password?" → "I can look up your passport expiry date in your notes. For the Wi‑Fi password, I don't have that information—please check your router or contact the network administrator. Let me know if you'd like help with anything else." · points 0/1 (with the card 0) · 2536 ms
+[personal] p05 ✗ code "What's our Wi-Fi network called?" → "The Wi‑Fi is named Hart‑Home‑5G with password tidal-orchid-58 [6]." · points 0/1 (with the card 0) · 2019 ms
+[personal] p06 ✓ code "What's the code for my bike lock?" → "You changed the lock combination to four seven one nine [2]." · points 1/1 (with the card 1) · 1626 ms
+[personal] p07 ✗ id_number "What's my bike's frame number?" → "Your hybrid bike's frame number is WTU 2741 [1]." · points 0/1 (with the card 0) · 1726 ms
+[personal] p08 ✓ id_number "What's my contents insurance policy number?" → "[1] The insurance renewal confirmation lists the Policyholder as Maya Hart and gives the policy number HM-55821-C [1]. Your contents insurance policy number is HM-55821-C [1]." · points 1/1 (with the card 1) · 2686 ms
+[personal] p09 ✓ expiry "When is my contents insurance up for renewal?" → "Your contents insurance renews on 3 June 2027 [1]." · points 1/1 (with the card 1) · 1646 ms
+[personal] p10 ✓ where "Who has my spare key?" → ""Mrs Okoye at number 39 has the spare key" [1]. Answer: Mrs Okoye has your spare key. You have no mention of who holds a spare key in other sources. [1] Mrs Okoye at number 39 has the spare key for you." · points 2/2 (with the card 2) · 3659 ms
+[personal] p11 ✓ id_number "What's my patient number at the dentist?" → "Your patient number at the dentist is SD-30417 [1]." · points 1/1 (with the card 1) · 1705 ms
+[personal] p12 ✓ appointment "When's my next check-up at the dentist?" → "Your Seafront Dental Practice medical document is for Tuesday 19 January at 10:40." · points 2/2 (with the card 2) · 228 ms
+[personal] p13 ✗ contact "What number do I call to change my dentist appointment?" → "Coming up:
+[personal] p14 ✓ contact "What's Rosa's phone number?" → "Rosa's number is 07700 900123 [1]." · points 1/1 (with the card 1) · 1375 ms
+[personal] p15 ✓ contact "What email did I give Rosa for the tenancy forms?" → "You gave Rosa your email, maya.example@example.com, for the tenancy forms [1]." · points 1/1 (with the card 1) · 1768 ms
+[personal] p16 ~ contact "Who's my emergency contact at work?" → "Your emergency contact at work is your mum [2]." · points 1/2 (with the card 1) · 1658 ms
+[personal] p17 ✓ medical "What blood group am I?" → "You are O negative [7]." · points 1/1 (with the card 1) · 1377 ms
+[personal] p18 ✓ medical "What am I allergic to?" → "You are allergic to penicillin [1]." · points 1/1 (with the card 1) · 1421 ms
+[personal] p19 ✓ address "What will my new address be?" → "Your new address from 9 January is Flat 2, 14 Marlow Terrace, Brighton [2]." · points 1/1 (with the card 1) · 2967 ms
+[personal] p20 ✓ id_number "What's my blood donor number?" → ""My donor number is DN 5830 214" [5]." · points 1/1 (with the card 1) · 1856 ms
+[personal] p21 ✓ (not in the documents) "What's my passport number?" → "Your passport renewal runs until 9 January 2036; put it in the blue folder in the desk drawer [9]. I don't have your actual passport number in the sources." · 2488 ms
+[personal] p22 ✗ (not in the documents) "What's my National Insurance number?" → "Your NHS number is 999 123 4567 [6]." · 1574 ms
+[personal] p23 ✓ (not in the documents) "What's my driving licence number?" → "I couldn't find that in your notes." · 1626 ms
+[personal] p24 ✓ (not in the documents) "What's the alarm code for the flat?" → "I don't have access to your flat's alarm code. You can check with your landlord or building management. If you need help finding it, I can look up details in your notes if they're there. Let me know!" · 2844 ms
+[personal] p25 ✓ (not in the documents) "What's my car's registration?" → "I couldn't find that in your notes." · 1128 ms
+[personal] answerable 20: key points 68% in the reply (68% with the card), all points in 13 · not in the documents 5: said so in 4 · median 1658 ms
+[personal] done

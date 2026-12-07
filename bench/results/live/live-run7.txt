@@ -1,0 +1,11 @@
+[live] 9 clips
+[live] 1-what-day-is-it-today: heard "What day is it today?" → "Today is Monday 7 December 2026." · whole turn 15255 ms
+[live] 2-turn-on-the-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 2454 ms
+[live] 3-turn-off-the-flashlight: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2574 ms
+[live] 4-who-is-priya: heard "Who is Priya?" → "Priya is your friend. The rest is on the Ask screen." · whole turn 14964 ms
+[live] 5-remind-me-to-call-the-dentist-: heard "Remind me to call the dentist tomorrow at 10." → "It's ready on the Ask screen for you to check and confirm." · whole turn 6645 ms
+[live] 6-yes-yes-so: heard "(nothing heard)" → "(no reply)" · whole turn 419 ms
+[live] 7-um-okay: heard "(nothing heard)" → "(no reply)" · whole turn 318 ms
+[live] 8-tomma-flight: heard "Tom a flight" → "You are not Tom; Tom is mentioned in source as someone who was kind on Wednesday and told you to take the rest of the week, with Jonah covering the Leeds launch call for you." · whole turn 17264 ms
+[live] 9-thank-you: heard "Thank you" → "You're welcome." · whole turn 2171 ms
+[live] done

@@ -6,9 +6,13 @@ Benchmark data for Nodel.
 identifier is invented. The phone number (07700 900123, an Ofcom drama-reserved number)
 and email (maya.example@example.com) are fake and planted to test PII redaction.
 
-## `notes.jsonl` (40 lines)
+## `notes.jsonl` (47 lines)
 
-One note per line, roughly date-ordered (2026-03-02 to 2026-11-21); ids are not date-ordered.
+One note per line, roughly date-ordered (2026-03-02 to 2026-11-21); ids are not date-ordered. n41–n47 were added on
+7 December 2026 for Personal's benchmark: personal details (an NHS number, a passport's expiry and where it is kept, the
+Wi-Fi and its password, a bike lock combination, an emergency contact, a blood group and an allergy, a donor number, a
+new address), with numbers from ranges kept for fiction and testing (07700 900xxx, 01632 960xxx, an NHS number
+starting 999).
 
 ```json
 {"id":"n01","date":"2026-03-18","kind":"text","text":"..."}
@@ -16,14 +20,14 @@ One note per line, roughly date-ordered (2026-03-02 to 2026-11-21); ids are not 
 
 | Field | Meaning |
 |---|---|
-| `id` | `n01`–`n40` |
+| `id` | `n01`–`n47` |
 | `date` | ISO date the note was captured |
-| `kind` | `text` (32), `voice` (7, unpunctuated transcript), `photo` (1, receipt OCR) |
+| `kind` | `text` (38), `voice` (8, unpunctuated transcript), `photo` (1, receipt OCR) |
 | `text` | Note body; paragraphs separated by `\n\n` |
 
 Threads: work (Northlight, Tom, the Leeds studio, Jonah), freelance (Halcyon, Gemma),
-friends (Priya, Daniel, Sam, Rosa), family (Mum, Aunt Carol), money, the Kemp Town flat, and
-health (5 of 40 notes).
+friends (Priya, Daniel, Sam, Rosa), family (Mum, Aunt Carol), money, the Kemp Town flat,
+health (5 of 47 notes), and personal details (n41–n47).
 
 Deliberate edge cases: alias "Pri" for Priya (n22), relative date "last Tuesday" (n33),
 a reversed decision (n27, then n29), two near-identical Halcyon invoices with different facts
@@ -59,6 +63,9 @@ Same fields as `questions.jsonl`, scored by key points in the reply (`spike/Heal
 | `finance_questions.jsonl` | 25 (5 not recorded): spending, bills, income, debts both ways, regular payments, savings, a warranty | before any finance code |
 | `finance_questions_heldout.jsonl` | 16 (4 not recorded) | after Finance's graph, run once (83%) |
 | `finance_questions_heldout2.jsonl` | 16 (4 not recorded), phrased unlike both earlier sets | after fixing what set 1 found, run once (96%) |
+| `personal_questions.jsonl` | 25 (5 not recorded): ID numbers, passwords and codes, contact details, expiry dates, an address, blood group, allergy | with n41–n47, before any personal-details code |
+| `personal_questions_heldout.jsonl` | 16 (4 not recorded) | after Personal's graph, run once (92%) |
+| `personal_questions_heldout2.jsonl` | 16 (4 not recorded) | after fixing what set 1 found, run once (83%) |
 
 All are mirrored in `app/src/main/assets/spike/`.
 

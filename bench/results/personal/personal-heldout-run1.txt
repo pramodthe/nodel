@@ -1,0 +1,20 @@
+[personal] Personal's graph: Synced(details=23, linked=11, refused=0)
+[personal] 16 questions · 4 lab reports, 3 medicines on the phone
+[personal] k01 ✓ id_number "Can you remind me what my NHS number is?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567 (from your note of 7 April 2026)." · points 1/1 (with the card 1) · 1787 ms
+[personal] k02 ✓ code "Which network do I connect to at home?" → "It's on your screen. I don't read numbers and passwords aloud. Your wi-Fi network is Hart-Home-5G (from your note of 2 May 2026)." · points 1/1 (with the card 1) · 4062 ms
+[personal] k03 ✗ code "What's the password for the internet?" → "I don't have your password internet code in your notes or documents." · points 0/1 (with the card 0) · 3395 ms
+[personal] k04 ✓ code "How do I unlock my bike?" → "You can unlock your hybrid bike by changing the lock combination to four seven one nine [2]. The receipt shows a D-lock cost £34.99 and mentions the frame number WTU 2741, but does not give the original code for the lock itself [1][2]." · points 1/1 (with the card 1) · 8068 ms
+[personal] k05 ✓ expiry "When do I need to renew my passport?" → "Your passport runs until 9 January 2036 (from your note of 12 March 2026)." · points 1/1 (with the card 1) · 251 ms
+[personal] k06 ✓ id_number "What's the policy number for my home insurance?" → "It's on your screen. I don't read numbers and passwords aloud. Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document)." · points 1/1 (with the card 1) · 478 ms
+[personal] k07 ✓ contact "What's my dentist's phone number?" → "Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: “To change your appointment, call 01632 960 314”)." · points 1/1 (with the card 1) · 369 ms
+[personal] k08 ✓ contact "What's the number for Harbour Mutual?" → "Harbour Mutual Insurance's Claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document: “Claims and questions: 01632 960 552”)." · points 1/1 (with the card 1) · 382 ms
+[personal] k09 ✓ contact "What's my mum's number?" → "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026)." · points 1/1 (with the card 1) · 264 ms
+[personal] k10 ✓ medical "Do I have any allergies?" → "You're allergic to penicillin (from your note of 14 August 2026)." · points 1/1 (with the card 1) · 250 ms
+[personal] k11 ✓ medical "What's my blood type?" → "Your blood group is O negative (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 314 ms
+[personal] k12 ✓ address "Where will I be living from January?" → "From source [6] and [3], you will move to Flat 2, 14 Marlow Terrace, Brighton starting from 9 January. [6][3] You will be living at Flat 2, 14 Marlow Terrace, Brighton from January [6]. His sister is called Rosa, who holds the flat for you until the end of October [3]." · points 1/1 (with the card 1) · 5687 ms
+[personal] k13 ✓ (not in the documents) "What's my bank account number?" → "I don't have your bank account number in your notes or documents." · 346 ms
+[personal] k14 ✓ (not in the documents) "What's the PIN for my debit card?" → "I don't have your pin debit card code in your notes or documents." · 282 ms
+[personal] k15 ✗ (not in the documents) "What's my gym membership number?" → "£34 a month (cancelled), 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.” £1,150 " · 389 ms
+[personal] k16 ✓ (not in the documents) "When does my driving licence expire?" → "I don't have your driving licence number in your notes or documents." · 348 ms
+[personal] answerable 12: key points 92% in the reply (92% with the card), all points in 11 · not in the documents 4: said so in 3 · median 382 ms
+[personal] done

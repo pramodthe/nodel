@@ -1,0 +1,16 @@
+{"id":"k01","question":"Can you remind me what my NHS number is?","answerable":true,"key_points":["999 123 4567|9991234567"],"type":"id_number"}
+{"id":"k02","question":"Which network do I connect to at home?","answerable":true,"key_points":["hart-home-5g"],"type":"code"}
+{"id":"k03","question":"What's the password for the internet?","answerable":true,"key_points":["tidal-orchid-58"],"type":"code"}
+{"id":"k04","question":"How do I unlock my bike?","answerable":true,"key_points":["4719|four seven one nine|4-7-1-9|4 7 1 9"],"type":"code"}
+{"id":"k05","question":"When do I need to renew my passport?","answerable":true,"key_points":["9 january 2036"],"type":"expiry"}
+{"id":"k06","question":"What's the policy number for my home insurance?","answerable":true,"key_points":["hm-55821-c"],"type":"id_number"}
+{"id":"k07","question":"What's my dentist's phone number?","answerable":true,"key_points":["01632 960 314|01632960314"],"type":"contact"}
+{"id":"k08","question":"What's the number for Harbour Mutual?","answerable":true,"key_points":["01632 960 552|01632960552"],"type":"contact"}
+{"id":"k09","question":"What's my mum's number?","answerable":true,"key_points":["07700 900456"],"type":"contact"}
+{"id":"k10","question":"Do I have any allergies?","answerable":true,"key_points":["penicillin"],"type":"medical"}
+{"id":"k11","question":"What's my blood type?","answerable":true,"key_points":["o negative|o-negative|o neg"],"type":"medical"}
+{"id":"k12","question":"Where will I be living from January?","answerable":true,"key_points":["14 marlow terrace"],"type":"address"}
+{"id":"k13","question":"What's my bank account number?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"k14","question":"What's the PIN for my debit card?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"k15","question":"What's my gym membership number?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"k16","question":"When does my driving licence expire?","answerable":false,"key_points":[],"type":"not_recorded"}

@@ -45,6 +45,8 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         val args = args(q, recs.mapNotNull { it.who }.distinct() + warranties.mapNotNull { it.shop })
         val aboutRecords = args.topic.isNotEmpty() && HOW_MUCH.containsMatchIn(q) && recs.any { r -> args.topic.any { it in r.what.lowercase() } }
         if (!MONEY.containsMatchIn(q) && !aboutRecords) return null
+        // A membership, account or card number, a PIN or a password is a personal detail, not money (personal/PersonalAsk).
+        if (ID_ASKED.containsMatchIn(q)) return null
         // A reason ("Why did I cancel the gym?") is in the notes' words, not in the records.
         if (q.trimStart().startsWith("why")) return null
         if (app.nodel.agent.device.DeviceRules.isRetrieval(question)) return null
@@ -248,6 +250,7 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         // Words of a question about the user's money.
         internal val MONEY = Regex("\\b(?:spend|spent|spending|cost|costs|price|paid|pay|paying|payments?|owe|owes|owed|lent|lend|borrow\\w*|invoice\\w*|settle\\w*|" +
             "bills?|rent|deposit|savings?|saved|subscriptions?|membership|warranty|guarantee|salary|income|earn\\w*|money|fees?)\\b|£")
+        private val ID_ASKED = Regex("\\b(?:membership|account|policy|reference|card|customer|member|sort) (?:number|no\\.?|code)\\b|\\b(?:pin|password|passcode)\\b")
         private val HOW_MUCH = Regex("\\bhow much\\b")
         private val MADE = Regex("\\b(?:paid|sent|gave|transferred)\\b")
         // Words for each kind of money question: d1 is offered a function only when the question has words for it.

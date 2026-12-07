@@ -1,0 +1,54 @@
+[probe] installed: true
+[probe] note 2026-12-07: ADDRESS="Brighton" 0.47 · ADDRESS="Circus Yard" 0.44 · ID_NUMBER="WTU 2741 9K" 1.00 · ID_NUMBER="VISA ****4417" 0.96
+[probe] note 2026-12-07: ID_NUMBER="Maya Hart" 1.00 · ADDRESS="Flat 3, 41 Ditchling Rise, Brighton" 0.87 · ID_NUMBER="HM-55821-C" 1.00 · ID_NUMBER="01632 960 552" 0.98 · PHONE="01632 960 552" 0.89
+[probe] note 2026-12-07: ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="SD-30417" 1.00 · ID_NUMBER="Dr L." 0.90 · PHONE="01632 960 314" 0.99 · ID_NUMBER="Maya Hart" 0.96
+[probe] note 2026-12-07: ID_NUMBER="LH-200" 1.00 · ID_NUMBER="99812-B" 1.00 · ID_NUMBER="99812-B" 0.98
+[probe] note 2026-12-07: ADDRESS="Brighton" 0.92 · ADDRESS="London Victoria" 0.65 · ID_NUMBER="KX4T9P" 1.00
+[probe] note 2026-12-07: ID_NUMBER="Maya Hart" 0.98 · BLOOD_GROUP="Ferrous fumarate" 0.86 · ID_NUMBER="Maya Hart" 0.64
+[probe] note 2026-12-07: ADDRESS="Western Road" 0.97 · ID_NUMBER="VISA ****4417" 0.96
+[probe] note 2026-12-07: ADDRESS="12 Kensington Gardens, Brighton" 0.91 · ID_NUMBER="LH-200" 0.99
+[probe] note 2026-12-07: ADDRESS="Brighton Churchill Square" 0.99 · ID_NUMBER="VISA CONTACTLESS ****4417" 0.51
+[probe] note 2026-12-07: ADDRESS="North Street, Brighton" 0.94 · ID_NUMBER="Maya Hart" 0.97
+[probe] note 2026-12-07: ID_NUMBER="4471" 0.93 · ADDRESS="41 Ditchling Rise, Brighton" 0.50
+[probe] note 2026-12-07: ID_NUMBER="HART" 0.91 · ID_NUMBER="Maya" 0.71 · ID_NUMBER="BHD-26-41187" 1.00 · ID_NUMBER="3 September 2026" 0.63 · ID_NUMBER="(115-165" 0.45 · BLOOD_GROUP="Haemoglobin" 0.47 · ID_NUMBER="79" 0.82 · ID_NUMBER="MCV" 0.72 · BLOOD_GROUP="Neutrophils" 0.94 · ID_NUMBER="(45-84" 0.58 · BLOOD_GROUP="Ferritin" 0.43 · ID_NUMBER="Maya HART" 0.85
+[probe] note 2026-12-07: ID_NUMBER="NHS Trust" 0.42 · ID_NUMBER="Maya Hart" 0.92 · ID_NUMBER="Dr A." 0.92 · ID_NUMBER="Dr A." 0.68 · PHONE="999" 0.98
+[probe] note 2026-12-07: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.52 · BLOOD_GROUP="LDL Cholesterol" 0.83 · BLOOD_GROUP="HDL Cholesterol" 0.79 · ID_NUMBER="HbA1c" 0.92 · BLOOD_GROUP="Haemoglobin" 0.73 · BLOOD_GROUP="ug/L" 0.46
+[probe] note 2026-12-07: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.54 · BLOOD_GROUP="LDL Cholesterol" 0.82 · BLOOD_GROUP="HDL Cholesterol" 0.79 · ID_NUMBER="HbA1c" 0.89 · BLOOD_GROUP="Haemoglobin" 0.70 · BLOOD_GROUP="ug/L" 0.47 · BLOOD_GROUP="Thyroid" 0.97
+[probe] note 2026-12-07: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.49 · BLOOD_GROUP="LDL Cholesterol" 0.80 · BLOOD_GROUP="HDL Cholesterol" 0.78 · ID_NUMBER="HbA1c" 0.88 · BLOOD_GROUP="HbA1c" 0.68 · BLOOD_GROUP="Haemoglobin" 0.75 · BLOOD_GROUP="ug/L" 0.45 · ID_NUMBER="Maya Hart" 0.59 · BLOOD_GROUP="thyroid" 0.83
+[probe] note 2026-11-20: EMAIL="Rosa" 0.99 · ADDRESS="Flat 2, 14 Marlow Terrace, Brighton" 0.90
+[probe] note 2026-11-16: ID_NUMBER="017" 0.59 · ID_NUMBER="Gemma" 0.97
+[probe] note 2026-11-04: ID_NUMBER="Priya" 0.99
+[probe] note 2026-10-31: ID_NUMBER="invoice #017" 0.63
+[probe] note 2026-10-30: ADDRESS="42 Western Road, Brighton" 0.75 · ID_NUMBER="VISA ****4471" 0.95
+[probe] note 2026-10-28: ID_NUMBER="07700 900123" 0.99 · PHONE="07700 900123" 0.82 · ID_NUMBER="Priya" 0.66 · EMAIL="maya.example@example.com" 1.00
+[probe] note 2026-10-27: ADDRESS="Kemp Town flat" 0.96 · ID_NUMBER="Priya" 0.65 · ID_NUMBER="Daniel" 0.84 · PHONE="Daniel" 0.93
+[probe] note 2026-10-19: ADDRESS="Kemp Town flat" 0.91 · ID_NUMBER="Daniel" 0.97
+[probe] note 2026-10-15: ID_NUMBER="Daniel" 0.95 · PHONE="Daniel" 0.89 · ADDRESS="flat" 0.84 · ID_NUMBER="Rosa" 0.98
+[probe] note 2026-10-05: ID_NUMBER="Gemma" 0.97 · ID_NUMBER="24 icons" 0.88
+[probe] note 2026-09-26: BLOOD_GROUP="O negative" 0.99 · ID_NUMBER="DN 5830 214" 1.00
+[probe] note 2026-08-14: PHONE="07700 900456" 0.98 · ALLERGY="penicillin" 1.00
+[probe] note 2026-06-26: ID_NUMBER="014" 0.56
+[probe] note 2026-06-21: SECRET="frame number" 0.68 · SECRET="lock combination" 0.62
+[probe] note 2026-06-03: PHONE="Tom" 0.63 · EMAIL="Tom" 0.96
+[probe] note 2026-05-06: ID_NUMBER="Gemma" 0.95 · PHONE="Gemma" 0.84 · ALLERGY="Northlight" 0.88
+[probe] note 2026-05-02: ADDRESS="flat" 0.89 · SECRET="tidal-orchid-58" 0.99 · NETWORK="Hart-Home-5G" 1.00 · ID_NUMBER="Mrs Okoye" 0.97 · ADDRESS="number 39" 0.85
+[probe] note 2026-04-07: ID_NUMBER="999 123 4567" 1.00
+[probe] note 2026-03-12: ID_NUMBER="birth certificate" 0.98
+[probe] doc Receipt for a hybrid bike, grey frame from PEDAL WORKS: ADDRESS="Brighton" 0.47 · ADDRESS="Circus Yard" 0.44 · ID_NUMBER="WTU 2741 9K" 1.00 · ID_NUMBER="VISA ****4417" 0.96
+[probe] doc Insurance renewal confirmation for policyholder Maya Hart: ID_NUMBER="Maya Hart" 1.00 · ADDRESS="Flat 3, 41 Ditchling Rise, Brighton" 0.87 · ID_NUMBER="HM-55821-C" 1.00 · ID_NUMBER="01632 960 552" 0.98 · PHONE="01632 960 552" 0.89
+[probe] doc Appointment card for Maya Hart at SEAFRONT DENTAL PRACTICE: ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="SD-30417" 1.00 · ID_NUMBER="Dr L." 0.90 · PHONE="01632 960 314" 0.99 · ID_NUMBER="Maya Hart" 0.96
+[probe] doc 2-year warranty for Desk lamp model LH-200, serial 99812-B: ID_NUMBER="LH-200" 1.00 · ID_NUMBER="99812-B" 1.00 · ID_NUMBER="99812-B" 0.98
+[probe] doc Ticket from SOUTHERN: ADDRESS="Brighton" 0.92 · ADDRESS="London Victoria" 0.65 · ID_NUMBER="KX4T9P" 1.00
+[probe] doc Repeat prescription - right-hand side of your prescription for Maya Hart: ID_NUMBER="Maya Hart" 0.98 · BLOOD_GROUP="Ferrous fumarate" 0.86 · ID_NUMBER="Maya Hart" 0.64
+[probe] doc Receipt for a grocery list from WAITROSE & PARTNERS: ADDRESS="Western Road" 0.97 · ID_NUMBER="VISA ****4417" 0.96
+[probe] doc Receipt for a desk lamp and bulb from Lighthouse Home Store: ADDRESS="12 Kensington Gardens, Brighton" 0.91 · ID_NUMBER="LH-200" 0.99
+[probe] doc Receipt for a kettle from Argos: ADDRESS="Brighton Churchill Square" 0.99 · ID_NUMBER="VISA CONTACTLESS ****4417" 0.51
+[probe] doc Prescription for Levetiracetam tablets from Boots Pharmacy: ADDRESS="North Street, Brighton" 0.94 · ID_NUMBER="Maya Hart" 0.97
+[probe] doc Invoice from Octopus Energy for electricity and gas bills: ID_NUMBER="4471" 0.93 · ADDRESS="41 Ditchling Rise, Brighton" 0.50
+[probe] doc Medical report for Haematology & Clinical Chemistry sample from Maya HART: ID_NUMBER="HART" 0.91 · ID_NUMBER="Maya" 0.71 · ID_NUMBER="BHD-26-41187" 1.00 · ID_NUMBER="3 September 2026" 0.63 · ID_NUMBER="(115-165" 0.45 · BLOOD_GROUP="Haemoglobin" 0.47 · ID_NUMBER="79" 0.82 · ID_NUMBER="MCV" 0.72 · BLOOD_GROUP="Neutrophils" 0.94 · ID_NUMBER="(45-84" 0.58 · BLOOD_GROUP="Ferritin" 0.43 · ID_NUMBER="Maya HART" 0.85
+[probe] doc Clinic letter about annual review and upcoming blood test: ID_NUMBER="NHS Trust" 0.42 · ID_NUMBER="Maya Hart" 0.92 · ID_NUMBER="Dr A." 0.92 · ID_NUMBER="Dr A." 0.68 · PHONE="999" 0.98
+[probe] doc Lab report for Maya Hart's blood tests at Royal Sussex County Hospital: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.52 · BLOOD_GROUP="LDL Cholesterol" 0.83 · BLOOD_GROUP="HDL Cholesterol" 0.79 · ID_NUMBER="HbA1c" 0.92 · BLOOD_GROUP="Haemoglobin" 0.73 · BLOOD_GROUP="ug/L" 0.46
+[probe] doc Medical report from Sussex Pathology for Thyroid and other tests: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.54 · BLOOD_GROUP="LDL Cholesterol" 0.82 · BLOOD_GROUP="HDL Cholesterol" 0.79 · ID_NUMBER="HbA1c" 0.89 · BLOOD_GROUP="Haemoglobin" 0.70 · BLOOD_GROUP="ug/L" 0.47 · BLOOD_GROUP="Thyroid" 0.97
+[probe] doc Lab report for thyroid and blood tests for Maya Hart: ADDRESS="Brighton" 0.99 · ID_NUMBER="Maya Hart" 0.99 · ID_NUMBER="Dr A." 0.42 · BLOOD_GROUP="Total Cholesterol" 0.49 · BLOOD_GROUP="LDL Cholesterol" 0.80 · BLOOD_GROUP="HDL Cholesterol" 0.78 · ID_NUMBER="HbA1c" 0.88 · BLOOD_GROUP="HbA1c" 0.68 · BLOOD_GROUP="Haemoglobin" 0.75 · BLOOD_GROUP="ug/L" 0.45 · ID_NUMBER="Maya Hart" 0.59 · BLOOD_GROUP="thyroid" 0.83
+[probe] 53 texts in 290593 ms
+[probe] done

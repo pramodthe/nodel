@@ -167,7 +167,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 nodelAction(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (healthRecords(turn) || financeRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
+                val handled = forced == null && (healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -280,7 +280,9 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     private suspend fun docFact(turn: Turn): Boolean {
         val ask = app.nodel.retrieval.DocFacts.asks(turn.question) ?: return false
         val docs = runCatching { app.nodel.retrieval.DocFinder(graph.db).find(ask.query, emptyList(), limit = 1) }.getOrDefault(emptyList())
-        val d = docs.firstOrNull() ?: return false
+        // A detail is read only from a document of the type asked about: "When does my passport run out?" is not the
+        // repeat slip's date because the slip says "before you run out".
+        val d = docs.firstOrNull()?.takeIf { f -> ask.query.types.isEmpty() || ask.query.types.any { it.equals(f.type, ignoreCase = true) } } ?: return false
         // A past departure isn't kept as an appointment: read it again from the document, as of the day before it.
         val printed = runCatching { LocalDate.parse(d.date.take(10)) }.getOrNull()
         val time = d.appointmentAt ?: printed?.let { day ->
@@ -426,6 +428,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         Log.i(ROUTER, "\"${turn.question}\" → FINANCE GRAPH ${a.fn}")
         turn.pastReply = a.text
         turn.pastFoot = "From Finance's part of your memory graph, on this phone. Nothing was sent."
+        return true
+    }
+
+    // Personal details from Personal's part of the memory graph (personal/PersonalAsk): ID numbers, codes, contact details.
+    private suspend fun personalRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.personalAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Personal's graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → PERSONAL GRAPH ${a.kind}")
+        turn.pastReply = a.text
+        turn.pastFoot = "From Personal's part of your memory graph, on this phone. Nothing was sent."
+        turn.sensitive = a.sensitive
         return true
     }
 

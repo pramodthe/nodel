@@ -15,3 +15,6 @@ To try them in Nodel, copy them to the phone and add each one in **Documents →
 | `warranty-lamp.png` | A 2-year warranty card | "Find the lamp warranty" |
 | `train-ticket-southern.png` | A Brighton → London Victoria e-ticket | "When is my train?" |
 | `octopus-energy-bill.pdf` | An energy bill | "How much was the energy bill?" |
+| `insurance-harbour-mutual.png` | A contents insurance renewal (fictional insurer): policy number, renewal date, claims number | "What's my contents insurance policy number?" |
+| `dentist-card-seafront.png` | A dentist's appointment card (fictional practice): patient number, next check-up, phone number | "What's my patient number at the dentist?" |
+| `receipt-pedal-works-bike.png` | A bike receipt (fictional shop) with the frame number | "What's my bike's frame number?" |

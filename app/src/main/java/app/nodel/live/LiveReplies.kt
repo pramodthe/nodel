@@ -33,6 +33,8 @@ object LiveReplies {
      * Nodel says it didn't catch them, so the user says it again, instead of saying the notes don't hold it.
      */
     fun spoken(turn: Turn, said: String?): String {
+        // A password or an ID number isn't read aloud where others may hear it; the screen shows it.
+        if (turn.sensitive) return "It's on your screen. I don't read numbers and passwords aloud."
         turn.device?.let { return device(it) }
         (turn.general?.reply as? GeneralAgent.Reply.Text)?.let { return it.text }
         (turn.general?.reply as? GeneralAgent.Reply.Failed)?.let { return it.reason }

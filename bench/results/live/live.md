@@ -69,3 +69,14 @@ noise since the no-speech fix), a real camera picture (these are stock photos an
 need a confirmation by voice (they wait in Ask).
 
 Raw output: [`live-run1.txt`](live-run1.txt), [`live-run2.txt`](live-run2.txt), [`live-run4.txt`](live-run4.txt).
+
+## Runs 6–7 (7 December, after Personal's graph and Maya's 7 new notes)
+
+The first run after Personal found a regression: "Remind me to call the dentist tomorrow at 10" was answered by Personal
+as a question about the dentist's number ("I don't have the dentist tomorrow at 10. in your notes or documents").
+Personal now takes only questions ("remind me what…", "remind me of…"), not requests, and in runs 6 and 7 the reminder
+is made again. In both, the misheard clip "Tom a flight" was answered from an unrelated note about Tom instead of
+"Sorry, I didn't catch that" (it had been caught in the run before): LFM3 answered a fragment, and Live's rule for a
+misheard clip applies only when the notes give nothing. **8/9.** An ID number or a password is now shown in Live, not
+read aloud. Raw: [`live-run6.txt`](live-run6.txt), [`live-run7.txt`](live-run7.txt).
+

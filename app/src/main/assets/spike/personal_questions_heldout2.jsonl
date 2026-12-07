@@ -1,0 +1,16 @@
+{"id":"m01","question":"I need my NHS number for a form, what is it?","answerable":true,"key_points":["999 123 4567|9991234567"],"type":"id_number"}
+{"id":"m02","question":"What's the Wi-Fi called?","answerable":true,"key_points":["hart-home-5g"],"type":"code"}
+{"id":"m03","question":"Remind me of the bike lock code","answerable":true,"key_points":["4719|four seven one nine|4-7-1-9|4 7 1 9"],"type":"code"}
+{"id":"m04","question":"Is my passport still valid in 2030?","answerable":true,"key_points":["2036"],"type":"expiry"}
+{"id":"m05","question":"Which insurer is my contents cover with?","answerable":true,"key_points":["harbour mutual"],"type":"id_number"}
+{"id":"m06","question":"What's the patient number on my dental card?","answerable":true,"key_points":["sd-30417"],"type":"id_number"}
+{"id":"m07","question":"Who do I phone about an insurance claim?","answerable":true,"key_points":["01632 960 552|01632960552"],"type":"contact"}
+{"id":"m08","question":"What's the email address I gave for the tenancy?","answerable":true,"key_points":["maya.example@example.com"],"type":"contact"}
+{"id":"m09","question":"Who should work call in an emergency?","answerable":true,"key_points":["mum","07700 900456"],"type":"contact"}
+{"id":"m10","question":"What blood group did the donor centre say I am?","answerable":true,"key_points":["o negative|o-negative|o neg"],"type":"medical"}
+{"id":"m11","question":"What's my address at the moment?","answerable":true,"key_points":["41 ditchling rise"],"type":"address"}
+{"id":"m12","question":"What's the reference on my train ticket?","answerable":true,"key_points":["kx4t9p"],"type":"id_number"}
+{"id":"m13","question":"What's my passport number again?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"m14","question":"What's my Netflix password?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"m15","question":"When does my railcard expire?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"m16","question":"What's my work email?","answerable":false,"key_points":[],"type":"not_recorded"}

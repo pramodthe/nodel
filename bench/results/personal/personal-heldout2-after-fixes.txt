@@ -1,0 +1,20 @@
+[personal] Personal's graph: Synced(details=23, linked=11, refused=0)
+[personal] 16 questions · 4 lab reports, 3 medicines on the phone
+[personal] m01 ✓ id_number "I need my NHS number for a form, what is it?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567 (from your note of 7 April 2026)." · points 1/1 (with the card 1) · 2107 ms
+[personal] m02 ✓ code "What's the Wi-Fi called?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026)." · points 1/1 (with the card 1) · 6650 ms
+[personal] m03 ✓ code "Remind me of the bike lock code" → "It's on your screen. I don't read numbers and passwords aloud. Your lock combination is four seven one nine (4719) (from your note of 21 June 2026)." · points 1/1 (with the card 1) · 295 ms
+[personal] m04 ✓ expiry "Is my passport still valid in 2030?" → "Your new passport runs until 9 January 2036 [4], so it is not valid in 2030." · points 1/1 (with the card 1) · 8086 ms
+[personal] m05 ✓ id_number "Which insurer is my contents cover with?" → "The insurance for your contents is covered by HARBOUR MUTUAL INSURANCE [1]." · points 1/1 (with the card 1) · 1891 ms
+[personal] m06 ✓ id_number "What's the patient number on my dental card?" → "It's on your screen. I don't read numbers and passwords aloud. Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document)." · points 1/1 (with the card 1) · 394 ms
+[personal] m07 ✓ contact "Who do I phone about an insurance claim?" → "Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document)." · points 1/1 (with the card 1) · 273 ms
+[personal] m08 ✓ contact "What's the email address I gave for the tenancy?" → "Your email is maya.example@example.com (from your note of 28 October 2026: “Gave her my email, maya.example@example.com, for the tenancy forms.”)." · points 1/1 (with the card 1) · 325 ms
+[personal] m09 ✓ contact "Who should work call in an emergency?" → "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026)." · points 2/2 (with the card 2) · 271 ms
+[personal] m10 ✓ medical "What blood group did the donor centre say I am?" → "Your blood group is O negative (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 258 ms
+[personal] m11 ✓ address "What's my address at the moment?" → "Flat 2, 14 Marlow Terrace, Brighton: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.” (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: “Address: Flat 3, 41 Ditchling Rise, Brighton” (on your Harbour Mutual Insurance)." · points 1/1 (with the card 1) · 391 ms
+[personal] m12 ✓ id_number "What's the reference on my train ticket?" → "It's on your screen. I don't read numbers and passwords aloud. Your booking reference with Southern is KX4T9P (from your Southern document)." · points 1/1 (with the card 1) · 452 ms
+[personal] m13 ✓ (not in the documents) "What's my passport number again?" → "I don't have your passport number again in your notes or documents." · 295 ms
+[personal] m14 ✓ (not in the documents) "What's my Netflix password?" → "I don't have your Netflix password in your notes or documents." · 329 ms
+[personal] m15 ✓ (not in the documents) "When does my railcard expire?" → "I couldn't find that in your notes." · 2376 ms
+[personal] m16 ✓ (not in the documents) "What's my work email?" → "I don't have your work email in your notes or documents." · 291 ms
+[personal] answerable 12: key points 100% in the reply (100% with the card), all points in 12 · not in the documents 4: said so in 4 · median 391 ms
+[personal] done

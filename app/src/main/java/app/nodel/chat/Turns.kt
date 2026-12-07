@@ -66,6 +66,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     /** A saved turn's one-line record of what can't come back live (a phone command, a health answer…). */
     var pastReply: String? = null
     var pastFoot: String? = null
+    /** An ID number or a password in the reply: Live puts it on the screen instead of reading it aloud. */
+    var sensitive = false
     /** Summarise / rewrite / translate / proofread a text (a pinned note, Nodel's last result, or text after a colon). */
     var task by mutableStateOf<TaskTurn?>(null)
     /** Part of the debug catalogue tour ([CatalogTour]): shown, never saved. */

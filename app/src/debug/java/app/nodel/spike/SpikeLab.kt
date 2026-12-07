@@ -112,6 +112,10 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "finance" -> app.nodel.spike.HealthBench(context, log, "finance").run()
                 "finance-heldout" -> app.nodel.spike.HealthBench(context, log, "finance_heldout").run()
                 "finance-heldout2" -> app.nodel.spike.HealthBench(context, log, "finance_heldout2").run()
+                "personal" -> app.nodel.spike.HealthBench(context, log, "personal").run()
+                "personal-heldout" -> app.nodel.spike.HealthBench(context, log, "personal_heldout").run()
+                "personal-heldout2" -> app.nodel.spike.HealthBench(context, log, "personal_heldout2").run()
+                "personal-probe" -> app.nodel.spike.PersonalProbe(context, log).run()
             }
         } catch (e: Exception) {
             Log.e("Nodel", "auto spike failed", e)

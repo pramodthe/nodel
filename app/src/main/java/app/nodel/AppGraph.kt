@@ -140,6 +140,10 @@ class AppGraph private constructor(val context: Context) {
     val financeGraph = app.nodel.finance.FinanceGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Finance's questions answered from that graph. */
     val financeAsk = app.nodel.finance.FinanceAsk(memory, ai.decider, financeGraph)
+    /** Personal's part of the memory graph (ID numbers, codes, contact details, addresses, expiry dates), from the notes and documents. */
+    val personalGraph = app.nodel.personal.PersonalGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    /** Personal's questions answered from that graph; "Daniel's sister" is found through memory's links. */
+    val personalAsk = app.nodel.personal.PersonalAsk(memory, ai.decider, personalGraph) { q -> noteMemory.linkedPeople(q) }
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -165,6 +169,7 @@ class AppGraph private constructor(val context: Context) {
             kotlinx.coroutines.flow.combine(db.notes().timeline(), db.docs().observeDocuments()) { notes, docs ->
                 notes.filter { "£" in it.text }.map { it.id to it.text.hashCode() } to docs.map { Triple(it.noteId, it.type, it.total) }
             }.distinctUntilChanged().debounce(8_000).collect {
+                personalGraph.sync()
                 // A sync that couldn't read every amount changed nothing: try again a minute later, a few times.
                 var tries = 0
                 while (financeGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)

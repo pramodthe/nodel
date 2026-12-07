@@ -29,7 +29,8 @@ import kotlinx.serialization.json.Json
  * `--es spike health-heldout` for 16 questions written after Health answered from the graph; results in logcat, tag Nodel.
  */
 /**
- * @param set Which question set: "health", "health_heldout", "finance", "finance_heldout" or "finance_heldout2" (`testdata/maya/`).
+ * @param set Which question set: "health", "health_heldout", "finance", "finance_heldout", "finance_heldout2" or
+ *   "personal" (`testdata/maya/`).
  */
 class HealthBench(private val context: Context, private val log: (String) -> Unit, private val set: String = "health") {
     private val tag = set.substringBefore('_')
@@ -41,6 +42,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
         val questions = context.assets.open(if ("_heldout" in set) "spike/${tag}_questions${set.substringAfter(tag)}.jsonl" else "spike/${set}_questions.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
             .map { Json { ignoreUnknownKeys = true }.decodeFromString(Q.serializer(), it) }
         // Finance's graph is built from the notes by d1; build it now, in front, so the questions meet all of it.
+        if (tag == "personal") log("[$tag] Personal's graph: ${g.personalGraph.sync() ?: "couldn't be built"}")
         if (tag == "finance") log("[$tag] Finance's graph: ${g.financeGraph.sync() ?: "couldn't be built"}")
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g).also { it.clear() } }
         log("[$tag] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")

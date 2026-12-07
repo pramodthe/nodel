@@ -40,3 +40,12 @@ router: no model. A past departure, which isn't kept as an appointment, is read 
 lab report "photo" is a clean image, not a camera shot.
 
 Raw output: [`maya-docs-run1.txt`](maya-docs-run1.txt), [`maya-docs-run2.txt`](maya-docs-run2.txt).
+
+## Three more documents (7 December)
+
+For Personal's benchmark ([personal](../personal/personal.md)) Maya got a contents insurance renewal, a dentist's
+appointment card and a bike receipt (fictional organizations). All three were read and sorted in 72 s with the other 13
+already kept: the insurance as a letter (Harbour Mutual Insurance, £9.40 a month), the card as medical with its
+appointment (Tuesday 19 January 2027 at 10:40), the receipt as a receipt (Pedal Works, £454.99). **16/16** right types;
+the 8 questions were answered as before, the energy bill now with its due date. Raw: [`maya-docs-run3.txt`](maya-docs-run3.txt).
+

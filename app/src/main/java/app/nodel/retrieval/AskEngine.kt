@@ -61,7 +61,8 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
             val ranked = runCatching { ranker.rank(Query(question, keywords = dq.about), k = 20, today = today) }.getOrDefault(emptyList()).map { it.noteId }.distinct()
             val docs = DocFinder(db).find(dq, ranked)
             t["docs"] = System.currentTimeMillis() - t0
-            return AskOutcome.Documents(dq, docs, emptyList(), t)
+            // None stored: the notes may still say ("Where's my passport?" → "in the blue folder in the desk drawer").
+            if (docs.isNotEmpty()) return AskOutcome.Documents(dq, docs, emptyList(), t)
         }
         // A follow-up leans on the last question: "what about her?" is searched as "Who is Priya? what about her?".
         val follow = history.lastOrNull()?.takeIf { focus == null && FollowUp.isFollowUp(question) }
@@ -90,7 +91,9 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
             catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "chat statements failed", e); emptyList() }
         val citations = fromNotes + told.mapIndexed { i, x -> chatCitation(fromNotes.size + i + 1, i, x) }
         if (citations.isEmpty()) return AskOutcome.NotFound(emptyList(), t)
-        if (FIND.containsMatchIn(question)) {
+        // "Where's my passport?" about something not stored as a document is a question the notes answer ("in the blue
+        // folder"); "find" and "show" want the note itself.
+        if (FIND.containsMatchIn(question) && !WHERE.containsMatchIn(question)) {
             // One result per note, best first: the user wants the note itself (e.g. the receipt photo).
             return AskOutcome.Found(citations.distinctBy { it.result.noteId }.take(5), t)
         }
@@ -267,6 +270,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         private val OUT_OF_DATE = Regex("\\s*\\[out of date:[^\\]\\n]*]")
         private val BRACKET = Regex("\\[([^\\]\\n]{1,40})]")
         private val FIND_MORE = Regex("^\\s*(?:i need|i'm looking for|looking for|do i (?:still )?have|have i got|can you find|get me|bring up|dig out|search for)\\b", RegexOption.IGNORE_CASE)
+        private val WHERE = Regex("^\\s*(?:where'?s|where is|where are)\\b", RegexOption.IGNORE_CASE)
         private val FIND = Regex("^\\s*(find|show me|show|where'?s|where is|open|look up|pull up)\\b", RegexOption.IGNORE_CASE)
         /**
          * Returns true if a model's reply found nothing: empty, NOT_FOUND, or a refusal in prose such as "I don't have

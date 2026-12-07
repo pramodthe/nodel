@@ -28,12 +28,18 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 16 | a card's "your friend" kept only if a note says "my friend" about them; q17 takes either date; key points ignore spaces ("8 pm") | **95%** | **18/20** | **16/20** | 4/5 | 4.7 s |
 | 17 | Finance's graph answers money questions first (q07, q18, q19, q21 from it, q20 refused by it) | **95%** | **18/20** | 12/20 | 4/5 | 3.4 s |
 | 18 | a chat turn learned from only when it tells Nodel something; the 53 facts earlier questions had taught removed | **95%** | **18/20** | 12/20 | 4/5 | 3.5 s |
+| 19 | Maya's 7 personal-detail notes and 3 documents added (47 notes); q06's answer found, then refused by LFM3 | 93% | 18/20 | 11/20 | 4/5 | 3.4 s |
+| 20 | Personal's graph answers detail questions (q06 "Daniel's sister's number" through memory's link to Rosa) | **98%** | **19/20** | 11/20 | 4/5 | 3.3 s |
 
 **Runs 17–18.** Four money questions now come from Finance's part of the graph ([finance](../finance/finance.md)) in
 about 0.2 s, with the note's sentence quoted, so they no longer count as citing it: "cites the evidence" fell from 16 to
 12 while the key points stayed at 95%. Run 18 is the first in which the benchmark's own questions weren't learned as
 facts: until then each one was, and "Who is Daniel?" could show "Daniel INTERESTED_IN birthday" from an earlier run's
 "When is Daniel's birthday?".
+
+**Runs 19–20.** The data grew to 47 notes and 16 documents for Personal ([personal](../personal/personal.md)). With the
+new notes in its sources, LFM3 found Rosa's number for q06 and then wrote NOT_FOUND ("No source gives a separate phone
+number for Daniel's sister; only Rosa's"); Personal's graph now answers it, which made run 20 the best so far.
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It

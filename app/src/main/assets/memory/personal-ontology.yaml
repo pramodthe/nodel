@@ -1,0 +1,118 @@
+# Nodel's personal-details agent: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# The details a person looks up word for word, from their notes ("My NHS number is 999 123 4567", "Rosa's number is
+# 07700 900123") and documents (a policy number, a patient number, a renewal date): ID and reference numbers, passwords
+# and codes, phone numbers and email addresses, addresses, expiry and renewal dates, blood group and allergies. Each
+# value is kept exactly as written, copied by code from the text: no model writes it. Relate enforces this file: a
+# detail without its value, its label or the note it came from is refused.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: personal
+name: Personal
+description: The user's ID numbers, passwords and codes, contact details, addresses, expiry dates and medical details.
+nodes:
+  identifier:
+    labels:
+      identifier: Identifier
+    description: An ID or reference number, e.g. an NHS number, a policy number, a frame number.
+    properties:
+      label: {type: STRING, must_exist: true, description: 'What it is, as written, e.g. "NHS number", "Policy number".'}
+      value: {type: STRING, must_exist: true, description: 'The number exactly as written, e.g. "999 123 4567".'}
+      whose: {type: STRING, must_exist: true, description: '"me" for the user, otherwise the name written, e.g. "Rosa".'}
+      sentence: {type: STRING, must_exist: true, description: 'The sentence or line it is in.'}
+      context: {type: STRING, description: 'The note, or the document''s title and first lines.'}
+      on: {type: DATE, must_exist: true, description: 'The note''s or document''s date.'}
+      source: {type: INTEGER, must_exist: true, description: 'The note or document it was read from.'}
+      document: {type: STRING, description: 'The document''s title, when it came from one, e.g. "Appointment card".'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed, e.g. "Seafront Dental Practice".'}
+  secret:
+    labels:
+      identifier: Secret
+    description: A password, PIN, lock combination, access code or Wi-Fi network name.
+    properties:
+      label: {type: STRING, must_exist: true}
+      value: {type: STRING, must_exist: true}
+      whose: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      context: {type: STRING}
+      on: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      document: {type: STRING, description: 'The document''s title, when it came from one.'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed.'}
+  contact-point:
+    labels:
+      identifier: ContactPoint
+    description: A phone number or an email address, the user's or someone else's.
+    properties:
+      medium: {type: STRING, must_exist: true, description: 'phone or email.'}
+      label: {type: STRING, must_exist: true}
+      value: {type: STRING, must_exist: true}
+      whose: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      context: {type: STRING}
+      on: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      document: {type: STRING, description: 'The document''s title, when it came from one.'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed.'}
+  address:
+    labels:
+      identifier: Address
+    description: A postal address of the user's, now or to come.
+    properties:
+      label: {type: STRING, must_exist: true}
+      value: {type: STRING, must_exist: true}
+      whose: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      context: {type: STRING}
+      on: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      document: {type: STRING, description: 'The document''s title, when it came from one.'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed.'}
+  expiry:
+    labels:
+      identifier: Expiry
+    description: When something runs out or renews, e.g. a passport, an insurance policy.
+    properties:
+      label: {type: STRING, must_exist: true, description: 'What runs out, e.g. "passport", or the line''s label, e.g. "Next renewal".'}
+      value: {type: STRING, must_exist: true, description: 'The date as written.'}
+      until: {type: DATE, must_exist: true, description: 'The same date, read.'}
+      trigger: {type: STRING, description: 'The words before it, e.g. "runs until".'}
+      whose: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      context: {type: STRING}
+      on: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      document: {type: STRING, description: 'The document''s title, when it came from one.'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed.'}
+  medical-detail:
+    labels:
+      identifier: MedicalDetail
+    description: A blood group or an allergy.
+    properties:
+      label: {type: STRING, must_exist: true, description: 'blood group or allergy.'}
+      value: {type: STRING, must_exist: true}
+      whose: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      context: {type: STRING}
+      on: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      document: {type: STRING, description: 'The document''s title, when it came from one.'}
+      issuer: {type: STRING, description: 'Who sent the document, as printed.'}
+relationships:
+  issued-by:
+    type: ISSUED_BY
+    from: {node: identifier}
+    to: {label: Entity}
+    description: The organization that gave the number, e.g. the insurer or the dentist.
+  contact-of:
+    type: CONTACT_OF
+    from: {node: contact-point}
+    to: {label: Entity}
+    description: The person or organization the phone number or email address belongs to.
+  renews-with:
+    type: RENEWS_WITH
+    from: {node: expiry}
+    to: {label: Entity}
+    description: The organization the thing that runs out is with.

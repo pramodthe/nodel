@@ -18,18 +18,18 @@ nodes:
       identifier: Spending
     description: Something bought, or a price paid; from a receipt or a note.
     properties:
-      amount: {type: FLOAT, must_exist: true, description: In pounds.}
-      on: {type: DATE, must_exist: true, description: When it was bought, or the note's date.}
-      what: {type: STRING, must_exist: true, description: The words it came from, e.g. "Bought Priya a thank-you book at Fernhill Books, £12.99".}
-      price_only: {type: BOOLEAN, description: True for a price someone else paid ("tickets… £40 each").}
-      source: {type: INTEGER, must_exist: true, description: The note or document it was read from.}
+      amount: {type: FLOAT, must_exist: true, description: 'In pounds.'}
+      on: {type: DATE, must_exist: true, description: 'When it was bought, or the note''s date.'}
+      what: {type: STRING, must_exist: true, description: 'The words it came from, e.g. "Bought Priya a thank-you book at Fernhill Books, £12.99".'}
+      price_only: {type: BOOLEAN, description: 'True for a price someone else paid ("tickets… £40 each").'}
+      source: {type: INTEGER, must_exist: true, description: 'The note or document it was read from.'}
   bill:
     labels:
       identifier: Bill
     description: A bill the user was sent (energy, water, phone…).
     properties:
       amount: {type: FLOAT, must_exist: true}
-      on: {type: DATE, must_exist: true, description: The bill's date.}
+      on: {type: DATE, must_exist: true, description: 'The bill''s date.'}
       due: {type: DATE}
       what: {type: STRING, must_exist: true}
       source: {type: INTEGER, must_exist: true}
@@ -41,7 +41,7 @@ nodes:
       amount: {type: FLOAT, must_exist: true}
       on: {type: DATE, must_exist: true}
       due: {type: DATE}
-      invoice: {type: STRING, description: The invoice's number, e.g. "017"; none for a fee only agreed.}
+      invoice: {type: STRING, description: 'The invoice''s number, e.g. "017"; none for a fee only agreed.'}
       what: {type: STRING, must_exist: true}
       source: {type: INTEGER, must_exist: true}
   payment:
@@ -51,8 +51,8 @@ nodes:
     properties:
       amount: {type: FLOAT, must_exist: true}
       on: {type: DATE, must_exist: true}
-      received: {type: BOOLEAN, must_exist: true, description: True for money the user received, false for money they paid.}
-      repayment: {type: BOOLEAN, description: True when it pays back a loan.}
+      received: {type: BOOLEAN, must_exist: true, description: 'True for money the user received, false for money they paid.'}
+      repayment: {type: BOOLEAN, description: 'True when it pays back a loan.'}
       what: {type: STRING, must_exist: true}
       source: {type: INTEGER, must_exist: true}
   loan:
@@ -63,7 +63,7 @@ nodes:
       amount: {type: FLOAT, must_exist: true}
       on: {type: DATE, must_exist: true}
       due: {type: DATE}
-      lent: {type: BOOLEAN, must_exist: true, description: True when the user lent it (it is owed to them), false when the user owes it.}
+      lent: {type: BOOLEAN, must_exist: true, description: 'True when the user lent it (it is owed to them), false when the user owes it.'}
       what: {type: STRING, must_exist: true}
       source: {type: INTEGER, must_exist: true}
   regular:
@@ -72,9 +72,9 @@ nodes:
     description: A payment that repeats, rent, a membership or a subscription.
     properties:
       amount: {type: FLOAT, must_exist: true}
-      per: {type: STRING, description: month, week or year.}
-      on: {type: DATE, must_exist: true, description: The note's date.}
-      cancelled: {type: BOOLEAN, description: True once the user said they cancelled it.}
+      per: {type: STRING, description: 'month, week or year.'}
+      on: {type: DATE, must_exist: true, description: 'The note''s date.'}
+      cancelled: {type: BOOLEAN, description: 'True once the user said they cancelled it.'}
       what: {type: STRING, must_exist: true}
       source: {type: INTEGER, must_exist: true}
   saving:
