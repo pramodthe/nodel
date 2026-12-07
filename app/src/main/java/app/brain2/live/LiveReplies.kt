@@ -25,7 +25,14 @@ object LiveReplies {
      * @return One or a few sentences; "Done." when the agent left nothing to say, and a pointer to the Ask screen when
      *   the user has to tap something (a confirmation, a permission).
      */
-    fun spoken(turn: Turn): String {
+    fun spoken(turn: Turn): String = spoken(turn, null)
+
+    /**
+     * The spoken reply to a finished [turn] that answered [said]. A few words that are neither a question nor a request
+     * and found nothing in the notes ("Tomma flight", a misheard "turn off the light") were most likely heard wrong:
+     * Nodel says it didn't catch them, so the user says it again, instead of saying the notes don't hold it.
+     */
+    fun spoken(turn: Turn, said: String?): String {
         turn.device?.let { return device(it) }
         (turn.general?.reply as? GeneralAgent.Reply.Text)?.let { return it.text }
         (turn.general?.reply as? GeneralAgent.Reply.Failed)?.let { return it.reason }
@@ -42,7 +49,7 @@ object LiveReplies {
         }
         when (val o = turn.outcome) {
             is AskOutcome.Answer -> return o.text
-            is AskOutcome.NotFound -> return "I couldn't find that in your notes."
+            is AskOutcome.NotFound -> return if (said != null && heardWrong(said)) DIDNT_CATCH else "I couldn't find that in your notes."
             // The failure's name ("other", "model unavailable") is for the log, not to be spoken.
             is AskOutcome.Failed -> return "I couldn't answer that just now. Try again in a moment."
             is AskOutcome.Found -> return when (o.citations.size) {
@@ -108,6 +115,41 @@ object LiveReplies {
 
     /** True when [said] asks about what the camera sees ("what is this?", "read this", "what colour is it?"). */
     fun asksAboutWhatItSees(said: String): Boolean = ABOUT_VIEW.containsMatchIn(said)
+
+    /** What Nodel says when what it heard was most likely heard wrong. */
+    const val DIDNT_CATCH = "Sorry, I didn't catch that. Could you say it again?"
+
+    /**
+     * True when [said] is only words people say to each other or to fill a pause ("Yes. Yes. So", "Um, okay"): Live
+     * doesn't answer it, unless Nodel has just asked a question. Empty text counts too.
+     */
+    fun onlyFiller(said: String): Boolean = words(said).all { it in FILLER }
+
+    /**
+     * True when [said] is a few words, with no question mark, that don't start like a question or a request
+     * ("Tomma flight"); false for "Who is Priya?" or "Turn off the light".
+     */
+    fun heardWrong(said: String): Boolean {
+        val w = words(said)
+        return w.isNotEmpty() && w.size <= SHORT_WORDS && '?' !in said && w.first() !in STARTS
+    }
+
+    private fun words(text: String): List<String> =
+        text.lowercase().replace('’', '\'').split(Regex("[^a-z0-9'-]+")).map { it.trim('\'', '-') }.filter { it.isNotEmpty() }
+
+    private const val SHORT_WORDS = 3
+
+    private val FILLER = setOf("yes", "yeah", "yep", "yup", "no", "nope", "nah", "ok", "okay", "so", "um", "umm", "uh",
+        "uhh", "uh-huh", "er", "erm", "hmm", "hm", "mm", "mhm", "ah", "oh", "huh", "right", "well", "alright", "sure",
+        "cool", "and", "but", "like", "wow")
+
+    // The first words of a question or a request (a phone action, a note, a search).
+    private val STARTS = setOf("who", "whose", "what", "what's", "whats", "when", "when's", "where", "where's", "why",
+        "how", "how's", "which", "is", "are", "was", "were", "do", "does", "did", "can", "could", "will", "would",
+        "should", "have", "has", "had", "tell", "show", "find", "search", "look", "read", "remind", "remember", "note",
+        "add", "set", "turn", "switch", "open", "close", "start", "stop", "call", "text", "message", "email", "play",
+        "pause", "skip", "send", "share", "take", "log", "go", "navigate", "directions", "translate", "summarise",
+        "summarize", "help", "my", "i", "i'm", "i've", "please")
 
     private fun count(n: Int, noun: String) = if (n == 1) "one $noun" else "$n ${noun}s"
 }

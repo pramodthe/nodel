@@ -24,6 +24,27 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun fillerWordsAreNotForNodel() {
+        assertTrue(LiveReplies.onlyFiller("Yes. Yes. So"))
+        assertTrue(LiveReplies.onlyFiller("Um, okay…"))
+        assertTrue(LiveReplies.onlyFiller("Uh-huh. Right."))
+        assertTrue(LiveReplies.onlyFiller(""))
+        assertFalse(LiveReplies.onlyFiller("Yes, remind me at six"))
+        assertFalse(LiveReplies.onlyFiller("Thank you"))
+        assertFalse(LiveReplies.onlyFiller("Who is Priya?"))
+    }
+
+    @Test fun aFewWordsThatAreNeitherAQuestionNorARequestWereHeardWrong() {
+        assertTrue(LiveReplies.heardWrong("Tomma flight"))
+        assertTrue(LiveReplies.heardWrong("Purple monkey dishwasher."))
+        assertFalse(LiveReplies.heardWrong("Turn off the light."))
+        assertFalse(LiveReplies.heardWrong("Who is Priya?"))
+        assertFalse(LiveReplies.heardWrong("Rosa's birthday?"))
+        assertFalse(LiveReplies.heardWrong("What's Tom's number"))
+        assertFalse(LiveReplies.heardWrong("My sister's flat in Lisbon"))
+        assertFalse(LiveReplies.heardWrong("The flat Priya wanted in Kemp Town"))
+    }
+
     @Test fun questionsAboutWhatTheCameraSeesGoToThePicture() {
         assertTrue(LiveReplies.asksAboutWhatItSees("What is this?"))
         assertTrue(LiveReplies.asksAboutWhatItSees("Can you read this label"))

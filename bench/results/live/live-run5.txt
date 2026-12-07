@@ -1,0 +1,11 @@
+Brain2  : [live] 9 clips
+Brain2  :   [live] 1-what-day-is-it-today: heard "What day is it today?" → "Today is Monday 7 December 2026." · whole turn 6499 ms
+Brain2  :   [live] 2-turn-on-the-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 3041 ms
+Brain2  :   [live] 3-turn-off-the-flashlight: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2371 ms
+Brain2  :   [live] 4-who-is-priya: heard "Who is Priya?" → "Priya. Priya is a person who bought concert tickets for you and themselves, talked about her breakup with Sam and asked you not to tell anyone yet, ran into Sam at the station and was described as awkward. The rest is on the Ask screen." · whole turn 26876 ms
+Brain2  :   [live] 5-remind-me-to-call-the-dentist-: heard "Remind me to call the dentist tomorrow at 10." → "It's ready on the Ask screen for you to check and confirm." · whole turn 6359 ms
+Brain2  :   [live] 6-yes-yes-so: heard "(nothing heard)" → "(no reply)" · whole turn 401 ms
+Brain2  :   [live] 7-um-okay: heard "(nothing heard)" → "(no reply)" · whole turn 304 ms
+Brain2  :   [live] 8-tomma-flight: heard "Tom a flight" → "Sorry, I didn't catch that. Could you say it again?" · whole turn 11960 ms
+Brain2  :   [live] 9-thank-you: heard "Thank you" → "You're welcome." · whole turn 2575 ms
+Brain2  : [live] done

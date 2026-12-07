@@ -41,7 +41,8 @@ data class LiveLine(val fromUser: Boolean, val text: String)
  * it sees ("what is this?") goes to [look] with the camera's picture instead.
  *
  * Holds the state a screen draws ([state], [lines], [level], [cameraOn]); it has no layout of its own. While Nodel
- * speaks, the microphone is ignored, so it doesn't hear itself; [interrupt] stops the reply. Limits: no speaking over
+ * speaks, the microphone is ignored, so it doesn't hear itself; [interrupt] stops the reply. Words that only fill a
+ * pause or answer someone else ("Yes. Yes. So") get no reply, unless Nodel has just asked a question. Limits: no speaking over
  * Nodel to interrupt it, English only, and a reply is a few sentences (the rest stays in Ask). LFM3-Omni runs next to
  * LFM3 and d1, which warms the phone: keep sessions short.
  *
@@ -177,6 +178,9 @@ class LiveSession(
             withContext(Dispatchers.IO) { wav.writeBytes(app.brain2.core.ai.Wav.withHeader(pcm, RATE)) }
             val said = omni.transcribe(wav).trim().also { wav.delete() }
             if (said.isEmpty()) { state = LiveState.LISTENING; Log.i(TAG, "turn: no words in ${pcm.size / (RATE * 2)} s"); return }
+            // "Yes. Yes. So" from people talking nearby isn't for Nodel, unless Nodel has just asked a question.
+            val asked = lines.lastOrNull()?.let { !it.fromUser && it.text.trimEnd().endsWith("?") } == true
+            if (!asked && LiveReplies.onlyFiller(said)) { state = LiveState.LISTENING; Log.i(TAG, "turn: only filler words, not answered"); return }
             val heard = SystemClock.elapsedRealtime()
             lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
             val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null

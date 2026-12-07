@@ -28,6 +28,26 @@ the first sound came 0.11–0.14 s after the answer was ready.
 Also measured the same morning: a 43-second voice note, cut in two at a pause, written down in 4.6 s with 1% of words
 wrong ([`../voice/omni-run4-long.txt`](../voice/omni-run4-long.txt)).
 
+## Talk that isn't for Nodel, and misheard words (run 5, 7 December evening)
+
+In use, Live heard "Yes. Yes. So" from people talking nearby and sent it to memory (LFM3 thinking, then an answer
+nobody asked for), and wrote down "turn off the light" as "Tomma flight", which got "I couldn't find that in your
+notes". Four clips were added, spoken by the same macOS voice:
+
+| Said | Before | Run 5 |
+|---|---|---|
+| "Yes. Yes. So." | sent to memory by the router | **not answered**; listening again in 0.4 s |
+| "Um, okay." | (the same kind) | **not answered**; 0.3 s |
+| "Tomma flight." (written down "Tom a flight") | "I couldn't find that in your notes." | **"Sorry, I didn't catch that. Could you say it again?"** |
+| "Thank you." | the general agent's LFM3: "Hello! I'm Nodel, your friendly assistant on the phone…", 30 s to say | **"You're welcome."**, 2.6 s |
+
+The five clips above answered as in run 4 (a phone action 2.4–3.0 s a turn). The rules, all in code
+(`live/LiveReplies`, `agent/general/GeneralAgent.pleasantry`): words that only fill a pause ("yes", "so", "um",
+"okay"…) get no reply unless Nodel has just asked a question; three words or fewer, with no question mark and no first
+word of a question or a request, that find nothing in the notes, were most likely heard wrong; thanks and a bare
+greeting are answered without the model. Not covered: someone nearby saying a whole sentence, which Live still
+answers. Raw output: [`live-run5.txt`](live-run5.txt).
+
 ## With the camera (`--es spike live-camera`)
 
 The camera on, and a picture standing in for what it sees when each request is heard (`files/live-camera/`, a picture

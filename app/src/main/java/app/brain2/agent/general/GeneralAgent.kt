@@ -14,7 +14,10 @@ import java.util.Locale
  */
 class GeneralAgent(private val ai: AiClient) {
     sealed interface Reply {
-        /** [by]: "clock" (worked out on the phone), "nano" (the phone's model; the name is stored in saved chats). */
+        /**
+         * [by]: "clock" (worked out on the phone), "rules" (thanks and greetings, no model), "nano" (the phone's model;
+         * the name is stored in saved chats).
+         */
         data class Text(val text: String, val by: String = "nano") : Reply
         data class Failed(val reason: String) : Reply
     }
@@ -34,10 +37,33 @@ class GeneralAgent(private val ai: AiClient) {
      * @return The clock's or the model's answer; [Reply.Failed] if the model couldn't answer.
      */
     suspend fun answer(message: String, recent: List<Pair<String, String>> = emptyList(), h24: Boolean = false): Reply {
+        pleasantry(message)?.let { return Reply.Text(it, by = "rules") }
         WorldClock.answer(message, now(), h24)?.let { return Reply.Text(it.text, by = "clock") }
         return try {
             val r = ai.onDeviceText(GeneralPrompts.general(message, today(), history(recent)))
             if (r.value.isBlank()) Reply.Failed("The model on this phone didn't answer") else Reply.Text(r.value)
         } catch (e: AiException) { Reply.Failed("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now") }
+    }
+
+    companion object {
+        /**
+         * The reply to thanks or a bare greeting, without the model: LFM3 answered "Thank you" with an introduction of
+         * itself and what it can do, which took half a minute to say in Live.
+         *
+         * @param message E.g. "Thanks, Nodel!" or "Hello".
+         * @return "You're welcome." or "Hi! What can I do for you?"; null for anything more ("Thanks, and what's 2 + 2?").
+         */
+        fun pleasantry(message: String): String? {
+            val m = message.lowercase().replace('’', '\'').trim()
+            return when {
+                THANKS.matches(m) -> "You're welcome."
+                HELLO.matches(m) -> "Hi! What can I do for you?"
+                else -> null
+            }
+        }
+
+        private const val END = "(?:,?\\s*(?:nodel|there|mate))?[\\s.!]*"
+        private val THANKS = Regex("(?:thanks|thank you|thank u|cheers|ta|many thanks)(?:\\s+(?:so much|very much|a lot|a million))?$END")
+        private val HELLO = Regex("(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening))$END")
     }
 }

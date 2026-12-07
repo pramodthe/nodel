@@ -340,7 +340,7 @@ fun GeneralCard(g: GeneralTurn, onSearchNotes: () -> Unit) {
                 }
                 is GeneralAgent.Reply.Failed -> Text("I couldn't answer that on this phone. ${r.reason}.", style = MaterialTheme.typography.bodyLarge)
             }
-            if (r !is GeneralAgent.Reply.Text || r.by != "clock") FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (r !is GeneralAgent.Reply.Text || r.by !in setOf("clock", "rules")) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(Icons.Outlined.Search, "Search my notes", onSearchNotes)
             }
         }

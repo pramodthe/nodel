@@ -238,7 +238,7 @@ internal suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String
     if (!chat.ask(said)) return@withContext "I'm still working on the last one."
     val turn = chat.turns.last()
     withTimeoutOrNull(120_000) { snapshotFlow { turn.busy }.first { !it } } ?: return@withContext "That's taking a while. It's on the Ask screen."
-    LiveReplies.spoken(turn)
+    LiveReplies.spoken(turn, said)
 }
 
 /** A question about the camera's picture, answered by LFM3-Omni in a sentence or two. */
