@@ -102,9 +102,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Health (task 54): steps, active calories, workouts and weight from Health Connect, read on the phone
     implementation("androidx.health.connect:connect-client:1.1.0")
-    // Photos: on-device image labels to tell a meal from anything else (bundled, no model download). The text in photos
-    // is read by LFM3-Omni.
-    implementation("com.google.mlkit:image-labeling:17.0.9")
     // Live mode's camera picture (CameraX: a preview it can take the current picture from).
     implementation("androidx.camera:camera-camera2:1.4.1")
     implementation("androidx.camera:camera-lifecycle:1.4.1")

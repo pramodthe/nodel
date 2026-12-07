@@ -1,64 +1,24 @@
 package app.brain2.capture
 
-import android.graphics.Bitmap
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.label.ImageLabeling
-import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-
-// How photo sorting decides what a photo shows, on the phone, without a language model: one camera for everything.
+// How photo sorting decides what a photo shows, on the phone: one camera for everything.
 
 /**
- * Sorts a photo from what is found in it on the phone: its image labels (ML Kit's bundled labeller, e.g. "Food",
- * "Pizza", "Coffee") and, where the caller has it, its text. Ask's camera passes no text (LFM3-Omni reads it later, too
- * slowly to wait for), so there a photo is a meal or not by its labels alone.
+ * The question d1 answers about a photo taken in Ask, with its image part (`mmproj-d1-2B-Q8_0.gguf`), and what each
+ * answer covers (d1 reads the descriptions, a name alone tells it little). One pass of about 0.7 s on the phone, the
+ * photo sent at 384 pixels. On 24 test photos (7 meals, 9 documents, 8 others) it sorted all 24, at 384, 512 and 768
+ * pixels alike; ML Kit's image labels, which it replaces, told a meal from anything else for 22 (bench/results/vision).
  */
 object PhotoKinds {
-    /** Bumped when the rules change. */
-    const val VERSION = "photokind.rules.v1"
+    /** Bumped when the question or its answers change. */
+    const val VERSION = "photokind.d1.v1"
 
-    /** At least this many letters or digits of text make a photo a document (a receipt, a letter, a label). */
-    const val DOCUMENT_MIN_CHARS = 40
+    /** d1's question about a photo. */
+    const val D1_QUESTION = "What does this photo mainly show?"
 
-    /** How sure the labeller must be of a food label to call the photo a meal. */
-    const val MEAL_MIN_CONFIDENCE = 0.6f
-
-    /** Labels that mean food or a drink, compared without case. Labels the labeller doesn't have simply never match. */
-    val FOOD_LABELS = setOf(
-        "food", "dish", "cuisine", "meal", "fast food", "dessert", "cake", "pizza", "sushi", "pasta", "noodle", "salad",
-        "soup", "sandwich", "hamburger", "cheeseburger", "hot dog", "bread", "cookie", "fruit", "vegetable", "breakfast",
-        "lunch", "dinner", "supper", "bento", "coffee", "cappuccino", "tea", "juice", "drink", "cocktail", "wine", "beer",
-        "smoothie", "ice cream", "egg", "meat", "rice", "curry", "snack",
+    /** The answers, each with what it covers. */
+    val D1_OPTIONS = linkedMapOf<String, String?>(
+        "meal" to "Food or drink to eat or drink now: a plate, a meal, a dish, a snack, a drink",
+        "document" to "A page, screen or label with printed text: a receipt, a letter, a ticket, a bill, a form, a prescription",
+        "other" to "Anything else: an animal, a plant, a place, a person, an object",
     )
-
-    /**
-     * Decides what a photo mainly shows.
-     *
-     * @param ocrText The text OCR found in the photo; empty if none.
-     * @param labels The image labels with their confidence, e.g. [("Food", 0.91f), ("Plate", 0.7f)].
-     * @return "document" when it has enough text, else "meal" when a food label is confident enough, else "other".
-     */
-    fun decide(ocrText: String, labels: List<Pair<String, Float>>): String = when {
-        ocrText.count { it.isLetterOrDigit() } >= DOCUMENT_MIN_CHARS -> "document"
-        labels.any { (l, c) -> c >= MEAL_MIN_CONFIDENCE && l.trim().lowercase() in FOOD_LABELS } -> "meal"
-        else -> "other"
-    }
-
-    /**
-     * The image labels ML Kit's bundled labeller finds in [photo], on the phone.
-     *
-     * @return Each label with its confidence, most confident first; empty if it found none.
-     */
-    suspend fun labels(photo: Bitmap): List<Pair<String, Float>> {
-        val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
-        try {
-            return suspendCancellableCoroutine { cont ->
-                labeler.process(InputImage.fromBitmap(photo, 0))
-                    .addOnSuccessListener { r -> cont.resume(r.map { it.text to it.confidence }.sortedByDescending { it.second }) }
-                    .addOnFailureListener { cont.resumeWithException(it) }
-            }
-        } finally { labeler.close() }
-    }
 }

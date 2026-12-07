@@ -27,6 +27,8 @@ import java.io.IOException
  */
 class Decider(private val context: Context) {
     val modelFile = File(context.filesDir, "models/$MODEL_FILE")
+    /** d1's image part (203 MB): with it, d1 answers questions about a photo ([chooseAbout]). */
+    val mmprojFile = File(context.filesDir, "models/$MMPROJ_FILE")
     private val lock = Mutex()
     @Volatile private var ready = false
     /** Where the model was loaded ("npu" or "cpu"); empty until loaded. */
@@ -34,6 +36,9 @@ class Decider(private val context: Context) {
         private set
 
     fun isInstalled() = modelFile.length() > MIN_BYTES
+
+    /** True when d1 and its complete image part are on the phone, so [chooseAbout] can answer. */
+    fun seesPictures() = isInstalled() && mmprojFile.length() == MMPROJ_BYTES
 
     /**
      * Asks yes-or-no questions about [state].
@@ -76,6 +81,38 @@ class Decider(private val context: Context) {
         return probs.mapValues { it.value.jsonPrimitive.doubleOrNull ?: 0.0 }
     }
 
+    /**
+     * Asks which of [options] fits [photo], e.g. whether it shows a meal, a document or something else. One pass, about
+     * 0.7 s on the phone; the photo is sent downscaled to [PHOTO_SIDE] pixels to the engine on the phone's 127.0.0.1.
+     *
+     * @return The probability of each option, summing to 1.
+     * @throws AiException MODEL_UNAVAILABLE if d1 or its image part isn't on the phone; OTHER if the request fails.
+     */
+    suspend fun chooseAbout(photo: android.graphics.Bitmap, instructions: String, options: Map<String, String?>, maxSide: Int = PHOTO_SIDE): Map<String, Double> {
+        if (!seesPictures()) throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("$MMPROJ_FILE is not on the phone"))
+        val question = buildJsonObject {
+            put("c", buildJsonObject {
+                put("type", "choice"); put("instructions", instructions)
+                put("criteria", buildJsonObject { options.forEach { (k, v) -> put(k, v) } })
+            })
+        }
+        val files = listOf("data:image/jpeg;base64," + jpegBase64(photo, maxSide))
+        val answers = try { ask(null, question, files) } catch (e: AiException) {
+            // An engine started before the image part arrived can't read photos: start it again, once.
+            close(); ask(null, question, files)
+        }
+        val probs = answers["c"]?.jsonObject?.get("probabilities")?.jsonObject ?: return emptyMap()
+        return probs.mapValues { it.value.jsonPrimitive.doubleOrNull ?: 0.0 }
+    }
+
+    private fun jpegBase64(photo: android.graphics.Bitmap, maxSide: Int): String {
+        val scale = minOf(1f, maxSide.toFloat() / maxOf(photo.width, photo.height))
+        val small = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(photo, (photo.width * scale).toInt(), (photo.height * scale).toInt(), true) else photo
+        val out = java.io.ByteArrayOutputStream()
+        small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out)
+        return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+    }
+
     /** Loads the model if needed; returns how long that took in ms (0 when already loaded). */
     suspend fun warmUp(): Long = lock.withLock {
         withContext(Dispatchers.IO) { val t0 = System.currentTimeMillis(); ensure(); System.currentTimeMillis() - t0 }
@@ -87,10 +124,13 @@ class Decider(private val context: Context) {
         ready = false; unit = ""
     }
 
-    private suspend fun ask(state: String, questions: JsonObject): JsonObject = lock.withLock {
+    private suspend fun ask(state: String?, questions: JsonObject, files: List<String> = emptyList()): JsonObject = lock.withLock {
         withContext(Dispatchers.IO) {
             ensure()
-            val body = buildJsonObject { put("state", state); put("questions", questions) }.toString()
+            val body = buildJsonObject {
+                put("state", state); put("questions", questions)
+                if (files.isNotEmpty()) put("files", kotlinx.serialization.json.JsonArray(files.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            }.toString()
             val (code, text) = try {
                 Engine.D1.request("POST", "/v1/systemone", body, TIME_LIMIT_MS)
             } catch (e: IOException) {
@@ -121,6 +161,10 @@ class Decider(private val context: Context) {
         const val TAG = "Brain2Decide"
         const val MODEL_FILE = "d1-2B-Q8_0.gguf"
         const val MMPROJ_FILE = "mmproj-d1-2B-Q8_0.gguf"
+        /** The image part's exact size, as on Hugging Face. */
+        const val MMPROJ_BYTES = 203_031_584L
+        /** The longest side a photo is sent at. */
+        const val PHOTO_SIDE = 384
         /** Hugging Face source of [MODEL_FILE]. */
         const val MODEL_REPO = "LiquidAI/d1-2B-GGUF"
         /** How many questions d1 reads after the text in one pass, as it was trained. */

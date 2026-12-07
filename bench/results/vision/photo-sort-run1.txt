@@ -1,0 +1,27 @@
+[photos] 24 photos · d1 sees pictures: true
+  [photos] doc-lab-report-photo-2026-09-02.png: want document · ML Kit other · d1 document meal 0.00, document 0.95, other 0.04 · 6454 ms
+  [photos] doc-prescription-label-boots.png: want document · ML Kit other · d1 document meal 0.00, document 0.99, other 0.01 · 2746 ms
+  [photos] doc-read-this.png: want document · ML Kit other · d1 document meal 0.00, document 0.98, other 0.01 · 2896 ms
+  [photos] doc-receipt-argos-kettle.png: want document · ML Kit other · d1 document meal 0.00, document 0.98, other 0.02 · 2887 ms
+  [photos] doc-receipt-lighthouse-lamp.png: want document · ML Kit other · d1 document meal 0.00, document 0.99, other 0.01 · 2608 ms
+  [photos] doc-receipt-waitrose.png: want document · ML Kit other · d1 document meal 0.01, document 0.98, other 0.01 · 3190 ms
+  [photos] doc-repeat-prescription-2026-11-15.png: want document · ML Kit other · d1 document meal 0.00, document 0.99, other 0.01 · 3299 ms
+  [photos] doc-train-ticket-southern.png: want document · ML Kit other · d1 document meal 0.00, document 0.96, other 0.04 · 2890 ms
+  [photos] doc-warranty-lamp.png: want document · ML Kit other · d1 document meal 0.00, document 0.97, other 0.03 · 3130 ms
+  [photos] food-Eq_it_na_pizza_margherita_sep2005_sml.jpg: want meal · ML Kit meal · d1 meal meal 0.98, document 0.00, other 0.02 · 3695 ms
+  [photos] food-Fried_egg__sunny_side_up.jpg: want meal · ML Kit meal · d1 meal meal 0.86, document 0.00, other 0.13 · 1870 ms
+  [photos] food-Hamburger__black_bg_.jpg: want meal · ML Kit meal · d1 meal meal 0.91, document 0.00, other 0.09 · 3196 ms
+  [photos] food-Oatmeal.jpg: want meal · ML Kit other · d1 meal meal 0.79, document 0.00, other 0.21 · 4639 ms
+  [photos] food-Salad_platter.jpg: want meal · ML Kit meal · d1 meal meal 0.98, document 0.00, other 0.02 · 3630 ms
+  [photos] food-Spaghetti_bolognese__hozinja_.jpg: want meal · ML Kit meal · d1 meal meal 0.96, document 0.00, other 0.03 · 3928 ms
+  [photos] food-Sushi_platter.jpg: want meal · ML Kit meal · d1 meal meal 0.97, document 0.00, other 0.02 · 7852 ms
+  [photos] other-basketball.jpg: want other · ML Kit other · d1 other meal 0.01, document 0.00, other 0.99 · 5672 ms
+  [photos] other-cactus.jpg: want other · ML Kit other · d1 other meal 0.02, document 0.03, other 0.96 · 3821 ms
+  [photos] other-guitar.jpg: want other · ML Kit other · d1 other meal 0.00, document 0.00, other 1.00 · 5339 ms
+  [photos] other-owl.jpg: want other · ML Kit other · d1 other meal 0.00, document 0.00, other 1.00 · 7370 ms
+  [photos] other-penguin.jpg: want other · ML Kit other · d1 other meal 0.00, document 0.00, other 1.00 · 5314 ms
+  [photos] other-red-rose.jpg: want other · ML Kit other · d1 other meal 0.03, document 0.00, other 0.97 · 5304 ms
+  [photos] other-sunflower.jpg: want other · ML Kit meal · d1 other meal 0.03, document 0.00, other 0.97 · 5460 ms
+  [photos] other-zebra.jpg: want other · ML Kit other · d1 other meal 0.00, document 0.00, other 1.00 · 5335 ms
+[photos] meal or not: ML Kit 22/24, d1 24/24 · d1 meal/document/other 24/24 · median ML Kit 102 ms, d1 3821 ms
+[photos] done

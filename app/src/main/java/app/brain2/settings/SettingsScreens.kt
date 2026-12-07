@@ -120,11 +120,11 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
     // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, and LFM3-Omni (1.5 GB), downloaded
     // once and together; a download resumes if it is interrupted.
-    val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider)) +
-        app.brain2.core.ai.ModelInstaller.omni(graph.ai.omni)
+    val nanoSpecs = listOf(app.brain2.core.ai.ModelInstaller.llm(graph.ai.local), app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider),
+        app.brain2.core.ai.ModelInstaller.d1Image(graph.ai.decider)) + app.brain2.core.ai.ModelInstaller.omni(graph.ai.omni)
     val nanoLeftGb = nanoSpecs.filterNot(app.brain2.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
-    // How many of the three models are still to download (LFM3-Omni is two files, one model).
-    val modelsLeft = listOf(nanoSpecs.take(1), nanoSpecs.drop(1).take(1), nanoSpecs.drop(2))
+    // How many of the three models are still to download (d1 and LFM3-Omni are two files each, one model each).
+    val modelsLeft = listOf(nanoSpecs.take(1), nanoSpecs.drop(1).take(2), nanoSpecs.drop(3))
         .count { files -> files.any { !app.brain2.core.ai.ModelInstaller.installed(it) } }
     fun getNano() = scope.launch {
         nanoProgress = 0f
@@ -438,11 +438,13 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 YouStatus("d1 decision model", "Chooses phone actions and where each message goes, and checks what memory learns",
                     if (d1Progress in 0f..0.999f) "downloading ${(d1Progress * 100).toInt()}%" else if (d1Ok) "ready" else "not downloaded", d1Ok)
                 YouStatus("Organising notes", "Runs in the background on this phone", drainer.lastError ?: "no problems", drainer.lastError == null)
-                if (!d1Ok && d1Progress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download d1",
-                    "1.8 GB, once. Without it, the language model makes these choices, more slowly and less well.", {
+                if ((!d1Ok || !graph.ai.decider.seesPictures()) && d1Progress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download d1",
+                    if (d1Ok) "Its image part, 200 MB, once: d1 then tells a meal photo from a document or anything else."
+                    else "2 GB with its image part, once. Without it, the language model makes these choices, more slowly and less well.", {
                         scope.launch {
                             d1Progress = 0f
-                            runCatching { app.brain2.core.ai.ModelInstaller.install(app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider)) { d1Progress = it } }
+                            runCatching { app.brain2.core.ai.ModelInstaller.installAll(listOf(app.brain2.core.ai.ModelInstaller.d1(graph.ai.decider),
+                                app.brain2.core.ai.ModelInstaller.d1Image(graph.ai.decider))) { d1Progress = it } }
                                 .onFailure { android.util.Log.w("Brain2Models", "d1 download failed", it) }
                             d1Progress = -1f
                             d1Ok = graph.ai.decider.isInstalled()

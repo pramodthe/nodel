@@ -22,7 +22,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
-**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (by ML Kit's image labels): a meal goes to the health log, while a receipt or a letter is read by LFM3-Omni and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
+**Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (d1 looks at it): a meal goes to the health log, while a receipt or a letter is read by LFM3-Omni and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
 
 Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
@@ -82,7 +82,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 - **Greeting and date.**
 - **Nodel remembers for you**: the mascot and one line on what Nodel does. There's no text box on Home, so it's never mistaken for a chat; typing and asking live in one place, **Ask** (the mascot button).
   - In Ask, type or say anything. Nodel talks with you and learns what you tell it, answers questions and does phone actions, in one conversation.
-  - Add a photo there, and Nodel sorts it on the phone (ML Kit's image labels). A meal goes to the health agent; anything else is kept as a note, and LFM3-Omni reads its text on the phone. A photo taken for a meal by mistake is kept as a photo once the meal-photo model says it isn't food.
+  - Add a photo there, and Nodel sorts it on the phone (d1 looks at it: a meal, a document or anything else, in under a second). A meal goes to the health agent; anything else is kept as a note, and LFM3-Omni reads its text on the phone. A photo taken for a meal by mistake is kept as a photo once the meal-photo model says it isn't food.
 - **Nodel suggests**: up to three things, each with one tap.
   - An appointment found in a letter or ticket in the next 7 days → *Add to calendar*.
   - The meal you haven't logged at this time of day, if you log meals → *Log lunch*.
@@ -467,7 +467,7 @@ before, it scored facts F1 0.83 against 0.78 on relate-memory's gold set and 0.8
 quarter of the time (`bench/extraction/summary.md`). It runs on the CPU through gliner-rs, in Nodel's own native library
 (`native/nodel-gliner`); without it, LFM3 lists the names as before.
 
-One Google library remains: ML Kit's bundled image labeller tells a meal photo from anything else (no text, no download). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
+No Google model is left: d1, with its image part (200 MB, downloaded with it), tells a meal photo from a document or anything else in one pass of about 0.7 s; on 24 test photos it sorted all 24, where ML Kit's image labels, which it replaced, got 22 (`bench/results/vision/photo-sort.md`). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
 
 **Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79) and faster (4.5 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
 
@@ -481,7 +481,7 @@ One Google library remains: ML Kit's bundled image labeller tells a meal photo f
 | Learn a note, document or chat message | | LFM3 names the things, d1 decides the facts |
 | Answer from memory or the notes | | LFM3, with what memory recalled |
 | Understand a phone command | yes | d1 chooses the action and its closed choices; LFM3 fills in the rest |
-| Sort a photo (meal or not) | | ML Kit image labels, no language model |
+| Sort a photo (a meal, a document or anything else) | | d1 with its image part, one choice question |
 | Read the text in a photo or PDF page | | LFM3-Omni |
 | Write down a voice note or what you say to Ask | | LFM3-Omni |
 | Read a document or receipt | type, total, dates, appointments | LFM3 (shop, title, printed date) |
@@ -675,7 +675,7 @@ testdata/maya/           the synthetic golden set
   - [gliner-rs](https://github.com/apiplant/gliner-rs) (Apache 2.0, on Hugging Face's candle), which runs GLiNER2.5; built into `libnodel_gliner.so` by `scripts/build-gliner-android.sh`, not in git. The model, [GLiNER2.5 base](https://huggingface.co/fastino/gliner2.5-base-v1) by Fastino (Apache 2.0), is downloaded at runtime, never bundled;
   - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on Relate 1.4.0, an embedded graph database, built from source for Android (see relate-memory's `kotlin/scripts/build-relate-android.sh`);
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
-  - ML Kit Image Labeling, kotlinx.serialization.
+  - kotlinx.serialization.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
 - The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the one at the top of this README. The app icon (`app/src/main/res/drawable/ic_launcher_*.xml`) is a teal lowercase n with a dot for a memory node, on midnight navy, one drawing for the standard, round and themed icons; it was proposed in pull request #1 and developed from an AI-generated sketch. The 3D model, its script and renders are kept out of the repository.
 - Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the catalog started from the A2UI / Lynx GenUI catalogs.

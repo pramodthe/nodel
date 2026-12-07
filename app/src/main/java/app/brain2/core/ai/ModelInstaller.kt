@@ -46,6 +46,10 @@ object ModelInstaller {
             "https://huggingface.co/${Gliner.REPO}/resolve/${Gliner.REVISION}/$name", File(g.dir, name), bytes)
     }
 
+    /** d1's image part (203 MB), with which it sorts photos (a meal, a document, anything else). */
+    fun d1Image(decider: Decider) = Spec("d1-2B image part (200 MB)",
+        "https://huggingface.co/${Decider.MODEL_REPO}/resolve/main/${Decider.MMPROJ_FILE}", decider.mmprojFile, Decider.MMPROJ_BYTES)
+
     /** Whether [s] is fully downloaded. */
     fun installed(s: Spec) = s.file.length() == s.bytes
 
