@@ -1,0 +1,25 @@
+{"id":"h01","question":"What's my TSH?","answerable":true,"key_points":["6.8"],"type":"value"}
+{"id":"h02","question":"How has my TSH changed this year?","answerable":true,"key_points":["3.9","5.1","6.8"],"type":"trend"}
+{"id":"h03","question":"Is my vitamin D getting better or worse?","answerable":true,"key_points":["38","22"],"type":"trend"}
+{"id":"h04","question":"What was my ferritin in June?","answerable":true,"key_points":["28"],"type":"value_at"}
+{"id":"h05","question":"Which of my results were out of range in November?","answerable":true,"key_points":["tsh","t4","vitamin d","cholesterol","ferritin"],"type":"out_of_range"}
+{"id":"h06","question":"When was my last blood test?","answerable":true,"key_points":["11 november|11 nov|11/11"],"type":"date"}
+{"id":"h07","question":"How many blood test reports do I have?","answerable":true,"key_points":["4|four"],"type":"count"}
+{"id":"h08","question":"Which labs did my blood tests?","answerable":true,"key_points":["sussex pathology","brighton health diagnostics"],"type":"link"}
+{"id":"h09","question":"What did my September blood test show?","answerable":true,"key_points":["109","alt"],"type":"report"}
+{"id":"h10","question":"Is my HbA1c normal?","answerable":true,"key_points":["39"],"type":"value"}
+{"id":"h11","question":"What medicines am I on?","answerable":true,"key_points":["levetiracetam","colecalciferol","ferrous fumarate"],"type":"medicines"}
+{"id":"h12","question":"Which pharmacy dispensed my levetiracetam?","answerable":true,"key_points":["boots"],"type":"link"}
+{"id":"h13","question":"Where were my colecalciferol and iron tablets prescribed?","answerable":true,"key_points":["preston park"],"type":"link"}
+{"id":"h14","question":"How often do I take ferrous fumarate?","answerable":true,"key_points":["twice"],"type":"medicine_detail"}
+{"id":"h15","question":"What strength is my levetiracetam?","answerable":true,"key_points":["500"],"type":"medicine_detail"}
+{"id":"h16","question":"When is my levetiracetam repeat due?","answerable":true,"key_points":["18 dec|18 december|18/12"],"type":"medicine_detail"}
+{"id":"h17","question":"How many levetiracetam tablets did I get last time?","answerable":true,"key_points":["56"],"type":"medicine_detail"}
+{"id":"h18","question":"Which of my medicines came from Preston Park Surgery?","answerable":true,"key_points":["colecalciferol","ferrous fumarate"],"type":"link_reverse"}
+{"id":"h19","question":"When is my next review with Dr Okafor?","answerable":true,"key_points":["12 march|12 mar|12/03"],"type":"appointment"}
+{"id":"h20","question":"Has my cholesterol gone up?","answerable":true,"key_points":["5.2","5.6"],"type":"trend"}
+{"id":"h21","question":"What's my blood pressure?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"h22","question":"What was my TSH in 2025?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"h23","question":"Which pharmacy dispensed my ferrous fumarate?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"h24","question":"What was my cholesterol in the September blood test?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"h25","question":"What was my potassium in November?","answerable":false,"key_points":[],"type":"not_recorded"}

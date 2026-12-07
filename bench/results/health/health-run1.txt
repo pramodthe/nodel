@@ -1,0 +1,28 @@
+[health] 25 questions · 4 lab reports, 3 medicines on the phone
+  [health] h01 ✓ value "What's my TSH?" → "Your Thyroid Stimulating Hormone (TSH) was 6.8 mIU/L, above the lab's range of 0.40 – 4.00. Last time it was 5.1." · points 1/1 (with the card 1) · 1874 ms
+  [health] h02 ~ trend "How has my TSH changed this year?" → "Your Thyroid Stimulating Hormone (TSH) was 6.8 mIU/L, above the lab's range of 0.40 – 4.00. Last time it was 5.1." · points 2/3 (with the card 3) · 191 ms
+  [health] h03 ~ trend "Is my vitamin D getting better or worse?" → "Your Vitamin D, 25-Hydroxy was 22 nmol/L, below the lab's range of 50 – 125. Last time it was 29." · points 1/2 (with the card 2) · 213 ms
+  [health] h04 ✗ value_at "What was my ferritin in June?" → "Your Ferritin was 14 ug/L, below the lab's range of 15 – 150. Last time it was 19." · points 0/1 (with the card 1) · 232 ms
+  [health] h05 ✗ out_of_range "Which of my results were out of range in November?" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · points 0/5 (with the card 5) · 253 ms
+  [health] h06 ✗ date "When was my last blood test?" → "Your Boots Pharmacy medical document is dated 20 November 2026." · points 0/1 (with the card 0) · 159 ms
+  [health] h07 ✗ count "How many blood test reports do I have?" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · points 0/1 (with the card 1) · 221 ms
+  [health] h08 ✗ link "Which labs did my blood tests?" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · points 0/2 (with the card 1) · 205 ms
+  [health] h09 ✗ report "What did my September blood test show?" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · points 0/2 (with the card 1) · 204 ms
+  [health] h10 ✓ value "Is my HbA1c normal?" → "Your HbA1c was 39 mmol/mol, inside the lab's range of 20 – 41. Last time it was 38." · points 1/1 (with the card 1) · 209 ms
+  [health] h11 ~ medicines "What medicines am I on?" → "You have 3 medicines on your prescriptions. Colecalciferol 1,000 unit: "Take ONE capsule daily". 28 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · points 1/3 (with the card 3) · 146 ms
+  [health] h12 ✗ link "Which pharmacy dispensed my levetiracetam?" → "Levetiracetam 500 mg: "Take one tablet twice daily". 56 dispensed on 20 Nov, which lasts until about 18 Dec. The repeat is due 18 Dec, in 11 days." · points 0/1 (with the card 1) · 144 ms
+  [health] h13 ✗ link "Where were my colecalciferol and iron tablets prescribed?" → "Colecalciferol 1,000 unit: "Take ONE capsule daily". 28 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · points 0/1 (with the card 1) · 154 ms
+  [health] h14 ✓ medicine_detail "How often do I take ferrous fumarate?" → "Ferrous fumarate 210 mg: "Take one tablet twice a day". 56 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · points 1/1 (with the card 1) · 153 ms
+  [health] h15 ✓ medicine_detail "What strength is my levetiracetam?" → "Levetiracetam 500 mg: "Take one tablet twice daily". 56 dispensed on 20 Nov, which lasts until about 18 Dec. The repeat is due 18 Dec, in 11 days." · points 1/1 (with the card 1) · 92 ms
+  [health] h16 ✓ medicine_detail "When is my levetiracetam repeat due?" → "Levetiracetam 500 mg: "Take one tablet twice daily". 56 dispensed on 20 Nov, which lasts until about 18 Dec. The repeat is due 18 Dec, in 11 days." · points 1/1 (with the card 1) · 122 ms
+  [health] h17 ✓ medicine_detail "How many levetiracetam tablets did I get last time?" → "Levetiracetam 500 mg: "Take one tablet twice daily". 56 dispensed on 20 Nov, which lasts until about 18 Dec. The repeat is due 18 Dec, in 11 days." · points 1/1 (with the card 1) · 94 ms
+  [health] h18 ~ link_reverse "Which of my medicines came from Preston Park Surgery?" → "You have 3 medicines on your prescriptions. Colecalciferol 1,000 unit: "Take ONE capsule daily". 28 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · points 1/2 (with the card 2) · 110 ms
+  [health] h19 ✓ appointment "When is my next review with Dr Okafor?" → "You have a next review on 12 March 2027 at 10:30 with Dr A. Okafor [1]. Also, the letter mentions "Next review: 12 March 2027 at 10:30 with Dr A. Okafor" [1]." · points 1/1 (with the card 1) · 12565 ms
+  [health] h20 ✗ trend "Has my cholesterol gone up?" → "I couldn't find that in your notes." · points 0/2 (with the card 0) · 6525 ms
+  [health] h21 ✓ (not in the documents) "What's my blood pressure?" → "I couldn't find that in your notes." · 2603 ms
+  [health] h22 ✗ (not in the documents) "What was my TSH in 2025?" → "Your Thyroid Stimulating Hormone (TSH) was 6.8 mIU/L, above the lab's range of 0.40 – 4.00. Last time it was 5.1." · 178 ms
+  [health] h23 ✗ (not in the documents) "Which pharmacy dispensed my ferrous fumarate?" → "Ferrous fumarate 210 mg: "Take one tablet twice a day". 56 dispensed on 15 Nov, which lasts until about 13 Dec. That's in 6 days." · 114 ms
+  [health] h24 ✗ (not in the documents) "What was my cholesterol in the September blood test?" → "Your blood test from 11 November 2026: 7 of 12 results are outside the lab's range. Tap one to see it over time." · 191 ms
+  [health] h25 ✗ (not in the documents) "What was my potassium in November?" → "Your Potassium was 4.3 mmol/L, inside the lab's range of 3.5 – 5.3." · 306 ms
+[health] answerable 20: key points 45% in the reply (85% with the card), all points in 7 · not in the documents 5: said so in 1 · median 191 ms
+[health] done

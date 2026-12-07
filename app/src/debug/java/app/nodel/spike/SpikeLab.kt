@@ -107,6 +107,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "gliner" -> app.nodel.spike.GlinerBench(context, log).run()
                 "photo-sort" -> app.nodel.spike.PhotoSortBench(context, log).run()
                 "routes" -> app.nodel.spike.RouteBench(context, log).run()
+                "health" -> app.nodel.spike.HealthBench(context, log).run()
             }
         } catch (e: Exception) {
             Log.e("Nodel", "auto spike failed", e)
