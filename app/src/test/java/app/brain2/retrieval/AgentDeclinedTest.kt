@@ -64,4 +64,12 @@ class AgentDeclinedTest {
         assertEquals(null, r("May I ask what Rosa said?"))
         assertEquals(null, r("When is my next appointment?"))
     }
+
+    // Maya's notes, 7 Dec: right answers to "why" give a reason; one that only says what's around it doesn't.
+    @Test fun aWhyQuestionNeedsAReason() {
+        assertTrue(AskEngine.givesReason("Why did I cancel my gym membership?", "You cancelled your gym because £34 a month and you've been twice since January [7]."))
+        assertTrue(AskEngine.givesReason("Why did Priya want me to finish The Overstory?", "She lent you her copy, so you promised to finish it before her book club [7]."))
+        assertFalse(AskEngine.givesReason("Why did Priya and Sam break up?", "You told Priya not to tell anyone yet about her breakup with Sam [7]. She asked you not to tell anyone, and you won't either [7]."))
+        assertTrue(AskEngine.givesReason("Who is Sam?", "Sam is Priya's ex [2]."))
+    }
 }

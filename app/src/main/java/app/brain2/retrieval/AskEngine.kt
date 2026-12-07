@@ -131,6 +131,9 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val cited = CITE.findAll(text).map { it.groupValues[1].toInt() }.filter { it in valid }.toSet()
         // An answer without a single valid citation is not grounded in the notes (R7.3): show the refusal instead.
         if (cited.isEmpty()) { Log.i(TAG, "no source cited; the model wrote: ${raw.take(300)}"); return AskOutcome.NotFound(citations, t) }
+        // "Why did Priya and Sam break up?" answered with what the notes do say ("she asked you not to tell anyone") is
+        // no answer: a "why" question needs a reason in the reply.
+        if (!givesReason(question, text)) { Log.i(TAG, "no reason given; the model wrote: ${raw.take(300)}"); return AskOutcome.NotFound(citations, t) }
         val clean = BRACKET.replace(text) { m ->
             // Keep "[n]" for a real source; drop anything else in brackets, including stray prompt tags such as
             // "[known_facts]" that the model echoed, and citations to sources that were not given.
@@ -191,6 +194,18 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
          *
          * @return The first and last day; null if the question names no month as a time.
          */
+        /**
+         * Whether [answer] gives a reason when [question] asks why. LFM3 answered "Why did Priya and Sam break up?" with
+         * what the notes say around it ("She asked you not to tell anyone"), citing a source, though no note says why.
+         * Every right answer to a "why" question on Maya's notes said "because" (or "so", "since"…).
+         *
+         * @return True for a question that doesn't ask why, or an answer with a reason word; false otherwise.
+         */
+        internal fun givesReason(question: String, answer: String): Boolean =
+            !WHY.containsMatchIn(question.lowercase()) || REASON.containsMatchIn(answer.lowercase().replace('’', '\''))
+        private val WHY = Regex("^\\s*(?:why|how come|what made me|for what reason)\\b")
+        private val REASON = Regex("\\b(?:because|since|as|so|so that|due to|owing to|reasons?|in order to|to avoid|to save|to stay|that's why|after|caused)\\b")
+
         internal fun monthRange(question: String, today: LocalDate): Pair<LocalDate, LocalDate>? {
             val m = MONTH.find(question.lowercase().replace('’', '\'')) ?: return null
             val month = MONTHS.indexOf(m.groupValues[2]) + 1

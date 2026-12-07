@@ -21,6 +21,7 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 9 | a month ("in October") read by a rule, not by LFM3; the card's sentence from its own prompt over the notes that name the person | 88% | 17/20 | 16/20 | 3/5 | 5.4 s |
 | 10 | the graph's link only for a question that names someone through another ("Daniel's sister") | 83% | 16/20 | 16/20 | 4/5 | 5.9 s |
 | 11 | the card's sentence kept more often ("the user" reads "you") | **93%** | **18/20** | **16/20** | 3/5 | 6.1 s |
+| 12 | an answer to "why" must give a reason ("because", "so"…), or it is "not found" | **93%** | **18/20** | **16/20** | 4/5 | 5.8 s |
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It
@@ -75,4 +76,10 @@ documents, expect the note's 26 November. Key points are matched as written, so 
 (3–8 s). Since run 6 only a question with a time word ("in September", "last week") is read by LFM3 first.
 After a burst of questions, memory learns from each chat turn, which keeps LFM3 busy and warms the phone.
 
-Raw output: `maya-questions-run1.txt` … `run11.txt`.
+Run 12: "Why did Priya and Sam break up?" had been answered with what the notes say around it ("She asked you not to
+tell anyone"); now a "why" answer without a reason word is "not found", and the four right "why" answers all kept theirs.
+The one "not in your notes" miss left is "Dr Okafor's first name is A." (the letter says "Dr A Okafor"). A card prompt
+asking how people are connected ("Priya's friend") was tried on the Mac and dropped: it made Priya "the user's partner
+or close companion", a guess.
+
+Raw output: `maya-questions-run1.txt` … `run12.txt`.
