@@ -48,6 +48,9 @@ internal object MemoryMap {
         "Entity" to listOf("name"), "Fact" to listOf("type"), "Preference" to listOf("preference"), "Message" to listOf("content"),
         "User" to listOf("id"), "Conversation" to listOf("session_id"), "Chunk" to listOf("text"), "Tool" to listOf("name"),
         "ToolCall" to listOf("tool_name", "name"), "ReasoningTrace" to listOf("task"), "ReasoningStep" to listOf("step_number"),
+        // Health's part of the graph (health/HealthGraph).
+        "Medicine" to listOf("name"), "Prescription" to listOf("directions", "dispensed"), "LabReport" to listOf("taken"),
+        "LabResult" to listOf("test"),
     )
     private val FALLBACK_KEYS = listOf("name", "title", "type", "id")
     private const val CAPTION_CHARS = 44
@@ -72,6 +75,7 @@ internal object MemoryMap {
         "Entity" to Color(0xFFC990C0), "Fact" to Color(0xFF4FC3C1), "Message" to Color(0xFFF79767), "Preference" to Color(0xFFE8509A),
         "User" to Color(0xFF16181D), "Conversation" to Color(0xFF4C8EDA), "Chunk" to Color(0xFFF2A7C3), "ReasoningTrace" to Color(0xFF8DCC93),
         "ReasoningStep" to Color(0xFFD9C8AE), "ToolCall" to Color(0xFF57C7E3), "Tool" to Color(0xFFECB5C9), "MemoryInfo" to Color(0xFF8A919C),
+        "Medicine" to Color(0xFFF16667), "Prescription" to Color(0xFFFFC454), "LabReport" to Color(0xFF6DCE9E), "LabResult" to Color(0xFF569480),
     )
     private val SPARE = listOf(Color(0xFF6DCE9E), Color(0xFFFFC454), Color(0xFFDA7194), Color(0xFF569480), Color(0xFFA5ABB6))
 
@@ -108,6 +112,10 @@ internal object MemoryQueries {
             "OPTIONAL MATCH (s)-[u:USES_TOOL]->(c:ToolCall)\nRETURN t, i, q, h, s, u, c LIMIT 200",
         "Traces and facts" to "MATCH (t:ReasoningTrace)-[h:HAS_STEP]->(s:ReasoningStep)\nOPTIONAL MATCH (s)-[uf:USED_FACT]->(f:Fact)\n" +
             "OPTIONAL MATCH (s)-[to:TOUCHED]->(e:Entity)\nRETURN t, h, s, uf, f, to, e LIMIT 200",
+        "Health: medicines" to "MATCH (p:Prescription)-[pr:PRESCRIBES]->(m:Medicine)\n" +
+            "OPTIONAL MATCH (p)-[l:DISPENSED_BY|PRESCRIBED_AT]->(e:Entity)\nRETURN p, pr, m, l, e",
+        "Health: lab results" to "MATCH (r:LabReport)-[h:HAS_RESULT]->(t:LabResult)\nOPTIONAL MATCH (r)-[f:FROM_LAB]->(e:Entity)\n" +
+            "RETURN r, h, t, f, e LIMIT 200",
         "Everything" to "MATCH (n)-[r]->(m)\nWHERE NOT n:Chunk AND NOT m:Chunk\nRETURN n, r, m LIMIT 300",
     )
 

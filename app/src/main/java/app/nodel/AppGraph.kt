@@ -21,6 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** Manual dependency graph (Hilt was dropped to save build time). */
 class AppGraph private constructor(val context: Context) {
@@ -129,6 +132,8 @@ class AppGraph private constructor(val context: Context) {
     }
     /** Health: profile, food, weight and movement, on the phone. */
     val health = app.nodel.health.Health(context, db, ai)
+    /** Health's part of the memory graph (medicines, prescriptions, lab results), rebuilt when the documents change. */
+    val healthGraph = app.nodel.health.HealthGraph(context, memory, labs, medicines, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -140,6 +145,13 @@ class AppGraph private constructor(val context: Context) {
             noteToMemory(note.id)
             // Check-ins: a new or changed note may hold an appointment or a prescription.
             app.nodel.agent.loop.Loop.offer(context, "note", "ready:${note.id}:${note.text.hashCode()}", app.nodel.agent.loop.Loop.PLAN)
+        }
+        // Health's graph follows the documents: a new one, a finished sort, an edit or a deletion rebuilds it, once the
+        // changes have settled.
+        @OptIn(kotlinx.coroutines.FlowPreview::class)
+        scope.launch {
+            db.docs().observeDocuments().map { docs -> docs.map { Triple(it.noteId, it.type, it.text.hashCode()) } }
+                .distinctUntilChanged().debounce(5_000).collect { healthGraph.sync() }
         }
         scope.launch {
             // Memory's sources: move from the first design once, then bring every source up to date and learn.

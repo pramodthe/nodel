@@ -35,8 +35,7 @@ nodes:
     properties:
       directions:
         type: STRING
-        must_exist: true
-        description: The directions as printed, e.g. "Take one tablet twice daily".
+        description: The directions as printed, e.g. "Take one tablet twice daily"; some labels print none.
       dispensed:
         type: DATE
         description: When it was dispensed.

@@ -20,13 +20,20 @@ class Medicines(private val db: NodelDatabase) {
      * Empty if none. A line is only taken as a medicine on a document Nodel recognised as a prescription, and only with a
      * form ("tablets") or directions, so "Bread 800 g" on a receipt never becomes a medicine.
      */
-    suspend fun current(): List<Current> = withContext(Dispatchers.IO) {
+    suspend fun current(): List<Current> =
+        dispensings().groupBy { it.med.key }.map { (_, list) -> list.maxBy { it.med.dispensed ?: LocalDate.MIN } }
+            .sortedWith(compareBy(nullsLast()) { it.med.repeatDue ?: it.med.runsOut })
+
+    /**
+     * Every medicine on every prescription, one per document it is on (for Health's part of the memory graph, which
+     * keeps each dispensing). Empty if none.
+     */
+    suspend fun dispensings(): List<Current> = withContext(Dispatchers.IO) {
         db.docs().stored().filter { it.type == "prescription" }.flatMap { r ->
             val rows = r.mediaPath?.let { File("$it.rows.txt") }?.takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }
             val date = (r.docDate ?: r.noteDate).let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
             MedParser.parse(rows ?: r.text, date).filter { it.form != null || it.directions != null }.map { Current(it, r.noteId, r.merchant) }
-        }.groupBy { it.med.key }.map { (_, list) -> list.maxBy { it.med.dispensed ?: LocalDate.MIN } }
-            .sortedWith(compareBy(nullsLast()) { it.med.repeatDue ?: it.med.runsOut })
+        }
     }
 
     companion object {
