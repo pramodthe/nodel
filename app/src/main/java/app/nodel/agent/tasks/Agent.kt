@@ -22,7 +22,7 @@ import java.util.UUID
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Tool allowlist (design.md §9.1). Anything else the model says is rejected. */
+/** Tool allowlist. Anything else the model says is rejected. */
 enum class Tool(val id: String, val isWrite: Boolean) {
     CREATE_NOTE("create_note", true), APPEND_TO_NOTE("append_to_note", true), RENAME_NOTE("rename_note", true),
     TRASH_NOTE("trash_note", true), RESTORE_NOTE("restore_note", true), ADD_ACTION("add_action", true),
@@ -50,7 +50,7 @@ sealed interface AgentOutcome {
                               val previousTitle: String? = null, val previousDue: String? = null, val previousStatus: String? = null)
 
 /**
- * On-device agent (R12, design.md §9.2): request → AgentCall (the phone's model) → validate on-device
+ * On-device agent: request → AgentCall (the phone's model) → validate on-device
  * (allowlist, arguments, local dates, targets exist) → preview → user confirms → transactional execute →
  * audit log with undo payload.
  */
@@ -79,7 +79,7 @@ class Agent(
         }
     }
 
-    /** design.md §9.2 ToolValidator. Pure with respect to the model: everything here is deterministic. */
+    /** The tool validator. Pure with respect to the model: everything here is deterministic. */
     suspend fun validate(c: AgentCall, now: LocalDateTime, source: String = "ON_DEVICE", request: String? = null): AgentOutcome {
         c.clarification?.takeIf { it.isNotBlank() && it.trim().lowercase() != "null" }?.let { return AgentOutcome.Clarify(it) }
         val tool = Tool.of(c.tool) ?: return if (c.tool.trim() == "none") AgentOutcome.Clarify("I'm not sure what to do — could you rephrase?")
@@ -185,7 +185,7 @@ class Agent(
         return auditId
     }
 
-    /** Reverses one audit entry (R12.6). */
+    /** Reverses one audit entry. */
     suspend fun undo(auditId: Long): Boolean {
         val entry = db.audit().get(auditId) ?: return false
         if (entry.state != "done") return false

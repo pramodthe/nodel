@@ -1,16 +1,14 @@
 package app.nodel.memory
 
 import android.util.Log
-import app.nodel.retrieval.AskAgent
-import app.nodel.retrieval.AskEngine
 import app.nodel.retrieval.ToolUse
 import io.github.pramodthe.relatememory.agent.Agent
-import kotlinx.coroutines.CancellationException
 
 /**
- * Answers Ask's memory questions on the phone: relate-memory's own agent, without tools, with the phone's model
- * answering from what memory picked (preferences, similar past tasks, this chat's older and recent messages). Its
- * turns are saved; a turn that told memory something is also learned from.
+ * Ask's chat in memory: a message that tells Nodel something is answered by relate-memory's own agent (without tools,
+ * with the phone's model) and learned from ([tell]); every other turn is saved in the chat session ([record]) and
+ * learned from after its reply ([learnFrom]). Also memory's questions about duplicate names ([duplicates], [settle])
+ * and the user's verdict on an answer ([feedback]). Questions are answered from the notes (retrieval/AskEngine), not here.
  *
  * @param phone The model for the agent: a [NodelChatModel].
  */
@@ -19,31 +17,11 @@ class MemoryAgent(
     private val phone: NodelChatModel,
     /** The memory session the chat writes to now (see MemoryPrefs.chatSession). */
     private val session: () -> String = { NodelMemory.CHAT },
-) : AskAgent {
-    /**
-     * Answers [question] from memory, e.g. "Which country do I live in?".
-     *
-     * @return The answer with its trace id (no tool calls: the agent runs without tools).
-     * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't answer; the question is
-     *     then removed from the chat again.
-     */
-    override suspend fun ask(question: String): AskAgent.Reply {
-        val q = question.trim()
-        val reply = try {
-            run(q)
-        } catch (e: Exception) {
-            if (e !is CancellationException) dropUnanswered(q)
-            throw e
-        }
-        // Found nothing: the turn leaves memory's chat, so "I don't have that" never comes back as context.
-        if (AskEngine.declined(reply.text)) discard(reply.savedIds)
-        return reply
-    }
-
+) {
     /**
      * Records the user's verdict on an answer, so similar questions can reuse a confirmed answer and skip a wrong one.
      *
-     * @param traceId From the answer's [AskAgent.Reply.traceId].
+     * @param traceId From the answer's [Reply.traceId].
      * @param verdict "up", "down", or null to clear it.
      * @return After a "down": the stored facts the answer relied on, each with whether it is still current. Null
      *     otherwise; empty if it relied on none.
@@ -57,25 +35,12 @@ class MemoryAgent(
      * Something the user told Nodel in the chat ("My sister Anna lives in Melbourne"): Nodel replies, the turn is saved in
      * the chat session, and memory learns from that chat message, so each fact links to the message that stated it.
      *
-     * @return The reply, with the ids of the facts learned ([AskAgent.Reply.learned]; empty if nothing new).
+     * @return The reply, with the ids of the facts learned ([Reply.learned]; empty if nothing new).
      * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't reply.
      */
-    suspend fun tell(text: String): AskAgent.Reply = run(text.trim(), learn = true)
+    suspend fun tell(text: String): Reply = run(text.trim(), learn = true)
 
-    /**
-     * Answer one chat message as Nodel's one agent, the way relate-memory's agent handles a turn.
-     *
-     * Every message comes here, a question or not: the agent reads memory, answers, and saves the turn (question and
-     * reply) in this chat's session. It doesn't learn from the turn: the chat does that after the reply is shown (see
-     * [record] and [learnFrom]), so the reply isn't held up.
-     *
-     * @param text What the user wrote, e.g. "hi I like apple" or "What book am I reading?".
-     * @return The reply with its trace id.
-     * @throws io.github.pramodthe.relatememory.providers.LLMException If the model couldn't answer.
-     */
-    suspend fun chat(text: String): AskAgent.Reply = run(text.trim())
-
-    private suspend fun run(question: String, learn: Boolean = false): AskAgent.Reply = memory.use { m ->
+    private suspend fun run(question: String, learn: Boolean = false): Reply = memory.use { m ->
         val started = System.nanoTime()
         // [learn]: the user told Nodel something, so the agent writes long-term memory from this turn; a question doesn't.
         // Nodel's ontology, as for every other way memory learns: without it the agent's writer uses the library's own,
@@ -86,9 +51,22 @@ class MemoryAgent(
         val saved = m.client.shortTerm.getLast(NodelMemory.USER, session(), 2)
             .filter { (it.role == "user" && it.content == question) || (it.role == "assistant" && it.content == turn.reply) }
         Log.i(NodelMemory.TAG, "agent (%.1f s)".format(seconds))
-        AskAgent.Reply(turn.reply.trim(), turn.traceId, turn.toolCalls.map { ToolUse(it.step, it.name, it.arguments, it.result, it.found) },
+        Reply(turn.reply.trim(), turn.traceId, turn.toolCalls.map { ToolUse(it.step, it.name, it.arguments, it.result, it.found) },
             seconds = seconds, savedIds = saved.map { it.id }, learned = turn.memoryUpdate?.relations?.mapNotNull { it.id }.orEmpty())
     }
+
+    /**
+     * The agent's reply to a told message.
+     *
+     * @property text The reply, e.g. "Got it, your sister Anna lives in Melbourne."
+     * @property traceId Memory's record of how it was answered, for thumbs up or down; null if not recorded.
+     * @property calls The memory tools it called, in order; empty when it answered from what memory gave it up front.
+     * @property seconds How long the reply took.
+     * @property savedIds The message and reply as saved in memory's chat.
+     * @property learned The facts memory learned from the message (their ids); empty if nothing new.
+     */
+    data class Reply(val text: String, val traceId: String?, val calls: List<ToolUse>, val seconds: Double,
+                     val savedIds: List<String> = emptyList(), val learned: List<String> = emptyList())
 
     /** A chat turn's messages as saved in memory, ready to learn from with [learnFrom]. */
     class SavedTurn(val session: String, val messages: List<io.github.pramodthe.relatememory.memory.Message>)
@@ -164,20 +142,6 @@ class MemoryAgent(
         if (update.dropped.isNotEmpty()) Log.i(NodelMemory.TAG, "not stored, the ontology doesn't allow: ${update.dropped.joinToString()}")
         if (update.unsupported.isNotEmpty()) Log.i(NodelMemory.TAG, "not stored, no words of the message behind it: ${update.unsupported.joinToString()}")
         return update.relations.mapNotNull { it.id }
-    }
-
-    // Removes a turn that found nothing (its question and answer) from the chat: a later turn would read the question as
-    // still waiting for an answer, and answer it instead of its own.
-    private suspend fun discard(ids: List<String>) {
-        if (ids.isEmpty()) return
-        runCatching { memory.use { m -> ids.forEach { m.client.shortTerm.deleteMessage(NodelMemory.USER, it) } } }
-            .onFailure { Log.w(NodelMemory.TAG, "couldn't remove an unanswered turn", it) }
-    }
-
-    // After a failed turn: removes its question if nothing answered it (the library saves the question first).
-    private suspend fun dropUnanswered(question: String) {
-        val last = runCatching { memory.use { m -> m.client.shortTerm.getLast(NodelMemory.USER, session(), 1) } }.getOrNull()
-        last?.lastOrNull()?.takeIf { it.role == "user" && it.content == question }?.let { discard(listOf(it.id)) }
     }
 
     internal companion object {

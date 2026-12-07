@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * The data a generated screen may show (step 1 of the GenUI pipeline, design.md §14.1). Every record is a JSON
+ * The data a generated screen may show (step 1 of the GenUI pipeline). Every record is a JSON
  * object with a `kind`; components accept records by kind. The writer only ever sees [shape] — paths, kinds,
  * counts and the record's subject — never note text or values. Components reference records as `d.<path>`.
  */

@@ -1,6 +1,6 @@
 package app.nodel.pipeline
 
-/** Paragraph chunking within the on-device token budget (design.md §6.3: chunk ≤ 2,500 tokens ≈ chars/4). */
+/** Paragraph chunking within the on-device token budget (chunk ≤ 2,500 tokens ≈ chars/4). */
 object Chunker {
     data class Piece(val idx: Int, val text: String, val start: Int, val end: Int)
 

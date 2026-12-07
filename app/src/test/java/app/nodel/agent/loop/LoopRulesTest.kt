@@ -7,7 +7,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** The check-ins' rules with a fake clock: follow-ups, messages, pacing and the budget (agent-v2.md §3.8). */
+/** The check-ins' rules with a fake clock: follow-ups, messages, pacing and the budget. */
 class LoopRulesTest {
     private val now = LocalDateTime.of(2026, 11, 30, 9, 40)
     private val blood = LoopRules.Appointment(158, "Blood test", LocalDateTime.of(2026, 12, 4, 9, 15), "medical")

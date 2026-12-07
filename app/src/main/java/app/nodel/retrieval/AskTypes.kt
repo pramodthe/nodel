@@ -23,27 +23,6 @@ data class Focus(val label: String, val noteIds: List<Long> = emptyList())
 @kotlinx.serialization.Serializable
 data class ToolUse(val round: Int, val tool: String, val arguments: String, val result: String, val found: Boolean)
 
-/**
- * A model that looks things up in memory by itself to answer a question (the memory library's agent), as an interface
- * so Ask can run and be tested without it.
- */
-interface AskAgent {
-    /**
-     * @property text The reply, e.g. "You live in Tokyo, which is in Japan."
-     * @property traceId Memory's record of how it was answered, for thumbs up or down; null if not recorded.
-     * @property calls The memory tools it called, in order; empty if it answered from what memory gave it up front.
-     * @property seconds How long the answer took.
-     * @property savedIds The question and answer as saved in memory's chat.
-     */
-    data class Reply(val text: String, val traceId: String?, val calls: List<ToolUse>, val seconds: Double,
-                     val savedIds: List<String> = emptyList(),
-                     /** The facts memory learned from this turn (their ids); empty for a question, which teaches nothing. */
-                     val learned: List<String> = emptyList())
-
-    /** Answers [question] from memory. */
-    suspend fun ask(question: String): Reply
-}
-
 sealed interface AskOutcome {
     val citations: List<Citation>
     val timings: Map<String, Long>

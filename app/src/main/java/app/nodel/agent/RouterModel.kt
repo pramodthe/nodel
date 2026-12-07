@@ -25,7 +25,7 @@ object RouterPrompts {
     }
 
     /**
-     * Router (spec/agent-architecture.md §3.1), for the language model: only for messages the rules could not place.
+     * Router, for the language model: only for messages the rules could not place.
      * [withSave] false leaves out `save`, for a message that is a request or a question (asked again when the model
      * chose `save` for one).
      */

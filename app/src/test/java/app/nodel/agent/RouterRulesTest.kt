@@ -20,7 +20,7 @@ class RouterRulesTest {
 
     @Test fun nodelActionsStayWithTheExistingAgent() {
         listOf("Remind me to call Daniel tomorrow at 6", "I've paid Priya back", "New to-do: renew passport", "Remember to buy milk")
-            .forEach { assertEquals(it, Intent.KEPT_ACTION, r(it)) }
+            .forEach { assertEquals(it, Intent.NODEL_ACTION, r(it)) }
     }
 
     @Test fun retrievalIsMemoryNeverDevice() {
@@ -54,7 +54,7 @@ class RouterRulesTest {
 
     @Test fun notesAboutCallingAreNotesNotCalls() {
         listOf("Add a note to call my parents", "Take a note: boiler serviced today").forEach { assertEquals(it, Intent.SAVE, r(it)) }
-        assertEquals(Intent.KEPT_ACTION, r("Remind me to call my parents tonight at 7"))
+        assertEquals(Intent.NODEL_ACTION, r("Remind me to call my parents tonight at 7"))
     }
 
     @Test fun addingToTheCalendarOrContactsIsNotLoggingFood() {

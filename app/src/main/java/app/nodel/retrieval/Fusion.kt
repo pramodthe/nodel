@@ -20,7 +20,7 @@ data class RankerWeights(
 )
 
 /**
- * Reciprocal Rank Fusion with per-signal weights and recency decay (design.md §7.2).
+ * Reciprocal Rank Fusion with per-signal weights and recency decay.
  * Pure functions — unit-tested in FusionTest.
  */
 object Fusion {

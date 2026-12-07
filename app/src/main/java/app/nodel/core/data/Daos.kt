@@ -40,7 +40,7 @@ interface NoteDao {
     )
     fun timeline(): Flow<List<NoteRow>>
 
-    /** Full-text search over notes (lexical retrieval signal, design.md §7.1). */
+    /** Full-text search over notes (the lexical retrieval signal). */
     @Query(
         """
         SELECT Note.* FROM Note JOIN NoteFts ON Note.rowid = NoteFts.rowid
@@ -102,7 +102,7 @@ interface JobDao {
     @Query("UPDATE Job SET state = :state, last_error = :error, next_attempt_at = :nextAt, updated_at = :now WHERE id = :id")
     suspend fun finish(id: Long, state: String, error: String?, nextAt: Long, now: Long)
 
-    /** Process-death recovery (R3.2): anything left running is retried. */
+    /** Process-death recovery: anything left running is retried. */
     @Query("UPDATE Job SET state = 'pending' WHERE state = 'running'") suspend fun resetRunning(): Int
 
     @Query("SELECT COUNT(*) FROM Job WHERE state IN ('pending','running')") fun observeOutstanding(): Flow<Int>

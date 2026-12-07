@@ -8,7 +8,7 @@ import app.nodel.core.ai.fillPrompt
 object GeneralPrompts {
     const val GENERAL_VERSION = "general.v1"
 
-    /** The general agent: everyday questions, not about the user's notes (spec/agent-architecture.md §3.3). */
+    /** The general agent: everyday questions, not about the user's notes. */
     fun general(message: String, today: String, history: String): String = fillPrompt("""
         You are Nodel, a friendly assistant on the user's phone. Today is {{today}}.
         Answer the user's message directly and briefly: at most 120 words, plain sentences, no headings.

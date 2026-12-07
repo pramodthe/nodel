@@ -47,7 +47,7 @@ class AppGraph private constructor(val context: Context) {
     val agent = app.nodel.agent.tasks.Agent(db, ai, ranker, reminders) { id ->
         db.notes().get(id)?.let { queue.enqueueExtract(it); queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture"); queue.notifyEmbed() }
     }
-    /** One front door, separate agents (spec/agent-architecture.md): the router picks device, Nodel action, memory or general. */
+    /** One front door, separate agents: the router picks device, Nodel action, memory or general. */
     val router = app.nodel.agent.Router(ai, precedent = { q -> routes.precedent(q) }) { app.nodel.memory.KnownNames.read(memory) }
     val general = app.nodel.agent.general.GeneralAgent(ai)
     val textTask = app.nodel.agent.tasks.TextTaskAgent(ai)
@@ -60,7 +60,7 @@ class AppGraph private constructor(val context: Context) {
     val memory = app.nodel.memory.NodelMemory(java.io.File(context.filesDir, "memory.rl"), memoryModel, app.nodel.memory.MemoryEmbedder(embedder),
         ontology = app.nodel.memory.NodelOntology.load(context), valueFacts = { app.nodel.memory.MemoryPrefs.valueFacts(context) })
     /** The router's memory: each message's route, and the routes the user corrected, in memory's graph. */
-    val routes = app.nodel.agent.RouteMemory(memory)
+    val routes = app.nodel.agent.RouteMemory(memory, context)
     /** The user's notes and documents, as memory's sources. */
     val notesConnector = app.nodel.memory.sources.NotesConnector(db)
     /**
@@ -127,7 +127,7 @@ class AppGraph private constructor(val context: Context) {
         memory.use { it.forget(app.nodel.memory.NodelMemory.USER) }
         memoryIndex.clearMessages(); memoryIndex.clearNames()
     }
-    /** Health (task 54): profile, food, weight and movement, on the phone. */
+    /** Health: profile, food, weight and movement, on the phone. */
     val health = app.nodel.health.Health(context, db, ai)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
@@ -138,7 +138,7 @@ class AppGraph private constructor(val context: Context) {
         health.aboutUser = { noteMemory.aboutMe() }
         queue.onNoteReady = { note ->
             noteToMemory(note.id)
-            // Check-ins: a new or changed note may hold an appointment or a prescription (agent-v2.md §3.8).
+            // Check-ins: a new or changed note may hold an appointment or a prescription.
             app.nodel.agent.loop.Loop.offer(context, "note", "ready:${note.id}:${note.text.hashCode()}", app.nodel.agent.loop.Loop.PLAN)
         }
         scope.launch {
@@ -192,7 +192,7 @@ class AppGraph private constructor(val context: Context) {
     }
 }
 
-/** Capture use-cases (R1, R2). Every new note is persisted first, then queued — nothing is lost if the app dies. */
+/** Capture use-cases. Every new note is persisted first, then queued — nothing is lost if the app dies. */
 class NoteRepository(private val g: AppGraph) {
 
     suspend fun addText(text: String, noteDate: LocalDate, mood: String? = null, kind: String = Note.Kind.TEXT, sourceApp: String? = null): Long {
@@ -215,7 +215,7 @@ class NoteRepository(private val g: AppGraph) {
         return id
     }
 
-    /** User edits (e.g. a corrected transcript) re-run extraction for that note only (R2.5). */
+    /** User edits (e.g. a corrected transcript) re-run extraction for that note only. */
     suspend fun updateText(id: Long, text: String) {
         g.db.notes().setText(id, text)
         g.db.notes().get(id)?.let { g.queue.enqueueExtract(it) }
@@ -231,7 +231,7 @@ class NoteRepository(private val g: AppGraph) {
         g.queue.notifyEmbed()
     }
 
-    /** Photo note (R13.1): the image is copied into private storage, then OCR → extraction run in the background. */
+    /** Photo note: the image is copied into private storage, then OCR → extraction run in the background. */
     suspend fun addPhoto(source: android.net.Uri, noteDate: LocalDate): Long {
         val dir = java.io.File(g.context.filesDir, "photos").apply { mkdirs() }
         val file = java.io.File(dir, "photo-${System.currentTimeMillis()}.jpg")

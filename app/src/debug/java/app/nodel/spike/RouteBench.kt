@@ -28,11 +28,10 @@ class RouteBench(private val context: Context, private val log: (String) -> Unit
         log("[routes] before: \"$first\" → ${g.router.route(first).let { "${it.intent} (${it.by})" }}")
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g) }
         val asked = ask(chat, first, null)
-        withTimeoutOrNull(15_000) { while (asked?.routeTrace == null) delay(200) }
-        log("[routes] asked in Ask; its route trace: ${asked?.routeTrace ?: "none"}")
-        val corrected = ask(chat, first, Intent.MEMORY)   // what "Search my notes" does
-        withTimeoutOrNull(15_000) { while (corrected?.routeTrace == null) delay(200) }
-        log("[routes] corrected to memory; trace ${corrected?.routeTrace ?: "none"}")
+        log("[routes] asked in Ask: ${asked?.route?.let { (r, by, p) -> "${r.intent} ($by${p?.let { ", %.2f".format(it) }.orEmpty()})" } ?: "no route"}")
+        ask(chat, first, Intent.MEMORY)   // what "Search my notes" does
+        delay(3_000)   // the correction is written in the background
+        log("[routes] corrected to memory")
 
         var right = 0
         val checks = listOf(

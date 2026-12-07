@@ -16,9 +16,9 @@ import app.nodel.pipeline.Chunker
 import app.nodel.core.ai.Vectors
 
 /**
- * Embeds note chunks and fact summaries (design.md §5.2). Runs in WorkManager — MediaPipe is
+ * Embeds note chunks and fact summaries. Runs in WorkManager — MediaPipe is
  * in-process, so it has no AICore foreground restriction. Without a model the app stays in
- * keyword + graph mode (R6.5) and jobs wait until the model is installed.
+ * keyword + graph mode and jobs wait until the model is installed.
  */
 class EmbedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 

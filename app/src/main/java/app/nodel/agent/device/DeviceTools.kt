@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * Tiers (spec/agent-architecture.md §3.5):
+ * Tiers:
  *  T0 runs at once (harmless, reversible or read-only),
  *  T1 one tap to confirm, then Nodel does it,
  *  T2 Nodel opens the app prefilled and the user finishes (calls, messages, email, new contacts). Nodel never sends.

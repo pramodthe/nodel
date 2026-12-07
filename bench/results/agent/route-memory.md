@@ -2,14 +2,15 @@
 
 When Nodel sends a message to the wrong helper, Ask offers a correction: **Search my notes** under a general answer or
 a phone command it couldn't do, **I was asking** under something it kept. Until 7 December a correction fixed that one
-turn only; the same words went wrong again next time. Now every route is kept in memory's graph, and a close rewording
-of a corrected message follows the correction (`agent/RouteMemory`).
+turn only; the same words went wrong again next time. Now each correction is kept in memory's graph, and a close
+rewording of a corrected message follows it (`agent/RouteMemory`).
 
 **Nothing new in the graph library.** relate-memory already has a reasoning memory: one `ReasoningTrace` per task,
 with its steps, tool calls, an embedding of the task, the user's feedback ("up" or "down"), and `similarTraces` to find
-earlier tasks by meaning. Nodel had stopped recording traces when Ask moved to answering from the notes. The router now
-records one trace per routed message in the session `routes`, with a `route` call that says who chose (rules, d1,
-precedent, user) and d1's probability. A correction marks the first route "down" and the right one "up". The idea came
+earlier tasks by meaning. Nodel had stopped recording traces when Ask moved to answering from the notes. A correction
+now writes two traces in the session `routes`: the route the router took, marked "down", and the one the user gave,
+marked "up", each with a `route` call that says who chose it (rules, d1 and its probability, or the user). Only
+corrections are written: the first version wrote every route, an embedding and a graph write per message. The idea came
 from Relate's cookbook ([tool-call provenance](https://relatedb.ai/cookbook/tool-call-provenance)), which records each
 tool call in the graph for audit; reusing a corrected route is Nodel's addition.
 
@@ -46,6 +47,10 @@ when the user gave it, the shape is the same, and the score is **0.88** or more:
 6/6. The router benchmark then scored 38/39 with the app's router, one more than before, because its message "what was
 the name of that ramen place" was the one corrected here: not a general gain. d1's own choices were unchanged (37/39).
 
+**Cost.** Nothing until the user has corrected a route. Then each message is looked up (an embedding and a vector
+search) before the rules: routing with the lookup took under 0.2 s warm. On a cold start memory may still be opening, so
+the router waits at most 0.5 s and goes on without it (Live's first turn from cold: 6.5 s, as before the change).
+
 **Limits.** It helps only a close rewording of a message the user corrected, not a new topic. Corrections exist only
-where Ask offers them, all towards memory. Each message now costs one more embedding and a vector search before the
-rules (not measured apart from the rest of the turn). Raw output: [`route-memory-run1.txt`](route-memory-run1.txt).
+where Ask offers them, all towards memory. Raw output: [`route-memory-run1.txt`](route-memory-run1.txt) (the first
+version, which wrote every route) and [`route-memory-run2.txt`](route-memory-run2.txt) (corrections only: 6/6 again).

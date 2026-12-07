@@ -47,8 +47,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     var same by mutableStateOf<SameQuestion?>(null)
     /** True once a form in this turn's card was submitted; false again if it failed and came back to fix. */
     var formSent = false
-    /** The trace of the route the router chose for this turn, in memory's graph (see agent/RouteMemory). */
-    var routeTrace: String? = null
+    /** Where the router sent this turn, who chose it and d1's probability; null if it skipped the router. */
+    var route: Triple<app.nodel.agent.RouteMemory.Route, String, Double?>? = null
     /** Set when the router sent this turn to the device agent or the general agent. */
     var device by mutableStateOf<DeviceTurn?>(null)
     var general by mutableStateOf<GeneralTurn?>(null)

@@ -25,7 +25,7 @@ object DocPrompts {
     """, "ocr" to ocrText.take(3_000))
 }
 
-/** What a saved photo or document is (the phone's model reads its text). Superset of ReceiptFields. */
+/** What a saved photo or document is (the phone's model reads its text). */
 @Serializable
 @Generable(description = "What a saved photo or document is, and its key details")
 data class DocFields(

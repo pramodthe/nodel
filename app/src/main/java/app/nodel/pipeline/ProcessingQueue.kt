@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
- * Durable job queue over the Job table (R3, design.md §5.4). Jobs survive process death; a unique
+ * Durable job queue over the Job table. Jobs survive process death; a unique
  * dedupe key (kind + note + content hash + version) makes enqueueing idempotent.
  */
 class ProcessingQueue(private val db: NodelDatabase) {
@@ -53,7 +53,7 @@ class ProcessingQueue(private val db: NodelDatabase) {
     suspend fun retryAt(job: Job, at: Long, error: String?) = db.jobs().finish(job.id, Job.State.PENDING, error, at, now())
     suspend fun fail(job: Job, error: String) = db.jobs().finish(job.id, Job.State.FAILED, error, 0, now())
 
-    /** Called once at start-up (R3.2). */
+    /** Called once at start-up. */
     suspend fun recover(): Int = db.jobs().resetRunning()
 
     companion object {

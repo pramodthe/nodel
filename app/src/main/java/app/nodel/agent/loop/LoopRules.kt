@@ -7,7 +7,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * What the loop's first jobs decide, as plain functions of Nodel's records and the time (agent-v2.md §3.8, task 71).
+ * What the loop's first jobs decide, as plain functions of Nodel's records and the time.
  *
  * Rules only: no model, nothing sent, so they run in the background (the phone's model is used only in the foreground) and are tested
  * with a fake clock. Two jobs for now: the evening before an appointment found in a document, and a week before a
@@ -63,7 +63,7 @@ object LoopRules {
 
     /**
      * Returns the message for the follow-up [key], or null when there is nothing to say any more: the appointment
-     * passed or left Documents, or the repeat was ordered (R38.6).
+     * passed or left Documents, or the repeat was ordered.
      *
      * @param key A follow-up's key, from [followUps].
      * @param items Nodel's records, read now (not when the follow-up was set).
@@ -122,7 +122,7 @@ object LoopRules {
 }
 
 /**
- * When the outbox may post (R38.5): never in quiet hours, at most the day's budget of notifications, and messages
+ * When the outbox may post: never in quiet hours, at most the day's budget of notifications, and messages
  * due together merged into one. Alerts skip both limits.
  */
 object Pacing {

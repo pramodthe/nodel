@@ -89,7 +89,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// ====================================================================== Onboarding (R11, R24)
+// ====================================================================== Onboarding
 
 object Onboarding {
     private fun prefs(c: Context) = c.getSharedPreferences("nodel", Context.MODE_PRIVATE)
@@ -211,7 +211,7 @@ private fun SetupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
     }
 }
 
-// ====================================================================== Settings (R11.5, R20, task 26)
+// ====================================================================== Settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -314,7 +314,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                     notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 else { app.nodel.genui.MorningBrief.set(ctx, on); morning = on }
             }
-            // Check-ins: the always-on loop (agent/loop, agent-v2.md §3.8). Opt-in; asks for notifications first.
+            // Check-ins: the always-on loop (agent/loop). Opt-in; asks for notifications first.
             YouSwitch(Icons.Outlined.NotificationsActive, t.violet, "Check-ins",
                 "Nodel looks for what's coming, like an appointment tomorrow or a repeat to order, and nudges you: 1 a day to start, " +
                     "never 22:00–08:00. Rules on this phone; nothing sent.", checkins) { on ->

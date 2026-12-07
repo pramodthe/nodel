@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Model proposes, code verifies (design.md §9.2): every device call — from the rules or the phone's models —
+ * Model proposes, code verifies: every device call — from the rules or the phone's models —
  * passes through here. Required arguments are checked, dates and durations are resolved on the phone (models
  * copy phrases; they never compute dates), and anything unclear becomes one short question instead of a guess.
  */

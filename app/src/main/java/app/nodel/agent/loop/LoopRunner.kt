@@ -9,12 +9,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * Does the loop's work: takes events from the inbox one at a time, runs the job each one is for, then lets the outbox
- * post what may go now (agent-v2.md §3.8).
+ * post what may go now.
  *
  * Every run reads Nodel's records fresh (documents, prescriptions, to-dos) instead of remembering them, and a message
  * is worded again just before it is posted, so it is never stale: dropped if its item was done or is gone, reworded
- * if a day passed while it waited (R38.6). If the records can't be read, the run changes nothing and the next one
- * looks again. Each run is logged for "What check-ins did" (R38.9).
+ * if a day passed while it waited. If the records can't be read, the run changes nothing and the next one
+ * looks again. Each run is logged for "What check-ins did".
  */
 class LoopRunner(private val graph: AppGraph) {
     private val context = graph.context

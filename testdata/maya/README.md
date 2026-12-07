@@ -1,6 +1,6 @@
 # Maya golden dataset
 
-Benchmark data for Nodel (spec: `spec/design.md` §12.1–12.2, `spec/requirements.md` R23).
+Benchmark data for Nodel.
 
 **All data is synthetic.** Maya is a fictional persona; every person, note, amount and
 identifier is invented. The phone number (07700 900123, an Ofcom drama-reserved number)

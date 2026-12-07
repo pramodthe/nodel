@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 
 // What Ask sends to the phone's model: reading the question, and answering it from numbered sources.
 
-/** Ask's prompts, versioned (design.md §6.5). */
+/** Ask's prompts, versioned. */
 object AskPrompts {
     const val PARSE_VERSION = "parse.v1"
 
@@ -24,7 +24,7 @@ object AskPrompts {
     const val ANSWER_VERSION = "answer.v11"
     const val NOT_FOUND = "NOT_FOUND"
 
-    /** Answer prompt (design.md §6.5): the question over the numbered sources, on the phone. */
+    /** Answer prompt: the question over the numbered sources, on the phone. */
     fun answer(today: String, question: String, sources: String, context: String = ""): String = fillPrompt("""
         You answer questions about the user's own diary from the numbered sources below. Today is $today.
         Rules:
@@ -59,7 +59,7 @@ data class ParsedQuery(
     companion object
 }
 
-/** Question → ParsedQuery. Raw question text, so on the phone only (design.md §6.1). */
+/** Question → ParsedQuery. Raw question text, so on the phone only. */
 suspend fun AiClient.parse(today: String, question: String): AiResult<ParsedQuery> =
     onDeviceObject(ParsedQuery.serializer(), AskPrompts.parse(today, question), maxTokens = 160)
 

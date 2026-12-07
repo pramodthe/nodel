@@ -151,7 +151,7 @@ class Health(private val context: Context, private val db: NodelDatabase, privat
         val today = LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.UK))
         return try {
             val told = runCatching { aboutUser() }.getOrDefault(emptyList())
-            val log = context() + if (told.isEmpty()) "" else "\n\nWHAT THE USER TOLD KEPT ABOUT THEMSELVES\n" + told.joinToString("\n") { "- $it" }
+            val log = context() + if (told.isEmpty()) "" else "\n\nWHAT THE USER TOLD NODEL ABOUT THEMSELVES\n" + told.joinToString("\n") { "- $it" }
             ai.onDeviceText(HealthPrompts.healthChat(question, log, today, history)).value.ifBlank { "The model on this phone didn't answer. Try again in a moment." }
         } catch (e: AiException) { "The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now. Try again in a moment." }
     }

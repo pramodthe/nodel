@@ -18,7 +18,7 @@ import java.util.UUID
 import kotlinx.serialization.json.Json
 
 /**
- * The device agent (spec/agent-architecture.md §3.2): request → a validated plan → run → audit.
+ * The device agent: request → a validated plan → run → audit.
  * Understanding, cheapest and most private first:
  *   1. rules (no model),
  *   2. d1 chooses the action, and the language model fills in its fields (none for an action without any),

@@ -7,7 +7,7 @@ enum class Source { ON_DEVICE }
 
 data class AiResult<T>(val value: T, val source: Source, val latencyMs: Long)
 
-/** Failure classes the pipeline reacts to differently (design.md §5.3, §13). */
+/** Failure classes the pipeline reacts to differently. */
 enum class AiFailure { BUSY, QUOTA, BACKGROUND_BLOCKED, MODEL_UNAVAILABLE, POLICY, OTHER }
 
 class AiException(val failure: AiFailure, cause: Throwable) : Exception("${failure.name}: ${cause.message}", cause)

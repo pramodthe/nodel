@@ -16,7 +16,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * Nodel's always-on loop (agent-v2.md §3.8, R38): Nodel sleeps, wakes for a short run when something happens, saves
+ * Nodel's always-on loop: Nodel sleeps, wakes for a short run when something happens, saves
  * where it got to, and ends the run by sending one message, nothing, or a question.
  *
  * This object is the loop's store: sources write events with [offer], timers live in [LoopTimer], and [kick] starts
@@ -52,7 +52,7 @@ object Loop {
     const val LATER = "later"
     const val IGNORED = "ignored"
 
-    /** The repeating check-in: every 3 hours, look for anything new (R34.7). */
+    /** The repeating check-in: every 3 hours, look for anything new. */
     const val CHECKIN = "checkin"
     const val CHECKIN_EVERY_MS = 3 * 60 * 60_000L
     /** The one-off wake-up that posts what waits in the outbox. */
@@ -118,7 +118,7 @@ object Loop {
     }
 
     /**
-     * Writes an event to the inbox and starts the worker (R38.1). Returns at once.
+     * Writes an event to the inbox and starts the worker. Returns at once.
      *
      * @param source Where it came from, e.g. "note".
      * @param sourceId That source's id for it, e.g. "ready:212"; the same pair twice is kept once.
@@ -159,7 +159,7 @@ object Loop {
     }
 
     /**
-     * Turns every due timer into an inbox event (R38.3): a follow-up stops, a schedule moves to its next time. Then the
+     * Turns every due timer into an inbox event: a follow-up stops, a schedule moves to its next time. Then the
      * next wake-up is armed and the worker started.
      */
     suspend fun fireTimers(context: Context) {

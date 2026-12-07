@@ -9,7 +9,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /*
- * Room schema — design.md §4.1. Enum-like columns are stored as lowercase strings; the allowed values
+ * Room schema. Enum-like columns are stored as lowercase strings; the allowed values
  * live in the companion objects so SQL and Kotlin agree.
  */
 
@@ -17,7 +17,7 @@ import androidx.room.PrimaryKey
 data class Note(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long,
-    /** ISO yyyy-MM-dd; can be back-dated by the user (R1.3). */
+    /** ISO yyyy-MM-dd; can be back-dated by the user. */
     @ColumnInfo(name = "note_date") val noteDate: String,
     val kind: String,
     val text: String,
@@ -173,7 +173,7 @@ data class LedgerItem(
     val status: String,
 )
 
-// ---------------------------------------------------------------- Health (task 54): stays on the phone
+// ---------------------------------------------------------------- Health: stays on the phone
 
 /** The user's own health profile and goals: one row (id = 1). Never sent anywhere. */
 @Entity(tableName = "HealthProfile")

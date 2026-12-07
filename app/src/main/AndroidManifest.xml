@@ -13,7 +13,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- The model engines (core/ai/engine) are foreground services, so Android doesn't end a loaded model for memory. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Device actions (spec/agent-architecture.md §4). Calendar and contacts are asked for only when first needed. -->
+    <!-- Device actions. Calendar and contacts are asked for only when first needed. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
@@ -25,7 +25,7 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Health (task 54): read-only, on the phone. Steps from the phone's own counter when Health Connect has none. -->
+    <!-- Health: read-only, on the phone. Steps from the phone's own counter when Health Connect has none. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
@@ -123,7 +123,7 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-        <!-- Camera writes photos straight into private storage (R13.1). -->
+        <!-- Camera writes photos straight into private storage. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="app.nodel.files"
@@ -131,7 +131,7 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
-        <!-- Share text from any app into Nodel (R1.4). -->
+        <!-- Share text from any app into Nodel. -->
         <activity
             android:name=".capture.ShareActivity"
             android:exported="true"

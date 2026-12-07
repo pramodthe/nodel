@@ -7,17 +7,18 @@ import io.github.pramodthe.relatememory.memory.StepRecord
 import io.github.pramodthe.relatememory.memory.ToolCallRecord
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.coroutines.async
 import java.time.OffsetDateTime
 
 /**
- * The router's memory: every message it routed, and the routes the user corrected, kept in memory's graph with
- * relate-memory's reasoning memory, so a message the user had to correct isn't routed wrong again.
+ * The router's memory of corrections, kept in memory's graph with relate-memory's reasoning memory, so a message the
+ * user had to correct isn't routed wrong again.
  *
- * Each routed message is a trace in the session [SESSION]:
- * `(:User)-[:HAS_TRACE]->(:ReasoningTrace {task: the message, outcome: the route, feedback})`, with one step whose
- * `route` call holds who chose it ("rules", "d1", "precedent", "user") and d1's probability. A correction ("Search my
- * notes" under a general answer, "I was asking" under something kept) marks the first route "down" and records the
- * right one "up". Queryable in Cypher like the rest of memory.
+ * A correction ("Search my notes" under a general answer, "I was asking" under something kept) writes two traces in the
+ * session [SESSION]: `(:User)-[:HAS_TRACE]->(:ReasoningTrace {task: the message, outcome: the route, feedback})`, the
+ * route the router took marked "down" and the one the user gave marked "up", each with a `route` call holding who chose
+ * it ("rules", "d1", "user") and d1's probability. Queryable in Cypher like the rest of memory. Only corrections are
+ * written: a write per message would mean an embedding and a graph write for every message, on the phone.
  *
  * A route is reused ([precedent]) only when the user gave it ("up"), the new message is a close rewording (score
  * [MIN_SCORE] or more: (1 + cosine) / 2 of LFM2.5-Embedding's query vectors, as relate-memory stores traces) and it
@@ -29,7 +30,7 @@ import java.time.OffsetDateTime
  * of a message the user corrected ("what was that ramen place called"), not a new topic; and a correction is only
  * possible where Ask offers one (towards memory).
  */
-class RouteMemory(private val memory: NodelMemory) {
+class RouteMemory(private val memory: NodelMemory, private val context: android.content.Context) {
     /** A route: the helper, and for memory whether the message is answered as a question even if it reads as a statement. */
     data class Route(val intent: Intent, val asked: Boolean = false)
 
@@ -37,28 +38,27 @@ class RouteMemory(private val memory: NodelMemory) {
     data class Precedent(val message: String, val route: Route, val score: Double)
 
     /**
-     * Records that [message] was routed to [route].
+     * Records that the user corrected the route of [message]: [wrong] marked "down", [right] marked "up".
      *
-     * @param by Who chose it: "rules", "d1", "nano", "precedent", "user" or "default".
-     * @param confidence d1's probability for the route, when d1 chose it.
-     * @param corrects The trace of the earlier route this one corrects (the user tapped "Search my notes" or "I was
-     *   asking"): marked "down", and this one "up".
-     * @return The new trace's id; null if memory couldn't be written.
+     * @param wrongBy Who chose [wrong]: "rules", "d1", "nano" or "default".
+     * @param wrongConfidence d1's probability for [wrong], when d1 chose it.
+     * @return The trace of [right]; null if memory couldn't be written.
      */
-    suspend fun record(message: String, route: Route, by: String, confidence: Double? = null, corrects: String? = null): String? = try {
+    suspend fun corrected(message: String, wrong: Route, wrongBy: String, wrongConfidence: Double?, right: Route): String? = try {
         memory.use { m ->
-            val call = ToolCallRecord("route", buildJsonObject { put("by", by); confidence?.let { put("p", it) } },
-                outcome(route), "success", 0L, emptyList(), true, true, emptyList())
-            val id = m.client.reasoning.recordTrace(NodelMemory.USER, SESSION, message, outcome(route), true,
-                listOf(StepRecord(1, mutableListOf(call))), OffsetDateTime.now(), null)
-            if (corrects != null) {
-                m.setFeedback(NodelMemory.USER, corrects, "down")
-                m.setFeedback(NodelMemory.USER, id, "up")
+            suspend fun trace(route: Route, by: String, p: Double?, verdict: String): String {
+                val call = ToolCallRecord("route", buildJsonObject { put("by", by); p?.let { put("p", it) } },
+                    outcome(route), "success", 0L, emptyList(), true, true, emptyList())
+                val id = m.client.reasoning.recordTrace(NodelMemory.USER, SESSION, message, outcome(route), true,
+                    listOf(StepRecord(1, mutableListOf(call))), OffsetDateTime.now(), null)
+                m.setFeedback(NodelMemory.USER, id, verdict)
+                return id
             }
-            id
+            trace(wrong, wrongBy, wrongConfidence, "down")
+            trace(right, "user", null, "up").also { prefs().edit().putInt(CORRECTIONS, prefs().getInt(CORRECTIONS, 0) + 1).apply() }
         }
     } catch (e: Exception) {
-        Log.w(TAG, "couldn't record a route: ${e.message}")
+        Log.w(TAG, "couldn't record a correction: ${e.message}")
         null
     }
 
@@ -66,18 +66,34 @@ class RouteMemory(private val memory: NodelMemory) {
      * The route the user gave for a message like [message], if any: the closest one they corrected or confirmed, with a
      * score of at least [MIN_SCORE] and the same [shape].
      *
-     * @return The precedent; null if none qualifies or memory can't be read.
+     * Costs nothing until the user has corrected a route; then an embedding and a vector search, given at most
+     * [LOOKUP_MS] (on a cold start memory may still be opening: the router goes on without it).
+     *
+     * @return The precedent; null if none qualifies, there are no corrections, or memory can't be read in time.
      */
     suspend fun precedent(message: String): Precedent? = try {
-        memory.use { m ->
-            m.client.reasoning.similarTraces(NodelMemory.USER, message, CANDIDATES, MIN_SCORE, true)
-                .filter { it.sessionId == SESSION && it.feedback == "up" && sameShape(it.task, message) }
-                .firstNotNullOfOrNull { t -> route(t.outcome)?.let { Precedent(t.task, it, t.score ?: 0.0) } }
+        if (prefs().getInt(CORRECTIONS, 0) == 0) null else {
+            // Memory's calls block their thread, so the lookup runs on its own and the router waits for it at most
+            // LOOKUP_MS; a slow one (memory still opening) finishes in the background and is dropped.
+            val lookup = lookups.async {
+                memory.use { m ->
+                    m.client.reasoning.similarTraces(NodelMemory.USER, message, CANDIDATES, MIN_SCORE, true)
+                        .filter { it.sessionId == SESSION && it.feedback == "up" && sameShape(it.task, message) }
+                        .firstNotNullOfOrNull { t -> route(t.outcome)?.let { Precedent(t.task, it, t.score ?: 0.0) } }
+                }
+            }
+            kotlinx.coroutines.withTimeoutOrNull(LOOKUP_MS) { lookup.await() }
+                ?: null.also { if (lookup.isActive) Log.i(TAG, "no precedent in time; routing without it") }
         }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.w(TAG, "couldn't read the routes: ${e.message}")
         null
     }
+
+    private fun prefs() = context.getSharedPreferences("routes", android.content.Context.MODE_PRIVATE)
+    private val lookups = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 
     companion object {
         const val TAG = "NodelRouter"
@@ -85,7 +101,10 @@ class RouteMemory(private val memory: NodelMemory) {
         const val SESSION = "routes"
         /** The lowest similarity at which a corrected route is reused, (1 + cosine) / 2. */
         const val MIN_SCORE = 0.88
+        /** The longest the router waits for a precedent, in milliseconds. */
+        const val LOOKUP_MS = 500L
         private const val CANDIDATES = 5
+        private const val CORRECTIONS = "route_corrections"
 
         /** [route] as a trace's outcome, e.g. "memory" or "memory-asked". */
         fun outcome(route: Route): String = route.intent.name.lowercase() + if (route.asked) "-asked" else ""

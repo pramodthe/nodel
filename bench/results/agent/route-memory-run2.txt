@@ -1,0 +1,17 @@
+[routes] before: "what was the name of that ramen place" → GENERAL (d1)
+[routes] asked in Ask: GENERAL (d1, 0.65)
+[routes] corrected to memory
+  [routes] ✓ "what was that ramen place called" → MEMORY (precedent, like "what was the name of that ramen place") · want the correction
+  [routes] ✓ "what's that ramen place called again" → MEMORY (precedent, like "what was the name of that ramen place") · want the correction
+  [routes] ✓ "what was the first ramen shop in Japan" → GENERAL (d1) · want no precedent
+  [routes] ✓ "what's a good ramen place in Brighton" → MEMORY (rules) · want no precedent
+  [routes] ✓ "who wrote Pride and Prejudice" → GENERAL (rules) · want no precedent
+  [routes] ✓ "turn on the flashlight" → DEVICE (rules) · want no precedent
+  [routes] stored: "what was the name of that ramen place" → memory · feedback up
+  [routes] stored: "what was the name of that ramen place" → general · feedback down
+  [routes] stored: "Thank you" → general · feedback -
+  [routes] stored: "Tom a flight" → memory · feedback -
+  [routes] stored: "Remind me to call the dentist tomorrow at 10." → nodel_action · feedback -
+  [routes] stored: "Turn off the flashlight." → device · feedback -
+[routes] 6/6 right
+[routes] done

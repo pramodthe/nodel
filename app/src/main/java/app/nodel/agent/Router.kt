@@ -6,10 +6,10 @@ import app.nodel.core.ai.AiClient
 import app.nodel.core.time.WorldClock
 
 /**
- * Which agent handles a turn (spec/agent-architecture.md §3.1). SAVE: the user told Nodel something to keep
+ * Which agent handles a turn. SAVE: the user told Nodel something to keep
  * ("Mum's birthday is 3 March"); it becomes a note at once, with Undo.
  */
-enum class Intent { DEVICE, KEPT_ACTION, MEMORY, GENERAL, HEALTH, SAVE }
+enum class Intent { DEVICE, NODEL_ACTION, MEMORY, GENERAL, HEALTH, SAVE }
 
 /**
  * The router's deterministic part: decides most turns without a model call (Nano has a burst limit, and every call
@@ -170,7 +170,7 @@ object RouterRules {
         if (DeviceRules.isRetrieval(text)) return Intent.MEMORY
         // "Prepare me for Priya", "catch me up on Daniel", "what happened last week": a briefing from memory, never a message.
         if (BRIEF.containsMatchIn(DeviceRules.norm(text))) return Intent.MEMORY
-        if (Agent.looksLikeAction(text)) return Intent.KEPT_ACTION
+        if (Agent.looksLikeAction(text)) return Intent.NODEL_ACTION
         if (DeviceRules.looksLikeDevice(text)) return Intent.DEVICE
         val n = DeviceRules.norm(text)
         // Weather, news, scores, opening hours: the web (on tap), even when it names a place Nodel knows ("weather in Brighton").

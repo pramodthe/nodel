@@ -34,7 +34,7 @@ object DebugHooks {
     @androidx.compose.runtime.Composable
     fun Lab(context: android.content.Context, lines: List<String>, log: (String) -> Unit, autoSpike: String?) {
         app.nodel.spike.SpikeLab(androidx.compose.runtime.remember { app.nodel.spike.SpikeRunner(context, AppGraph.get(context).ai, log) },
-            androidx.compose.runtime.remember { app.nodel.spike.Day1Spikes(context, log) }, lines, autoSpike)
+            context, log, lines, autoSpike)
     }
 
     /** Runs the hooks named in [intent], removing their extras so they run once. */
@@ -79,27 +79,12 @@ object DebugHooks {
                     .onFailure { android.util.Log.w("NodelDebug", "wipe_for_test failed", it) }
             }
         }
-        // --ez one_agent true|false: the chat as one memory agent, or the router with Nodel's agents (the default).
-        if (intent.hasExtra("one_agent")) {
-            val on = intent.getBooleanExtra("one_agent", false)
-            intent.removeExtra("one_agent")
-            app.nodel.memory.MemoryPrefs.setOneAgent(graph.context, on)
-            android.util.Log.i("NodelEval", "chat: ${if (on) "one memory agent" else "router with Nodel's agents"}")
-        }
         // --ez value_facts true|false: memory stores times, dates and counts as facts or not; applies after a restart.
         if (intent.hasExtra("value_facts")) {
             val on = intent.getBooleanExtra("value_facts", false)
             intent.removeExtra("value_facts")
             app.nodel.memory.MemoryPrefs.setValueFacts(graph.context, on)
             android.util.Log.i("NodelEval", "value facts ${if (on) "on" else "off"} (restart Nodel to apply)")
-        }
-        // --es eval_file <scenarios.json> [--es eval_only a,b]: relate-memory's evaluation scenarios (see ScenarioEval).
-        intent.getStringExtra("eval_file")?.let { path ->
-            val only = intent.getStringExtra("eval_only").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-            intent.removeExtra("eval_file"); intent.removeExtra("eval_only")
-            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { app.nodel.memory.ScenarioEval.run(graph, path, only) }.onFailure { android.util.Log.w("NodelEval", "eval failed", it) }
-            }
         }
         // --ez merge_check true: duplicate merging in a scratch memory (see MergeCheck).
         if (intent.getBooleanExtra("merge_check", false)) {

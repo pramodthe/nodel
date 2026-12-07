@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Exact brute-force vector index over one contiguous FloatArray (design.md §7.5; 10k×256 ≈ 2 ms on device, so about 8 ms at 1,024).
+ * Exact brute-force vector index over one contiguous FloatArray (10k×256 ≈ 2 ms on device, so about 8 ms at 1,024).
  * Reloads lazily when the embedding count for the model changes.
  */
 class VectorIndex(private val db: NodelDatabase, private val modelId: String, private val dims: Int) {

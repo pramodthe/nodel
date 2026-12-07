@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 
 /**
- * B14 — device actions and routing (spec/agent-architecture.md §8). Nothing is executed: each request goes through
+ * B14 — device actions and routing. Nothing is executed: each request goes through
  * the router and the device agent's understanding + validation only.
  *  - Device cases: exact tool + key arguments (after on-phone resolution).
  *  - Negative cases (memory, general, Nodel actions): must never be routed to DEVICE (a wrong execution would be worse

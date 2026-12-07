@@ -15,7 +15,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Upsert
 
 /**
- * Something that happened, waiting for the loop's one worker (agent-v2.md §3.8, R38.1–38.2).
+ * Something that happened, waiting for the loop's one worker.
  *
  * Every source (a timer, a notification button, the app starting, a note finishing) only writes one of these and
  * returns. The same `(source, sourceId)` written twice is kept once, so an event delivered twice is applied once.
@@ -49,7 +49,7 @@ data class InboxEvent(
 /**
  * A wake-up: a follow-up a job set ("the evening before the blood test"), or a repeating schedule (the check-in).
  *
- * A due timer only writes an inbox event (R38.3); it never runs a job itself.
+ * A due timer only writes an inbox event; it never runs a job itself.
  *
  * @property key Unique, e.g. "appointment:158:2026-12-04T09:15" or "checkin".
  * @property kind [Loop.FOLLOW_UP] or [Loop.SCHEDULE].
@@ -71,13 +71,13 @@ data class LoopTimer(
 )
 
 /**
- * A message a run wants to show, waiting for the dispatcher's quiet hours, budget and merging (R38.5).
+ * A message a run wants to show, waiting for the dispatcher's quiet hours, budget and merging.
  *
  * @property key The follow-up it came from; unique, so the same nudge is never queued twice.
  * @property level [Loop.INFORM], or [Loop.ALERT] (skips the budget and quiet hours).
  * @property actLabel The button that opens the preview in Ask, e.g. "Add to calendar"; null for none.
  * @property act What that preview is, in Home's suggestion format: "calendar:<at>|<title>" or "remind:<at>".
- * @property why One sentence on why Nodel sent it (R37.3), shown under the message.
+ * @property why One sentence on why Nodel sent it, shown under the message.
  * @property state "queued", "sent" or "dropped" (its item was done or gone before it was shown, R38.6).
  * @property notification The notification it was posted in; several messages can share one.
  * @property outcome What the user did: [Loop.ACTED], [Loop.LATER] or [Loop.IGNORED]; null until then.
@@ -129,7 +129,7 @@ data class Thought(
 )
 
 /**
- * One run of the loop, for the "What check-ins did" list (R38.9).
+ * One run of the loop, for the "What check-ins did" list.
  *
  * @property woke What woke it, e.g. "timer", "tap", "app".
  * @property job The event kind it handled.

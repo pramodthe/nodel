@@ -129,9 +129,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     /**
      * Answers a typed or spoken message, then saves the turn to memory and learns from it (see [remember]).
      *
-     * By default the router hands the message to the right agent, so the chat can act: phone commands, reminders,
-     * health logging, web search, cards. With MemoryPrefs.oneAgent on, every message goes to the one memory agent
-     * instead, as relate-memory's agent handles a turn (the next step: Nodel's abilities as that agent's tools).
+     * The router hands the message to the right agent, so the chat can act: phone commands, reminders, health logging,
+     * cards, answers from the notes.
      *
      * @param text What the user wrote, e.g. "Which hotel did my sister recommend?".
      * @param force Send it to this agent without asking the router, e.g. Intent.MEMORY for "Search my notes".
@@ -142,15 +141,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         // "Hey Nodel, who is Priya?" is asked as "Who is Priya?": the name is how the user calls the app, not the request.
         val question = RouterRules.withoutWakeWord(text.trim())
         if (question.isBlank() || busy) return false
-        if (app.nodel.memory.MemoryPrefs.oneAgent(graph.context)) {
-            val turn = Turn(question)
-            turns += turn
-            launch(turn) {
-                answer(turn)
-                remember(turn)
-            }
-            return true
-        }
         // A short reply to the device agent's question finishes that request ("Set an alarm" → "What time?" → "6:30").
         val waiting = turns.lastOrNull()?.device?.takeIf { it.understanding is Understanding.Clarify && it.result == null }
         val answersDevice = force == null && waiting != null && question.split(Regex("\\s+")).size <= 8 && !question.endsWith("?") &&
@@ -164,7 +154,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             !question.endsWith("?") && app.nodel.core.time.DateResolver.resolve(question) != null
         val request = if (answersDevice) "${waiting!!.request} $question" else question
         // "Search my notes" or "I was asking" under an earlier answer to the same words: that turn's route was wrong.
-        val corrects = if (force != null || !allowSave) turns.lastOrNull { it.question == question }?.routeTrace else null
+        val corrects = if (force != null || !allowSave) turns.lastOrNull { it.question == question }?.route else null
         val turn = Turn(question)
         // The question this reply answers: if the device agent asks it again, it stops asking (see device()).
         if (answersDevice) turn.answersQuestion = (waiting!!.understanding as? Understanding.Clarify)?.question
@@ -187,24 +177,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             remember(turn)
         }
         return true
-    }
-
-    // The one agent's reply to a message.
-    private suspend fun answer(turn: Turn) {
-        turn.status = "Answering with your memory"
-        val reply = try {
-            graph.memoryAgent.chat(turn.question)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "the agent couldn't answer", e)
-            turn.outcome = AskOutcome.Failed("", emptyList(), emptyMap())
-            return
-        }
-        Log.i(ROUTER, "\"${turn.question}\" → the one agent")
-        turn.outcome = AskOutcome.Answer(reply.text.ifBlank { "I couldn't answer that just now." },
-            app.nodel.core.ai.Source.ON_DEVICE,
-            emptyList(), emptySet(), emptyMap(), traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
     }
 
     // Every turn goes into memory and is learned from, as in relate-memory's agent, whichever agent answered: saved now
@@ -474,7 +446,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     // The router picks the agent. With a note pinned, a statement is kept only when the user says so ("remember…"),
     // and what would go to the general agent goes to memory, which has the pinned note.
-    private suspend fun route(turn: Turn, request: String, forced: Intent?, allowSave: Boolean, pin: Focus?, corrects: String? = null) {
+    private suspend fun route(turn: Turn, request: String, forced: Intent?, allowSave: Boolean, pin: Focus?,
+                              corrects: Triple<RouteMemory.Route, String, Double?>? = null) {
         val q = turn.question
         val decided = forced?.let { Router.Decision(it, "user") }
             ?: graph.router.route(q, allowSave && (pin == null || RouterRules.isSave(q)))
@@ -483,16 +456,18 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         // After "I was asking", or like a message the user said they were asking: answered, not kept.
         val asked = !allowSave || decided.asked
         Log.i(ROUTER, "\"$q\" → $intent (${decided.by}${decided.like?.let { ", like \"$it\" the user corrected" }.orEmpty()})")
-        // Every route goes into memory's graph, a correction marking the earlier one wrong (agent/RouteMemory).
-        graph.scope.launch(Dispatchers.IO) {
-            turn.routeTrace = graph.routes.record(q, RouteMemory.Route(intent, asked && intent == Intent.MEMORY), decided.by, decided.confidence, corrects)
+        val route = RouteMemory.Route(intent, asked && intent == Intent.MEMORY)
+        turn.route = Triple(route, decided.by, decided.confidence)
+        // A correction of an earlier turn with the same words: both routes go into memory's graph (agent/RouteMemory).
+        if (corrects != null && corrects.first != route) graph.scope.launch(Dispatchers.IO) {
+            graph.routes.corrected(q, corrects.first, corrects.second, corrects.third, route)
         }
         when (intent) {
             Intent.DEVICE -> device(turn, request)
             Intent.HEALTH -> health(turn)
             Intent.SAVE -> save(turn)
             Intent.GENERAL -> general(turn)
-            Intent.KEPT_ACTION -> if (!nodelAction(turn)) memory(turn, pin)
+            Intent.NODEL_ACTION -> if (!nodelAction(turn)) memory(turn, pin)
             // Told, not asked ("My name is Pramod, I'm an engineer"): memory learns it; Nodel replies.
             Intent.MEMORY -> if (pin == null && !asked && RouterRules.tells(q)) told(turn) else memory(turn, pin)
         }

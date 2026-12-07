@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * The general agent (spec/agent-architecture.md §3.3): everyday questions that are not about the user's notes.
+ * The general agent: everyday questions that are not about the user's notes.
  * The time and date here or anywhere come from the phone's clock ([WorldClock], no model); anything else, from the
  * phone's model, which never sees the user's notes. It can't see live data (weather, news, prices).
  */

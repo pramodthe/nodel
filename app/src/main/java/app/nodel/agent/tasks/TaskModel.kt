@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 object TaskPrompts {
     const val ACTION_VERSION = "action.v2"
 
-    /** Action (design.md §9): the model only picks a tool and copies phrases; validation and dates happen on-device. */
+    /** Action: the model only picks a tool and copies phrases; validation and dates happen on-device. */
     fun action(request: String): String = fillPrompt("""
         You turn the user's request into ONE action in their private notes app. Choose the tool:
         - add_action: a to-do or reminder. "Remind me to call Daniel Thursday at 6" -> text "Call Daniel", time "Thursday at 6", person "Daniel"
@@ -53,6 +53,6 @@ data class AgentCall(
     companion object
 }
 
-/** Action request → AgentCall. Raw request text, so on the phone only (design.md §9.2). */
+/** Action request → AgentCall. Raw request text, so on the phone only. */
 suspend fun AiClient.agentCall(request: String): AiResult<AgentCall> =
     onDeviceObject(AgentCall.serializer(), TaskPrompts.action(request), maxTokens = 200)

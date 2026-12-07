@@ -11,7 +11,6 @@ object MemoryPrefs {
     private const val CONTACTS = "learn_contacts"
     private const val CHAT_SESSION = "chat_session"
     private const val VALUE_FACTS = "value_facts"
-    private const val ONE_AGENT = "one_agent"
 
     /**
      * Returns the memory session the chat writes to now, e.g. "chat-1764501234567": one conversation for memory, as
@@ -34,16 +33,6 @@ object MemoryPrefs {
      * messages. Off by default, as in relate-memory, which calls them experimental. Read when memory opens.
      */
     fun valueFacts(context: Context): Boolean = prefs(context).getBoolean(VALUE_FACTS, false)
-
-    /**
-     * Returns whether the chat is one memory agent (every message to it, as relate-memory's agent) rather than the
-     * router with Nodel's agents (phone commands, reminders, health logging, web search, cards). Off by default until
-     * those abilities are the one agent's tools.
-     */
-    fun oneAgent(context: Context): Boolean = prefs(context).getBoolean(ONE_AGENT, false)
-
-    /** Turns the one-agent chat on or off; it applies to the next message. */
-    fun setOneAgent(context: Context, on: Boolean) = prefs(context).edit().putBoolean(ONE_AGENT, on).commit()
 
     /** Turns value facts on or off; it applies the next time memory opens (after Nodel restarts). */
     fun setValueFacts(context: Context, on: Boolean) = prefs(context).edit().putBoolean(VALUE_FACTS, on).commit()

@@ -8,8 +8,7 @@ import java.time.Month
 import java.time.temporal.TemporalAdjusters
 
 /**
- * Deterministic resolution of human date/time expressions in the device's local time (design.md §9.2:
- * "dates resolved locally"). The model passes the phrase through as written; it never computes dates.
+ * Deterministic resolution of human date/time expressions in the device's local time (* "dates resolved locally"). The model passes the phrase through as written; it never computes dates.
  */
 object DateResolver {
 

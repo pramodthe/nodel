@@ -118,7 +118,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * Nodel's A2UI catalog (R30, design.md §14.1). The GenUI writer composes screens from these components; each takes
+ * Nodel's A2UI catalog. The GenUI writer composes screens from these components; each takes
  * one record (`data`, a binding into the dataset the phone gathered) and an optional `title`. Visual language (v3):
  * white cards with 28 dp corners and a soft shadow, a header with a colour disc and a meta chip, grey tiles inside
  * cards (stats, quotes, form fields), solid-colour avatars, calendar date tiles, and black pill buttons.
@@ -227,7 +227,7 @@ object NodelCatalog {
         }
     }
 
-    /** A fact that a later one replaced: struck through, muted, with a "changed" chip (R25.4: history stays visible). */
+    /** A fact that a later one replaced: struck through, muted, with a "changed" chip (history stays visible). */
     @Composable
     private fun FactText(text: String, changed: String?, modifier: Modifier = Modifier) {
         if (changed == null) { Text(text, style = MaterialTheme.typography.bodyLarge, modifier = modifier); return }
