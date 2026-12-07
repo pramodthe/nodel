@@ -21,4 +21,15 @@ class DeviceModelTest {
         assertTrue(DevicePrompts.OPTIONS.keys.all { it in DevicePrompts.TOOLS })
         assertTrue(DevicePrompts.OPTION_ONLY.all { it in DevicePrompts.OPTIONS })
     }
+
+    @Test fun aRecipientTheModelLeftOutIsTakenFromTheRequest() {
+        assertEquals("Dr Okafor", DeviceAgent.recipient("Write an email to Dr Okafor asking to move my appointment"))
+        assertEquals("Mum", DeviceAgent.recipient("Text Mum I'm running late"))
+        assertEquals("Priya Shah", DeviceAgent.recipient("call Priya Shah"))
+        assertEquals(null, DeviceAgent.recipient("Write an email asking to move my appointment"))
+        val call = DeviceAgent.toCall(DeviceIntent(tool = "send_email", title = "Move appointment"), "Write an email to Dr Okafor asking to move my appointment")
+        assertEquals("Dr Okafor", call?.args?.get("to"))
+        // The model's own name wins.
+        assertEquals("Dr A Okafor", DeviceAgent.toCall(DeviceIntent(tool = "send_email", person = "Dr A Okafor"), "email to Dr Okafor")?.args?.get("to"))
+    }
 }

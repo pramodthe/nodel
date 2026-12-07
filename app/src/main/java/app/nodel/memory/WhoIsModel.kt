@@ -33,12 +33,13 @@ object WhoIsModel {
      */
     suspend fun summary(ai: AiClient, db: NodelDatabase, name: String, today: LocalDate = LocalDate.now()): String? {
         val match = Lexical.ftsMatch(Lexical.keywords(name)) ?: return null
-        val pieces = db.retrieval().chunksForNotes(db.retrieval().ftsNoteIds(match))
-            .filter { it.text.contains(name, ignoreCase = true) }.sortedBy { it.noteDate }.distinctBy { it.noteId }.take(NOTES)
+        val naming = db.retrieval().chunksForNotes(db.retrieval().ftsNoteIds(match)).filter { it.text.contains(name, ignoreCase = true) }
+        val pieces = naming.sortedBy { it.noteDate }.distinctBy { it.noteId }.take(NOTES)
         if (pieces.isEmpty()) return null
         val sources = pieces.mapIndexed { i, c -> "[${i + 1}] (${c.noteDate.take(10)}, note) \"${c.text.replace('\n', ' ').take(600)}\"" }
         val out = try { ai.onDeviceText(prompt(name, sources.joinToString("\n"), today), maxTokens = 160).value } catch (e: AiException) { return null }
-        return firstSentence(out, name).also { if (it == null) android.util.Log.i("NodelMemory", "no card sentence for $name; the model wrote: ${out.take(200)}") }
+        return firstSentence(out, name)?.let { withoutGuessedTie(it, name, naming.map { c -> c.text }) }
+            .also { if (it == null) android.util.Log.i("NodelMemory", "no card sentence for $name; the model wrote: ${out.take(200)}") }
     }
 
     /** The prompt: describe [name] from [sources], starting with their name. */
@@ -78,6 +79,26 @@ object WhoIsModel {
         return you.substring(0, cut) + "."
     }
     private const val MAX_CHARS = 120
+
+    /**
+     * [sentence] without a tie to the user that no note states: "Daniel is your friend, a sound engineer…" is kept only
+     * if a note says "my friend" (or "my best friend"…) in a sentence that names him; otherwise it reads "Daniel is a
+     * sound engineer…". The 1.7B model read "Her friend Daniel joined us" (Priya's friend) as the user's, and prompt
+     * rules against it made other cards worse.
+     *
+     * @param texts Every note piece that names the person, not only those the model read.
+     * @return The sentence, the tie removed if no note states it; null if nothing else is left ("Tom is your manager.").
+     */
+    internal fun withoutGuessedTie(sentence: String, name: String, texts: List<String>): String? {
+        val m = Regex("^${Regex.escape(name)} (?:is|was) your ((?:best |close |old |good )?[a-z]+)", RegexOption.IGNORE_CASE).find(sentence)
+            ?: return sentence
+        val role = m.groupValues[1].substringAfterLast(' ')
+        val said = Regex("\\bmy (?:\\w+ )?${Regex.escape(role)}s?\\b", RegexOption.IGNORE_CASE)
+        val stated = texts.any { t -> t.split(Regex("(?<=[.!?])\\s+")).any { it.contains(name, ignoreCase = true) && said.containsMatchIn(it) } }
+        if (stated) return sentence
+        val rest = sentence.substring(m.range.last + 1).trimStart(',', ' ')
+        return if (rest.isBlank() || rest == ".") null else "$name is $rest"
+    }
 
     // "…but there is no source that describes Sam as a friend": says nothing about them.
     private val NOTHING = Regex("\\bno source|\\bnot (?:described|stated|mentioned)")

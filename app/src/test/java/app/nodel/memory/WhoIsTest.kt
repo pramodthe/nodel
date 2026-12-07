@@ -89,4 +89,14 @@ class WhoIsTest {
             WhoIsModel.firstSentence("Priya is a person who bought concert tickets for the user and themselves [1], talked about her breakup with Sam and asked " +
                 "the user not to tell anyone yet [2], ran into Sam at the station and was told she was doing fine [3]. She lent you a book [4].", "Priya"))
     }
+
+    @Test fun aTieToTheUserIsKeptOnlyIfANoteStatesIt() {
+        val daniel = listOf("Coffee at the Bond Street café with Priya. Her friend Daniel joined us — he's a sound engineer, really funny.",
+            "Priya and I are going to take it together, and living with my best friend beats living alone anyway. Rang Daniel to say yes.")
+        assertEquals("Daniel is a sound engineer who has a sister named Rosa.",
+            WhoIsModel.withoutGuessedTie("Daniel is your friend, a sound engineer who has a sister named Rosa.", "Daniel", daniel))
+        assertEquals("Priya is your friend.", WhoIsModel.withoutGuessedTie("Priya is your friend.", "Priya", daniel))
+        assertEquals(null, WhoIsModel.withoutGuessedTie("Tom is your manager.", "Tom", listOf("Tom pulled me into the meeting room.")))
+        assertEquals("Aunt Carol is Mum's younger sister.", WhoIsModel.withoutGuessedTie("Aunt Carol is Mum's younger sister.", "Aunt Carol", emptyList()))
+    }
 }

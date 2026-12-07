@@ -14,7 +14,7 @@
 {"id":"q14","question":"When is the Leeds deck due and what is it for?","answerable":true,"expected_notes":["n10","n36"],"key_points":["monday","25th"],"type":"commitments"}
 {"id":"q15","question":"When is Daniel's birthday?","answerable":false,"expected_notes":[],"key_points":[],"type":"people"}
 {"id":"q16","question":"What do I need to give back to Priya?","answerable":true,"expected_notes":["n09","n40"],"key_points":["overstory"],"type":"commitments"}
-{"id":"q17","question":"When is my next appointment with Dr. Okafor and what do I want to ask?","answerable":true,"expected_notes":["n39"],"key_points":["26 november","2:40pm","8pm"],"type":"commitments"}
+{"id":"q17","question":"When is my next appointment with Dr. Okafor and what do I want to ask?","answerable":true,"expected_notes":["n39"],"key_points":["26 november|12 march","8pm"],"type":"commitments"}
 {"id":"q18","question":"How much was the Halcyon invoice for the website icons?","answerable":true,"expected_notes":["n25","n32"],"key_points":["£950"],"type":"money"}
 {"id":"q19","question":"How much does Jonah owe me and when will he pay me back?","answerable":true,"expected_notes":["n33"],"key_points":["£60","28th"],"type":"money"}
 {"id":"q20","question":"How much was my train ticket to Leeds for the studio opening?","answerable":false,"expected_notes":[],"key_points":[],"type":"money"}

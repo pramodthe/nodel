@@ -119,48 +119,61 @@ class DeviceAgent(
         return ok
     }
 
-    /** Maps the phone's model's flat structured output onto the registry's parameters. */
-    internal fun toCall(d: DeviceIntent, request: String, engine: Engine = Engine.NANO): DeviceCall? {
-        val tool = DeviceTool.of(d.tool) ?: return null
-        val a = when (tool) {
-            DeviceTool.SET_TIMER -> mapOf("duration" to (d.duration ?: d.time), "label" to d.title)
-            DeviceTool.SET_ALARM -> mapOf("time" to d.time, "label" to d.title)
-            DeviceTool.CREATE_EVENT -> mapOf("title" to d.title, "datetime" to d.time, "duration" to d.duration, "place" to d.place)
-            DeviceTool.READ_CALENDAR -> mapOf("day" to d.time)
-            DeviceTool.FREE_TIME -> mapOf("day" to d.time, "duration" to d.duration)
-            DeviceTool.CREATE_CONTACT -> mapOf("first_name" to d.person,
-                "phone_number" to Regex("\\+?\\d[\\d ()-]{6,}\\d").find(request)?.value,
-                "email" to Regex("[\\w.+-]+@[\\w-]+\\.[\\w.]+").find(request)?.value)
-            DeviceTool.CALL -> mapOf("person" to d.person)
-            DeviceTool.SEND_MESSAGE -> mapOf("person" to d.person, "message" to d.message)
-            DeviceTool.SEND_EMAIL -> mapOf("to" to d.person, "subject" to d.title, "body" to d.message)
-            DeviceTool.SHOW_MAP -> mapOf("query" to (d.place ?: d.title))
-            DeviceTool.DIRECTIONS -> mapOf("destination" to d.place, "mode" to d.option)
-            DeviceTool.OPEN_SETTINGS -> mapOf("panel" to d.option)
-            DeviceTool.MEDIA -> mapOf("action" to d.option)
-            DeviceTool.VOLUME -> mapOf("action" to d.option, "sound" to d.sound)
-            DeviceTool.VIBRATE -> mapOf("duration" to d.duration)
-            DeviceTool.RINGER_MODE, DeviceTool.AUTO_ROTATE -> mapOf("mode" to d.option)
-            DeviceTool.DISMISS_ALARM -> mapOf("time" to d.time)
-            DeviceTool.SNOOZE_ALARM -> mapOf("duration" to d.duration)
-            DeviceTool.PLAY_MUSIC -> mapOf("query" to (d.title ?: d.message), "app" to d.app)
-            DeviceTool.SHARE_TEXT -> mapOf("text" to (d.message ?: d.title), "person" to d.person)
-            DeviceTool.COPY_TEXT -> mapOf("text" to (d.message ?: d.title))
-            DeviceTool.LOOKUP_CONTACT -> mapOf("person" to d.person, "what" to d.option)
-            DeviceTool.FLASHLIGHT_LEVEL, DeviceTool.BRIGHTNESS -> mapOf("level" to d.option)
-            DeviceTool.DO_NOT_DISTURB -> mapOf("mode" to d.option, "until" to d.time)
-            DeviceTool.MOVE_EVENT -> mapOf("title" to d.title, "datetime" to d.time)
-            DeviceTool.DELETE_EVENT -> mapOf("title" to d.title, "day" to d.time)
-            DeviceTool.SHARE_LOCATION -> mapOf("person" to d.person)
-            DeviceTool.OPEN_APP -> mapOf("app" to (d.app ?: d.title))
-            DeviceTool.OPEN_WEBSITE -> mapOf("site" to (d.place ?: d.title ?: d.app), "browser" to d.option)
-            DeviceTool.SEARCH_APP -> mapOf("app" to d.app, "query" to (d.title ?: d.message), "browser" to d.option)
-            else -> emptyMap()
-        }
-        return DeviceCall(tool, a.mapNotNull { (k, v) -> v?.let { k to it } }.toMap(), engine)
-    }
-
     companion object {
+        /** Maps the phone's model's flat structured output onto the registry's parameters. */
+        internal fun toCall(d: DeviceIntent, request: String, engine: Engine = Engine.NANO): DeviceCall? {
+            val tool = DeviceTool.of(d.tool) ?: return null
+            val a = when (tool) {
+                DeviceTool.SET_TIMER -> mapOf("duration" to (d.duration ?: d.time), "label" to d.title)
+                DeviceTool.SET_ALARM -> mapOf("time" to d.time, "label" to d.title)
+                DeviceTool.CREATE_EVENT -> mapOf("title" to d.title, "datetime" to d.time, "duration" to d.duration, "place" to d.place)
+                DeviceTool.READ_CALENDAR -> mapOf("day" to d.time)
+                DeviceTool.FREE_TIME -> mapOf("day" to d.time, "duration" to d.duration)
+                DeviceTool.CREATE_CONTACT -> mapOf("first_name" to d.person,
+                    "phone_number" to Regex("\\+?\\d[\\d ()-]{6,}\\d").find(request)?.value,
+                    "email" to Regex("[\\w.+-]+@[\\w-]+\\.[\\w.]+").find(request)?.value)
+                // Who to call, text or email: the model sometimes leaves it empty though the request names them ("Write an email to
+                // Dr Okafor asking…" came back with no person); then the name after "call", "text" or "email to" is taken.
+                DeviceTool.CALL -> mapOf("person" to (d.person ?: recipient(request)))
+                DeviceTool.SEND_MESSAGE -> mapOf("person" to (d.person ?: recipient(request)), "message" to d.message)
+                DeviceTool.SEND_EMAIL -> mapOf("to" to (d.person ?: recipient(request)), "subject" to d.title, "body" to d.message)
+                DeviceTool.SHOW_MAP -> mapOf("query" to (d.place ?: d.title))
+                DeviceTool.DIRECTIONS -> mapOf("destination" to d.place, "mode" to d.option)
+                DeviceTool.OPEN_SETTINGS -> mapOf("panel" to d.option)
+                DeviceTool.MEDIA -> mapOf("action" to d.option)
+                DeviceTool.VOLUME -> mapOf("action" to d.option, "sound" to d.sound)
+                DeviceTool.VIBRATE -> mapOf("duration" to d.duration)
+                DeviceTool.RINGER_MODE, DeviceTool.AUTO_ROTATE -> mapOf("mode" to d.option)
+                DeviceTool.DISMISS_ALARM -> mapOf("time" to d.time)
+                DeviceTool.SNOOZE_ALARM -> mapOf("duration" to d.duration)
+                DeviceTool.PLAY_MUSIC -> mapOf("query" to (d.title ?: d.message), "app" to d.app)
+                DeviceTool.SHARE_TEXT -> mapOf("text" to (d.message ?: d.title), "person" to d.person)
+                DeviceTool.COPY_TEXT -> mapOf("text" to (d.message ?: d.title))
+                DeviceTool.LOOKUP_CONTACT -> mapOf("person" to d.person, "what" to d.option)
+                DeviceTool.FLASHLIGHT_LEVEL, DeviceTool.BRIGHTNESS -> mapOf("level" to d.option)
+                DeviceTool.DO_NOT_DISTURB -> mapOf("mode" to d.option, "until" to d.time)
+                DeviceTool.MOVE_EVENT -> mapOf("title" to d.title, "datetime" to d.time)
+                DeviceTool.DELETE_EVENT -> mapOf("title" to d.title, "day" to d.time)
+                DeviceTool.SHARE_LOCATION -> mapOf("person" to d.person)
+                DeviceTool.OPEN_APP -> mapOf("app" to (d.app ?: d.title))
+                DeviceTool.OPEN_WEBSITE -> mapOf("site" to (d.place ?: d.title ?: d.app), "browser" to d.option)
+                DeviceTool.SEARCH_APP -> mapOf("app" to d.app, "query" to (d.title ?: d.message), "browser" to d.option)
+                else -> emptyMap()
+            }
+            return DeviceCall(tool, a.mapNotNull { (k, v) -> v?.let { k to it } }.toMap(), engine)
+        }
+
         private fun today(now: LocalDateTime) = now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.UK))
+
+        /**
+         * The person a request names right after "email", "text", "message" or "call", if written with a capital.
+         *
+         * @param request What the user asked, e.g. "Write an email to Dr Okafor asking to move my appointment".
+         * @return E.g. "Dr Okafor", or "Mum" for "Text Mum I'm late"; null if no capitalised name follows.
+         */
+        internal fun recipient(request: String): String? = RECIPIENT.find(request)?.groupValues?.get(1)
+
+        private val RECIPIENT = Regex("(?i:\\b(?:e-?mail|mail|message|text|call|ring|phone))(?: (?i:to|for))? " +
+            "((?:(?:Dr|Mr|Mrs|Ms|Mx|Prof)\\.? )?[A-Z][\\w'’-]*(?: (?!I\\b|I'|I’)[A-Z][\\w'’-]*)?)")
     }
 }

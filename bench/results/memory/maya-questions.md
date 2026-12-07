@@ -24,6 +24,8 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 12 | an answer to "why" must give a reason ("because", "so"…), or it is "not found" | **93%** | **18/20** | **16/20** | 4/5 | 5.8 s |
 | 13 | the app renamed (`app.nodel`, a new install): its memory learned again from the 40 notes alone; contacts not yet allowed, so "Daniel's sister's number" asks for them | 89% | 17/20 | 15/20 | 3/5 | 4.3 s |
 | 14 | the card's sentence: one short sentence from a new prompt, cut at a comma before 120 characters; the card and its spoken answer open with it | 85% | 16/20 | 15/20 | 4/5 | 3.5 s |
+| 15 | contacts allowed; an answer that opens "[5] states…" says what the source says, a closing "No other source…" dropped | 90% | 17/20 | 16/20 | 4/5 | 3.7 s |
+| 16 | a card's "your friend" kept only if a note says "my friend" about them; q17 takes either date; key points ignore spaces ("8 pm") | **95%** | **18/20** | **16/20** | 4/5 | 4.7 s |
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It
@@ -95,4 +97,17 @@ partner."; still a guess: "Daniel is your friend, …" (he is Priya's friend). T
 13; the two that changed (q14, q17) are answers from the notes, as runs differ. In Live, "Who is Priya?" now says "Priya
 is your friend. The rest is on the Ask screen." in 13.8 s, where reading the facts out took 32–37 s.
 
-Raw output: `maya-questions-run1.txt` … `run14.txt`.
+**q17's key points** were "26 november", "2:40pm" and "8pm", from Maya's note. Once her documents are on the phone,
+her clinic letter gives a later review, 12 March 2027, and 26 November has passed: Nodel's "12 March 2027" is right
+there. From run 15 the point reads "26 november|12 march" (either will do) with "8pm"; "2:40pm" belonged only to the
+November date.
+
+**Runs 15–16.** "Daniel is your friend, a sound engineer…" came from "Her friend Daniel joined us" (Priya's friend);
+a prompt rule against it made other cards worse ("Rosa is your sister"). Now code keeps a card's tie to the user only if
+a note says "my friend" (or "my best friend"…) in a sentence that names the person, searching every note that names
+them: Daniel's reads "Daniel is a sound engineer who has a sister named Rosa with a Kemp Town flat.", Priya's "Priya is
+your friend." stays ("…living with my best friend…"). In run 15, q17's answer ("12 March 2027… move to 8 pm") still
+scored 0/2: LFM3 wrote narrow no-break spaces, so key points are now compared without spaces of any kind. Left: q01
+(Daniel's card no longer mentions Priya), q14 (half), q10 ("Dr Okafor's first name is A.").
+
+Raw output: `maya-questions-run1.txt` … `run16.txt`.

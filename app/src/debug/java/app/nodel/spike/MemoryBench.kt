@@ -26,7 +26,7 @@ import kotlinx.serialization.json.Json
  * learned), then the 25 questions of `testdata/maya/questions.jsonl` are asked through Ask.
  *
  * An answerable question (20) scores the share of its key points found in the answer ("sound engineer", "priya" for
- * "Who is Daniel?"), and whether the answer cites a note holding the evidence; an unanswerable one (5: the notes never
+ * "Who is Daniel?"; "a|b" when either will do), and whether the answer cites a note holding the evidence; an unanswerable one (5: the notes never
  * say it) is right when Nodel says it doesn't know. Started with `--es spike memory`; results in logcat, tag Nodel.
  * Learning 40 notes takes several minutes of LFM3 and d1 on the NPU: run it with the heat guard.
  */
@@ -68,7 +68,11 @@ class MemoryBench(private val context: Context, private val log: (String) -> Uni
             val sources = (turn?.outcome as? AskOutcome.Answer)?.let { a -> a.citations.filter { it.n in a.cited } }
                 ?.mapNotNull { byNote[it.result.noteId] }.orEmpty().distinct()
             if (q.answerable) {
-                val found = q.key_points.filter { it.lowercase() in reply.lowercase() }
+                // A key point may have alternatives ("26 november|12 march": the next appointment depends on whether
+                // Maya's documents are on the phone, her clinic letter giving a later one).
+                // Spaces of any kind don't count: "8 pm" (LFM3 writes a narrow no-break space) is the key point "8pm".
+                val said = reply.lowercase().replace(SPACES, "")
+                val found = q.key_points.filter { kp -> kp.lowercase().split('|').any { it.replace(SPACES, "") in said } }
                 points += found.size.toDouble() / q.key_points.size
                 if (found.size == q.key_points.size) allPoints++
                 val evidence = sources.any { it in q.expected_notes }
@@ -96,6 +100,7 @@ class MemoryBench(private val context: Context, private val log: (String) -> Uni
     }
 
     private companion object {
+        val SPACES = Regex("[\\s\\p{Z}]+")
         val NOT_KNOWN = Regex("couldn't find|could not find|don't know|do not know|no record|not in your notes|doesn't say|don't have")
     }
 }

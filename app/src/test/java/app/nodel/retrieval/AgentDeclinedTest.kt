@@ -39,7 +39,7 @@ class AgentDeclinedTest {
             AskEngine.tidy("The phone number for Rosa (Daniel's sister) is 07700 900123 [5][9]. [5] states \"Rosa's number is 07700 900123 — text\" [9] co"))
         assertEquals("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1].",
             AskEngine.tidy("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1]."))
-        assertEquals("[1] says nothing more.", AskEngine.tidy("[1] says nothing more."))
+        assertEquals("Nothing more [1].", AskEngine.tidy("[1] says nothing more."))   // led by what the source says, not by the source
     }
 
     // LFM3 on the phone, 7 Dec: a cited answer with a stray NOT_FOUND after it is the answer; reasoning to nothing isn't.
@@ -71,5 +71,13 @@ class AgentDeclinedTest {
         assertTrue(AskEngine.givesReason("Why did Priya want me to finish The Overstory?", "She lent you her copy, so you promised to finish it before her book club [7]."))
         assertFalse(AskEngine.givesReason("Why did Priya and Sam break up?", "You told Priya not to tell anyone yet about her breakup with Sam [7]. She asked you not to tell anyone, and you won't either [7]."))
         assertTrue(AskEngine.givesReason("Who is Sam?", "Sam is Priya's ex [2]."))
+    }
+
+    @Test fun anAnswerThatPointsAtItsSourceSaysWhatTheSourceSays() {
+        assertEquals("Rosa's (Daniel's sister) number is 07700 900123 and she works nights [5].",
+            AskEngine.tidy("[5] states Rosa's (Daniel's sister) number is 07700 900123 and she works nights [5]. " +
+                "No other source gives Daniel's sister's phone number."))
+        assertEquals("Rosa's number is 07700 900123 [5].", AskEngine.tidy("[5] states that Rosa's number is 07700 900123."))
+        assertEquals("Rosa's number is 07700 900123 [5].", AskEngine.tidy("Rosa's number is 07700 900123 [5]. [3] mentions her flat."))
     }
 }

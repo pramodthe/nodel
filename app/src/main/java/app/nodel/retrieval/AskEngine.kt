@@ -231,10 +231,27 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         private val NEGATIVE = Regex("\\bno source|\\bnone of the sources|\\bsources? (?:do|does) not\\b|\\b(?:does|do) not (?:give|say|state|mention|provide)|" +
             "\\bnot (?:given|stated|mentioned|provided)\\b|\\bthere is no\\b|\\bcannot be (?:found|answered)")
 
+        /**
+         * The answer without what LFM3 adds around it: a later sentence that quotes a source ("[5] states…"), a closing
+         * "No other source gives…", citations standing alone at the end; an answer that opens by pointing at its source
+         * ("[5] states Rosa's number is…") starts with what it says, the citation after it.
+         *
+         * @return E.g. "Rosa's number is 07700 900123 [5]." for "[5] states Rosa's number is 07700 900123. No other source
+         *   gives it."
+         */
         internal fun tidy(answer: String): String {
-            val cut = QUOTING.find(answer)?.takeIf { it.range.first > 0 }?.range?.first ?: answer.length
-            return answer.substring(0, cut).replace(TRAILING_CITES, "").trim()
+            val a = POINTING.find(answer)?.let { m ->
+                val rest = answer.substring(m.range.last + 1).replaceFirstChar { it.uppercaseChar() }
+                val end = Regex("[.!?](?=\\s|$)").find(rest)?.range?.first ?: rest.length
+                if (CITE.containsMatchIn(rest.substring(0, end))) rest else rest.substring(0, end) + " " + m.groupValues[1] + rest.substring(end)
+            } ?: answer
+            val cut = listOfNotNull(QUOTING.find(a), NOTHING_MORE.find(a)).map { it.range.first }.filter { it > 0 }.minOrNull() ?: a.length
+            return a.substring(0, cut).replace(TRAILING_CITES, "").trim()
         }
+        // An answer that opens by pointing at its source: "[5] states that…", "Source [2] says…".
+        private val POINTING = Regex("^(?:Source |source )?(\\[\\d{1,2}](?:\\s*\\[\\d{1,2}])*)\\s*(?:states|says|mentions|notes|shows|writes|reads)(?: that)?\\s+")
+        // A closing sentence about the other sources: "No other source gives Daniel's sister's phone number."
+        private val NOTHING_MORE = Regex("(?<=[.!?])\\s+(?:No other source|None of the other sources|The other sources)\\b")
         // A sentence that starts by pointing at a source: "[5] states", "[3] mentions", "Source [2] says", "[1] \"…".
         private val QUOTING = Regex("(?<=[.!?])\\s+(?:Source |source )?\\[\\d{1,2}](?:\\s*\\[\\d{1,2}])*\\s*(?:states|says|mentions|notes|shows|writes|reads|also|\"|“)")
         // Citations after the last full stop, standing alone: "… [8]. [1] [4] [5]".

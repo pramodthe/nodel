@@ -41,7 +41,7 @@ a reversed decision (n27, then n29), two near-identical Halcyon invoices with di
 | `question` | What the user asks |
 | `answerable` | `false` means the notes never say it, so the correct behaviour is to refuse (B3.3) |
 | `expected_notes` | Every note id holding the evidence (1–3); used for Recall@5 / MRR (B2) |
-| `key_points` | 1–3 lowercase substrings of the expected notes that a correct answer must contain (B3.1) |
+| `key_points` | 1–3 lowercase substrings of the expected notes that a correct answer must contain; `a\|b` when either will do (q17: the next appointment is 26 November from the notes alone, 12 March from her clinic letter once her documents are added) |
 | `type` | `recall_fact`, `recall_decision`, `people`, `commitments`, `money`, `period_summary` |
 
 q06 and q07 need two hops: the question names "Daniel's sister", but the answer is in a note
