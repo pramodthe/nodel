@@ -15,7 +15,11 @@ import java.time.LocalDate
  * Only notes that name the person are given, oldest first (where they came into the user's life), at most [NOTES]. Only
  * the first sentence is kept, and only if it starts with the name: on Maya's notes the 1.7B model's first sentence was
  * reliable, the ones after it sometimes joined facts that the notes keep apart ("he lives in Kemp Town with her").
- * A general answer prompt made it write "You are Daniel…", hence a prompt of its own.
+ * A general answer prompt made it write "You are Daniel…", hence a prompt of its own. Replayed on the Mac over Maya's
+ * notes for 8 people, this wording gave 6 sentences the notes bear out, where the first one gave 4 ("Priya is a person
+ * who bought concert tickets for you and themselves, …"). Asking it to always say who someone is to the user made it
+ * guess ("Aunt Carol is your friend's sister"), and any quoted example was copied into every answer ("Tom is my best
+ * friend's colleague?"), so the prompt has neither.
  */
 object WhoIsModel {
     private const val NOTES = 6
@@ -41,10 +45,11 @@ object WhoIsModel {
     fun prompt(name: String, sources: String, today: LocalDate): String = fillPrompt("""
         You describe one person from the user's own diary, using ONLY the numbered sources below. Today is $today.
         The diary's writer is the user: "I", "me" and "my" in a source mean the user, never {{name}}.
-        Rules:
-        - Write one or two short sentences about {{name}}, starting with "{{name}} is" or "{{name}} was".
-        - Say who {{name}} is to the user (a friend, family, a colleague, a contact…) and what the sources say they do, only as the sources state it.
-        - Call the user "you". Cite every claim with its source number in square brackets, like [1] or [2][3].
+        Write ONE short sentence, at most 20 words, that starts with "{{name}} is".
+        - Say who {{name}} is to the user if the sources show it (your friend, your sister, your manager, a client…); if they don't, say what {{name}} does or did, without guessing a relationship.
+        - Add the one thing about {{name}} that matters most to the user, not a list.
+        - Call the user "you". Never write "a person", "the user" or "the sources".
+        - Cite it with its source numbers in square brackets, like [1] or [2][3].
         - If no source says anything about {{name}}, reply with the single word NOT_FOUND.
 
         Sources:
@@ -65,13 +70,14 @@ object WhoIsModel {
             ?.replace(Regex(",?\\s*(?:according to|as noted in|as stated in)(?: the)? (?:source|sources|notes?)\\b"), "")
             ?.replace(Regex("\\s+([.,;!?])"), "$1")?.trim() ?: return null
         if (!first.startsWith(name, ignoreCase = true) || NOTHING.containsMatchIn(first.lowercase())) return null
-        // "…for the user and themselves" reads "…for you"; a run-on sentence stops at a comma near [MAX_CHARS].
+        // "…for the user and themselves" reads "…for you"; a run-on sentence stops at a comma before [MAX_CHARS]
+        // ("Rosa is Daniel's sister, who holds the Kemp Town flat until October, needs references…" keeps its first part).
         val you = first.replace(Regex("\\bthe user's\\b"), "your").replace(Regex("\\bthe user\\b"), "you")
         if (you.length <= MAX_CHARS) return you
         val cut = you.lastIndexOf(", ", MAX_CHARS).takeIf { it > name.length + 10 } ?: return you.take(MAX_CHARS).substringBeforeLast(' ') + "…"
         return you.substring(0, cut) + "."
     }
-    private const val MAX_CHARS = 200
+    private const val MAX_CHARS = 120
 
     // "…but there is no source that describes Sam as a friend": says nothing about them.
     private val NOTHING = Regex("\\bno source|\\bnot (?:described|stated|mentioned)")

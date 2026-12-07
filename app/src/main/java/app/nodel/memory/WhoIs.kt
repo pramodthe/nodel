@@ -68,9 +68,13 @@ object WhoIs {
      */
     fun answer(asked: String, who: List<Person>, facts: List<Fact>): String? = profile(asked, who, facts)?.let(::text)
 
-    /** Returns [p] as text: the name and what they're called, then one line per fact with its quote. */
+    /**
+     * Returns [p] as text: who they are (the sentence from the notes, or else the name and what they're called), then one
+     * line per fact with its quote.
+     */
     fun text(p: Profile): String {
-        val head = p.name + (if (p.also.isNotEmpty()) ": your ${p.also.joinToString(", ")}." else ".") + (p.summary?.let { " $it" } ?: "")
+        // The sentence starts with the name already ("Priya is your friend."): the name alone before it read "Priya. Priya is…".
+        val head = p.summary ?: (p.name + if (p.also.isNotEmpty()) ": your ${p.also.joinToString(", ")}." else ".")
         val lines = p.lines.joinToString("\n") { (sentence, quote) ->
             "• " + sentence + (quote?.let { q -> ": “${q.take(90)}${if (q.length > 90) "…" else ""}”" } ?: "")
         }

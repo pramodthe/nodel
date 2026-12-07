@@ -24,6 +24,15 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun aWhoIsAnswerSaysWhoTheyAreAndLeavesTheFactsOnScreen() {
+        val turn = app.nodel.chat.Turn("Who is Priya?").apply {
+            pastReply = "Priya is your friend.\n• Priya knows you: “Priya is my best friend”\n• Priya lent you"
+        }
+        assertEquals("Priya is your friend. The rest is on the Ask screen.", LiveReplies.spoken(turn))
+        val plain = app.nodel.chat.Turn("When is my train?").apply { pastReply = "Your train was on Friday at 08:12." }
+        assertEquals("Your train was on Friday at 08:12.", LiveReplies.spoken(plain))
+    }
+
     @Test fun fillerWordsAreNotForNodel() {
         assertTrue(LiveReplies.onlyFiller("Yes. Yes. So"))
         assertTrue(LiveReplies.onlyFiller("Um, okay…"))

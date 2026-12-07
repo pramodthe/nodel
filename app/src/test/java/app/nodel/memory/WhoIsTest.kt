@@ -44,6 +44,9 @@ class WhoIsTest {
         assertEquals(listOf("Priya knows you" to "Priya is my best friend", "Priya lent you" to null), p.lines)
         assertEquals(0, p.more)
         assertEquals(WhoIs.answer("Priya", who, facts), WhoIs.text(p))
+        // With a sentence from the notes, the card opens with it, not with the name before it ("Priya. Priya is…").
+        assertEquals("Priya is your friend.\n• Priya knows you: “Priya is my best friend”\n• Priya lent you",
+            WhoIs.text(p.copy(summary = "Priya is your friend.")))
         assertNull(WhoIs.profile("Sofia", emptyList(), facts))
         // Seven facts: four lines and three more.
         val many = (1..7).map { WhoIs.Fact("Priya", "MET_$it", "user", null) }
@@ -81,7 +84,8 @@ class WhoIsTest {
                 "She appears organised. NOT_FOUND", "Gemma"))
         assertEquals("Sam is a person mentioned in the sources; he asked how Priya was doing and was involved with her breakup.",
             WhoIsModel.firstSentence("Sam is a person mentioned in the sources; he asked how Priya was doing and was involved with her breakup [2]. He…", "Sam"))
-        assertEquals("Priya is a person who bought concert tickets for you and themselves, talked about her breakup with Sam and asked you not to tell anyone yet.",
+        // A run-on sentence stops at the last comma before 120 characters.
+        assertEquals("Priya is a person who bought concert tickets for you and themselves.",
             WhoIsModel.firstSentence("Priya is a person who bought concert tickets for the user and themselves [1], talked about her breakup with Sam and asked " +
                 "the user not to tell anyone yet [2], ran into Sam at the station and was told she was doing fine [3]. She lent you a book [4].", "Priya"))
     }
