@@ -48,7 +48,7 @@ class AppGraph private constructor(val context: Context) {
         db.notes().get(id)?.let { queue.enqueueExtract(it); queue.enqueueEmbed(it.id, it.text, embedder.modelId + ":capture"); queue.notifyEmbed() }
     }
     /** One front door, separate agents (spec/agent-architecture.md): the router picks device, Nodel action, memory or general. */
-    val router = app.nodel.agent.Router(ai) { app.nodel.memory.KnownNames.read(memory) }
+    val router = app.nodel.agent.Router(ai, precedent = { q -> routes.precedent(q) }) { app.nodel.memory.KnownNames.read(memory) }
     val general = app.nodel.agent.general.GeneralAgent(ai)
     val textTask = app.nodel.agent.tasks.TextTaskAgent(ai)
     val labs = app.nodel.health.LabReports(db)
@@ -59,6 +59,8 @@ class AppGraph private constructor(val context: Context) {
     /** The one memory file (relate-memory on Relate). Exactly one per process: Relate allows a single writer. */
     val memory = app.nodel.memory.NodelMemory(java.io.File(context.filesDir, "memory.rl"), memoryModel, app.nodel.memory.MemoryEmbedder(embedder),
         ontology = app.nodel.memory.NodelOntology.load(context), valueFacts = { app.nodel.memory.MemoryPrefs.valueFacts(context) })
+    /** The router's memory: each message's route, and the routes the user corrected, in memory's graph. */
+    val routes = app.nodel.agent.RouteMemory(memory)
     /** The user's notes and documents, as memory's sources. */
     val notesConnector = app.nodel.memory.sources.NotesConnector(db)
     /**

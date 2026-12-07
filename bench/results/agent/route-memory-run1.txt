@@ -1,0 +1,13 @@
+[routes] before: "what was the name of that ramen place" → GENERAL (d1)
+[routes] asked in Ask; its route trace: 01a24f77-c22a-7123-a1f9-0b35cb2596e7
+[routes] corrected to memory; trace 01a24f77-f06f-74e0-9370-b2635c8c9153
+  [routes] ✓ "what was that ramen place called" → MEMORY (precedent, like "what was the name of that ramen place") · want the correction
+  [routes] ✓ "what's that ramen place called again" → MEMORY (precedent, like "what was the name of that ramen place") · want the correction
+  [routes] ✓ "what was the first ramen shop in Japan" → GENERAL (d1) · want no precedent
+  [routes] ✓ "what's a good ramen place in Brighton" → MEMORY (rules) · want no precedent
+  [routes] ✓ "who wrote Pride and Prejudice" → GENERAL (rules) · want no precedent
+  [routes] ✓ "turn on the flashlight" → DEVICE (rules) · want no precedent
+  [routes] stored: "what was the name of that ramen place" → memory · feedback up
+  [routes] stored: "what was the name of that ramen place" → general · feedback down
+[routes] 6/6 right
+[routes] done

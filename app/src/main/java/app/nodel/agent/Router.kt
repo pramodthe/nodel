@@ -194,26 +194,45 @@ object RouterRules {
 }
 
 /**
- * Rules first; for what the rules can't place, d1 chooses the helper (the language model when d1 isn't on the phone).
- * Defaults to the memory agent. On a benchmark of 39 messages asked alone (RouterBench), d1 chose right 37 times in about
- * 100 ms, the language model 32 times in about 375 ms.
+ * A route the user corrected comes first ([precedent], see [RouteMemory]); then rules; for what the rules can't place,
+ * d1 chooses the helper (the language model when d1 isn't on the phone). Defaults to the memory agent. On a benchmark of
+ * 39 messages asked alone (RouterBench), d1 chose right 37 times in about 100 ms, the language model 32 times in about
+ * 375 ms.
  *
  * @param knownNames The names memory knows for people, places and organisations, with their aliases (see
  *     [app.nodel.memory.KnownNames]); read on every message.
+ * @param precedent The route the user gave for a message like this one, if any (see [RouteMemory.precedent]).
  */
-class Router(private val ai: AiClient, private val knownNames: suspend () -> List<String> = { emptyList() }) {
-    data class Decision(val intent: Intent, val by: String)
+class Router(
+    private val ai: AiClient,
+    private val precedent: suspend (String) -> RouteMemory.Precedent? = { null },
+    private val knownNames: suspend () -> List<String> = { emptyList() },
+) {
+    /**
+     * Where a message goes, and why.
+     *
+     * @param by Who chose: "precedent", "rules", "d1", "nano" (LFM3) or "default".
+     * @param asked For memory: answer it as a question, even if it reads as something to keep.
+     * @param confidence d1's probability for its choice.
+     * @param like With "precedent": the earlier message the user corrected, e.g. "what was that ramen place".
+     */
+    data class Decision(val intent: Intent, val by: String, val asked: Boolean = false, val confidence: Double? = null, val like: String? = null)
 
     /** [allowSave] false: the user said "I was asking", so a statement goes to the model as a question. */
     suspend fun route(text: String, allowSave: Boolean = true): Decision {
+        // A message like one the user corrected goes where they said, before any rule or model.
+        runCatching { precedent(text) }.getOrNull()?.let { p ->
+            return Decision(p.route.intent, "precedent", p.route.asked, like = p.message)
+        }
         // The names Nodel's memory knows: a question that mentions one is about the user's own life.
         val names = RouterRules.nameKeys(runCatching { knownNames() }.getOrDefault(emptyList()))
         RouterRules.quick(text, names)?.takeIf { allowSave || it != Intent.SAVE }?.let { return Decision(it, "rules") }
         val withD1 = ai.decider.isInstalled()
         val named = names.filter { RouterRules.mentions(text, listOf(it)) }
+        var confidence: Double? = null
         suspend fun ask(withSave: Boolean): String? = runCatching {
             if (withD1) ai.decider.choose(RouterPrompts.state(text, named), RouterPrompts.QUESTION, RouterPrompts.helpers(withSave))
-                .maxByOrNull { it.value }?.key
+                .maxByOrNull { it.value }?.also { confidence = it.value }?.key
             else ai.route(text, withSave).value.intent.trim().lowercase()
         }.getOrNull()
         var choice = ask(withSave = true) ?: return Decision(Intent.MEMORY, "default")
@@ -226,6 +245,6 @@ class Router(private val ai: AiClient, private val knownNames: suspend () -> Lis
             "device" -> Intent.DEVICE; "general" -> Intent.GENERAL; "health" -> Intent.HEALTH
             "save" -> if (RouterRules.isNote(text)) Intent.SAVE else Intent.MEMORY; else -> Intent.MEMORY
         }
-        return Decision(intent, if (withD1) "d1" else "nano")
+        return Decision(intent, if (withD1) "d1" else "nano", confidence = confidence)
     }
 }

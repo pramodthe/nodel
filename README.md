@@ -128,7 +128,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 ### Talking to Nodel: five agents, one assistant
 
 
-Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
+Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. When it routes a message wrong and you correct it (**Search my notes**, **I was asking**), the router remembers: every route is kept in memory's graph, and a close rewording of a message you corrected goes where you said ([how](bench/results/agent/route-memory.md)). A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
 
 What memory may store is **Nodel's ontology** (`assets/memory/nodel-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
 
@@ -571,6 +571,12 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 - **A decision model can also look, and a smaller picture is enough.** d1, with its 200 MB image part, sorted 24 of
   24 photos into meal, document or other; ML Kit's labels, which it replaced, got 22 of 24 on meal-or-not alone.
   Sending the photo at 384 px instead of 768 px was just as accurate, and cut the time from 3.8 s to under 1 s.
+- **Similar words aren't the same request.** To make the router remember corrections, a new message should follow a
+  corrected route only if it needs the same route. By LFM2.5-Embedding's similarity, "how long do I boil an egg" and
+  "how long did I boil the egg" score 0.97, yet one is a general question and the other is about the user's life; pairs
+  that need the same route scored 0.78–0.99, look-alikes that don't 0.51–0.97. Requiring the same sentence shape too
+  (question or command, about the user or not, past or present) rejected all 10 look-alikes; a corrected route is reused
+  only for close rewordings ([details](bench/results/agent/route-memory.md)).
 - **Heat sets the budget, not RAM.** Three language-sized models at full load took the phone's battery to 52 °C.
   Nodel keeps at most two busy at a time, starts the photo-reading and meal engines only when they are needed, and pauses
   learning while Live speaks: with memory learning in the background, speech was made 3–4 times slower than it plays.
@@ -607,6 +613,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | B14's 54 requests, models only (no rules) | d1 + LFM3 **48–49/54** over two runs, never a wrong action (it asks instead) | LFM3 alone: 45–47/54 |
 | Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20) | LFM3 alone: 30/37 / 14/20 |
 | **Live mode** (`live`): 9 spoken clips, heard, answered and spoken back: 5 requests, 2 of filler words ("Yes. Yes. So."), a misheard command, thanks | 9/9; a phone action takes about 2.5 s a turn, including the spoken reply; filler gets no reply; the misheard command gets "Sorry, I didn't catch that"; first sound about 0.1 s after the answer | first run: 3/5 (a who-is question went to the general agent; a form waiting in Ask was called "Done."), 4.3–25.8 s a turn |
+| **Routing memory** (`routes`): a message corrected once, then close rewordings and look-alikes | 6/6: both rewordings follow the correction; a look-alike that needs another route (0.84 similar) and unrelated messages don't | before: a correction fixed only that one turn |
 | Live with the camera (`live-camera`): "What is this?", "Read this."… about a picture | 4/4 described or read, in 1.0–2.3 s | |
 
 ### Documents, voice and photos
@@ -676,7 +683,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 319 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 322 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
@@ -714,7 +721,7 @@ app/src/main/java/app/nodel/         packaged by feature; core/ knows no feature
   core/privacy/          NameSpotter (names in text), HealthWords
   core/time/             DateResolver, WorldClock
   core/ui/               Theme (tokens), Pages, Components, Highlight
-  agent/                 Router (+ RouterModel: rules, then d1), Reminders
+  agent/                 Router (+ RouterModel: rules, then d1; RouteMemory: corrected routes), Reminders
   agent/tasks/           the Nodel-action agent: notes and to-dos (allowlist, dates, audit, undo)
   agent/general/         GeneralAgent: the clock and LFM3
   agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceModel (d1's descriptions, LFM3's
