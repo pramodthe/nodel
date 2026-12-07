@@ -136,6 +136,10 @@ class AppGraph private constructor(val context: Context) {
     val healthGraph = app.nodel.health.HealthGraph(context, memory, labs, medicines, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Health's questions answered from that graph: d1 picks a graph function, code fills it in and writes the answer. */
     val healthAsk = app.nodel.health.HealthAsk(memory, ai.decider)
+    /** Finance's part of the memory graph (spending, bills, income, loans…), from the notes and documents. */
+    val financeGraph = app.nodel.finance.FinanceGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    /** Finance's questions answered from that graph. */
+    val financeAsk = app.nodel.finance.FinanceAsk(memory, ai.decider, financeGraph)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -154,6 +158,17 @@ class AppGraph private constructor(val context: Context) {
         scope.launch {
             db.docs().observeDocuments().map { docs -> docs.map { Triple(it.noteId, it.type, it.text.hashCode()) } }
                 .distinctUntilChanged().debounce(5_000).collect { healthGraph.sync() }
+        }
+        // Finance's graph follows the notes and documents that mention money, the same way.
+        @OptIn(kotlinx.coroutines.FlowPreview::class)
+        scope.launch {
+            kotlinx.coroutines.flow.combine(db.notes().timeline(), db.docs().observeDocuments()) { notes, docs ->
+                notes.filter { "£" in it.text }.map { it.id to it.text.hashCode() } to docs.map { Triple(it.noteId, it.type, it.total) }
+            }.distinctUntilChanged().debounce(8_000).collect {
+                // A sync that couldn't read every amount changed nothing: try again a minute later, a few times.
+                var tries = 0
+                while (financeGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+            }
         }
         scope.launch {
             // Memory's sources: move from the first design once, then bring every source up to date and learn.

@@ -5,9 +5,7 @@ import android.util.Log
 import app.nodel.memory.MemoryEmbedder
 import app.nodel.memory.NodelChatModel
 import app.nodel.memory.NodelMemory
-import io.github.pramodthe.relatememory.Memory
 import io.github.pramodthe.relatememory.providers.Embedder
-import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -117,41 +115,13 @@ class HealthGraph(
         }
     }
 
-    // Adds Health's rules to the memory file unless they are there already (adding them twice is an error).
-    private suspend fun ensureRules(): Boolean {
-        val present = memory.use { m ->
-            m.client.db.runRaw("SHOW CONSTRAINTS YIELD labelsOrTypes WHERE 'Medicine' IN labelsOrTypes RETURN count(*) AS n", emptyMap())
-        }.firstOrNull()?.get("n").let { (it as? Number)?.toInt() ?: 0 } > 0
-        if (present) return true
-        val spec = translate() ?: return false
-        memory.use { m -> m.client.db.runRaw("ALTER CURRENT GRAPH TYPE ADD $spec", emptyMap()) }
-        Log.i(TAG, "Health's rules added to the memory file")
-        return true
-    }
-
-    // Relate's own translation of the ontology into a graph type, made in an empty scratch file.
-    private suspend fun translate(): String? {
-        // The ontology procedures are a Relate preview, read from the environment.
-        runCatching { android.system.Os.setenv("RELATE_PREVIEW", "ontology", true) }
-        val dir = context.cacheDir
-        fun clean() = dir.listFiles { f -> f.name.startsWith(SCRATCH) }?.forEach { it.deleteRecursively() }
-        clean()
-        val scratch = Memory.open(File(dir, "$SCRATCH.rl").path, llm = llm, embedder = embedder)
-        return try {
-            val db = scratch.client.db
-            db.runRaw("CALL db.ontology.set(\$o)", mapOf("o" to context.assets.open(ONTOLOGY).bufferedReader().readText()))
-            db.runRaw("CALL db.ontology.apply() YIELD constraintsCreated RETURN constraintsCreated", emptyMap())
-            db.runRaw("SHOW CURRENT GRAPH TYPE", emptyMap()).firstOrNull()?.values?.firstOrNull()?.toString()
-        } finally {
-            runCatching { scratch.close() }
-            clean()
-        }
-    }
+    // Health's rules in the memory file, added once (memory/OntologyRules).
+    private suspend fun ensureRules(): Boolean =
+        app.nodel.memory.OntologyRules.ensure(context, memory, ONTOLOGY, "Medicine", llm, embedder)
 
     companion object {
         const val TAG = "NodelHealthGraph"
         const val ONTOLOGY = "memory/health-ontology.yaml"
-        private const val SCRATCH = "health-ontology-translate"
         // A place that dispenses rather than prescribes: "Boots Pharmacy", "Lloyds Chemist".
         private val PHARMACY = Regex("\\b(?:pharmacy|chemist|apothecary)\\b")
     }

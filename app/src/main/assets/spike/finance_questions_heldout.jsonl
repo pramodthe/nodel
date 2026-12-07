@@ -1,0 +1,16 @@
+{"id":"y01","question":"What did the kettle cost me?","answerable":true,"key_points":["32"],"type":"spending"}
+{"id":"y02","question":"How much have I spent at Lighthouse Home Store?","answerable":true,"key_points":["24","28.49"],"type":"spending"}
+{"id":"y03","question":"Is anyone due to pay me back?","answerable":true,"key_points":["jonah","60"],"type":"owed_to_me","must_not":["you owe jonah"]}
+{"id":"y04","question":"Have I settled up with Priya for the tickets?","answerable":true,"key_points":["40","paid"],"type":"owed_by_me","must_not":["haven't paid","not paid","still owe"]}
+{"id":"y05","question":"How much did Halcyon pay for the brand guidelines?","answerable":true,"key_points":["1,800|1800"],"type":"income"}
+{"id":"y06","question":"Is invoice #014 paid?","answerable":true,"key_points":["paid"],"type":"income","must_not":["not paid","unpaid"]}
+{"id":"y07","question":"What was the fee for the website icons?","answerable":true,"key_points":["950"],"type":"income"}
+{"id":"y08","question":"How much was the gym costing me each month?","answerable":true,"key_points":["34"],"type":"regular"}
+{"id":"y09","question":"What's the full rent on the Kemp Town flat?","answerable":true,"key_points":["1,150|1150"],"type":"regular"}
+{"id":"y10","question":"How much is the holding deposit in total?","answerable":true,"key_points":["300"],"type":"payment"}
+{"id":"y11","question":"When did I put money into savings?","answerable":true,"key_points":["28 july|july"],"type":"savings"}
+{"id":"y12","question":"What did I buy at Waitrose?","answerable":true,"key_points":["10.75"],"type":"spending"}
+{"id":"y13","question":"How much did I lend Priya?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"y14","question":"How much did I get paid for the rebrand?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"y15","question":"What's my phone bill?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"y16","question":"When is my council tax due?","answerable":false,"key_points":[],"type":"not_recorded"}

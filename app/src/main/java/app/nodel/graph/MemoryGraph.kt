@@ -51,6 +51,9 @@ internal object MemoryMap {
         // Health's part of the graph (health/HealthGraph).
         "Medicine" to listOf("name"), "Prescription" to listOf("directions", "dispensed"), "LabReport" to listOf("taken"),
         "LabResult" to listOf("test"),
+        // Finance's (finance/FinanceGraph).
+        "Spending" to listOf("amount"), "Bill" to listOf("amount"), "Income" to listOf("invoice", "amount"), "Payment" to listOf("amount"),
+        "Loan" to listOf("amount"), "Regular" to listOf("amount"), "Saving" to listOf("amount"), "Warranty" to listOf("product"),
     )
     private val FALLBACK_KEYS = listOf("name", "title", "type", "id")
     private const val CAPTION_CHARS = 44
@@ -114,6 +117,9 @@ internal object MemoryQueries {
             "OPTIONAL MATCH (s)-[to:TOUCHED]->(e:Entity)\nRETURN t, h, s, uf, f, to, e LIMIT 200",
         "Health: medicines" to "MATCH (p:Prescription)-[pr:PRESCRIBES]->(m:Medicine)\n" +
             "OPTIONAL MATCH (p)-[l:DISPENSED_BY|PRESCRIBED_AT]->(e:Entity)\nRETURN p, pr, m, l, e",
+        "Finance: who owes what" to "MATCH (l:Loan)-[b:BETWEEN]->(e:Entity)\nOPTIONAL MATCH (p:Payment)-[r:REPAYS]->(l)\n" +
+            "OPTIONAL MATCH (i:Income)-[c:FOR_CLIENT]->(client:Entity)\nOPTIONAL MATCH (q:Payment)-[pays:PAYS]->(i)\nRETURN l, b, e, p, r, i, c, client, q, pays",
+        "Finance: spending" to "MATCH (s:Spending)\nOPTIONAL MATCH (s)-[a:AT]->(e:Entity)\nOPTIONAL MATCH (b:Bill)-[by:BILLED_BY]->(o:Entity)\nRETURN s, a, e, b, by, o",
         "Health: lab results" to "MATCH (r:LabReport)-[h:HAS_RESULT]->(t:LabResult)\nOPTIONAL MATCH (r)-[f:FROM_LAB]->(e:Entity)\n" +
             "RETURN r, h, t, f, e LIMIT 200",
         "Everything" to "MATCH (n)-[r]->(m)\nWHERE NOT n:Chunk AND NOT m:Chunk\nRETURN n, r, m LIMIT 300",

@@ -47,7 +47,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 | On the phone | Result | Compared with |
 |---|---|---|
-| **Ask:** Maya's 25 questions about her own life | **95%** of the key points (85–95% over the last four runs); the right note cited for 16 of 20; about 4–5 s | 53% on the first complete run |
+| **Ask:** Maya's 25 questions about her own life | **95%** of the key points (85–95% over the last five runs); the right note cited for 12 of 20 (16 before her money questions moved to Finance's graph, which quotes the note instead); about 3–5 s | 53% on the first complete run |
 | **Learning facts** from a message (gold set / held-out set) | facts F1 **0.86 / 0.80**, about 2 s a message | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
@@ -55,6 +55,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Voice** notes | about **6%** of words wrong; under 1 s for 5 s of speech | |
 | **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
 | **Health questions** on Maya's lab reports and prescriptions, answered from Health's graph | **100%** of key points (20/20), 5/5 "not recorded" right; 16 held-out questions 12/12, 4/4 | the same answers re-read from the documents: 45%, 1/5 |
+| **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96% | the same questions answered from the notes: 60%, 5/5 |
 
 
 ---
@@ -429,7 +430,7 @@ sequenceDiagram
 
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
-a person card. On Maya's 25 test questions, Ask gets 95% of the key points in its latest run (85–95% over the last four;
+a person card. On Maya's 25 test questions, Ask gets 95% of the key points in its latest run (85–95% over the last six;
 18 of 20 fully), cites the right note for 16 of 20, and answers in 4–5 s on the phone (`bench/results/memory/maya-questions.md`). A "Who is" card opens with
 one sentence from the notes that name the person ("Aunt Carol is Mum's younger sister."), above the graph's facts.
 
@@ -442,7 +443,8 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 - **Memory follows your notes.** Editing a note forgets what its old text taught and learns the new text; a fact it had ended becomes current again. Deleting a note forgets only its facts (what something else also said stays). A source with an author (an email from Anna) never changes *your* facts or preferences. These behaviours are checked on the phone by `SourceEvidenceTest`.
 - **Where learning runs.** On the phone, while Nodel is open and in a background job that shows a "learning your notes" notification while it works. A new capture is sorted first (its type, title and dates), and learning waits for it, so a document is filed within seconds.
 - **Export.** `memory/MemoryExport.kt` closes the memory file for a moment, copies it, and writes a fresh Relate file with only what is live (Relate leaves deleted data in a file's free space, so a plain copy could carry deleted notes); "memories only" leaves out the notes' full text and the vectors made from it, keeping each fact's quote. Opening it on a laptop and over MCP: [`docs/memory-on-laptop.md`](docs/memory-on-laptop.md).
-- **Health has its own part of the graph.** Medicines, prescriptions and lab results from the user's documents are typed nodes (`Medicine`, `Prescription`, `LabReport`, `LabResult`) under Health's own ontology ([`assets/memory/health-ontology.yaml`](app/src/main/assets/memory/health-ontology.yaml), in the Neo4j Ontology Graph Spec format), linked to the organizations memory already knows: on Maya's documents, Levetiracetam 500 mg `DISPENSED_BY` Boots Pharmacy, three reports `FROM_LAB` Sussex Pathology, and TSH 3.9 → 5.1 → 6.8 mIU/L in one Cypher query. **Relate enforces the ontology:** a medicine without a name, a result that isn't a number, or a `PRESCRIBES` that doesn't end at a medicine is refused. Relate's `db.ontology.apply` replaces a database's whole graph type, which on the memory file dropped relate-memory's own 8 uniqueness rules; so Relate translates the ontology in an empty scratch file, and the resulting graph type is *added* to the memory file (`ALTER CURRENT GRAPH TYPE ADD`): memory's 8 rules kept, Health's 31 added. The nodes are rebuilt from the documents whenever they change, by the same parsers as the Health screen (`health/HealthGraph`). **Health answers from it** (`health/HealthAsk`): d1 picks one of eight fixed graph functions (a result at a time, a result over time, what was out of range, the reports, one medicine, what came from a place…), code fills its arguments from the graph's own names and writes the answer from the rows, and when nothing matches it says so ("I don't have a Potassium result from November"). On a health question set written from Maya's documents, 45% of key points became 100%, and 1 of 5 traps became 5 of 5 ([details](bench/results/health/health.md)). Health is the first agent with its own ontology; the others still share memory's.
+- **Health has its own part of the graph.** Medicines, prescriptions and lab results from the user's documents are typed nodes (`Medicine`, `Prescription`, `LabReport`, `LabResult`) under Health's own ontology ([`assets/memory/health-ontology.yaml`](app/src/main/assets/memory/health-ontology.yaml), in the Neo4j Ontology Graph Spec format), linked to the organizations memory already knows: on Maya's documents, Levetiracetam 500 mg `DISPENSED_BY` Boots Pharmacy, three reports `FROM_LAB` Sussex Pathology, and TSH 3.9 → 5.1 → 6.8 mIU/L in one Cypher query. **Relate enforces the ontology:** a medicine without a name, a result that isn't a number, or a `PRESCRIBES` that doesn't end at a medicine is refused. Relate's `db.ontology.apply` replaces a database's whole graph type, which on the memory file dropped relate-memory's own 8 uniqueness rules; so Relate translates the ontology in an empty scratch file, and the resulting graph type is *added* to the memory file (`ALTER CURRENT GRAPH TYPE ADD`): memory's 8 rules kept, Health's 31 added. The nodes are rebuilt from the documents whenever they change, by the same parsers as the Health screen (`health/HealthGraph`). **Health answers from it** (`health/HealthAsk`): d1 picks one of eight fixed graph functions (a result at a time, a result over time, what was out of range, the reports, one medicine, what came from a place…), code fills its arguments from the graph's own names and writes the answer from the rows, and when nothing matches it says so ("I don't have a Potassium result from November"). On a health question set written from Maya's documents, 45% of key points became 100%, and 1 of 5 traps became 5 of 5 ([details](bench/results/health/health.md)). Health was the first agent with its own ontology; Finance is the second (below); the others still share memory's.
+- **Finance has its own part of the graph too.** Every amount in a note is found by rule with its sentence, and d1 says what it is (bought, a price someone else paid, regular, income, received, lent, owed, paid back, paid out, saved); code reads who it is with (a name memory knows, from the amount's own sentence first), when it is due, an invoice's number, "a month", "cancelled". Receipts, bills and warranty cards come from the documents' fields. They become `Spending`, `Bill`, `Income`, `Payment`, `Loan`, `Regular`, `Saving` and `Warranty` nodes under Finance's ontology ([`assets/memory/finance-ontology.yaml`](app/src/main/assets/memory/finance-ontology.yaml), 90 rules, added like Health's), linked to the shops, clients and people memory knows, and Cypher settles them: Maya's £40 back to Priya `REPAYS` her debt, Halcyon's £1,800 `PAYS` invoice #014, so invoice #017 shows as unpaid. **Finance answers from it** (`finance/FinanceAsk`): d1 chooses one of twelve functions among those the question has words for ("pay me back" can only mean money owed to the user), code fills it in and quotes the note's own sentence. On 25 questions written before any finance code, 60% of key points became 100%; two held-out sets, each run once, scored 83% and 96%, and what they caught was fixed ([details](bench/results/finance/finance.md)).
 - **The graph screen** is relate-memory's own viewer (`graphHtml`) in a WebView with network loads blocked, restyled to Nodel's look from outside the library (`GraphSkin`).
 
 ### How a message becomes facts
@@ -556,7 +558,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 - **Let the graph find the way, and the notes give the words.** A fact a small model learned can be wrong: the graph
   once held "you are Rosa's parent". So Ask doesn't answer from the graph's facts. It uses the graph's links to widen
   the search ("Daniel's sister" also searches Rosa), then LFM3 answers from the notes themselves and must cite them.
-  Ask now gets 95% of the key points on Maya's 25 questions (85–95% over its last four runs); the runs that took it there from 53% are in
+  Ask now gets 95% of the key points on Maya's 25 questions (85–95% over its last six runs); the runs that took it there from 53% are in
   [the report](bench/results/memory/maya-questions.md).
 - **At 1.7B, the prompt's wording matters more than more context.** Replayed on the same sources, rewording the
   answer prompt ("answer first; connect only what a source connects") took key points from 37% to 60%. Cutting the
@@ -585,6 +587,8 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
   traps. With Health's records as typed nodes, d1 picking one of eight fixed Cypher functions and code filling it from
   the graph's own names, the same questions score 100% and 5 of 5, and 16 held-out questions 12/12 and 4/4; when nothing
   matches, the query returns nothing and the answer says so ([details](bench/results/health/health.md)).
+- **Which way the money went is the hard part.** Searching the notes answered most money questions but said "You owe Jonah £60" when Jonah owes Maya, and couldn't join Halcyon's payment in one note to the invoice in another. In Finance's graph the direction is a property (`lent`, `received`) and the join is a link (`PAYS`, `REPAYS`): 60% → 100%. The held-out sets still found faults the main set hadn't (a debt read the wrong way round, one shared word matching the wrong record), so each fix was checked on a new set ([details](bench/results/finance/finance.md)).
+- **A question isn't a fact.** Every Ask turn used to be learned from, and a question's assumptions became facts: "How much was my Netflix subscription?" taught "user MEMBER_OF Netflix". Now only a turn that tells Nodel something is learned from; the 53 facts benchmark questions had left on the test phone were removed.
 - **Heat sets the budget, not RAM.** Three language-sized models at full load took the phone's battery to 52 °C.
   Nodel keeps at most two busy at a time, starts the photo-reading and meal engines only when they are needed, and pauses
   learning while Live speaks: with memory learning in the background, speech was made 3–4 times slower than it plays.
@@ -603,7 +607,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 | Benchmark | This build | Compared with |
 |---|---|---|
-| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points; all of them in 18/20; the right note cited in 16/20; "not in your notes" right in 4/5; median 4.7 s (run 16; runs 13–16: 85–95%) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
+| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points; all of them in 18/20; the right note cited in 12/20 (16/20 in run 16, before four money questions moved to Finance's graph, whose answers quote the note rather than cite it); "not in your notes" right in 4/5; median 3.5 s (run 18; runs 13–18: 85–95%) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
 | **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.86 / 0.80** (GLiNER2.5 + d1) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
 | … precision / recall (gold) | 0.82 / 0.90 | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
@@ -632,6 +636,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
 | … time until all 8 captures were sorted | 84 s with LFM3-Omni reading them | 25–36 s with ML Kit; 581 s before learning waited for sorting |
 | **Health questions** (`health`, 25 on Maya's health documents: values, a value at a date, trends, out of range, which lab or pharmacy, medicines; 5 not recorded) / held out (`health-heldout`, 16, run once) | **100%** of key points in the reply, 5/5 "not recorded" / **12/12**, 4/4; median 0.5 s | the same questions answered by re-reading the documents: 45% (85% counting the card), 1/5 |
+| **Finance questions** (`finance`, 25 on Maya's notes and documents: spending, bills, income and invoices, money owed both ways, regular payments, savings, a warranty; 5 not recorded) / two held-out sets (`finance-heldout`, `finance-heldout2`, 16 each, each run once) | **100%** of key points in the reply, 5/5 "not recorded" right, median 0.6 s / run once: **83%**, 2/4 and **96%**, 3/4; after the fixes they showed: 100%, 4/4 both | the same questions answered from the notes: 60%, 5/5, median 2.7 s |
 | **Maya's 13 documents** (`maya-docs`): types / lab results / medicines / questions | **13/13** / 50/50 results from 4 reports, each high, low or in range as printed / 3/3 / **8/8** | first run: 6/8 questions |
 | **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page | ML Kit: 11%, mostly prices out of order / 50/50 |
 | **Voice** (`voice`, 9 clips: 5 sentences by macOS voices, a recorded 14 s note, a 43 s note, 2 of room noise): real mistakes / time for a 5 s clip | LFM3-Omni **6%** of words / 0.8 s; the 43 s note in 6.6 s; no words from the noise | |
@@ -692,10 +697,11 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 322 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 343 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
+   - finance: amounts and the sentences around them, due dates ("within 30 days", "on payday, the 28th", a bill's due date line), invoice numbers, a question's names and topic, and which way a debt runs; chat turns learned from only when they tell something;
    - document reading (types, totals, appointments, dates) and typed retrieval;
    - device rules, the device validator, the action descriptions and router rules;
    - the models' typed answers (the grammar built from each answer class) and photo sorting.
@@ -772,12 +778,13 @@ testdata/maya/           the synthetic golden set
 | Area | State |
 |---|---|
 | **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
-| Ask over your notes, people cards | Working on the reference device: 95% of the key points on Maya's 25 questions (85–95% over the last four runs), with citations; a "Who is" card opens with a sentence from the notes |
+| Ask over your notes, people cards | Working on the reference device: 95% of the key points on Maya's 25 questions (85–95% over the last six runs), with citations; a "Who is" card opens with a sentence from the notes |
 | Live mode (voice, and the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks |
 | Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
 | Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
 | Health: profile and goals, meals from a photo (LFM3-VL) or words (LFM3), Health Connect + step counter, weight, health agent, lab reports, prescriptions | Working on the reference device |
+| Finance: spending, bills, income and invoices, money owed both ways, regular payments, savings, warranties, from the notes and documents into Finance's part of the graph | Working on the reference device, in Ask (no screen of its own yet); pounds only |
 | UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
 | Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health's medicines, prescriptions and lab results are typed nodes under Health's own ontology, enforced by Relate |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, "memories only" or with the notes' text; opened with the `relate` CLI and served read-only over MCP on a Mac |

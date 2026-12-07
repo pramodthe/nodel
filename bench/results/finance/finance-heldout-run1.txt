@@ -1,0 +1,20 @@
+[finance] Finance's graph: Synced(records=23, linked=18, settled=2, refused=0)
+[finance] 16 questions · 4 lab reports, 3 medicines on the phone
+[finance] y01 ✓ spending "What did the kettle cost me?" → "£32 on 22 November 2026: “Receipt for a kettle from Argos — ARGOS”" · points 1/1 (with the card 1) · 2109 ms
+[finance] y02 ✓ spending "How much have I spent at Lighthouse Home Store?" → "At LIGHTHOUSE HOME STORE you spent £52.49: £24 on 30 October 2026 (“30/10/2026 14:22 Desk lamp, sage green   £24.00”) and £28.49 on 14 November 2026 (“Receipt for a desk lamp and bulb from Lighthouse Home Store — LIGHTHOUSE HOME STORE”)." · points 2/2 (with the card 2) · 337 ms
+[finance] y03 ✗ owed_to_me "Is anyone due to pay me back?" → "You owed Priya £40 (11 April 2026) and paid it back on 2 November 2026." · points 0/2 (with the card 0) · 302 ms
+[finance] y04 ✓ owed_by_me "Have I settled up with Priya for the tickets?" → "Yes, you owe Priya £40 for the concert tickets [11][1]. You also paid her back earlier for the same amount in another note [1], and you wrote it here so you don't forget [11]. You have not yet settled up fully; you still need to return her copy of *The Overstory* and pay Rosa's holding deposit, but " · points 2/2 (with the card 2) · 9497 ms
+[finance] y05 ✗ income "How much did Halcyon pay for the brand guidelines?" → "I don't have what that cost (brand guidelines)." · points 0/1 (with the card 0) · 317 ms
+[finance] y06 ✓ income "Is invoice #014 paid?" → "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026." · points 1/1 (with the card 1) · 297 ms
+[finance] y07 ✓ income "What was the fee for the website icons?" → "Clients paid you £1,800: £1,800 on 28 July 2026. You invoiced them £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · points 1/1 (with the card 1) · 420 ms
+[finance] y08 ✓ regular "How much was the gym costing me each month?" → "£34 a month (cancelled) on 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.”" · points 1/1 (with the card 1) · 327 ms
+[finance] y09 ✓ regular "What's the full rent on the Kemp Town flat?" → "£1,150 a month, 15 October 2026: “His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me until the end of October.” £1,150 a month, 19 October 2026: “Decided not to go for the Kemp Town flat. £1,150 a month on my own is more than half my " · points 1/1 (with the card 1) · 1236 ms
+[finance] y10 ✓ payment "How much is the holding deposit in total?" → "A payment of £300 (noted 28 October 2026): “She needs references and a £300 holding deposit by 6 November, split between me and Priya.” You paid Rosa £150 on 4 November 2026: “Paid Rosa my half of the holding deposit, £150.”" · points 1/1 (with the card 1) · 718 ms
+[finance] y11 ✓ savings "When did I put money into savings?" → "You put £400 into savings on 28 July 2026." · points 1/1 (with the card 1) · 753 ms
+[finance] y12 ✓ spending "What did I buy at Waitrose?" → "You bought a grocery list from WAITROSE & PARTNERS on Western Road for £10.75 [1]." · points 1/1 (with the card 1) · 2279 ms
+[finance] y13 ✗ (not in the documents) "How much did I lend Priya?" → "You owed Priya £40 (11 April 2026) and paid it back on 2 November 2026." · 244 ms
+[finance] y14 ✗ (not in the documents) "How much did I get paid for the rebrand?" → "Clients paid you £1,800: £1,800 on 28 July 2026. You invoiced them £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · 262 ms
+[finance] y15 ✓ (not in the documents) "What's my phone bill?" → "I don't have a what's phone bill. Your bills: Octopus Energy £84.20 (10 November 2026)." · 420 ms
+[finance] y16 ✓ (not in the documents) "When is my council tax due?" → "I couldn't find that in your notes." · 3300 ms
+[finance] answerable 12: key points 83% in the reply (83% with the card), all points in 10 · not in the documents 4: said so in 2 · median 420 ms
+[finance] done

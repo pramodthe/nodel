@@ -110,6 +110,8 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "health" -> app.nodel.spike.HealthBench(context, log).run()
                 "health-heldout" -> app.nodel.spike.HealthBench(context, log, "health_heldout").run()
                 "finance" -> app.nodel.spike.HealthBench(context, log, "finance").run()
+                "finance-heldout" -> app.nodel.spike.HealthBench(context, log, "finance_heldout").run()
+                "finance-heldout2" -> app.nodel.spike.HealthBench(context, log, "finance_heldout2").run()
             }
         } catch (e: Exception) {
             Log.e("Nodel", "auto spike failed", e)

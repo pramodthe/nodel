@@ -26,6 +26,14 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 14 | the card's sentence: one short sentence from a new prompt, cut at a comma before 120 characters; the card and its spoken answer open with it | 85% | 16/20 | 15/20 | 4/5 | 3.5 s |
 | 15 | contacts allowed; an answer that opens "[5] states…" says what the source says, a closing "No other source…" dropped | 90% | 17/20 | 16/20 | 4/5 | 3.7 s |
 | 16 | a card's "your friend" kept only if a note says "my friend" about them; q17 takes either date; key points ignore spaces ("8 pm") | **95%** | **18/20** | **16/20** | 4/5 | 4.7 s |
+| 17 | Finance's graph answers money questions first (q07, q18, q19, q21 from it, q20 refused by it) | **95%** | **18/20** | 12/20 | 4/5 | 3.4 s |
+| 18 | a chat turn learned from only when it tells Nodel something; the 53 facts earlier questions had taught removed | **95%** | **18/20** | 12/20 | 4/5 | 3.5 s |
+
+**Runs 17–18.** Four money questions now come from Finance's part of the graph ([finance](../finance/finance.md)) in
+about 0.2 s, with the note's sentence quoted, so they no longer count as citing it: "cites the evidence" fell from 16 to
+12 while the key points stayed at 95%. Run 18 is the first in which the benchmark's own questions weren't learned as
+facts: until then each one was, and "Who is Daniel?" could show "Daniel INTERESTED_IN birthday" from an earlier run's
+"When is Daniel's birthday?".
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It

@@ -48,6 +48,20 @@ a reversed decision (n27, then n29), two near-identical Halcyon invoices with di
 q06 and q07 need two hops: the question names "Daniel's sister", but the answer is in a note
 that only names Rosa (n30, n31). n26 links Daniel to Rosa.
 
+## Health and finance question sets
+
+Same fields as `questions.jsonl`, scored by key points in the reply (`spike/HealthBench`):
+
+| File | Questions | Written |
+|---|---|---|
+| `health_questions.jsonl` | 25 (5 not recorded) on her lab reports and prescriptions | before Health's graph |
+| `health_questions_heldout.jsonl` | 16 (4 not recorded) | after Health's graph, run once |
+| `finance_questions.jsonl` | 25 (5 not recorded): spending, bills, income, debts both ways, regular payments, savings, a warranty | before any finance code |
+| `finance_questions_heldout.jsonl` | 16 (4 not recorded) | after Finance's graph, run once (83%) |
+| `finance_questions_heldout2.jsonl` | 16 (4 not recorded), phrased unlike both earlier sets | after fixing what set 1 found, run once (96%) |
+
+All are mirrored in `app/src/main/assets/spike/`.
+
 ## `relations_expected.jsonl` (23 lines)
 
 Golden typed relationships for the context-graph extractor: one relationship per line, tied

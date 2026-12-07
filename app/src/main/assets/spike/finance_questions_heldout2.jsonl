@@ -1,0 +1,16 @@
+{"id":"z01","question":"How much was the Waitrose receipt?","answerable":true,"key_points":["10.75"],"type":"spending"}
+{"id":"z02","question":"What's the total on my Octopus bill and when is it due?","answerable":true,"key_points":["84.20","1 december"],"type":"bill"}
+{"id":"z03","question":"Does Jonah still owe me anything?","answerable":true,"key_points":["jonah","60"],"type":"owed_to_me","must_not":["you owe jonah","you owed jonah"]}
+{"id":"z04","question":"Do I still owe Priya for the concert?","answerable":true,"key_points":["40","paid"],"type":"owed_by_me","must_not":["haven't paid","not paid","still owe"]}
+{"id":"z05","question":"How much is Halcyon still to pay me?","answerable":true,"key_points":["950"],"type":"income"}
+{"id":"z06","question":"When did Halcyon pay invoice #014?","answerable":true,"key_points":["28 july"],"type":"income"}
+{"id":"z07","question":"How much do I put towards the Kemp Town rent each month?","answerable":true,"key_points":["575"],"type":"regular"}
+{"id":"z08","question":"Which subscription did I cancel?","answerable":true,"key_points":["gym","34"],"type":"regular"}
+{"id":"z09","question":"How much went into my savings in July?","answerable":true,"key_points":["400"],"type":"savings"}
+{"id":"z10","question":"When does the warranty on my lamp run out?","answerable":true,"key_points":["2028"],"type":"warranty"}
+{"id":"z11","question":"What did I spend at Fernhill Books?","answerable":true,"key_points":["12.99"],"type":"spending"}
+{"id":"z12","question":"How much did I give Rosa for the deposit?","answerable":true,"key_points":["150"],"type":"payment"}
+{"id":"z13","question":"How much was my train to London?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"z14","question":"What do I pay for broadband?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"z15","question":"How much did Rosa lend me?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"z16","question":"How much was my Netflix subscription?","answerable":false,"key_points":[],"type":"not_recorded"}

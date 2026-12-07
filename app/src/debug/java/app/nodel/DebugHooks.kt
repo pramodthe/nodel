@@ -112,6 +112,15 @@ object DebugHooks {
             intent.removeExtra("memory_drop_turn"); intent.removeExtra("memory_drop_prefs")
             graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.nodel.memory.ShortTermCheck.dropTurn(graph, q, prefs) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) } }
         }
+        // --ez memory_drop_question_facts true [--ez apply true]: what memory learned from questions asked in the chat;
+        // listed, or removed with apply (see ShortTermCheck.dropQuestionFacts).
+        if (intent.getBooleanExtra("memory_drop_question_facts", false)) {
+            val apply = intent.getBooleanExtra("apply", false)
+            intent.removeExtra("memory_drop_question_facts"); intent.removeExtra("apply")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.nodel.memory.ShortTermCheck.dropQuestionFacts(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
+            }
+        }
         // --ez memory_embeddings true: the current chat's vectors, chunks and vector indexes (see ShortTermCheck.embeddings).
         if (intent.getBooleanExtra("memory_embeddings", false)) {
             intent.removeExtra("memory_embeddings")

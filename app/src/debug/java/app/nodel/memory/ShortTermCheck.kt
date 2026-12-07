@@ -154,6 +154,64 @@ object ShortTermCheck {
         log("== end ==")
     }
 
+    /**
+     * Find, and with [apply] remove, what memory learned from questions asked in the chat.
+     *
+     * Until 7 December 2026 every chat turn was learned from, questions too, and a question's assumptions became facts:
+     * "How much was my Netflix subscription?" left "user MEMBER_OF Netflix", "What did my Lighthouse Home Store receipt
+     * come to?" left "user EMPLOYED_BY Lighthouse Home Store". This removes facts that no note or document supports and
+     * that only questions stated (a question being a message that doesn't tell Nodel anything, `RouterRules.tells`),
+     * preferences learned from a question, then entities left with nothing but chat mentions (a "maybe the same" link
+     * aside). The messages stay. Started with `--ez memory_drop_question_facts true` (lists only), plus `--ez apply true`
+     * to remove. Debug only; back up the memory file first.
+     *
+     * @param apply False lists what would go; true removes it.
+     */
+    suspend fun dropQuestionFacts(graph: AppGraph, apply: Boolean) = graph.memory.use { m ->
+        val db = m.client.db
+        val user = app.nodel.memory.NodelMemory.USER
+        log("== facts learned from questions (${if (apply) "removing" else "listing only"}) ==")
+        val facts = db.run("""
+            MATCH (m:Message)-[:STATES]->(f:Fact {user_id: ${'$'}user})
+            WHERE NOT EXISTS { MATCH (:Conversation:Source)-[:HAS_MESSAGE]->(:Message)-[:STATES]->(f) }
+            OPTIONAL MATCH (s:Entity)-[:SUBJECT_OF]->(f) OPTIONAL MATCH (f)-[:OBJECT]->(o:Entity)
+            RETURN f.id AS id, s.name AS s, f.type AS type, o.name AS o,
+                   collect(DISTINCT CASE WHEN m.role = 'user' THEN m.content END) AS said
+        """.trimIndent(), "user" to user)
+        // Only facts that some question stated and no statement did.
+        val asked = facts.filter { r ->
+            val said = (r["said"] as? List<*>).orEmpty().filterIsInstance<String>()
+            said.isNotEmpty() && said.none { app.nodel.agent.RouterRules.tells(it) }
+        }
+        asked.forEach { log("fact: ${it["s"]} ${it["type"]} ${it["o"]}  ← “${((it["said"] as List<*>).first() as String).take(70)}”") }
+        log("${asked.size} of ${facts.size} chat-only fact(s) came from questions only")
+        val prefs = db.run("""
+            MATCH (:User {id: ${'$'}user})-[:HAS_PREFERENCE]->(p:Preference) WHERE p.source_message_id IS NOT NULL
+            MATCH (c:Conversation)-[:HAS_MESSAGE]->(m:Message {id: p.source_message_id}) WHERE NOT c:Source
+            RETURN p.id AS id, p.preference AS preference, m.content AS said
+        """.trimIndent(), "user" to user).filter { !app.nodel.agent.RouterRules.tells(it["said"] as? String ?: "") }
+        prefs.forEach { log("preference: ${it["preference"]}  ← “${(it["said"] as? String)?.take(70)}”") }
+        if (apply) {
+            // relate-memory's own statements for forgetting a source's facts and preferences (SourcesCypher).
+            db.run("UNWIND \$ids AS id MATCH (f:Fact {id: id, user_id: \$user}) DETACH DELETE f", "ids" to asked.map { it["id"] }, "user" to user)
+            db.run("UNWIND \$ids AS id MATCH (:User {id: \$user})-[:HAS_PREFERENCE]->(p:Preference {id: id}) " +
+                "OPTIONAL MATCH (older:Preference)-[:SUPERSEDED_BY]->(p) SET older.valid_until = null WITH DISTINCT p DETACH DELETE p",
+                "ids" to prefs.map { it["id"] }, "user" to user)
+        }
+        // Entities whose every link is a chat message's mention: nothing is known about them, and their names would
+        // otherwise count as names memory knows (the router reads those).
+        val loose = db.run("""
+            MATCH (e:Entity {user_id: ${'$'}user}) WHERE e.name <> 'user'
+              AND NOT EXISTS { MATCH (e)-[r]-(x) WHERE type(r) <> 'SAME_AS' AND NOT (type(r) = 'MENTIONS' AND x:Message) }
+              AND NOT EXISTS { MATCH (:Conversation:Source)-[:HAS_MESSAGE]->(:Message)-[:MENTIONS]->(e) }
+            RETURN e.id AS id, e.name AS name
+        """.trimIndent(), "user" to user)
+        log("entities with nothing but chat mentions${if (apply) "" else " (now; more once those facts go)"}: ${loose.joinToString { "${it["name"]}" }}")
+        if (apply) db.run("UNWIND \$ids AS id MATCH (e:Entity {id: id, user_id: \$user}) DETACH DELETE e", "ids" to loose.map { it["id"] }, "user" to user)
+        log(if (apply) "removed ${asked.size} fact(s), ${prefs.size} preference(s), ${loose.size} entit(ies)" else "nothing removed")
+        log("== end ==")
+    }
+
     private const val TRACE_START = "MATCH (t:ReasoningTrace)-[:INITIATED_BY]->(q:Message) WHERE q.id IN \$ids "
     private const val TRACE_CALLS = TRACE_START + "MATCH (t)-[:HAS_STEP]->(:ReasoningStep)-[:USES_TOOL]->(c:ToolCall) DETACH DELETE c"
     private const val TRACE_STEPS = TRACE_START + "MATCH (t)-[:HAS_STEP]->(s:ReasoningStep) DETACH DELETE s"

@@ -1,0 +1,138 @@
+# Nodel's finance agent: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# The user's money, from their notes ("Lent Jonah £60…", "Halcyon paid the £1,800!") and documents (receipts, bills, a
+# warranty card): what they spent, were billed, earned, paid, lent or owe, pay every month and saved. Each record links
+# to the person or organization in memory it is with, and a repayment links to the loan or invoice it settles, so "Who
+# owes me money?" and "Which invoice is unpaid?" are graph questions. Relate enforces this file: an amount that isn't a
+# number, a loan without its direction, or a REPAYS that doesn't end at a loan is refused.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: finance
+name: Finance
+description: The user's spending, bills, income, payments, loans, regular payments, savings and warranties.
+nodes:
+  spending:
+    labels:
+      identifier: Spending
+    description: Something bought, or a price paid; from a receipt or a note.
+    properties:
+      amount: {type: FLOAT, must_exist: true, description: In pounds.}
+      on: {type: DATE, must_exist: true, description: When it was bought, or the note's date.}
+      what: {type: STRING, must_exist: true, description: The words it came from, e.g. "Bought Priya a thank-you book at Fernhill Books, £12.99".}
+      price_only: {type: BOOLEAN, description: True for a price someone else paid ("tickets… £40 each").}
+      source: {type: INTEGER, must_exist: true, description: The note or document it was read from.}
+  bill:
+    labels:
+      identifier: Bill
+    description: A bill the user was sent (energy, water, phone…).
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      on: {type: DATE, must_exist: true, description: The bill's date.}
+      due: {type: DATE}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  income:
+    labels:
+      identifier: Income
+    description: Money the user charges for their work, a fee agreed or an invoice sent.
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      on: {type: DATE, must_exist: true}
+      due: {type: DATE}
+      invoice: {type: STRING, description: The invoice's number, e.g. "017"; none for a fee only agreed.}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  payment:
+    labels:
+      identifier: Payment
+    description: Money paid in or out once, a repayment, a deposit or money received.
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      on: {type: DATE, must_exist: true}
+      received: {type: BOOLEAN, must_exist: true, description: True for money the user received, false for money they paid.}
+      repayment: {type: BOOLEAN, description: True when it pays back a loan.}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  loan:
+    labels:
+      identifier: Loan
+    description: Money lent, either way.
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      on: {type: DATE, must_exist: true}
+      due: {type: DATE}
+      lent: {type: BOOLEAN, must_exist: true, description: True when the user lent it (it is owed to them), false when the user owes it.}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  regular:
+    labels:
+      identifier: Regular
+    description: A payment that repeats, rent, a membership or a subscription.
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      per: {type: STRING, description: month, week or year.}
+      on: {type: DATE, must_exist: true, description: The note's date.}
+      cancelled: {type: BOOLEAN, description: True once the user said they cancelled it.}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  saving:
+    labels:
+      identifier: Saving
+    description: Money the user put into savings.
+    properties:
+      amount: {type: FLOAT, must_exist: true}
+      on: {type: DATE, must_exist: true}
+      what: {type: STRING, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+  warranty:
+    labels:
+      identifier: Warranty
+    description: A warranty or guarantee card.
+    properties:
+      product: {type: STRING, must_exist: true}
+      purchased: {type: DATE}
+      until: {type: DATE}
+      source: {type: INTEGER, must_exist: true}
+relationships:
+  at:
+    type: AT
+    from: {node: spending}
+    to: {label: Entity}
+    description: The shop or the place it was bought.
+  billed-by:
+    type: BILLED_BY
+    from: {node: bill}
+    to: {label: Entity}
+    description: Who sent the bill.
+  for-client:
+    type: FOR_CLIENT
+    from: {node: income}
+    to: {label: Entity}
+    description: The client the work is for.
+  with:
+    type: WITH
+    from: {node: payment}
+    to: {label: Entity}
+    description: Who it was paid to or received from.
+  between:
+    type: BETWEEN
+    from: {node: loan}
+    to: {label: Entity}
+    description: The other person in the loan.
+  repays:
+    type: REPAYS
+    from: {node: payment}
+    to: {node: loan}
+    description: The loan this payment pays back.
+  pays:
+    type: PAYS
+    from: {node: payment}
+    to: {node: income}
+    description: The invoice or fee this payment settles.
+  sold-by:
+    type: SOLD_BY
+    from: {node: warranty}
+    to: {label: Entity}
+    description: The shop the product was bought from.

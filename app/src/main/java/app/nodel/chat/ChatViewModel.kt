@@ -167,22 +167,23 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 nodelAction(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (healthRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
+                val handled = forced == null && (healthRecords(turn) || financeRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
                 if (!handled) route(turn, request, forced ?: Intent.MEMORY.takeIf { app.nodel.memory.WhoIs.asks(request) != null }, allowSave, pin, corrects)
             }
-            // Every turn goes into memory and is learned from, whichever agent answered.
+            // Every turn goes into memory; one that tells Nodel something is learned from, whichever agent answered.
             remember(turn)
         }
         return true
     }
 
-    // Every turn goes into memory and is learned from, as in relate-memory's agent, whichever agent answered: saved now
-    // (with the reply as the saved chat writes it, see ConversationStore.store), so the next message sees it; learned
-    // after the reply is shown, so the next message isn't held up. The memory agent saves its own turns, and a told
-    // turn learns as it is answered.
+    // Every turn goes into memory, whichever agent answered: saved now (with the reply as the saved chat writes it, see
+    // ConversationStore.store), so the next message sees it. A turn that tells Nodel something is learned from after the
+    // reply is shown, so the next message isn't held up; a question or a request is not: what a question takes for
+    // granted isn't a fact ("How much was my Netflix subscription?" taught "user MEMBER_OF Netflix"). The memory agent
+    // saves its own turns, and a told turn learns as it is answered.
     private suspend fun remember(turn: Turn) {
         val stored = ConversationStore.store(turn)
         val shown = stored.docs?.size ?: stored.cites.map { it.noteId }.distinct().size.takeIf { stored.found }
@@ -191,8 +192,12 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val saved = runCatching { withContext(Dispatchers.IO) { graph.memoryAgent.record(turn.question, reply, turn.at, learned = turn.learnedFrom) } }
             .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "couldn't save the chat turn to memory", it) }
             .getOrNull() ?: return
-        Log.i(TAG, "chat turn in memory (${saved.messages.size} message(s)); learning from it")
         turn.learnedFrom = true
+        if (!learnsFrom(turn.question)) {
+            Log.i(TAG, "chat turn in memory (${saved.messages.size} message(s)); a question, not learned from")
+            return
+        }
+        Log.i(TAG, "chat turn in memory (${saved.messages.size} message(s)); learning from it")
         graph.scope.launch(Dispatchers.Main) {
             // During Live, learning waits until the conversation ends: next to it on the NPU, Live's voice stutters.
             app.nodel.live.LiveActivity.on.first { !it }
@@ -411,6 +416,16 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             else -> app.nodel.genui.MedSurface.messages(graph.medicines.current())
         }
         card?.let { turn.screen = GenUiEngine.Screen(it) }
+        return true
+    }
+
+    // Money questions from Finance's part of the memory graph (finance/FinanceAsk): who owes whom, invoices, spending.
+    private suspend fun financeRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.financeAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Finance's graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → FINANCE GRAPH ${a.fn}")
+        turn.pastReply = a.text
+        turn.pastFoot = "From Finance's part of your memory graph, on this phone. Nothing was sent."
         return true
     }
 
@@ -996,3 +1011,9 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val REMINDER_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM 'at' HH:mm", Locale.UK)
     }
 }
+
+/**
+ * Whether memory learns from a chat turn whose message is [message]: only when it tells Nodel something ("Priya's
+ * birthday is 3 May", "I hate coriander"), never a question or a request, whose assumptions aren't facts.
+ */
+internal fun learnsFrom(message: String): Boolean = app.nodel.agent.RouterRules.tells(message)
