@@ -25,15 +25,15 @@ import kotlinx.serialization.json.Json
  * An answerable question (20) scores the share of its key points found in the reply's text; "a|b" when either will do,
  * spaces of any kind ignored. What the card adds is scored apart ("with the card"): its data holds every value it can
  * draw, so a short key point ("4", "28") can be found there by chance. A question the
- * documents don't answer is right when the reply says Nodel doesn't have it. Started with `--es spike health`; results in
- * logcat, tag Nodel.
+ * documents don't answer is right when the reply says Nodel doesn't have it. Started with `--es spike health`, or
+ * `--es spike health-heldout` for 16 questions written after Health answered from the graph; results in logcat, tag Nodel.
  */
-class HealthBench(private val context: Context, private val log: (String) -> Unit) {
+class HealthBench(private val context: Context, private val log: (String) -> Unit, private val heldOut: Boolean = false) {
     @Serializable private data class Q(val id: String, val question: String, val answerable: Boolean, val key_points: List<String>, val type: String)
 
     suspend fun run() {
         val g = AppGraph.get(context)
-        val questions = context.assets.open("spike/health_questions.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
+        val questions = context.assets.open(if (heldOut) "spike/health_questions_heldout.jsonl" else "spike/health_questions.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
             .map { Json { ignoreUnknownKeys = true }.decodeFromString(Q.serializer(), it) }
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g).also { it.clear() } }
         log("[health] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")

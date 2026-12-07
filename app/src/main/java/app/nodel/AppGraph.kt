@@ -134,6 +134,8 @@ class AppGraph private constructor(val context: Context) {
     val health = app.nodel.health.Health(context, db, ai)
     /** Health's part of the memory graph (medicines, prescriptions, lab results), rebuilt when the documents change. */
     val healthGraph = app.nodel.health.HealthGraph(context, memory, labs, medicines, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    /** Health's questions answered from that graph: d1 picks a graph function, code fills it in and writes the answer. */
+    val healthAsk = app.nodel.health.HealthAsk(memory, ai.decider)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {

@@ -167,7 +167,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 nodelAction(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
+                val handled = forced == null && (healthRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
                     textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -395,6 +395,25 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     // Medicines: from the user's prescriptions, read on the phone. The answer is the prescription's own words plus dates.
+    // Lab results and medicines from Health's part of the memory graph (health/HealthAsk): d1 picks the graph function,
+    // code fills it from the graph's own names and writes the answer from the rows. The card is Health's own.
+    private suspend fun healthRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.healthAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Health's graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → HEALTH GRAPH ${a.fn}")
+        turn.pastReply = a.text
+        turn.pastFoot = "From Health's part of your memory graph, on this phone. Nothing was sent."
+        val card = when (a.fn) {
+            app.nodel.health.HealthAsk.Fn.RESULT, app.nodel.health.HealthAsk.Fn.HISTORY ->
+                a.test?.let { t -> app.nodel.genui.LabSurface.testMessages(graph.labs.all(), app.nodel.health.LabParser.keyOf(t)) }
+            app.nodel.health.HealthAsk.Fn.OUT_OF_RANGE, app.nodel.health.HealthAsk.Fn.REPORT, app.nodel.health.HealthAsk.Fn.REPORTS ->
+                app.nodel.genui.LabSurface.reportMessages(graph.labs.all())
+            else -> app.nodel.genui.MedSurface.messages(graph.medicines.current())
+        }
+        card?.let { turn.screen = GenUiEngine.Screen(it) }
+        return true
+    }
+
     private suspend fun medicines(turn: Turn): Boolean {
         val meds = runCatching { graph.medicines.current() }.getOrDefault(emptyList())
         if (meds.isEmpty() || !MedRules.asks(turn.question, meds.map { it.med.name })) return false

@@ -1,0 +1,16 @@
+{"id":"x01","question":"What was my vitamin D back in February?","answerable":true,"key_points":["38"],"type":"value_at"}
+{"id":"x02","question":"Did my free T4 go down this year?","answerable":true,"key_points":["13.1","11.2"],"type":"trend"}
+{"id":"x03","question":"What was my ALT in September?","answerable":true,"key_points":["52"],"type":"value_at"}
+{"id":"x04","question":"Was anything abnormal in my June bloods?","answerable":true,"key_points":["tsh","vitamin d","cholesterol"],"type":"out_of_range"}
+{"id":"x05","question":"Where do I pick up my levetiracetam?","answerable":true,"key_points":["boots"],"type":"link"}
+{"id":"x06","question":"How many colecalciferol capsules did I get?","answerable":true,"key_points":["28"],"type":"medicine_detail"}
+{"id":"x07","question":"Who did my September blood test?","answerable":true,"key_points":["brighton health diagnostics"],"type":"link"}
+{"id":"x08","question":"What's my haemoglobin at the moment?","answerable":true,"key_points":["118"],"type":"value"}
+{"id":"x09","question":"How has my ferritin changed?","answerable":true,"key_points":["42","28","14"],"type":"trend"}
+{"id":"x10","question":"Which blood tests came from Sussex Pathology?","answerable":true,"key_points":["10 february","15 june","11 november"],"type":"link_reverse"}
+{"id":"x11","question":"What is my latest eGFR?","answerable":true,"key_points":["88"],"type":"value"}
+{"id":"x12","question":"How many times a day do I take colecalciferol?","answerable":true,"key_points":["daily"],"type":"medicine_detail"}
+{"id":"x13","question":"What was my CRP in November?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"x14","question":"Which pharmacy dispensed my colecalciferol?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"x15","question":"What was my TSH in August?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"x16","question":"What's my cortisol level?","answerable":false,"key_points":[],"type":"not_recorded"}

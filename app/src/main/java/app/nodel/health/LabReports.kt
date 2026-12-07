@@ -49,7 +49,8 @@ object LabRules {
     }
 
     private val REPORT = Regex("(?i)\\b(blood ?tests?|lab(?:oratory)? (?:results?|reports?|tests?)|test results?|blood results?|bloods|my results)\\b")
-    private val FOOD = Regex("\\b(eat|ate|eaten|eating|meals?|food|intake|calories|kcal|diet|snack|breakfast|lunch|dinner|drink|drank)\\b")
+    /** Words of a question about food (the health log), not about a blood test. */
+    internal val FOOD = Regex("\\b(eat|ate|eaten|eating|meals?|food|intake|calories|kcal|diet|snack|breakfast|lunch|dinner|drink|drank)\\b")
     private val EXPLAIN = Regex("(?i)^(?:please )?(?:can you |could you )?(?:explain|what does .{2,40} mean|what is .{2,40} telling me|help me understand)")
 
     /**
@@ -71,11 +72,19 @@ object LabRules {
             ?: r.name.replace(Regex("\\s*\\([^)]*\\)"), "").replace(Regex("(?i),?\\s*25-?hydroxy"), "").trim().ifBlank { r.name }
 
     /** The names a test can be asked about: as printed, without its bracket, the bracket alone ("TSH"), and a short form. */
-    fun names(r: LabParser.Result): List<String> {
-        val bracket = Regex("\\(([^)]{2,12})\\)").find(r.name)?.groupValues?.get(1)
-        val plain = r.name.replace(Regex("\\s*\\([^)]*\\)"), "").trim()
+    fun names(r: LabParser.Result): List<String> = names(r.name)
+
+    /**
+     * The names the test printed as [name] can be asked about, e.g. "Thyroid Stimulating Hormone (TSH)" gives the name,
+     * "Thyroid Stimulating Hormone" and "TSH"; "Total Cholesterol" also "cholesterol" (said alone, people mean the total).
+     */
+    fun names(name: String): List<String> {
+        val key = LabParser.keyOf(name)
+        val bracket = Regex("\\(([^)]{2,12})\\)").find(name)?.groupValues?.get(1)
+        val plain = name.replace(Regex("\\s*\\([^)]*\\)"), "").trim()
         val short = plain.replace(Regex("(?i),?\\s*25-?hydroxy|\\s+cholesterol$"), "").trim().takeIf { it.length >= 3 && it != plain }
-        val extra = when (r.key) { "ldl" -> listOf("LDL", "bad cholesterol"); "hdl" -> listOf("HDL", "good cholesterol"); "vitamind" -> listOf("vitamin D", "vit D"); "hba1c" -> listOf("HbA1c", "blood sugar"); else -> emptyList() }
-        return (listOfNotNull(r.name, plain, bracket, short) + extra).distinct()
+        val extra = when (key) { "ldl" -> listOf("LDL", "bad cholesterol"); "hdl" -> listOf("HDL", "good cholesterol"); "vitamind" -> listOf("vitamin D", "vit D"); "hba1c" -> listOf("HbA1c", "blood sugar"); else -> emptyList() } +
+            listOfNotNull("cholesterol".takeIf { plain.equals("Total Cholesterol", ignoreCase = true) })
+        return (listOfNotNull(name, plain, bracket, short) + extra).distinct()
     }
 }
