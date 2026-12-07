@@ -52,8 +52,11 @@ object WhoIs {
      * @property lines One per fact, most telling first, at most six: the sentence ("Priya knows you") and the user's
      *   own words it came from, if memory kept them.
      * @property more How many more facts there are beyond [lines]; 0 if none.
+     * @property summary Who they are in a sentence from the user's notes ("Daniel is a sound engineer…", see
+     *   [WhoIsModel]), without citation marks; null if the notes didn't say.
      */
-    data class Profile(val name: String, val also: List<String>, val lines: List<Pair<String, String?>>, val more: Int)
+    data class Profile(val name: String, val also: List<String>, val lines: List<Pair<String, String?>>, val more: Int,
+                       val summary: String? = null)
 
     /**
      * Returns the answer, e.g. "Priya: your best friend.\n• Priya knows you: “Priya is my best friend”".
@@ -67,7 +70,7 @@ object WhoIs {
 
     /** Returns [p] as text: the name and what they're called, then one line per fact with its quote. */
     fun text(p: Profile): String {
-        val head = p.name + if (p.also.isNotEmpty()) ": your ${p.also.joinToString(", ")}." else "."
+        val head = p.name + (if (p.also.isNotEmpty()) ": your ${p.also.joinToString(", ")}." else ".") + (p.summary?.let { " $it" } ?: "")
         val lines = p.lines.joinToString("\n") { (sentence, quote) ->
             "• " + sentence + (quote?.let { q -> ": “${q.take(90)}${if (q.length > 90) "…" else ""}”" } ?: "")
         }
@@ -89,8 +92,9 @@ object WhoIs {
         // A relation word learned as a person ("sister") names nobody: its facts say nothing.
         fun nobody(n: String) = ' ' !in n.trim() && app.brain2.core.privacy.NameSpotter.isGeneric(n.trim())
         val about = facts.filter { (it.source.lowercase() in names || it.target.lowercase() in names) && !nobody(it.source) && !nobody(it.target) }
-            // Facts with the person as subject first, then facts with a quote.
-            .sortedWith(compareBy({ it.source.lowercase() !in names }, { it.quote.isNullOrBlank() }))
+            // Who they are to the user and where they work or live first; then facts with the person as subject, then
+            // facts with a quote.
+            .sortedWith(compareBy({ rank(it.type) }, { it.source.lowercase() !in names }, { it.quote.isNullOrBlank() }))
         if (about.isEmpty()) return null
         val display = who.firstOrNull { it.name.equals(asked, true) }?.name ?: NameSpotter.tidy(who.first().name, "person") ?: who.first().name
         val also = who.flatMap { it.aliases }.map { it.trim() }.filter { it.isNotBlank() && !it.equals(display, true) }.distinctBy { it.lowercase() }
@@ -98,10 +102,20 @@ object WhoIs {
         val rendered = about.map { f -> "${person(f.source, names, display)} ${verb(f.type)} ${person(f.target, names, display)}" to f.quote?.trim()?.takeIf { it.isNotBlank() } }
             .groupBy { it.first.lowercase() }.values.map { same -> same.firstOrNull { it.second != null } ?: same.first() }
         if (rendered.isEmpty()) return null
-        return Profile(display, also.take(2), rendered.take(MAX), maxOf(0, rendered.size - MAX))
+        // Facts a small model readily over-reads ("plans to visit Bond Street", "likes you") are shown only to fill the
+        // card up to [MIN] lines; the rest are counted in "more".
+        val vague = about.filter { rank(it.type) == 2 }.map { f -> "${person(f.source, names, display)} ${verb(f.type)} ${person(f.target, names, display)}".lowercase() }.toSet()
+        val solid = rendered.filter { it.first.lowercase() !in vague }
+        val shown = (solid + rendered.filter { it.first.lowercase() in vague }.take(maxOf(0, MIN - solid.size))).take(MAX)
+        return Profile(display, also.take(2), shown, maxOf(0, rendered.size - shown.size))
     }
 
-    private const val MAX = 6
+    private const val MAX = 4
+    private const val MIN = 2
+    // 0: who someone is to the user and what they do; 2: what a small model readily over-reads; 1: the rest.
+    private val TIES = setOf("PARENT_OF", "SIBLING_OF", "PARTNER_OF", "RELATIVE_OF", "EMPLOYED_BY", "MEMBER_OF", "RESIDES_AT", "MANAGES")
+    private val VAGUE = setOf("LIKES", "USES", "PLANS_TO_VISIT", "INTERESTED_IN", "VISITED", "PARTICIPATED_IN", "LOCATED_AT", "NEAR")
+    private fun rank(type: String) = when (type) { in TIES -> 0; in VAGUE -> 2; else -> 1 }
 
     // The user is "you"; the person asked about goes by the name as asked ("Priya", not "Paid Priya").
     private fun person(name: String, asked: Set<String>, display: String) = when {

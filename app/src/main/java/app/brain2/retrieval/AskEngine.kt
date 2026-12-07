@@ -67,7 +67,9 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val follow = history.lastOrNull()?.takeIf { focus == null && FollowUp.isFollowUp(question) }
         // LFM3 reading the question (5–7 s) matters for its dates ("in September", "last week"): the search already uses
         // every word of the question. A question without a time word skips it.
-        val read = if (TIME_WORDS.containsMatchIn(question.lowercase())) parse(question, today) else Query(question)
+        // A month the question names ("in October") is read by a rule: LFM3 once took it for a range around today.
+        val read = monthRange(question, today)?.let { (from, to) -> Query(question, start = from, end = to) }
+            ?: if (TIME_WORDS.containsMatchIn(question.lowercase())) parse(question, today) else Query(question)
         val parsed = read.let { pq ->
             if (follow == null) pq else pq.copy(text = follow.first + " " + question, keywords = (pq.keywords + Lexical.keywords(follow.first)).distinct())
         }; t["parse"] = System.currentTimeMillis() - t0
@@ -97,9 +99,10 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val prompt = AskPrompts.answer(today.toString(), question, sources,
             context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
-                // The graph's link, as a pointer only: the 1.7B model found "Rosa's number" and still answered that no
-                // source gives "Daniel's sister's" number. The sources say how they are connected.
-                if (linked.isNotEmpty()) append("Memory links the people in the question to: ${linked.joinToString()}. " +
+                // The graph's link, as a pointer only, when the question names someone through another ("Daniel's
+                // sister"): the 1.7B model found "Rosa's number" and still answered that no source gives "Daniel's
+                // sister's" number. Without such a word it misled ("Priya's surname is Rosa").
+                if (linked.isNotEmpty() && RELATION_ASKED.containsMatchIn(question.lowercase())) append("Memory links the people in the question to: ${linked.joinToString()}. " +
                     "(A link only says they are connected; the sources say how.)\n\n")
                 // Only a follow-up gets the conversation before it: otherwise the last answers are noise to a small model.
                 if (follow != null && history.isNotEmpty()) {
@@ -181,6 +184,29 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
          * at times: the answer without the word. Null when the reply opens with NOT_FOUND, cites nothing before it, or
          * reasons its way to nothing ("Therefore, no source provides Daniel's sister's number. NOT_FOUND").
          */
+        /**
+         * The days a question's month covers: "What happened with the Kemp Town flat in October?" asked on 7 December 2026
+         * is 1–31 October 2026 (the latest October that has begun), "in May 2025" is May 2025, "since September" is
+         * 1 September to [today].
+         *
+         * @return The first and last day; null if the question names no month as a time.
+         */
+        internal fun monthRange(question: String, today: LocalDate): Pair<LocalDate, LocalDate>? {
+            val m = MONTH.find(question.lowercase().replace('’', '\'')) ?: return null
+            val month = MONTHS.indexOf(m.groupValues[2]) + 1
+            val year = m.groupValues[3].toIntOrNull() ?: if (month <= today.monthValue) today.year else today.year - 1
+            val first = LocalDate.of(year, month, 1)
+            return if (m.groupValues[1] == "since") first to today else first to first.withDayOfMonth(first.lengthOfMonth())
+        }
+        // A question that names someone through another person: "Daniel's sister", "my boss's partner".
+        private val RELATION_ASKED = Regex("\\b(?:sisters?|brothers?|siblings?|mum|mom|mother|dad|father|parents?|wife|husband|partner|" +
+            "girlfriend|boyfriend|sons?|daughters?|aunt|uncle|cousin|niece|nephew|friends?|boss|manager|colleague|flatmate|housemate|" +
+            "landlord|landlady|neighbou?r)\\b")
+        private val MONTHS = listOf("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+            "november", "december")
+        // "in October", "during May 2025", "since September": a month the user means as a time (not "May I…").
+        private val MONTH = Regex("\\b(in|during|of|since|early|late|mid|back in)\\s+(${MONTHS.joinToString("|")})(?:\\s+(\\d{4}))?\\b")
+
         internal fun withoutStrayNotFound(reply: String): String? {
             val i = reply.indexOf(AskPrompts.NOT_FOUND).takeIf { it > 0 } ?: return null
             val before = reply.substring(0, i).trim()

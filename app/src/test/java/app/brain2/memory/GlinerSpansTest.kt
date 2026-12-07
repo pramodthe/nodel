@@ -61,4 +61,27 @@ class GlinerSpansTest {
         assertEquals(listOf(0.0, 0.0, 0.9), LfmExtraction.withCues("Rosa's number is 07700 900123. Tom asked for the deck.", s).map { it.probability })
         assertEquals(listOf(0.8, 0.9, 0.9), LfmExtraction.withCues("My daughter Rosa lives in Hove; I manage Tom's team.", s).map { it.probability })
     }
+
+    // d1 stands in: yes for "priya", no for anything else; it is asked only about one-word names that aren't people.
+    private class FakeD1 : MemoryModels {
+        val asked = mutableListOf<String>()
+        override suspend fun extractOnPhone(prompt: String) = throw UnsupportedOperationException()
+        override suspend fun textOnPhone(prompt: String) = throw UnsupportedOperationException()
+        override suspend fun phoneModelName() = "fake"
+        override suspend fun textWithGrammar(prompt: String, grammar: String, maxTokens: Int) = throw UnsupportedOperationException()
+        override fun canDecide() = true
+        override suspend fun yesNo(state: String, questions: Map<String, String>): Map<String, Double> {
+            asked += questions.values
+            return questions.mapValues { (_, q) -> if ("\"priya\"" in q) 0.9 else 0.1 }
+        }
+    }
+
+    @Test fun d1DecidesWhetherAOneWordPlaceIsAPerson() = kotlinx.coroutines.runBlocking {
+        val d1 = FakeD1()
+        val ents = listOf(LfmExtraction.Entity("priya", "LOCATION", emptyList()), LfmExtraction.Entity("Kemp Town", "LOCATION", emptyList()),
+            LfmExtraction.Entity("Leeds", "LOCATION", emptyList()), LfmExtraction.Entity("Sam", "PERSON", emptyList()))
+        val out = LfmExtraction.retype(ents, "drinks with priya after work, then Leeds", d1)
+        assertEquals(listOf("PERSON", "LOCATION", "LOCATION", "PERSON"), out.map { it.type })
+        assertEquals(2, d1.asked.size)   // "priya" and "Leeds"; not "Kemp Town" (two words) or Sam (already a person)
+    }
 }

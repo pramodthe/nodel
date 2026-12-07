@@ -51,4 +51,17 @@ class AgentDeclinedTest {
         assertEquals(null, AskEngine.withoutStrayNotFound("NOT_FOUND [1]"))
         assertEquals(null, AskEngine.withoutStrayNotFound("Priya's surname isn't known. NOT_FOUND"))
     }
+
+    // LFM3 read "in October" as a range around today, so the Kemp Town notes (15–27 October) were filtered out.
+    @Test fun aMonthIsReadByARule() {
+        val today = java.time.LocalDate.of(2026, 12, 7)
+        fun r(q: String) = AskEngine.monthRange(q, today)?.let { "${it.first}..${it.second}" }
+        assertEquals("2026-10-01..2026-10-31", r("What happened with the Kemp Town flat in October?"))
+        assertEquals("2026-09-01..2026-09-30", r("What happened with Halcyon in September?"))
+        assertEquals("2025-12-01..2025-12-31", r("What did I do in December 2025?"))
+        assertEquals("2026-09-01..2026-12-07", r("What has Halcyon sent since September?"))
+        assertEquals("2026-02-01..2026-02-28", r("What happened in February?"))
+        assertEquals(null, r("May I ask what Rosa said?"))
+        assertEquals(null, r("When is my next appointment?"))
+    }
 }

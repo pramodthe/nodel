@@ -802,6 +802,8 @@ object Brain2Catalog {
                         s(p, "subtitle")?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = T.muted) }
                     }
                 }
+                // Who they are, in the words of the user's notes (Ask's cited search), above the facts memory learned.
+                s(p, "summary")?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 if (rows.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionLabel("What you've told Nodel")
                     rows.forEachIndexed { i, r ->

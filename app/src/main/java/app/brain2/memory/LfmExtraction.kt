@@ -129,6 +129,8 @@ object LfmExtraction {
     private const val STATES_PREFERENCE = "Does the message state one of the writer's own preferences, allergies, limits (such as a budget) or habits?"
     private val TITLES = setOf("dr", "mr", "mrs", "ms", "miss", "prof")
     private fun TITLED(name: String) = Regex("\\b((?:dr|mr|mrs|ms|miss|prof)\\.?\\s+)" + Regex.escape(name) + "\\b", RegexOption.IGNORE_CASE)
+    // One word of letters, the kind of name GLiNER mislabels: "priya", "Pri" (not "Kemp Town", not "LH-200").
+    private val ONE_NAME = Regex("\\p{L}[\\p{L}'’-]{1,20}")
     private val POSSESSIVES = setOf("his", "her", "their", "my", "our", "your", "its")
     private val CODE = Regex("[A-Z]{2,4}")
     private val FAMILY = "mum|mom|mother|dad|father|parents?|sons?|daughters?|child|children|kids?|baby|sisters?|brothers?|siblings?|" +
@@ -171,7 +173,7 @@ object LfmExtraction {
                 (!models.canDecide() || (models.yesNo(text, mapOf("p" to STATES_PREFERENCE))["p"] ?: 0.0) >= 0.5)
             val prefs = if (!states) emptyList() else
                 readThings(models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text, withEntities = false), maxTokens = 400)).second
-            fromSpans(spans, text) to prefs
+            retype(fromSpans(spans, text), text, models) to prefs
         }
         val entities = found.filter { it.name.lowercase() != "user" && mentioned(it, text) }.distinctBy { it.name.lowercase() }
         val nodes = (if (FIRST_PERSON.containsMatchIn(text)) listOf("user" to "PERSON") else emptyList()) + entities.map { it.name to it.type }
@@ -391,6 +393,21 @@ object LfmExtraction {
             out.putIfAbsent(name.lowercase(), Entity(name, sp.label, if (sp.label == "PERSON") roles(name, text) else emptyList()))
         }
         return out.values.toList()
+    }
+
+    /**
+     * GLiNER labels some people as places or organizations: a name in a lower-case voice note ("drinks with priya",
+     * LOCATION) or before a possessive ("Priya's book club", ORGANIZATION). Memory keeps the kind a name first came
+     * with, so on Maya's notes Priya was stored as a place and had no profile. d1 is asked about each one-word name that
+     * isn't a person ("Is "priya" the name of a person in this message?"), all in one batch; a yes makes it a PERSON.
+     *
+     * @return [entities], with those d1 says are people as PERSON; unchanged without d1 or without such names.
+     */
+    suspend fun retype(entities: List<Entity>, text: String, models: MemoryModels): List<Entity> {
+        val asked = entities.withIndex().filter { (_, e) -> e.type != "PERSON" && ONE_NAME.matches(e.name) }
+        if (asked.isEmpty() || !models.canDecide()) return entities
+        val yes = models.yesNo(text, asked.associate { (i, e) -> "k$i" to "Is \"${e.name}\" the name of a person in this message?" })
+        return entities.mapIndexed { i, e -> if ((yes["k$i"] ?: 0.0) >= 0.5) e.copy(type = "PERSON") else e }
     }
 
     // "my sister Rosa", "Rosa, my sister": the role, as another name for the person ("Rosa, my sister's friend" isn't).

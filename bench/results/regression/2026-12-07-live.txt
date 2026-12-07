@@ -1,0 +1,12 @@
+[live] 5 clips
+chat turn in memory (2 message(s)); learning from it
+  [live] 1-what-day-is-it-today: heard "What day is it today?" → "Today is Monday 7 December 2026." · whole turn 7000 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 2-turn-on-the-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 2667 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 3-turn-off-the-flashlight: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2737 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 4-who-is-priya: heard "Who is Priya?" → "You mention coffee with Priya at Bond Street café, paid her back for concert tickets, and she's moving out of a shared flat with Sam, needing a place in Kemp Town. She also asked you not to tell anyone about her breakup with Sam and that she seems lovely when at the boathouse gig. The rest is on the Ask screen." · whole turn 32534 ms
+chat turn in memory (2 message(s)); learning from it
+  [live] 5-remind-me-to-call-the-dentist-: heard "Remind me to call the dentist tomorrow at 10." → "It's ready on the Ask screen for you to check and confirm." · whole turn 6649 ms
+[live] done

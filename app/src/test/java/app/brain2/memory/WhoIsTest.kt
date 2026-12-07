@@ -45,14 +45,44 @@ class WhoIsTest {
         assertEquals(0, p.more)
         assertEquals(WhoIs.answer("Priya", who, facts), WhoIs.text(p))
         assertNull(WhoIs.profile("Sofia", emptyList(), facts))
-        // Seven facts: six lines and one more.
+        // Seven facts: four lines and three more.
         val many = (1..7).map { WhoIs.Fact("Priya", "MET_$it", "user", null) }
-        assertEquals(1, WhoIs.profile("Priya", who, many)!!.more)
+        assertEquals(3, WhoIs.profile("Priya", who, many)!!.more)
     }
 
     @Test fun lowerCaseNamesFromVoiceNotesGetCapitals() {
         assertEquals("Aunt Carol", WhoIs.display("aunt carol", "PERSON"))
         assertEquals("Hove", WhoIs.display("hove", "LOCATION"))
         assertEquals("daniel's gig", WhoIs.display("daniel's gig", "EVENT"))
+    }
+
+    // Maya's re-learned memory, 7 Dec: what Daniel is to the user comes first; "plans to visit Bond Street" only fills in.
+    @Test fun tiesComeFirstAndVagueFactsOnlyFillIn() {
+        // Names as NoteMemory passes them: a voice note's "daniel" already reads "Daniel".
+        val who = listOf(WhoIs.Person("Daniel", emptyList()))
+        val facts = listOf(WhoIs.Fact("Daniel", "PLANS_TO_VISIT", "Bond Street", "Coffee at the Bond Street café with Priya."),
+            WhoIs.Fact("Daniel", "LIKES", "user", "Rang Daniel to say yes after all."),
+            WhoIs.Fact("Rosa", "SIBLING_OF", "Daniel", "His sister is called Rosa."),
+            WhoIs.Fact("Daniel", "KNOWS", "Priya", "Her friend Daniel joined us."))
+        val p = WhoIs.profile("Daniel", who, facts)!!
+        assertEquals(listOf("Rosa sibling of Daniel", "Daniel knows Priya"), p.lines.map { it.first })
+        assertEquals(2, p.more)
+    }
+
+    // LFM3 on the Mac over Maya's notes, 7 Dec: the first sentence is kept when it is about the person.
+    @Test fun theCardKeepsTheFirstSentenceAboutThePerson() {
+        assertEquals("Rosa is Daniel's sister.", WhoIsModel.firstSentence("Rosa is Daniel's sister, according to source [1]. She works nights [3].", "Rosa"))
+        assertEquals("Aunt Carol is Mum's younger sister.", WhoIsModel.firstSentence("Aunt Carol is Mum's younger sister [2][3]. She rang about Mum's sixtieth [1].", "Aunt Carol"))
+        assertEquals(null, WhoIsModel.firstSentence("Sam is a person in the diary entries, but there is no source that describes Sam as a friend.", "Sam"))
+        assertEquals(null, WhoIsModel.firstSentence("You are Gemma, your contact at Halcyon [2].", "Gemma"))
+        assertEquals(null, WhoIsModel.firstSentence("NOT_FOUND", "Sam"))
+        assertEquals("Gemma is a contact at Halcyon who handles brand guidelines for their new tea range.",
+            WhoIsModel.firstSentence("Gemma is a contact at Halcyon who handles brand guidelines for their new tea range, as noted in [1] and [2]. " +
+                "She appears organised. NOT_FOUND", "Gemma"))
+        assertEquals("Sam is a person mentioned in the sources; he asked how Priya was doing and was involved with her breakup.",
+            WhoIsModel.firstSentence("Sam is a person mentioned in the sources; he asked how Priya was doing and was involved with her breakup [2]. He…", "Sam"))
+        assertEquals("Priya is a person who bought concert tickets for you and themselves, talked about her breakup with Sam and asked you not to tell anyone yet.",
+            WhoIsModel.firstSentence("Priya is a person who bought concert tickets for the user and themselves [1], talked about her breakup with Sam and asked " +
+                "the user not to tell anyone yet [2], ran into Sam at the station and was told she was doing fine [3]. She lent you a book [4].", "Priya"))
     }
 }

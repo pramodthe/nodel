@@ -20,6 +20,7 @@ object PersonSurface {
         val record = buildJsonObject {
             put("name", p.name)
             if (p.also.isNotEmpty()) put("subtitle", "Your " + p.also.joinToString(", "))
+            p.summary?.let { put("summary", it) }
             put("items", JsonArray(p.lines.map { (sentence, quote) ->
                 buildJsonObject { put("text", sentence); quote?.let { put("quote", it) } }
             }))

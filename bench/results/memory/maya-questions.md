@@ -16,7 +16,11 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 4 | the answer prompt reworded (below) | **83%** | 15/20 | 14/20 | **5/5** | 12.4 s |
 | 5 | memory emptied and learned again with GLiNER2.5 listing the entities (285 s for 53 parts; 227 facts) | 68% | 12/20 | 12/20 | 3/5 | 6.7 s |
 | 6 | learned again with the family-word rules; LFM3 reads a question only when it names a time; a refusal from the general agent goes to the notes | 70% | 13/20 | 13/20 | 3/5 | **4.1 s** |
-| 7 | the graph's link named in the prompt; a cited answer with a stray NOT_FOUND kept | 80% | **15/20** | **15/20** | 3/5 | 4.6 s |
+| 7 | the graph's link named in the prompt; a cited answer with a stray NOT_FOUND kept | 80% | 15/20 | 15/20 | 3/5 | 4.6 s |
+| 8 | learned again: d1 checks one-word "places" that may be people (Priya had been stored as a place); cards rank their facts and open with a sentence from the notes | 78% | 14/20 | 15/20 | 3/5 | 4.0 s |
+| 9 | a month ("in October") read by a rule, not by LFM3; the card's sentence from its own prompt over the notes that name the person | 88% | 17/20 | 16/20 | 3/5 | 5.4 s |
+| 10 | the graph's link only for a question that names someone through another ("Daniel's sister") | 83% | 16/20 | 16/20 | 4/5 | 5.9 s |
+| 11 | the card's sentence kept more often ("the user" reads "you") | **93%** | **18/20** | **16/20** | 3/5 | 6.1 s |
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It
@@ -49,6 +53,18 @@ gives "Daniel's sister's" number. Two "not in your notes" misses in runs 5–7 a
 (the letter says "Dr A Okafor") and "Priya talked about her breakup with Sam… but the source does not state why".
 Skipping LFM3's reading of questions without a time word took the median from 6.7 s to about 4 s.
 
+**Runs 8–11.** After learning again with the d1 check, Priya, Daniel, Rosa and Sam are all people. "What happened with
+the Kemp Town flat in October?" had been "not found" because LFM3 read "in October" as a range around today; a rule
+now reads a named month (1–31 October 2026, the latest October begun), and both month questions are answered. A "Who
+is" card ranks its facts (family, work and home first; "plans to visit Bond Street" only to fill in) and opens with
+one sentence LFM3 writes from the notes that name the person, oldest first: "Daniel is a sound engineer who is
+"really funny"", "Aunt Carol is Mum's younger sister". With Ask's general prompt it wrote "You are Daniel…", so the card
+has a prompt of its own and keeps only a first sentence that starts with the name. The graph's link in the prompt led
+LFM3 to "Priya's surname is Rosa" once Priya was a person linked to Rosa; it is now added only for a question that
+names someone through another person. The cards' sentence costs about 3 s, which raised the median. Run 9 to run 11
+differ by about one question, as runs do. In run 11 the two "not in your notes" misses are "Dr Okafor's first name is
+A." (the letter says "Dr A Okafor") and an answer about keeping Priya and Sam's breakup quiet that gives no reason.
+
 **Still wrong in run 4:** "Who is Daniel?" (the graph stored him as "Rang Daniel": see `bench/extraction/summary.md`,
 GLiNER2.5), "What happened with the Kemp Town flat in October?" (not found), and a past appointment: "When is my next
 appointment with Dr Okafor" gives 12 March 2027 from Maya's clinic letter, where the questions, written before her
@@ -59,4 +75,4 @@ documents, expect the note's 26 November. Key points are matched as written, so 
 (3–8 s). Since run 6 only a question with a time word ("in September", "last week") is read by LFM3 first.
 After a burst of questions, memory learns from each chat turn, which keeps LFM3 busy and warms the phone.
 
-Raw output: `maya-questions-run1.txt` … `run7.txt`.
+Raw output: `maya-questions-run1.txt` … `run11.txt`.

@@ -317,8 +317,11 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     private suspend fun whoIs(turn: Turn): Boolean {
         val name = app.brain2.memory.WhoIs.asks(turn.question) ?: return false
         turn.status = "Looking in your memory, on this phone"
-        val profile = graph.noteMemory.whoIs(name) ?: return false
+        val found = graph.noteMemory.whoIs(name) ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → WHO_IS (graph, PersonCard)")
+        // The graph's facts can be thin or vague; a sentence from the notes that name them says who they are.
+        turn.status = "Looking in your notes, on this phone"
+        val profile = found.copy(summary = app.brain2.memory.WhoIsModel.summary(graph.ai, graph.db, found.name))
         // The profile card, laid out on the phone from memory (A2UI); its text is what the saved conversation keeps.
         turn.pastReply = app.brain2.memory.WhoIs.text(profile)
         turn.pastFoot = "From your memory, on this phone. Nothing was sent."

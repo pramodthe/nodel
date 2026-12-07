@@ -409,8 +409,9 @@ sequenceDiagram
 
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
-a person card. On Maya's 25 test questions, Ask gets 80% of the key points, cites the right note for 15 of 20, and
-answers in about 4.6 s on the phone (`bench/results/memory/maya-questions.md`).
+a person card. On Maya's 25 test questions, Ask gets 93% of the key points (18 of 20 fully), cites the right note for 16
+of 20, and answers in about 6 s on the phone (`bench/results/memory/maya-questions.md`). A "Who is" card opens with
+one sentence from the notes that name the person ("Aunt Carol is Mum's younger sister."), above the graph's facts.
 
 ### The context graph: every note is a source
 

@@ -69,8 +69,10 @@ a family tie the message names ("my mother Rosa") now decides that fact's direct
 written "the user is Rosa's parent" (held-out 0.73 → 0.76). Then, from Maya's re-learned notes: a family tie or "manages"
 needs a word for it in the message (`withCues`: d1 had said "the user manages Tom" and "the user is Rosa's parent" from
 notes that only mention them), and "His sister" or a test code ("MCV") isn't taken for a person (held-out 0.76 →
-0.80; gold unchanged at 0.86). The held-out set's remaining strict misses are mostly name forms ("Dr Patel" for
-"Dr. Patel"). GLiNER reads a sentence in about 420 ms on
+0.80; gold unchanged at 0.86). Last, d1 is asked whether a one-word name GLiNER called a place or an organization
+is a person (`LfmExtraction.retype`): on Maya's notes Priya had been stored as a place ("drinks with priya…") and had
+no card; scores unchanged (0.86 gold, 0.80 held-out). The held-out set's remaining strict misses are mostly name forms
+("Dr Patel" for "Dr. Patel"). GLiNER reads a sentence in about 420 ms on
 the phone's CPU (69 ms on the Mac); learning the whole gold set took under a minute.
 
 The title rule was added after the first gold run (0.80 before it). GLiNER finds no preferences: these runs reused
