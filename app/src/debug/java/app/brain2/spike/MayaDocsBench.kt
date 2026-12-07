@@ -45,7 +45,9 @@ class MayaDocsBench(private val context: Context, private val log: (String) -> U
         val ids = linkedMapOf<String, Long>()
         for (f in files) {
             val key = "maya-${f.nameWithoutExtension}"
-            val kept = prefs.getLong(key, -1).takeIf { it > 0 && g.db.notes().get(it)?.let { n -> n.trashedAt == null } == true }
+            var kept = prefs.getLong(key, -1).takeIf { it > 0 && g.db.notes().get(it)?.let { n -> n.trashedAt == null } == true }
+            // A file changed since it was kept (a document redrawn): the old one goes to the trash and the new one is read.
+            kept?.let { id -> if (f.lastModified() > (g.db.notes().get(id)?.createdAt ?: Long.MAX_VALUE)) { g.notes.trash(id); log("[maya] replaced ${f.name}"); kept = null } }
             ids[f.nameWithoutExtension] = kept ?: run {
                 val pdf = f.extension == "pdf"
                 val dir = File(context.filesDir, if (pdf) "docs" else "photos").apply { mkdirs() }
