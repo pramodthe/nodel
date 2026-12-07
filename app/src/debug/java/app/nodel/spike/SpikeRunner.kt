@@ -1,0 +1,66 @@
+package app.nodel.spike
+
+import android.os.SystemClock
+import kotlinx.coroutines.launch
+import app.nodel.core.ai.AiClient
+import app.nodel.core.ai.ModelInstaller
+
+/**
+ * Model lab checks for the phone's model (LFM3-1.7B on the NPU): status, download, warm-up, a one-word hello, and
+ * whether cancelling a call stops the generation.
+ *
+ * @param context For the engine's log.
+ * @param ai The app's models.
+ * @param log Where each result line goes (the lab screen and logcat).
+ */
+class SpikeRunner(private val context: android.content.Context, private val ai: AiClient, private val log: (String) -> Unit) {
+
+    /** Logs whether the phone's model is downloaded and where it is loaded. */
+    fun status() {
+        log("Phone model: ${ai.modelStatus()} · ${ai.onDeviceModelName()} · ${ai.local.modelFile.length() / 1_000_000} MB on disk")
+    }
+
+    /** Downloads the phone's model (1.8 GB, resumable), logging progress every 10%. */
+    suspend fun download() {
+        var last = -1
+        val r = runCatching {
+            ModelInstaller.install(ModelInstaller.llm(ai.local)) { p ->
+                val pct = (p * 100).toInt()
+                if (pct / 10 != last / 10) { last = pct; log("downloaded $pct%") }
+            }
+        }
+        log(r.fold({ "download: $it" }, { "download FAILED: ${it.message}" }))
+    }
+
+    /** Loads the phone's model and logs how long it took and on which unit. */
+    suspend fun warmUp() {
+        val r = runCatching { ai.warmUp() }
+        log(r.fold({ "warm-up done in $it ms on ${ai.onDeviceModelName()}" }, { "warm-up FAILED: ${it.message}" }))
+    }
+
+    /**
+     * Starts a long generation on the phone, cancels it after 1.5 s, and logs the engine's own account of how many
+     * tokens it wrote: a few dozen means the cancel stopped it, hundreds that it ran on.
+     */
+    suspend fun cancel() {
+        ai.warmUp()
+        val job = kotlinx.coroutines.coroutineScope {
+            val j = launch { runCatching { ai.onDeviceText("Count from 1 to 400, one number per line.", maxTokens = 1200) } }
+            kotlinx.coroutines.delay(1_500); j.cancel(); j.join(); j
+        }
+        log("[cancel] call cancelled: ${job.isCancelled}")
+        kotlinx.coroutines.delay(2_000)   // let the engine finish writing its log
+        val lines = app.nodel.core.ai.engine.Engine.LLM.logFile(context).readLines()
+        lines.filter { "eval time" in it || "stop processing" in it || "cancel" in it }.takeLast(3).forEach { log("[cancel] engine: ${it.trim()}") }
+        hello()   // the engine still answers afterwards
+    }
+
+    /** Asks the phone's model for one word, and logs its answer and how long it took. */
+    suspend fun hello() {
+        val prompt = "Reply with exactly one word: ready"
+        val t0 = SystemClock.elapsedRealtime()
+        runCatching { ai.onDeviceText(prompt, maxTokens = 8).value }
+            .onSuccess { log("[phone] ${ai.onDeviceModelName()} in ${SystemClock.elapsedRealtime() - t0} ms: $it") }
+            .onFailure { log("[phone] FAILED after ${SystemClock.elapsedRealtime() - t0} ms: ${it.message?.take(200)}") }
+    }
+}

@@ -51,7 +51,7 @@
     </queries>
 
     <application
-        android:name=".Brain2Application"
+        android:name=".NodelApplication"
         android:allowBackup="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:label="@string/app_name"
@@ -67,14 +67,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Brain2 can be the phone's digital assistant app (the user picks it in Settings): the assist gesture opens Brain2, listening. -->
+            <!-- Nodel can be the phone's digital assistant app (the user picks it in Settings): the assist gesture opens Nodel, listening. -->
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
-        <!-- Brain2 Home: Brain2 as the phone's home screen (launcher/HomeActivity.kt). The activity can be previewed from You;
+        <!-- Nodel Home: Nodel as the phone's home screen (launcher/HomeActivity.kt). The activity can be previewed from You;
              Android only offers it as a home app through the alias below, which is off until the user turns it on. -->
         <activity
             android:name=".launcher.HomeActivity"
@@ -86,10 +86,10 @@
             android:excludeFromRecents="true"
             android:resumeWhilePausing="true"
             android:taskAffinity=""
-            android:theme="@style/Brain2.Home"
+            android:theme="@style/Nodel.Home"
             android:windowSoftInputMode="adjustResize" />
         <activity-alias
-            android:name=".launcher.Brain2HomeChoice"
+            android:name=".launcher.NodelHomeChoice"
             android:enabled="false"
             android:exported="true"
             android:label="Nodel Home"
@@ -101,9 +101,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
-        <!-- Check-ins (agent/loop): "Not now" and swiping a check-in away come back here. Only Brain2's own notifications reach it. -->
+        <!-- Check-ins (agent/loop): "Not now" and swiping a check-in away come back here. Only Nodel's own notifications reach it. -->
         <receiver android:name=".agent.loop.NudgeReceiver" android:exported="false" />
-        <!-- Brain2 from anywhere: a home-screen widget and a Quick Settings tile (capture/Everywhere.kt). -->
+        <!-- Nodel from anywhere: a home-screen widget and a Quick Settings tile (capture/Everywhere.kt). -->
         <receiver
             android:name=".capture.TellWidget"
             android:exported="false"
@@ -126,12 +126,12 @@
         <!-- Camera writes photos straight into private storage (R13.1). -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="app.brain2.files"
+            android:authorities="app.nodel.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
-        <!-- Share text from any app into Brain2 (R1.4). -->
+        <!-- Share text from any app into Nodel (R1.4). -->
         <activity
             android:name=".capture.ShareActivity"
             android:exported="true"

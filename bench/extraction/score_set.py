@@ -1,4 +1,4 @@
-"""Score Nodel's on-phone results (brain2_<how>_results.json) against relate-memory's gold set or the held-out set.
+"""Score Nodel's on-phone results (nodel_<how>_results.json) against relate-memory's gold set or the held-out set.
 
 Usage: python score_set.py <learn_neo4j dir> <name>=<results.json> ...
 """

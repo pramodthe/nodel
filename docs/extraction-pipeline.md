@@ -29,11 +29,11 @@ flowchart TD
 | Check | relate-memory | A fact is kept only if its type is allowed by the ontology and its quote is found in the message. A new value of a single-valued fact ends the old one, which stays as history. |
 | Read | `memory/NoteMemory.kt`, `retrieval/AskEngine.kt`, `memory/WhoIs.kt`, `memory/MemoryQuery.kt` | What a note taught Nodel (the note page); Ask's answers, written from the notes, with the graph's links widening the search ("Daniel's sister" also searches Rosa); "Who is" cards; and Cypher for the graph browser. |
 
-Without d1 on the phone, one LFM3 call proposes everything (`Brain2ChatModel`, a grammar built from `MemExtraction`), and the same cleaning and checks follow.
+Without d1 on the phone, one LFM3 call proposes everything (`NodelChatModel`, a grammar built from `MemExtraction`), and the same cleaning and checks follow.
 
 **Design principle: the model proposes, code verifies.** Nothing a model says is stored without its quote being found in the user's own words.
 
-**Measuring it.** On relate-memory's 28-message gold set, scored with its own `score()`, on the phone: **0.86 facts F1** with GLiNER2.5 naming the things (precision 0.82, recall 0.90; names F1 0.97; 4 of 6 ended facts recorded; 1 of 7 false facts kept), 2.0 s a message; on a held-out set written for this, 0.80 at 1.5 s. With LFM3 naming the things: 0.79 and 0.80, at 4.5 s and 3.9 s. LFM3 alone, in one call, scored 0.22; Qwen3.5-4B, the phone's model before December 2026, 0.52 at 12.7 s a message. Run it on the phone with `adb shell am start -n app.brain2/.MainActivity --es memory_gold nano` (debug builds only); the sets, every variant tried and how to replay them from a laptop are in [`bench/extraction`](../bench/extraction/summary.md).
+**Measuring it.** On relate-memory's 28-message gold set, scored with its own `score()`, on the phone: **0.86 facts F1** with GLiNER2.5 naming the things (precision 0.82, recall 0.90; names F1 0.97; 4 of 6 ended facts recorded; 1 of 7 false facts kept), 2.0 s a message; on a held-out set written for this, 0.80 at 1.5 s. With LFM3 naming the things: 0.79 and 0.80, at 4.5 s and 3.9 s. LFM3 alone, in one call, scored 0.22; Qwen3.5-4B, the phone's model before December 2026, 0.52 at 12.7 s a message. Run it on the phone with `adb shell am start -n app.nodel/.MainActivity --es memory_gold nano` (debug builds only); the sets, every variant tried and how to replay them from a laptop are in [`bench/extraction`](../bench/extraction/summary.md).
 
 **Known gaps.**
 - d1 reads only the new message, so a word that points to an earlier one ("My friend Ingrid works there") loses its fact.

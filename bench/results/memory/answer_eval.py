@@ -1,7 +1,7 @@
 """Replay Ask's answer step for Maya's questions on the Mac's LFM3, with the exact sources the phone found, and score
 each prompt variant on the questions' key points (answerable) or a refusal (not in the notes).
 
-Usage: python answer_eval.py <brain2.db> <phone logcat> <questions.jsonl> <idmap.json> <variant>[,<variant>...]
+Usage: python answer_eval.py <nodel.db> <phone logcat> <questions.jsonl> <idmap.json> <variant>[,<variant>...]
 """
 import json, re, sqlite3, sys, time, urllib.request
 
@@ -13,16 +13,16 @@ qs = [json.loads(l) for l in open(qfile)]
 LINKED = {}
 _pending = None
 for line in open(logfile, errors="ignore"):
-    m = re.search(r"Brain2Ask: linked in memory: \[(.*?)\]", line)
+    m = re.search(r"NodelAsk: linked in memory: \[(.*?)\]", line)
     if m: _pending = [x.strip() for x in m.group(1).split(",") if x.strip()]
-    q = re.search(r"Brain2Ask: Q: (.+?) \|", line)
+    q = re.search(r"NodelAsk: Q: (.+?) \|", line)
     if q:
         if _pending: LINKED[q.group(1).strip()] = _pending
         _pending = None
 # The sources of each question, from Ask's log line: "Q: <question> | ... | sources=[1:n85{...}, 2:n103{...}] | ..."
 found = {}
 for line in open(logfile, errors="ignore"):
-    m = re.search(r"Brain2Ask: Q: (.+?) \| .*?sources=\[(.*?)\] \|", line)
+    m = re.search(r"NodelAsk: Q: (.+?) \| .*?sources=\[(.*?)\] \|", line)
     if m:
         found[m.group(1).strip()] = [int(x) for x in re.findall(r"\d+:n(\d+)\{", m.group(2))]
 

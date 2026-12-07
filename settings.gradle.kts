@@ -24,7 +24,7 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "Brain2"
+rootProject.name = "Nodel"
 include(":app")
 
 // relate-memory comes as pinned packages (app/build.gradle.kts). To try a change to the library itself, build it from

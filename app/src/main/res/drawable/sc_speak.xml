@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher shortcut icon: the mic on Brain2's gradient. -->
+<!-- Launcher shortcut icon: the mic on Nodel's gradient. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape android:shape="oval"><gradient android:startColor="#3D6BFF" android:endColor="#8B5CF6" android:angle="315" /><size android:width="48dp" android:height="48dp" /></shape></item>
     <item android:width="26dp" android:height="26dp" android:gravity="center" android:drawable="@drawable/ic_k_mic_white" />

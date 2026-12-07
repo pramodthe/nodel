@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget: Brain2's front door on the launcher. Tap the box to type, the camera to snap, the mic to speak. -->
+<!-- Home-screen widget: Nodel's front door on the launcher. Tap the box to type, the camera to snap, the mic to speak. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"

@@ -1,0 +1,37 @@
+package app.nodel.health
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.nodel.core.ui.NodelTheme
+
+/** Shown by Health Connect when the user asks how Nodel uses their health data. */
+class HealthPrivacyActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            NodelTheme {
+                Surface {
+                    Column(Modifier.systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text("How Nodel uses your health data", style = MaterialTheme.typography.headlineSmall)
+                        Text("Nodel reads your steps, active calories, workouts and weight from Health Connect to show what you burned " +
+                            "each day next to what you ate, and to answer questions like \"how many steps today?\".")
+                        Text("It only reads. These numbers stay on this phone: they are never sent anywhere, never shared, " +
+                            "and Delete everything in Nodel removes Nodel's copy. Meals are estimated on this phone too.")
+                        Button(onClick = { finish() }) { Text("Close") }
+                    }
+                }
+            }
+        }
+    }
+}

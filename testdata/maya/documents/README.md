@@ -2,7 +2,7 @@
 
 Fictional documents for the demo persona Maya Hart. **All synthetic**: the lab reports and the repeat slip say "Sample report for demonstration only"; the card number is masked and fake.
 
-To try them in Brain2, copy them to the phone and add each one in **Documents → Add document** (or share it to Brain2 from the Files app). Brain2 reads them on the phone; the health ones never leave it.
+To try them in Nodel, copy them to the phone and add each one in **Documents → Add document** (or share it to Nodel from the Files app). Nodel reads them on the phone; the health ones never leave it.
 
 | File | What it is | Try |
 |---|---|---|

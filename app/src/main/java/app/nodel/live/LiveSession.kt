@@ -1,0 +1,258 @@
+package app.nodel.live
+
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.MediaRecorder
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.nodel.core.ai.AiException
+import app.nodel.core.ai.LocalOmni
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import kotlin.coroutines.coroutineContext
+
+/** Where a live conversation is. */
+enum class LiveState { STARTING, LISTENING, HEARING, THINKING, SPEAKING, MUTED, STOPPED }
+
+/** One line of a live conversation: what the user said, or what Nodel answered. */
+data class LiveLine(val fromUser: Boolean, val text: String)
+
+/**
+ * Live mode: a spoken conversation with Nodel, hands-free, everything on the phone. It listens, and when the user
+ * pauses, LFM3-Omni writes down what was said; [answer] gets the words (Ask's whole pipeline: memory, phone actions,
+ * health…), and LFM3-Omni says the reply out loud; then it listens again. With the camera on, a question about what
+ * it sees ("what is this?") goes to [look] with the camera's picture instead.
+ *
+ * Holds the state a screen draws ([state], [lines], [level], [cameraOn]); it has no layout of its own. While Nodel
+ * speaks, the microphone is ignored, so it doesn't hear itself; [interrupt] stops the reply. Words that only fill a
+ * pause or answer someone else ("Yes. Yes. So") get no reply, unless Nodel has just asked a question. Limits: no speaking over
+ * Nodel to interrupt it, English only, and a reply is a few sentences (the rest stays in Ask). LFM3-Omni runs next to
+ * LFM3 and d1, which warms the phone: keep sessions short.
+ *
+ * @param omni LFM3-Omni: writes down speech, speaks the replies, looks at the camera's picture.
+ * @param answer Nodel's spoken answer to what the user said, e.g. through Ask's conversation.
+ * @param look The answer to a question about [frame]'s picture; null to answer it through [answer] instead.
+ * @param frame The camera's current picture, or null when the camera is off or not ready.
+ */
+class LiveSession(
+    private val scope: CoroutineScope,
+    private val cacheDir: File,
+    private val omni: LocalOmni,
+    private val answer: suspend (String) -> String,
+    private val look: suspend (String, Bitmap) -> String?,
+    private val frame: suspend () -> Bitmap?,
+) {
+    var state by mutableStateOf(LiveState.STARTING)
+        private set
+    /** The conversation so far, oldest first. */
+    val lines = mutableStateListOf<LiveLine>()
+    /** The microphone's level, 0..1, for a meter. */
+    var level by mutableFloatStateOf(0f)
+        private set
+    /** True while the camera's picture goes with questions about what it sees. */
+    var cameraOn by mutableStateOf(false)
+    /** A short problem for the user, e.g. "Nodel can't hear you yet…"; null when all is well. */
+    var problem by mutableStateOf<String?>(null)
+        private set
+
+    private var micJob: Job? = null
+    private var turnJob: Job? = null
+    @Volatile private var track: AudioTrack? = null
+    private val turnAudio = ByteArrayOutputStream()
+
+    /** Starts listening; LFM3-Omni starts loading at once, so the first reply doesn't wait for it. */
+    fun start(microphoneAllowed: Boolean = true) {
+        if (!microphoneAllowed) { state = LiveState.MUTED; return }
+        if (!omni.isInstalled()) { problem = "Nodel can't hear you yet: get LFM3-Omni in You, under Models."; state = LiveState.STOPPED; return }
+        scope.launch(Dispatchers.IO) { runCatching { omni.warmUp() }.onFailure { Log.w(TAG, "warm-up failed: ${it.message}") } }
+        state = LiveState.LISTENING
+        LiveActivity.on.value = true
+        startMic()
+    }
+
+    /** Ends the session: the microphone, any reply and its sound stop. */
+    fun stop() {
+        micJob?.cancel(); turnJob?.cancel()
+        stopSound()
+        state = LiveState.STOPPED
+        LiveActivity.on.value = false
+    }
+
+    /** Stops Nodel's reply (or its thinking) and listens again. */
+    fun interrupt() {
+        turnJob?.cancel()
+        stopSound()
+        if (state != LiveState.STOPPED && state != LiveState.MUTED) state = LiveState.LISTENING
+    }
+
+    /** Mutes or unmutes the microphone; while muted, nothing is heard. */
+    fun toggleMute() {
+        state = when (state) {
+            LiveState.MUTED -> LiveState.LISTENING
+            LiveState.STOPPED -> LiveState.STOPPED
+            else -> { turnJob?.cancel(); stopSound(); LiveState.MUTED }
+        }
+    }
+
+    @SuppressLint("MissingPermission")   // the screen asks for the microphone before starting
+    private fun startMic() {
+        micJob = scope.launch(Dispatchers.IO) {
+            val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, maxOf(min, CHUNK_BYTES * 4))
+            val buf = ByteArray(CHUNK_BYTES)
+            val preRoll = ArrayDeque<ByteArray>()   // the moment before speech starts, so the first syllable isn't cut
+            var noise = 300f; var speechMs = 0; var quietMs = 0; var turnMs = 0; var inTurn = false
+            try {
+                rec.startRecording()
+                while (isActive) {
+                    var got = 0
+                    while (got < buf.size && isActive) { val n = rec.read(buf, got, buf.size - got); if (n <= 0) break; got += n }
+                    if (got < buf.size) continue
+                    val rms = rms(buf)
+                    withContext(Dispatchers.Main) { level = (rms / 6000f).coerceIn(0f, 1f) }
+                    val s = state
+                    if (s != LiveState.LISTENING && s != LiveState.HEARING) { inTurn = false; preRoll.clear(); continue }
+                    val loud = rms > maxOf(MIN_SPEECH_RMS, noise * 3f)
+                    if (!inTurn) {
+                        if (!loud) noise = noise * 0.95f + rms * 0.05f   // follows the room's background level
+                        preRoll.addLast(buf.copyOf()); if (preRoll.size > PRE_ROLL_CHUNKS) preRoll.removeFirst()
+                        if (loud) {
+                            inTurn = true; speechMs = 0; quietMs = 0; turnMs = 0
+                            synchronized(turnAudio) { turnAudio.reset(); preRoll.forEach { turnAudio.write(it) } }
+                            preRoll.clear()
+                            withContext(Dispatchers.Main) { state = LiveState.HEARING }
+                        }
+                        continue
+                    }
+                    synchronized(turnAudio) { turnAudio.write(buf) }
+                    turnMs += CHUNK_MS
+                    if (loud) { speechMs += CHUNK_MS; quietMs = 0 } else quietMs += CHUNK_MS
+                    if (quietMs >= END_SILENCE_MS || turnMs >= MAX_TURN_MS) {
+                        inTurn = false
+                        val pcm = synchronized(turnAudio) { turnAudio.toByteArray().also { turnAudio.reset() } }
+                        if (speechMs < MIN_SPEECH_MS) { withContext(Dispatchers.Main) { state = LiveState.LISTENING }; continue }   // a cough, a click
+                        withContext(Dispatchers.Main) { state = LiveState.THINKING; turnJob = scope.launch { turn(pcm) } }
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e   // the session was stopped: not a failure
+            } catch (e: Exception) {
+                Log.w(TAG, "microphone failed", e)
+                withContext(Dispatchers.Main) { problem = "Nodel couldn't use the microphone."; state = LiveState.STOPPED }
+            } finally {
+                runCatching { rec.stop() }; rec.release()
+            }
+        }
+    }
+
+    /**
+     * Debug builds' Live test: one turn from recorded speech, as if the microphone had heard it (16 kHz mono PCM, no
+     * header), waiting until Nodel has finished saying the reply.
+     */
+    internal suspend fun hearForTest(pcm: ByteArray) { state = LiveState.THINKING; turn(pcm) }
+
+    // One exchange: write down what was said, answer it, say the answer, listen again. The log has the timings only,
+    // never the words.
+    private suspend fun turn(pcm: ByteArray) {
+        try {
+            val t0 = SystemClock.elapsedRealtime()
+            val wav = File(cacheDir, "live-turn.wav")
+            withContext(Dispatchers.IO) { wav.writeBytes(app.nodel.core.ai.Wav.withHeader(pcm, RATE)) }
+            val said = omni.transcribe(wav).trim().also { wav.delete() }
+            if (said.isEmpty()) { state = LiveState.LISTENING; Log.i(TAG, "turn: no words in ${pcm.size / (RATE * 2)} s"); return }
+            // "Yes. Yes. So" from people talking nearby isn't for Nodel, unless Nodel has just asked a question.
+            val asked = lines.lastOrNull()?.let { !it.fromUser && it.text.trimEnd().endsWith("?") } == true
+            if (!asked && LiveReplies.onlyFiller(said)) { state = LiveState.LISTENING; Log.i(TAG, "turn: only filler words, not answered"); return }
+            val heard = SystemClock.elapsedRealtime()
+            lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
+            val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null
+            val reply = (picture?.let { look(said, it) } ?: answer(said)).let(LiveReplies::forSpeech)
+            val answered = SystemClock.elapsedRealtime()
+            lines += LiveLine(false, reply)
+            state = LiveState.SPEAKING
+            val firstSound = speak(reply)
+            Log.i(TAG, "turn: written down in ${heard - t0} ms, answered in ${answered - heard} ms" +
+                (if (picture != null) " (from the camera)" else "") + ", first sound ${firstSound - answered} ms later")
+        } catch (e: AiException) {
+            Log.w(TAG, "turn failed: ${e.failure}", e)
+            lines += LiveLine(false, "Sorry, I couldn't do that just now.")
+        } finally {
+            if (state == LiveState.THINKING || state == LiveState.SPEAKING) state = LiveState.LISTENING
+        }
+    }
+
+    // Says [text] a sentence at a time (the first sound comes sooner), then waits until the speaker has played it all.
+    // Returns when the first sound was made (elapsed realtime).
+    private suspend fun speak(text: String): Long = withContext(Dispatchers.IO) {
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(LocalOmni.SPEECH_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setBufferSizeInBytes(AudioTrack.getMinBufferSize(LocalOmni.SPEECH_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT) * 4)
+            .setTransferMode(AudioTrack.MODE_STREAM).build()
+        track = t
+        var frames = 0L
+        var first = 0L
+        try {
+            t.play()
+            val start = SystemClock.elapsedRealtime()
+            for (sentence in LiveReplies.sentences(text)) {
+                coroutineContext.ensureActive()
+                omni.speak(sentence) { pcm -> if (first == 0L) first = SystemClock.elapsedRealtime(); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
+            }
+            Log.i(TAG, "speech: ${"%.1f".format(frames / LocalOmni.SPEECH_RATE.toFloat())} s made in ${SystemClock.elapsedRealtime() - start} ms")
+            val until = SystemClock.elapsedRealtime() + frames * 1000 / LocalOmni.SPEECH_RATE + 2_000
+            while (isActive && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < until) delay(50)
+        } finally {
+            if (track === t) track = null
+            runCatching { t.stop() }; t.release()
+        }
+        first
+    }
+
+    private fun stopSound() {
+        track?.let { runCatching { it.pause(); it.flush() } }
+    }
+
+    private fun rms(pcm: ByteArray): Float {
+        var sum = 0.0
+        var i = 0
+        while (i + 1 < pcm.size) { val s = ((pcm[i].toInt() and 0xFF) or (pcm[i + 1].toInt() shl 8)).toShort().toInt(); sum += s * s; i += 2 }
+        return kotlin.math.sqrt(sum / (pcm.size / 2)).toFloat()
+    }
+
+    private companion object {
+        const val TAG = "NodelLive"
+        const val RATE = 16_000
+        const val CHUNK_MS = 100
+        const val CHUNK_BYTES = RATE / 1000 * CHUNK_MS * 2
+        const val PRE_ROLL_CHUNKS = 3
+        /** Speech is at least this loud, and three times the room's background level. */
+        const val MIN_SPEECH_RMS = 700f
+        /** Less speech than this in a turn is a cough or a click, not words. */
+        const val MIN_SPEECH_MS = 300
+        /** This much quiet after speech ends the user's turn. */
+        const val END_SILENCE_MS = 900
+        /** The longest turn; longer speech is answered in pieces. */
+        const val MAX_TURN_MS = 30_000
+    }
+}

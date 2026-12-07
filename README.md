@@ -4,7 +4,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE) ![Android 12+, arm64](https://img.shields.io/badge/Android-12%2B%20arm64-3DDC84?logo=android&logoColor=white) ![Every model on the phone](https://img.shields.io/badge/AI-every%20model%20on%20the%20phone-0E7C86) ![Kotlin and Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white) [![Memory: Relate graph](https://img.shields.io/badge/memory-Relate%20graph%20%C2%B7%20Cypher-4C8EDA)](https://github.com/pramodthe/relate-memory)
 
-*A node for your noodle.* Nodel was called Brain2 until December 2026; you'll still see that name in the code (the package `app.brain2`, classes such as `Brain2Database`).
+*A node for your noodle.* Nodel was called Brain2 until December 2026.
 
 **Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
@@ -130,7 +130,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 
 Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
 
-What memory may store is **Nodel's ontology** (`assets/memory/brain2-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
+What memory may store is **Nodel's ontology** (`assets/memory/nodel-ontology.yaml`): relate-memory's personal ontology (people, places, organisations, plans, likes, health) plus the user's own life: their name, the work they do and its field, where they studied, what interests them, and what they want to become or where they want to work. Without it, "I'm an engineer" had nowhere to go and memory learned nothing from it. Everything else goes to one agent:
 
 **Summarise, rewrite, translate.** With a note pinned, "summarise it", "rewrite this as a polite email to Tom", "make it more formal", "fix the grammar" or "translate it into Spanish" work on the note's exact text, not on facts remembered about it. Adjustments ("more formal", "now in Japanese") apply to what Nodel just wrote; new pieces (a summary, an email) are made from the note. Text after a colon works too ("translate into French: see you at six"). LFM3 writes it on the phone and the card says "Nothing was sent", with Copy. A text longer than about 4,000 characters is too long for one call on the phone, and the card says so.
 
@@ -352,7 +352,7 @@ How a card is made, all on the phone:
 1. **Gather.** `Gatherer` collects the records the question could need, from memory's graph (people, facts with your own words and the note each came from) and Nodel's records (to-dos, receipts, notes).
 2. **Lay out.** Rules pick the components for the kind of question and the data found (`GenUiWriter.onPhone`); no model writes a card, so every name, number and quote on it is copied from your data.
 
-A card is sent as **A2UI v0.9** messages and rendered natively by Jetpack `androidx.a2ui` with Nodel's own Compose catalog (`Brain2Catalog`, id `https://kept.app/a2ui/catalogs/brain2/v2`). Each component takes one `data` binding and an optional `title`. The footnote under a card says who laid it out. In debug builds, `--ez catalog_tour true` shows all 29 components in Ask, filled from the phone's data.
+A card is sent as **A2UI v0.9** messages and rendered natively by Jetpack `androidx.a2ui` with Nodel's own Compose catalog (`NodelCatalog`, id `https://github.com/pramodthe/nodel/a2ui/catalogs/nodel/v2`). Each component takes one `data` binding and an optional `title`. The footnote under a card says who laid it out. In debug builds, `--ez catalog_tour true` shows all 29 components in Ask, filled from the phone's data.
 
 | Group | Components | What they show |
 |---|---|---|
@@ -687,14 +687,14 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 
    | Command | Does |
    |---|---|
-   | `adb shell am start -n app.brain2/.MainActivity --es ask "'Who is Priya?'"` | Opens the assistant and asks |
-   | `adb shell am start -n app.brain2/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike memory` | Debug builds: loads Maya's notes, learns them and asks her 25 questions through Ask |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos) |
-   | `adb shell am start -n app.brain2/.MainActivity --es memory_gold nano` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
+   | `adb shell am start -n app.nodel/.MainActivity --es ask "'Who is Priya?'"` | Opens the assistant and asks |
+   | `adb shell am start -n app.nodel/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
+   | `adb shell am start -n app.nodel/.MainActivity --es spike memory` | Debug builds: loads Maya's notes, learns them and asks her 25 questions through Ask |
+   | `adb shell am start -n app.nodel/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos) |
+   | `adb shell am start -n app.nodel/.MainActivity --es memory_gold nano` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
+   | `adb shell am start -n app.nodel/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
 
-   Results go to logcat under the tag `Brain2`. Run them one at a time with the phone cool: the long ones (`memory`, `b14`) keep the NPU busy for minutes.
+   Results go to logcat under the tag `Nodel`. Run them one at a time with the phone cool: the long ones (`memory`, `b14`) keep the NPU busy for minutes.
 
    Or use You → The AI on this phone → *Model lab*.
 
@@ -703,7 +703,7 @@ The build is arm64-v8a only (llama.cpp's NPU build and Relate are built for it).
 ## Project layout
 
 ```
-app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature (CoreImportsTest checks it)
+app/src/main/java/app/nodel/         packaged by feature; core/ knows no feature (CoreImportsTest checks it)
   AppGraph.kt            wiring: database, queue, models, memory
   MainActivity.kt        navigation, launch shortcuts
   core/ai/               AiClient (the one door to the models): LocalLlm (LFM3), Decider (d1, and its image part), Embedder
@@ -721,7 +721,7 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
                          fields), DeviceValidator, DeviceExecutor, DeviceAgent
   agent/loop/            check-ins: the always-on loop and its rule-based follow-ups
   memory/                relate-memory: the one memory file, LfmExtraction (GLiNER2.5 or LFM3, then d1), WhoIs and
-                         WhoIsModel (people cards), Brain2ChatModel, MemoryAgent, KnownNames, Cypher queries, export
+                         WhoIsModel (people cards), NodelChatModel, MemoryAgent, KnownNames, Cypher queries, export
   memory/sources/        the context graph's sources: Connector, SourceSync (save, forget, learn a part at a time),
                          notes and documents, calendar and starred contacts (Settings switches), the learning job
   chat/                  the assistant: ChatViewModel (each message to the right agent), AskScreen (layout only),
@@ -736,7 +736,7 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
                          ui/ (the Health screen, the meal card, the health answer card)
   graph/                 the Memory screen: MemoryViewer (relate-memory's graph viewer) + GraphSkin (Nodel's look for it),
                          MemoryScreens (Cypher), GraphExplorer (Neo4j-style explorer)
-  genui/                 A2UI: compile, the catalog and surface host (Brain2A2ui), health / lab / medicine surfaces, the brief
+  genui/                 A2UI: compile, the catalog and surface host (NodelA2ui), health / lab / medicine surfaces, the brief
   home/                  Home, the bottom bar, the mascot
   settings/              You and onboarding: settings, the models and their downloads, privacy, the activity log
   demo/                  Maya's demo memory

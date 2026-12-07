@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home-screen box: white, rounded like the launcher's widgets, with Brain2's violet edge. -->
+<!-- The home-screen box: white, rounded like the launcher's widgets, with Nodel's violet edge. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFF" />
     <corners android:radius="@android:dimen/system_app_widget_background_radius" />

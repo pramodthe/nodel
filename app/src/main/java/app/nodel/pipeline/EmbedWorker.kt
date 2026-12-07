@@ -1,0 +1,63 @@
+package app.nodel.pipeline
+
+import android.content.Context
+import android.util.Log
+import androidx.room.withTransaction
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import app.nodel.AppGraph
+import app.nodel.core.data.Chunk
+import app.nodel.core.data.Embedding
+import app.nodel.core.data.Job
+import app.nodel.pipeline.Chunker
+import app.nodel.core.ai.Vectors
+
+/**
+ * Embeds note chunks and fact summaries (design.md §5.2). Runs in WorkManager — MediaPipe is
+ * in-process, so it has no AICore foreground restriction. Without a model the app stays in
+ * keyword + graph mode (R6.5) and jobs wait until the model is installed.
+ */
+class EmbedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val g = AppGraph.get(applicationContext)
+        val db = g.db
+        if (!g.embedder.isAvailable()) { Log.i(TAG, "no embedding model; keyword + graph mode"); return Result.success() }
+        while (true) {
+            val job = g.queue.next(Job.Kind.EMBED) ?: break
+            try {
+                val note = db.notes().get(job.noteId)
+                if (note == null || note.trashedAt != null) { g.queue.done(job); continue }
+                val pieces = Chunker.chunk(note.text, maxChars = 1_200)
+                val chunkVecs = pieces.map { g.embedder.embedDocument(it.text) }
+                db.withTransaction {
+                    db.chunks().deleteForNote(note.id)
+                    val ids = db.chunks().insertAll(pieces.map { Chunk(noteId = note.id, idx = it.idx, text = it.text, start = it.start, end = it.end) })
+                    ids.zip(chunkVecs).forEach { (id, v) -> db.embeddings().upsert(emb(Embedding.Owner.CHUNK, id, g.embedder.modelId, v)) }
+                    db.embeddings().deleteOrphans()
+                    g.queue.done(job)
+                }
+                Log.i(TAG, "note ${note.id}: ${pieces.size} pieces embedded")
+            } catch (e: Exception) {
+                Log.e(TAG, "embed failed for note ${job.noteId}", e)
+                if (job.attempts >= 3) g.queue.fail(job, "${e.javaClass.simpleName}: ${e.message}")
+                else g.queue.retryAt(job, ProcessingQueue.now() + 30_000L * job.attempts, e.message)
+            }
+        }
+        return Result.success()
+    }
+
+    private fun emb(kind: String, id: Long, model: String, v: FloatArray) =
+        Embedding(ownerKind = kind, ownerId = id, modelId = model, dims = v.size, vector = Vectors.toBytes(v))
+
+    companion object {
+        const val TAG = "NodelEmbed"
+        fun kick(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "embed", ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<EmbedWorker>().build())
+        }
+    }
+}

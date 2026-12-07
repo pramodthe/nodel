@@ -1,5 +1,5 @@
 //! Nodel's bridge to gliner-rs (Apache-2.0): loads a GLiNER2.5 checkpoint folder and finds the entities of a text.
-//! Kotlin side: `app.brain2.core.ai.Gliner`. Errors come back as Java exceptions, never as a crash.
+//! Kotlin side: `app.nodel.core.ai.Gliner`. Errors come back as Java exceptions, never as a crash.
 
 use candle_core::{DType, Device};
 use gliner_rs::{ExtractOptions, Schema, GLiNER2};
@@ -15,7 +15,7 @@ fn throw(env: &mut JNIEnv, msg: String) {
 /// Loads the checkpoint in `dir` (config.json, encoder_config/config.json, tokenizer.json, model.safetensors).
 /// Returns a handle for `nativeEntities` and `nativeFree`; 0 after throwing if it can't load.
 #[no_mangle]
-pub extern "system" fn Java_app_brain2_core_ai_Gliner_nativeLoad(mut env: JNIEnv, _c: JClass, dir: JString, fp16: jboolean) -> jlong {
+pub extern "system" fn Java_app_nodel_core_ai_Gliner_nativeLoad(mut env: JNIEnv, _c: JClass, dir: JString, fp16: jboolean) -> jlong {
     let dir: String = match env.get_string(&dir) { Ok(s) => s.into(), Err(e) => { throw(&mut env, e.to_string()); return 0 } };
     let dtype = if fp16 != 0 { DType::F16 } else { DType::F32 };
     match catch_unwind(|| GLiNER2::load(&dir, &Device::Cpu, dtype)) {
@@ -28,7 +28,7 @@ pub extern "system" fn Java_app_brain2_core_ai_Gliner_nativeLoad(mut env: JNIEnv
 /// Finds the entities of `text` for `labels_json`, a JSON object of label → description. Returns gliner-rs's JSON:
 /// {"entities": {"PERSON": [{"text": "Rosa", "confidence": 0.99, "start": 4, "end": 8}], ...}}.
 #[no_mangle]
-pub extern "system" fn Java_app_brain2_core_ai_Gliner_nativeEntities(mut env: JNIEnv, _c: JClass, handle: jlong, text: JString,
+pub extern "system" fn Java_app_nodel_core_ai_Gliner_nativeEntities(mut env: JNIEnv, _c: JClass, handle: jlong, text: JString,
                                                                        labels_json: JString, threshold: jfloat) -> jstring {
     if handle == 0 { throw(&mut env, "gliner model not loaded".into()); return std::ptr::null_mut() }
     let model = unsafe { &*(handle as *const GLiNER2) };
@@ -50,6 +50,6 @@ pub extern "system" fn Java_app_brain2_core_ai_Gliner_nativeEntities(mut env: JN
 
 /// Frees a handle from `nativeLoad`.
 #[no_mangle]
-pub extern "system" fn Java_app_brain2_core_ai_Gliner_nativeFree(_env: JNIEnv, _c: JClass, handle: jlong) {
+pub extern "system" fn Java_app_nodel_core_ai_Gliner_nativeFree(_env: JNIEnv, _c: JClass, handle: jlong) {
     if handle != 0 { unsafe { drop(Box::from_raw(handle as *mut GLiNER2)) } }
 }

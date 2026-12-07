@@ -3,9 +3,9 @@ the request body for llama-server's /v1/chat/completions."""
 from pathlib import Path
 
 TRACE = Path(__file__).parent / "trace"
-SYSTEM = (TRACE / "brain2_nano_trace.jsonl.system.txt").read_text()
-INSTRUCTIONS = (TRACE / "brain2_nano_trace.jsonl.instructions.txt").read_text()
-GRAMMAR = (TRACE / "brain2_nano_trace.jsonl.gbnf").read_text()
+SYSTEM = (TRACE / "nodel_nano_trace.jsonl.system.txt").read_text()
+INSTRUCTIONS = (TRACE / "nodel_nano_trace.jsonl.instructions.txt").read_text()
+GRAMMAR = (TRACE / "nodel_nano_trace.jsonl.gbnf").read_text()
 
 
 def body(user: str, grammar: str = GRAMMAR, system: str = SYSTEM, max_tokens: int = 1500) -> dict:
@@ -583,7 +583,7 @@ r_general = _no_word_list(replay(threshold=0.8, one_per_pair=True, clean_entitie
 # ---------------------------------------------------------------- decide_v2: decide_v1 + general filters (no list tuned on the gold set)
 def _nodel_generic() -> set:
     """Nodel's own list of words that name no one (NameSpotter.GENERIC), read from the app's source."""
-    src = Path(__file__).resolve().parents[2].joinpath("app/src/main/java/app/brain2/core/privacy/NameSpotter.kt").read_text()
+    src = Path(__file__).resolve().parents[2].joinpath("app/src/main/java/app/nodel/core/privacy/NameSpotter.kt").read_text()
     block = src[src.index("private val GENERIC = setOf("):]
     block = block[:block.index("\n    )\n")]
     return set(_re.findall(r'"([^"]+)"', block))

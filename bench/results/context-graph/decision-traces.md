@@ -33,7 +33,7 @@ Still open, and correctly left open: "Need to return Priya's copy of The Oversto
 
 The DecisionCard shows the decision, the reason in the user's own words, what it led to, and whether it later changed.
 
-**Brain2 promises in answers:**
+**Nodel promises in answers:**
 - "What do I need to do for Priya?" first answered "You need to pay Priya back £40 [3]". Source [3] was literally "Paid Priya back the £40… Finally."; Nano misread the completion. The TRACES/KEPT line did not fix it either.
 - An on-device check now drops any sentence that presents something as still to do while citing only sources that show it was done. After it: "You need to return her copy of The Overstory [4]." ✓
 - The promise card reads "3 open · 1 kept".

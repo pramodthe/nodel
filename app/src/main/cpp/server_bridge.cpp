@@ -12,10 +12,10 @@
 #include <vector>
 #include <android/log.h>
 
-#define TAG "Brain2Engine"
+#define TAG "NodelEngine"
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_brain2_core_ai_engine_ServerBridge_run(JNIEnv *env, jclass, jobjectArray jargs, jstring jlog) {
+Java_app_nodel_core_ai_engine_ServerBridge_run(JNIEnv *env, jclass, jobjectArray jargs, jstring jlog) {
     const char *log = env->GetStringUTFChars(jlog, nullptr);
     // The server writes to stdout and stderr, which an Android app doesn't show anywhere: send both to a file.
     if (!freopen(log, "w", stderr) || !freopen(log, "a", stdout)) {

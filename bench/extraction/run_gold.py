@@ -1,7 +1,7 @@
 """Run relate-memory's extraction gold set with LFM3 on the phone as the extractor, and score it.
 
 The phone runs llama-server with LFM3-1.7B (adb-forwarded to 127.0.0.1:9935). Each variant turns the library's
-extraction request (system prompt + message) into what the model gets, as Nodel's Brain2ChatModel does.
+extraction request (system prompt + message) into what the model gets, as Nodel's NodelChatModel does.
 
 Usage: python run_gold.py <learn_neo4j dir> <variant>[,<variant>...] [--only name,name] [--trace out.jsonl]
 """
@@ -15,9 +15,9 @@ from types import SimpleNamespace
 HERE = Path(__file__).parent
 TRACE = HERE / "trace"
 URL = "http://127.0.0.1:9935/v1/chat/completions"
-SYSTEM = (TRACE / "brain2_nano_trace.jsonl.system.txt").read_text()
-INSTRUCTIONS = (TRACE / "brain2_nano_trace.jsonl.instructions.txt").read_text()
-GRAMMAR = (TRACE / "brain2_nano_trace.jsonl.gbnf").read_text()
+SYSTEM = (TRACE / "nodel_nano_trace.jsonl.system.txt").read_text()
+INSTRUCTIONS = (TRACE / "nodel_nano_trace.jsonl.instructions.txt").read_text()
+GRAMMAR = (TRACE / "nodel_nano_trace.jsonl.gbnf").read_text()
 
 sys.path.insert(0, sys.argv[1])
 sys.path.insert(0, str(HERE))

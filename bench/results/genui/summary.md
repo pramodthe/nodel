@@ -1,6 +1,6 @@
 # B13 — GenUI writer benchmark (2026-11-22)
 
-Reference device: realme GT 7 Pro. Writer: cloud Gemini (`gemini-3.5-flash-lite`, Firebase AI Logic, Gemini Developer API free tier) over a sealed, redacted, **shape-only** payload. Gate, fallback and rendering run on the phone. Harness: `app/src/main/java/app/brain2/spike/GenUiBench.kt` (`--es spike b13`). Full log: `b13-run2.txt`.
+Reference device: realme GT 7 Pro. Writer: cloud Gemini (`gemini-3.5-flash-lite`, Firebase AI Logic, Gemini Developer API free tier) over a sealed, redacted, **shape-only** payload. Gate, fallback and rendering run on the phone. Harness: `app/src/main/java/app/nodel/spike/GenUiBench.kt` (`--es spike b13`). Full log: `b13-run2.txt`.
 
 20 requests over the Maya memory, covering people, preparation, connections, money, promises, the people table, a period timeline, evidence, and 6 action requests (reminder ×2, event ×2, expense, note). Queries are built directly from the request (text + date range), so this measures the **writer + gate**, not Nano's parser.
 

@@ -9,13 +9,13 @@ plugins {
 
 
 android {
-    namespace = "app.brain2"
+    namespace = "app.nodel"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }   // Compose 1.13 requires 37.1+
     }
 
     defaultConfig {
-        applicationId = "app.brain2"
+        applicationId = "app.nodel"
         minSdk = 31          // platform on-device SpeechRecognizer
         targetSdk = 37
         // The models run on the Snapdragon NPU (llama.cpp), and the memory library ships Relate for arm64 only: no other ABIs.
