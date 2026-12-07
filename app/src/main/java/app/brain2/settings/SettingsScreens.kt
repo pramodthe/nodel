@@ -426,7 +426,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 YouStatus("GLiNER2.5 base", "Finds the people, places and things in your notes for memory (optional; without it, LFM3 does)",
                     if (glinerProgress in 0f..0.999f) "downloading ${(glinerProgress * 100).toInt()}%" else if (glinerOk) "ready" else "not downloaded", glinerOk)
                 if (!glinerOk && glinerProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download GLiNER2.5 base",
-                    "780 MB, once. Memory learns your notes four times faster, with cleaner names. It runs on the phone's processor.", {
+                    "780 MB, once. Memory learns your notes in under half the time, with cleaner names. It runs on the phone's processor.", {
                         scope.launch {
                             glinerProgress = 0f
                             runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.gliner(graph.ai.gliner)) { glinerProgress = it } }

@@ -2,6 +2,8 @@
 
 # Nodel — Remembers for you. Tells no one.
 
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE) ![Android 12+, arm64](https://img.shields.io/badge/Android-12%2B%20arm64-3DDC84?logo=android&logoColor=white) ![Every model on the phone](https://img.shields.io/badge/AI-every%20model%20on%20the%20phone-0E7C86) ![Kotlin and Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white) [![Memory: Relate graph](https://img.shields.io/badge/memory-Relate%20graph%20%C2%B7%20Cypher-4C8EDA)](https://github.com/pramodthe/relate-memory)
+
 *A node for your noodle.* Nodel was called Brain2 until December 2026; you'll still see that name in the code (the package `app.brain2`, classes such as `Brain2Database`).
 
 **Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
@@ -12,13 +14,13 @@
 
 Every fact is backed by an exact quote from your own note.
 
-Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Nodel answers from the graph on the phone, with citations ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
+Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Nodel answers on the phone from your own notes, with the graph showing it where to look, and cites them ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
 
 **Everything runs on the phone. Nothing you write leaves it.**
 
-- **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU.
+- **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU. An optional sixth, **GLiNER2.5 base** (194M parameters, on the CPU), marks the names in a note for memory.
 - **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
-- **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With LFM3 naming the things, code listing every fact the ontology allows between them and d1 answering yes or no to each, it scores **0.79** (0.80 on a held-out set), in 4.5 s a message: higher than the 4B model this replaced (0.52).
+- **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With GLiNER2.5 naming the things, code listing every fact the ontology allows between them and d1 answering yes or no to each, it scores **0.86** (0.80 on a held-out set) in about 2 s a message: higher than the 4B model this replaced (0.52 at 12.7 s). [What we learned](#what-we-learned-about-small-models-on-a-phone).
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
@@ -35,8 +37,22 @@ It also keeps a **private health log**: snap a meal or describe it and Nodel est
 Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
 
-**See it:**
-- **APK:** [Releases](https://github.com/pramodthe/nodel/releases/latest) (arm64, Android 12+, needs a Snapdragon phone with an NPU; see [Setup](#setup)).
+**Try it:** build and install it in a few commands ([Setup](#setup)): arm64, Android 12+, a Snapdragon phone with an NPU. Then tap **Try it with Maya's notes** on the welcome screen.
+
+### Results at a glance
+
+Measured on a realme GT 7 Pro (Snapdragon 8 Elite) with every model on the phone, on synthetic data. The details, the
+baselines and the caveats are under [Benchmarks](#benchmarks-reference-device-synthetic-data).
+
+| On the phone | Result | Compared with |
+|---|---|---|
+| **Ask:** Maya's 25 questions about her own life | **93%** of the key points; the right note cited for 16 of 20; about 6 s | 53% on the first complete run |
+| **Learning facts** from a message (gold set / held-out set) | facts F1 **0.86 / 0.80**, about 2 s a message | a 4B model doing it alone: 0.52, 12.7 s |
+| **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
+| **Phone actions** from new requests, models only | **36/37**, never a wrong action | LFM3 alone: 30/37 |
+| **Reading documents** (text in photos and PDFs) | **0%** of words wrong; 50/50 amounts and dates kept | ML Kit: 11% |
+| **Voice** notes | about **6%** of words wrong; under 1 s for 5 s of speech | |
+| **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
 
 
 ---
@@ -51,6 +67,7 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 - [Architecture](#architecture): the big picture, one question end to end, the context graph, how a message becomes facts, running on a phone
 - [The models: what runs where, and why](#the-models-what-runs-where-and-why)
 - [Design system](#design-system)
+- [What we learned about small models on a phone](#what-we-learned-about-small-models-on-a-phone)
 - [Benchmarks](#benchmarks-reference-device-synthetic-data)
 - [Privacy model and honest limits](#privacy-model-and-honest-limits)
 - [Setup](#setup)
@@ -69,7 +86,7 @@ Second-brain templates make you the librarian: you file, tag and link every page
 | Second brain | What Nodel does | How |
 |---|---|---|
 | **Capture** | Anything, in seconds, with no organising | Text, voice (written down on the phone by LFM3-Omni), share sheet (text, images, PDFs), photos and documents (LFM3-Omni reads the text, then LFM3 sorts it; a meal photo is read by LFM3-VL) |
-| **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. LFM3 names the things, d1 decides which facts the note states; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
+| **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. GLiNER2.5 marks the names (LFM3 lists them without it), d1 decides which facts the note states; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
 | **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Nodel suggests what a document says is coming |
 | **Express** | Answers and acts | Cited answers; health, lab-report and medicine cards (A2UI); reminders and calendar events you confirm; everything audited and undoable |
 
@@ -365,7 +382,8 @@ flowchart TB
     Q --> OCR["Reading photos (LFM3-Omni), sorting, embeddings"]
     OCR --> SRC["Sources<br/>notes and documents · calendar · starred contacts"]
     SRC --> SYNC["SourceSync<br/>save · learn a part at a time · forget"]
-    SYNC --> LX["LfmExtraction<br/>LFM3 names things · code lists the possible facts · d1 says yes or no"]
+    SYNC --> LX["LfmExtraction<br/>GLiNER2.5 marks the names · code lists the possible facts · d1 says yes or no"]
+    GL["GLiNER2.5 base<br/>gliner-rs on the CPU · optional"] -.-> LX
     LX --> CG[("Context graph<br/>relate-memory · one graph file · Cypher<br/>sources · facts with quotes · history · preferences")]
     ASK["Ask<br/>text, voice or a photo"] --> RT{"Router<br/>rules, then d1"}
     RT -->|memory| MA["Memory agent<br/>relate-memory + LFM3"]
@@ -426,15 +444,16 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 
 ### How a message becomes facts
 
-`memory/LfmExtraction` splits the work by what each model is good at. LFM3-1.7B, asked to write all the facts of a message as JSON, named the right things but stated almost none of them (0.22 facts F1). d1 can't write, but it answers a yes-or-no question well and fast, many at a time.
+`memory/LfmExtraction` splits the work by what each model is good at. LFM3-1.7B, asked to write all the facts of a message as JSON, named the right things but stated almost none of them (0.22 facts F1). d1 can't write, but it answers a yes-or-no question well and fast, many at a time. GLiNER2.5 can't write either, but it marks the names in a text better than a writer lists them.
 
-1. **LFM3 names the things.** It lists the people, places, organisations and things the message names, and the user's preferences, under a grammar that allows only words of the message or names memory already knows, and exact quotes.
-2. **Code lists the candidates.** For every pair of things, every fact type relate-memory's ontology allows between their kinds ("Rosa SIBLING_OF Daniel", "Rosa LIVES_IN Lisbon"…), each as a plain sentence.
-3. **d1 answers yes or no to each**, and to whether each fact memory already holds about them has ended. Up to 16 questions go in one pass.
-4. **Rules keep one fact per pair**: a specific fact at d1 ≥ 0.6 wins over a vague one, which needs ≥ 0.8; dates, amounts, feelings and generic words are never things.
-5. **The library checks** each fact's type and quote, as above.
+1. **GLiNER2.5 base marks the things** the message names (people, organisations, places, things), as spans of its words: "rang Daniel" gives "Daniel", never "Rang Daniel". Code joins a title to its name ("Dr" + "Okafor"), drops pronouns, possessives and short codes ("MCV"), and asks d1 whether a one-word "place" is a person ("drinks with priya"). Without GLiNER, LFM3 lists them under a grammar that allows only words of the message or names memory already knows.
+2. **Preferences, only when there are some.** d1 is asked whether the message states one of the writer's own preferences, allergies, limits (such as a budget) or habits; only then does LFM3 write them, with exact quotes.
+3. **Code lists the candidates.** For every pair of things, every fact type relate-memory's ontology allows between their kinds ("Rosa SIBLING_OF Daniel", "Rosa LIVES_IN Lisbon"…), each as a plain sentence.
+4. **d1 answers yes or no to each**, and to whether each fact memory already holds about them has ended. Up to 16 questions go in one pass.
+5. **Rules keep one fact per pair**: a specific fact at d1 ≥ 0.6 wins over a vague one, which needs ≥ 0.8; dates, amounts, feelings and generic words are never things. A family tie the message names ("my mother Rosa") sets that fact's direction, and a family tie or "manages" needs a word for it in the message.
+6. **The library checks** each fact's type and quote, as above.
 
-Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
+Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). On the phone, GLiNER2.5 + d1 scores facts F1 0.86 on relate-memory's gold set and 0.80 on a held-out set, in 1.5–2 s a message; LFM3 + d1 scored 0.79 and 0.80 in 4–4.5 s. The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
 
 ### Running on a phone
 
@@ -463,13 +482,16 @@ More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory m
 One more, not a Liquid model: **GLiNER2.5 base** (`fastino/gliner2.5-base-v1`, 194M parameters, 780 MB, Apache 2.0,
 optional) marks the people, organizations, places and things a note names, for memory. LFM3 used to list them and stored
 names such as "Rang Daniel" (from "rang Daniel"); GLiNER only marks words of the note. With d1 deciding the facts as
-before, it scored facts F1 0.83 against 0.78 on relate-memory's gold set and 0.80 against 0.70 on a held-out set, in a
-quarter of the time (`bench/extraction/summary.md`). It runs on the CPU through gliner-rs, in Nodel's own native library
-(`native/nodel-gliner`); without it, LFM3 lists the names as before.
+before, in the app on the phone, it found the names at F1 0.97 against LFM3's 0.89, and scored facts F1 0.86 against
+0.79 on relate-memory's gold set and 0.80 against 0.80 on a held-out set (0.87 against 0.84 when a near-miss name such
+as "Dr Patel" for "Dr. Patel" counts), in under half the time: 2.0 s a message against 4.5 s. Learning Maya's 40 demo
+notes took under 5 minutes instead of 10 (`bench/extraction/summary.md`). It runs on four CPU cores through gliner-rs, in
+Nodel's own native library (`native/nodel-gliner`), about 0.4 s a sentence, and is freed after 90 s without a note;
+without it, LFM3 lists the names as before.
 
 No Google model is left: d1, with its image part (200 MB, downloaded with it), tells a meal photo from a document or anything else in one pass of about 0.7 s; on 24 test photos it sorted all 24, where ML Kit's image labels, which it replaced, got 22 (`bench/results/vision/photo-sort.md`). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
 
-**Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79) and faster (4.5 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
+**Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79, and 0.86 with GLiNER2.5 naming the things) and faster (4.5 s, and 2.0 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
 
 ### How each task is routed
 
@@ -478,8 +500,9 @@ No Google model is left: d1, with its image part (200 MB, downloaded with it), t
 | Task | Rules first? | Model |
 |---|---|---|
 | Route a message (device, memory, health, save, general) | yes | d1 (LFM3 without d1) |
-| Learn a note, document or chat message | | LFM3 names the things, d1 decides the facts |
-| Answer from memory or the notes | | LFM3, with what memory recalled |
+| Learn a note, document or chat message | | GLiNER2.5 marks the names (LFM3 without it), d1 decides the facts |
+| Answer from the notes | month names, "why" needs a reason | LFM3, from the notes found by meaning, by words and by memory's links |
+| Answer an amount or a time from a document ("How much was the energy bill?") | yes | none: the document's own fields |
 | Understand a phone command | yes | d1 chooses the action and its closed choices; LFM3 fills in the rest |
 | Sort a photo (a meal, a document or anything else) | | d1 with its image part, one choice question |
 | Read the text in a photo or PDF page | | LFM3-Omni |
@@ -510,45 +533,113 @@ The UI is native Jetpack Compose with one set of tokens (`core/ui/Theme.kt`), sh
 - **Motion:** only the mascot moves (a gentle float and glow, faster while Nodel is thinking), and it stays still when the system turns animations off.
 - **Light only.**
 
+## What we learned about small models on a phone
+
+Nodel moved from one 4B model doing everything to small models that each do one job. These are the findings that
+shaped it. Each was measured on the phone, and every run, including the ones that failed, is in [`bench/`](bench).
+
+- **Split a hard task into the parts each model does well.** Asked to write every fact in a message as JSON,
+  LFM3-1.7B scored 0.22 facts F1: it named the right people, then stated almost no facts. With the same model naming
+  the things, code listing every fact the ontology allows between them and d1 answering yes or no to each, it scored
+  0.79: above the 4B model it replaced (0.52), in about a third of the time.
+- **A decision model beats a writer at choosing.** d1 gives each option a probability in one pass, so it can't invent
+  an option or drift. It routed 37 of 39 messages in about 0.1 s; LFM3, writing the agent's name, got 32 in about
+  0.35 s. For phone actions, d1 choosing and LFM3 filling in only the details got 36 of 37 new requests, with no wrong
+  action; LFM3 alone got 30.
+- **For names, use a model that can only point at words.** Listing names, LFM3 stored "Rang Daniel" (from "rang
+  Daniel") and "I'm" as people. GLiNER2.5 base, 194M parameters on the CPU, marks spans of the text, so a name is always
+  words the user wrote. Names F1 went from 0.89 to 0.97, facts F1 from 0.79 to 0.86 (the held-out set stayed at 0.80),
+  and learning took under half the time: 2.0 s a message instead of 4.5 s.
+- **Let the graph find the way, and the notes give the words.** A fact a small model learned can be wrong: the graph
+  once held "you are Rosa's parent". So Ask doesn't answer from the graph's facts. It uses the graph's links to widen
+  the search ("Daniel's sister" also searches Rosa), then LFM3 answers from the notes themselves and must cite them.
+  Ask now gets 93% of the key points on Maya's 25 questions; the twelve runs that took it there from 53% are in
+  [the report](bench/results/memory/maya-questions.md).
+- **At 1.7B, the prompt's wording matters more than more context.** Replayed on the same sources, rewording the
+  answer prompt ("answer first; connect only what a source connects") took key points from 37% to 60%. Cutting the
+  sources from 12 to 8 cost 8 points. LFM3 also found an answer and then wrote NOT_FOUND after it, so code keeps a cited
+  answer that ends in a stray NOT_FOUND.
+- **Give code everything code can be sure of.** The model proposes; code checks quotes, dates and phone actions.
+  LFM3 read "in October" as a range around today, so a rule now reads a named month. A rule takes a receipt's total. An
+  answer to "why" must give a reason, or it counts as not found. "How much was the energy bill?" is answered from the
+  document's own fields in 0.2 s; before, it went to the general agent, which said it had no access.
+- **One small multimodal model replaced ML Kit's text recognition and the phone's speech recognizer.** LFM3-Omni at
+  4-bit reads documents with 0% of words wrong, where ML Kit got 11% (it read a receipt's prices as a column after
+  TOTAL). It writes down speech with about 6% of words wrong, in under a second for 5 s of speech, and speaks Live's
+  replies. 8-bit was no more accurate, and slower. It isn't a nutritionist, though: it put a sushi platter at 120 kcal,
+  so meal photos stay with LFM3-VL.
+- **A decision model can also look, and a smaller picture is enough.** d1, with its 200 MB image part, sorted 24 of
+  24 photos into meal, document or other; ML Kit's labels, which it replaced, got 22 of 24 on meal-or-not alone.
+  Sending the photo at 384 px instead of 768 px was just as accurate, and cut the time from 3.8 s to under 1 s.
+- **Heat sets the budget, not RAM.** Three language-sized models at full load took the phone's battery to 52 °C.
+  Nodel keeps at most two busy at a time, starts the photo-reading and meal engines only when they are needed, and pauses
+  learning while Live speaks: with memory learning in the background, speech was made 3–4 times slower than it plays.
+
 ## Benchmarks (reference device, synthetic data)
 
-Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026. Raw results: [`bench/results`](bench/results) and [`bench/extraction`](bench/extraction/summary.md).
+Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026.
 
-| Benchmark | This build (Liquid models) | Before (Qwen3.5-4B on the phone, 4–5 Dec) |
+**How they were run.** Each benchmark is a debug-build hook that drives the app's own code, as a tap or a spoken
+request would (`--es spike <name>`, listed under [Setup](#setup)). They ran one at a time, at a battery temperature
+under about 40 °C, and stopped at 45 °C. The extraction variants were first tried on a Mac against the phone's
+llama.cpp build and model files, then confirmed in the app on the phone. Every run's raw output is committed next to
+its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/extraction/summary.md).
+
+### Memory and Ask
+
+| Benchmark | This build | Compared with |
 |---|---|---|
-| **Memory: facts F1**, relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.79** / **0.80** (LFM3 alone: 0.22) | 0.52 / not run |
-| … precision / recall (gold) | 0.76 / 0.83 | 0.52 / 0.53 |
-| … ended facts recorded / false facts kept / preferences (gold) | 4/6 / 1 of 7 / 3/4 | 3/6 / 1 of 7 / 4/4 |
-| … seconds per message | **4.5** | 12.7 |
-| **Router**: 39 messages with a known right agent, the model step alone | d1 **37/39** in about 0.1 s; LFM3 32/39 in about 0.4 s | not run |
-| **B14 phone actions** as Nodel runs them (rules first): 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17/18 / 0/28 | 54/54 (Qwen alone: 17 of the first 18) |
-| B14's 54 requests, models only (no rules): d1 + LFM3 / LFM3 alone | **48/54** (0 wrong actions; 6 times it asks) / 47/54 | not run |
-| Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20); LFM3 alone 30/37 / 14/20 | not run |
-| **B16 documents** (8): types / appointments / totals | **8/8** / **2/2** / **4/4** | |
-| … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
-| … time until all 8 captures were sorted | 84 s with LFM3-Omni reading them (25–36 s with ML Kit; 581 s before learning waited for sorting) | |
-| **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page (ML Kit: 11%, mostly prices out of order / 50/50) | |
-| **Voice** (6 clips: 5 spoken by macOS voices, 1 recorded note): real mistakes / time for a 5-second clip | LFM3-Omni **7%** of words / 0.8 s (numbers as digits don't count; the misses are names and a spoken phone number) | |
+| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **93%** of key points; all of them in 18/20; the right note cited in 16/20; "not in your notes" right in 4/5; median 5.8 s | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([12 runs](bench/results/memory/maya-questions.md)) |
+| **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.86 / 0.80** (GLiNER2.5 + d1) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
+| … precision / recall (gold) | 0.82 / 0.90 | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
+| … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
+| … ended facts recorded / false facts kept / preferences (gold) | 4/6 / 1 of 7 / 2/4 (held-out: 4/5 / 1 of 6 / 3/3) | LFM3 + d1: 4/6 / 1 of 7 / 3/4 · Qwen3.5-4B: 3/6 / 1 of 7 / 4/4 |
+| … seconds per message (gold / held-out) | **2.0 / 1.5** | LFM3 + d1: 4.5 / 3.9 · Qwen3.5-4B: 12.7 |
+| Learning Maya's 40 demo notes (53 parts) | 217–295 s | 596 s with LFM3 listing the names |
 | Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |
-| **Meal photos** (7 stock photos, 2 pictures that aren't food): dishes named / non-food taken for food / per photo | **7/7** / 1 of 2 (a blank wall) / about 13 s (16 s for the first, with the engine start) | not possible (text only) |
-| Engines: LFM3 load / writing speed; d1 choice; one embedding | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms | Qwen: about 5 s / 14 tokens a second |
+
+### Agents, phone actions and Live
+
+| Benchmark | This build | Compared with |
+|---|---|---|
+| **Router** (`router`): 39 messages with a known right agent, the model step alone | d1 **37/39**, about 0.1 s | LFM3 32/39, about 0.35 s |
+| **B14 phone actions** (`b14`) as Nodel runs them, rules first: 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17/18 / 0/28 | Qwen3.5-4B: 54/54 (alone: 17 of the first 18) |
+| B14's 54 requests, models only (no rules) | d1 + LFM3 **48–49/54** over two runs, never a wrong action (it asks instead) | LFM3 alone: 45–47/54 |
+| Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20) | LFM3 alone: 30/37 / 14/20 |
+| **Live mode** (`live`): 5 spoken requests, heard, answered and spoken back | 5/5; a phone action takes about 2.5 s a turn, including the spoken reply; first sound about 0.1 s after the answer | first run: 3/5 (a who-is question went to the general agent; a form waiting in Ask was called "Done."), 4.3–25.8 s a turn |
+| Live with the camera (`live-camera`): "What is this?", "Read this."… about a picture | 4/4 described or read, in 1.0–2.3 s | |
+
+### Documents, voice and photos
+
+| Benchmark | This build | Compared with |
+|---|---|---|
+| **B16 documents** (`b16`, 8): types / appointments / totals | **8/8** / **2/2** / **4/4** | the same with ML Kit reading them |
+| … retrieval top-1 / top-3 / held-out top-1 | 11/12 / 12/12 / 6/6 | |
+| … time until all 8 captures were sorted | 84 s with LFM3-Omni reading them | 25–36 s with ML Kit; 581 s before learning waited for sorting |
+| **Maya's 13 documents** (`maya-docs`): types / lab results / medicines / questions | **13/13** / 50/50 results from 4 reports, each high, low or in range as printed / 3/3 / **8/8** | first run: 6/8 questions |
+| **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page | ML Kit: 11%, mostly prices out of order / 50/50 |
+| **Voice** (`voice`, 9 clips: 5 sentences by macOS voices, a recorded 14 s note, a 43 s note, 2 of room noise): real mistakes / time for a 5 s clip | LFM3-Omni **6%** of words / 0.8 s; the 43 s note in 6.6 s; no words from the noise | |
+| **Photo sorting** (`photo-sort`, 24: 7 meals, 9 documents, 8 other) | d1 at 384 px **24/24**, 0.7–1.0 s | ML Kit's labels: 22/24 on meal or not; d1 at 768 px: 24/24 in 3.8 s |
+| **Meal photos** (`vision`, 7 stock photos and 2 pictures that aren't food): dishes named / non-food taken for food / per photo | LFM3-VL **7/7** / 1 of 2 (a blank wall) / about 13 s | LFM3-Omni: 7/7, but 2 of 2, and calories far off |
+| Engines: LFM3 load / writing speed; d1 choice; one embedding; GLiNER2.5 | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms; 1.1 s to load, about 0.4 s a sentence | Qwen3.5-4B: about 5 s / 14 tokens a second |
 
 **Read these honestly:**
-- The data is synthetic and small, and several fixes were made while looking at the same sets. They are general mechanisms (a rule, a grammar, a description), not per-case answers, but treat the numbers as optimistic.
-- The memory held-out set was written before any run on it; one rule ("a specific fact wins over a vague one") then came from its errors, so 0.80 is after that change (its first run scored 0.74). The rule was checked on the gold set first.
-- For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Both sets scored as shown after that change. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48/54 (none).
-- Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory.
-- The models can answer differently between runs; the router and phone-action results above are single runs.
-- B16's appointments were 0/2 on 6 Dec because its documents carried fixed dates that had passed, and Nodel keeps only future appointments; the dates are now set from the day of the run. Receipt totals are now taken by a rule (the model read the Waitrose total as the first price). B16's scores above are from two runs on 7 Dec, after those fixes, with the same results. Its one retrieval miss: "the receipt for the groceries" finds Waitrose second, because LFM3's caption doesn't say what was bought. Its held-out requests were already seen in November. Details in [`bench/results/documents`](bench/results/documents/b16.md).
+- The data is synthetic and small, and most fixes were made while looking at the same sets. They are general mechanisms (a rule, a grammar, a description, a prompt), not per-case answers, but treat the numbers as optimistic.
+- Maya's 25 questions were run twelve times, each change made after reading the misses. Runs differ by about one question. The questions were written before her documents, so one expects a note's appointment where her clinic letter now gives a later one. The one "not in your notes" miss left is arguable: "Dr Okafor's first name is A." (the letter says "Dr A Okafor").
+- The memory held-out set was written before any run on it; one rule ("a specific fact wins over a vague one") then came from its errors, so 0.80 is after that change (its first run scored 0.74). With GLiNER2.5, d1's preference question was reworded on the gold set's messages, so the held-out set's 3/3 is the fair check. The held-out set's remaining misses are mostly name forms ("Dr Patel" for "Dr. Patel"; 0.87 when those count).
+- For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48–49/54 (none).
+- Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory; Daniel's card doesn't say he is Priya's friend.
+- The models can answer differently between runs; the router and Live results are single runs.
+- Photos, documents and voice are a best case: the photos are clean and well lit, the documents are rendered images rather than camera shots of paper, and the speech is mostly synthetic. Voice misses are names it hasn't heard and spoken digits ("ends in two three nine" became "ends in 039").
+- B16's appointments were 0/2 on 6 Dec because its documents carried fixed dates that had passed, and Nodel keeps only future appointments; the dates are now set from the day of the run. Its one retrieval miss: "the receipt for the groceries" finds Waitrose second, because LFM3's caption doesn't say what was bought. Its held-out requests were already seen in November. Details in [`bench/results/documents`](bench/results/documents/b16.md).
 - Meal photos: an earlier prompt that called every photo a meal named 6 of 7 dishes in about 11 s, but found meals in both non-food pictures; the details are in [`bench/results/vision`](bench/results/vision/meals.md).
-- Running benchmarks back to back heats the phone: they were run one at a time, at a battery temperature under about 40 °C, and stopped at 45 °C.
 
 **Earlier measurements** (November 2026, with Google's on-device and cloud models, on pipelines since replaced; kept as a record in `bench/results`): retrieval Recall@5 95% (hybrid) vs 90% (keyword) vs 80% (vectors); answers 72% key-point coverage, 90% valid citations, 5 of 5 refusals; receipts 15/15 fields; memory facts F1 0.37 (on the phone) and 0.90 (cloud, names hidden).
 
 ## Privacy model and honest limits
 
 - **On the phone:** notes, recordings, photos, the graph, vectors, the health log, the ledger, and every model. Backups are disabled. *Delete everything* wipes it all (the models are kept).
-- **Nothing you write leaves the phone.** Every model runs on it. The network is used only to download the models from Liquid AI's public Hugging Face repositories: plain file downloads, with nothing about you in them.
+- **Nothing you write leaves the phone.** Every model runs on it. The network is used only to download the models from Liquid AI's public Hugging Face repositories (and GLiNER2.5 from Fastino's, at a pinned revision): plain file downloads, with nothing about you in them.
 - **Checkable:** the [privacy ledger](#the-privacy-ledger) would list any request sent off the phone, word for word; in this build it stays at zero.
 - **The phone is the boundary.** Anyone who can open your unlocked phone can open Nodel; the data is as safe as the phone.
 - **Models can be wrong.** Every fact carries the quote it came from, and every answer its citations, so you can check. A small model can cite the wrong note or miss a fact a sentence implies.
@@ -557,7 +648,7 @@ Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdr
 ## Setup
 
 Requirements:
-- an Android phone with a **Snapdragon NPU** (tested on a Snapdragon 8 Elite; elsewhere the models fall back to the CPU, much more slowly), Android 12+ (minSdk 31), and about 4 GB free for the models (6 GB with the optional photo model);
+- an Android phone with a **Snapdragon NPU** (tested on a Snapdragon 8 Elite; elsewhere the models fall back to the CPU, much more slowly), Android 12+ (minSdk 31), and about 6 GB free for the models (9 GB with the optional meal-photo model and GLiNER2.5);
 - JDK 21;
 - the Android SDK (compileSdk 37.2). Android Studio is optional.
 
@@ -580,12 +671,14 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 **Release build:** `./gradlew :app:assembleRelease` gives `app/build/outputs/apk/release/app-release.apk`. It is signed with your own key when a `keystore.properties` file sits at the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never committed), otherwise with the debug key, which is fine for installing and judging but not for a store. Release builds ignore the `adb` test hooks (adding notes, loading the demo, benchmarks) unless they come from Nodel's own screens.
 
 1. **First run:** no account, nothing to configure.
-   - Open Nodel. Onboarding downloads **LFM3-1.7B, d1-2B and LFM3-Omni-2B** together (5.2 GB, once; Wi-Fi recommended) and **LFM2.5-Embedding** (380 MB), and offers **LFM3-VL-2B** for meal photos (2 GB, optional). All come from Liquid AI's public Hugging Face repositories and resume if interrupted. Each can also be downloaded later in You → The AI on this phone.
+   - Open Nodel. Onboarding downloads **LFM3-1.7B, d1-2B (with its image part) and LFM3-Omni-2B** together (5.5 GB, once; Wi-Fi recommended) and **LFM2.5-Embedding** (380 MB), and offers **LFM3-VL-2B** for meal photos (2 GB, optional). All come from Liquid AI's public Hugging Face repositories and resume if interrupted. Each can also be downloaded later in You → The AI on this phone.
+   - Recommended: in You → The AI on this phone, download **GLiNER2.5 base** (780 MB, optional, needs the native library from `scripts/build-gliner-android.sh`). Memory then learns notes in under half the time, with cleaner names.
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 288 JVM tests:
-   - memory: fact learning with LFM3 and d1 (the candidates, the keep rules), name spotting, health-note rules, the graph browser's model and read-only check;
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 315 JVM tests:
+   - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
+   - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
    - document reading (types, totals, appointments, dates) and typed retrieval;
    - device rules, the device validator, the action descriptions and router rules;
@@ -596,8 +689,12 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    |---|---|
    | `adb shell am start -n app.brain2/.MainActivity --es ask "'Who is Priya?'"` | Opens the assistant and asks |
    | `adb shell am start -n app.brain2/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
-   | `adb shell am start -n app.brain2/.MainActivity --es spike b14` | Phone actions benchmark (also `b16` documents, `router`, `vision` meal photos) |
+   | `adb shell am start -n app.brain2/.MainActivity --es spike memory` | Debug builds: loads Maya's notes, learns them and asks her 25 questions through Ask |
+   | `adb shell am start -n app.brain2/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos) |
+   | `adb shell am start -n app.brain2/.MainActivity --es memory_gold nano` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
    | `adb shell am start -n app.brain2/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
+
+   Results go to logcat under the tag `Brain2`. Run them one at a time with the phone cool: the long ones (`memory`, `b14`) keep the NPU busy for minutes.
 
    Or use You → The AI on this phone → *Model lab*.
 
@@ -609,8 +706,9 @@ The build is arm64-v8a only (llama.cpp's NPU build and Relate are built for it).
 app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature (CoreImportsTest checks it)
   AppGraph.kt            wiring: database, queue, models, memory
   MainActivity.kt        navigation, launch shortcuts
-  core/ai/               AiClient (the one door to the models): LocalLlm (LFM3), Decider (d1), Embedder (LFM2.5-Embedding),
-                         MediaModel: LocalOmni (LFM3-Omni), LocalVlm (LFM3-VL); Schema (typed answers as a grammar), ModelInstaller (downloads), fillPrompt
+  core/ai/               AiClient (the one door to the models): LocalLlm (LFM3), Decider (d1, and its image part), Embedder
+                         (LFM2.5-Embedding), MediaModel: LocalOmni (LFM3-Omni), LocalVlm (LFM3-VL); Gliner (GLiNER2.5 through
+                         JNI); Schema (typed answers as a grammar), ModelInstaller (downloads), fillPrompt
   core/ai/engine/        llama.cpp's server in an app process per model: Engine, EngineService (+ cpp/server_bridge.cpp)
   core/data/             the Room database: notes, to-dos, audit log, ledger, health log
   core/privacy/          NameSpotter (names in text), HealthWords
@@ -622,13 +720,14 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
   agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceModel (d1's descriptions, LFM3's
                          fields), DeviceValidator, DeviceExecutor, DeviceAgent
   agent/loop/            check-ins: the always-on loop and its rule-based follow-ups
-  memory/                relate-memory: the one memory file, LfmExtraction (LFM3 + d1), Brain2ChatModel, MemoryAgent,
-                         KnownNames, Cypher queries, export
+  memory/                relate-memory: the one memory file, LfmExtraction (GLiNER2.5 or LFM3, then d1), WhoIs and
+                         WhoIsModel (people cards), Brain2ChatModel, MemoryAgent, KnownNames, Cypher queries, export
   memory/sources/        the context graph's sources: Connector, SourceSync (save, forget, learn a part at a time),
                          notes and documents, calendar and starred contacts (Settings switches), the learning job
   chat/                  the assistant: ChatViewModel (each message to the right agent), AskScreen (layout only),
                          the turn cards, the saved conversation
-  retrieval/             hybrid ranker over note pieces, AskEngine, answer verifier, DocFinder (typed document retrieval)
+  retrieval/             hybrid ranker over note pieces, AskEngine (answers from the notes, with citations), answer
+                         verifier, DocFinder (typed document retrieval), DocFacts (amounts and times from a document)
   pipeline/              ProcessingQueue (durable), foreground drainer, OCR and embedding workers, Chunker, DocReader
   capture/               the widget, the tile, the share target, voice, the capture sheet, photo sorting
   notes/                 the notes list, a note's page, documents, photos
@@ -644,9 +743,11 @@ app/src/main/java/app/brain2/        packaged by feature; core/ knows no feature
   launcher/              Nodel Home (the optional launcher)
 Each feature keeps its prompts, answer schema and model calls in one *Model.kt next to its code.
 app/src/debug/           adb test hooks (DebugHooks), memory checks, the catalogue tour, the benchmarks and model lab
-scripts/                 fetch-llama-android.sh (llama.cpp's Snapdragon build, not in git)
+native/nodel-gliner/     the GLiNER2.5 bridge: Rust, gliner-rs on candle, built into libnodel_gliner.so
+scripts/                 fetch-llama-android.sh (llama.cpp's Snapdragon build, not in git), build-gliner-android.sh
 docs/                    how a note becomes memory, what memory may store, your memory on a laptop
-bench/                   benchmark reports; extraction/ (the memory sets, variants and scoring)
+bench/                   results/ (each benchmark's report and every run's raw output); extraction/ (the memory sets,
+                         the variants tried, scoring)
 testdata/maya/           the synthetic golden set
 ```
 
@@ -654,7 +755,9 @@ testdata/maya/           the synthetic golden set
 
 | Area | State |
 |---|---|
-| **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B. No cloud tier. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
+| **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
+| Ask over your notes, people cards | Working on the reference device: 93% of the key points on Maya's 25 questions, with citations; a "Who is" card opens with a sentence from the notes |
+| Live mode (voice, and the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks |
 | Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
 | Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
@@ -663,13 +766,13 @@ testdata/maya/           the synthetic golden set
 | Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, "memories only" or with the notes' text; opened with the `relate` CLI and served read-only over MCP on a Mac |
 | Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7) |
-| Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model |
-| Not done | Voice through an audio model (speech is Android's on-device recognizer); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
+| Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model; ML Kit's text recognition and image labels and Android's speech recognizer (replaced by LFM3-Omni and d1) |
+| Not done | Tests on real camera shots of paper and real speech in noise (the benchmarks use clean pictures and mostly synthetic voices); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
 
 ## Disclosure
 
 - Code, specs and benchmark harnesses were written with the help of an AI coding assistant (Claude Code), directed and reviewed by the author. No app templates were used.
-- Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and LFM3-VL-2B (GGUF, LFM Open License v1.0), downloaded at runtime from Hugging Face, never bundled.
+- Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and LFM3-VL-2B (GGUF, LFM Open License v1.0), and Fastino's GLiNER2.5 base (Apache 2.0), downloaded at runtime from Hugging Face, never bundled.
 - Libraries:
   - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), release b13024's Snapdragon Android build, which runs the models on the NPU; fetched by `scripts/fetch-llama-android.sh`, not in git;
   - [gliner-rs](https://github.com/apiplant/gliner-rs) (Apache 2.0, on Hugging Face's candle), which runs GLiNER2.5; built into `libnodel_gliner.so` by `scripts/build-gliner-android.sh`, not in git. The model, [GLiNER2.5 base](https://huggingface.co/fastino/gliner2.5-base-v1) by Fastino (Apache 2.0), is downloaded at runtime, never bundled;
@@ -683,4 +786,4 @@ testdata/maya/           the synthetic golden set
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE). The models are downloaded at runtime and are under Liquid AI's LFM Open License v1.0.
+Apache License 2.0 — see [LICENSE](LICENSE). The models are downloaded at runtime and are under Liquid AI's LFM Open License v1.0; GLiNER2.5 base is under Apache 2.0.
