@@ -86,6 +86,11 @@ object DebugHooks {
             app.nodel.memory.MemoryPrefs.setValueFacts(graph.context, on)
             android.util.Log.i("NodelEval", "value facts ${if (on) "on" else "off"} (restart Nodel to apply)")
         }
+        // --ez health_ontology_check true: does Relate on the phone enforce Health's ontology, in a scratch file (see HealthOntologyCheck).
+        if (intent.getBooleanExtra("health_ontology_check", false)) {
+            intent.removeExtra("health_ontology_check")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) { app.nodel.memory.HealthOntologyCheck.run(graph) }
+        }
         // --ez merge_check true: duplicate merging in a scratch memory (see MergeCheck).
         if (intent.getBooleanExtra("merge_check", false)) {
             intent.removeExtra("merge_check")

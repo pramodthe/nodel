@@ -1,0 +1,123 @@
+# Nodel's health agent: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# Health's own node types, read from the user's documents on the phone: medicines and prescriptions from
+# prescription labels and repeat slips, results from lab reports. They link to memory's entities (relate-memory's
+# Entity nodes: the GP surgery, the pharmacy, the lab, the doctor), so a question can go from a person or a place to
+# the user's health and back. Relate enforces this file once applied (db.ontology.apply): a medicine without a name, a
+# result whose value isn't a number, or a PRESCRIBES that doesn't end at a medicine is refused.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: health
+name: Health
+description: The user's medicines, prescriptions and lab results, read from their own documents on the phone.
+nodes:
+  medicine:
+    labels:
+      identifier: Medicine
+    description: A medicine on one of the user's prescriptions, by its name as printed, e.g. "Levetiracetam".
+    properties:
+      name:
+        type: STRING
+        must_exist: true
+        description: The medicine's name as printed, e.g. "Levetiracetam".
+      strength:
+        type: STRING
+        description: The strength as printed, e.g. "500 mg".
+      form:
+        type: STRING
+        description: tablets, capsules, liquid, cream…
+  prescription:
+    labels:
+      identifier: Prescription
+    description: One dispensing of a medicine to the user, from a prescription label or a repeat slip.
+    properties:
+      directions:
+        type: STRING
+        must_exist: true
+        description: The directions as printed, e.g. "Take one tablet twice daily".
+      dispensed:
+        type: DATE
+        description: When it was dispensed.
+      quantity:
+        type: INTEGER
+        description: How many were dispensed, e.g. 56.
+      repeat_due:
+        type: DATE
+        description: The repeat date the prescription prints, if any.
+      document:
+        type: INTEGER
+        must_exist: true
+        description: The id of the document it was read from, in Nodel's own records.
+  lab_report:
+    labels:
+      identifier: LabReport
+    description: One lab report among the user's documents.
+    properties:
+      taken:
+        type: DATE
+        must_exist: true
+        description: When the sample was taken, or else the report's date.
+      document:
+        type: INTEGER
+        must_exist: true
+        description: The id of the document it was read from, in Nodel's own records.
+  lab_result:
+    labels:
+      identifier: LabResult
+    description: One test on a lab report, with the lab's own reference range, e.g. TSH 6.8 mIU/L (0.40–4.00).
+    properties:
+      test:
+        type: STRING
+        must_exist: true
+        description: The test's name as printed, e.g. "Thyroid Stimulating Hormone (TSH)".
+      value:
+        type: FLOAT
+        must_exist: true
+        description: The result as a number.
+      unit:
+        type: STRING
+        description: The unit as printed, e.g. "mIU/L".
+      low:
+        type: FLOAT
+        description: The bottom of the lab's reference range.
+      high:
+        type: FLOAT
+        description: The top of the lab's reference range.
+relationships:
+  prescribes:
+    type: PRESCRIBES
+    from:
+      node: prescription
+    to:
+      node: medicine
+    description: The medicine this dispensing is for.
+  dispensed-by:
+    type: DISPENSED_BY
+    from:
+      node: prescription
+    to:
+      label: Entity
+    description: The pharmacy that dispensed it, as an organization in memory.
+  prescribed-at:
+    type: PRESCRIBED_AT
+    from:
+      node: prescription
+    to:
+      label: Entity
+    description: The surgery or clinic that issued it, as an organization in memory.
+  has-result:
+    type: HAS_RESULT
+    from:
+      node: lab_report
+    to:
+      node: lab_result
+    description: A result printed on the report.
+  from-lab:
+    type: FROM_LAB
+    from:
+      node: lab_report
+    to:
+      label: Entity
+    description: The lab or practice that produced the report, as an organization in memory.
