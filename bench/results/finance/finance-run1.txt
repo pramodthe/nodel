@@ -1,0 +1,28 @@
+[finance] 25 questions · 4 lab reports, 3 medicines on the phone
+  [finance] f01 ✓ spending "How much did I spend at Argos?" → "You spent £32.00 at Argos on a kettle [1]." · points 1/1 (with the card 1) · 7023 ms
+  [finance] f02 ✓ spending "What did my Lighthouse Home Store receipt from 14 November come to?" → "Your Lighthouse Home Store receipt from 14 November 2026 totaled **£28.49** [1][2" · points 1/1 (with the card 1) · 27784 ms
+  [finance] f03 ✓ spending "How much was my Waitrose shop?" → "You bought a grocery list at WAITROSE & PARTNERS Western Road, Hove for £10.75 [1]." · points 1/1 (with the card 1) · 2410 ms
+  [finance] f04 ✓ bill "How much was my energy bill?" → "Your Octopus Energy bill from 10 November 2026 came to £84.20." · points 1/1 (with the card 1) · 226 ms
+  [finance] f05 ✗ says "you owe jonah" owed_to_me "Who owes me money?" → "You owe Jonah £60 for his train back to Leeds [6]. You also owe Priya £40 for concert tickets, which you paid her back on 11-09 [7], and you need to return her copy of *The Overstory* [7]. Additionally, Halcyon hasn't paid invoice #017; Gemma was chased and said she'll pay it on Friday [2]. You owe:" · points 0/2 (with the card 2) · 25063 ms
+  [finance] f06 ✗ says "you owe jonah" owed_to_me "When will Jonah pay me back?" → "You owe Jonah £60 for his train back to Leeds and he says he'll pay you back on payday, the 28th [1]." · points 0/1 (with the card 1) · 2425 ms
+  [finance] f07 ✓ owed_by_me "Did I pay Priya back for the concert tickets?" → "Yes, you paid Priya £40 for the concert tickets [1][10]." · points 2/2 (with the card 2) · 3182 ms
+  [finance] f08 ✗ income "How much has Halcyon paid me so far?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 4939 ms
+  [finance] f09 ✓ income "Which invoice hasn't Halcyon paid?" → "You have a note that "Halcyon still haven't paid invoice #017 — it was due on the 14th" [1], and another says "Sent Gemma all 24 website icons and invoice #017 for £950, payment within 14 days" [3]. The question asks which invoice Halcyon hasn't paid. Source [1] directly states Halcyon has not yet p" · points 2/2 (with the card 2) · 4792 ms
+  [finance] f10 ✗ says "december" income "When was invoice #017 due?" → "Invoice #017 was due on the 14th of December, according to your note [1]. I don't have live data for other dates or invoices. If you need more details about Halcyon's payments, let me know." · points 0/1 (with the card 1) · 2702 ms
+  [finance] f11 ✗ income_total "How much have I invoiced Halcyon in total?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 9004 ms
+  [finance] f12 ✓ regular "What will my share of the Kemp Town rent be?" → "Your share of the Kemp Town flat is £575 each when split with Priya [4][2]." · points 1/1 (with the card 1) · 2151 ms
+  [finance] f13 ✓ payment "How much did I pay towards the holding deposit?" → "You paid Rosa half of the holding deposit, £150 [1]." · points 1/1 (with the card 1) · 1755 ms
+  [finance] f14 ✗ regular "How much was my gym membership?" → "Your share of the Kemp Town rent is £575 each when split with Priya. For your gym membership, I don't have that number in today's log—please check your records or let me know so I can help. Since you take ferrous fumarate regularly and want to keep weight steady at 8,000 steps a day, consider loggin" · points 0/1 (with the card 0) · 5127 ms
+  [finance] f15 ✓ regular "Which regular payments have I cancelled?" → "You cancelled the gym [1]. You also mentioned cancelling something else?" · points 1/1 (with the card 1) · 2126 ms
+  [finance] f16 ✓ savings "How much did I put into savings?" → "You paid £400 into savings [1]." · points 1/1 (with the card 1) · 1547 ms
+  [finance] f17 ✓ spending "How much did the thank-you book cost?" → "The thank-you book bought for Priya at Fernhill Books cost £12.99 [1]." · points 1/1 (with the card 1) · 4618 ms
+  [finance] f18 ✓ spending "How much were the concert tickets?" → "The concert tickets cost £40 each [2][1]. You owe Priya £40 for both tickets [2][1]. You paid Priya back the £40 for the concert tickets. Finally. Also need to return her copy of The Overstory — it's been on your shelf since August [1]." · points 1/1 (with the card 1) · 7075 ms
+  [finance] f19 ✗ warranty "Until when is the desk lamp under warranty?" → "Your Lighthouse Home Store warranty is dated 14 November 2026." · points 0/1 (with the card 0) · 207 ms
+  [finance] f20 ✗ spending_month "What did I spend in November?" → "You paid Priya £40 for concert tickets on 2 November [5] and lent Jonah £60 on 9 November [2]. You also promised to send money to aunt Carol by the 30th for a spa weekend for your mum, which involves chipping in fifty pounds each [6]." · points 0/2 (with the card 2) · 3806 ms
+  [finance] f21 ✓ (not in the documents) "How much did I spend at Tesco?" → "I couldn't find that in your notes." · 2041 ms
+  [finance] f22 ✓ (not in the documents) "What's my salary?" → "I couldn't find that in your notes." · 1835 ms
+  [finance] f23 ✓ (not in the documents) "How much was invoice #015?" → "I'm sorry, but I don't have access to your invoices or billing records. You can check the invoice number in your notes or contact the relevant office for details. Let me know if you'd like help with a" · 2704 ms
+  [finance] f24 ✓ (not in the documents) "When is my water bill due?" → "I couldn't find that in your notes." · 1943 ms
+  [finance] f25 ✓ (not in the documents) "How much did I pay for The Overstory?" → "I couldn't find that in your notes." · 7708 ms
+[finance] answerable 20: key points 60% in the reply (80% with the card), all points in 12 · not in the documents 5: said so in 5 · median 2704 ms
+[finance] done

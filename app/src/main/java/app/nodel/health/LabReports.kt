@@ -49,6 +49,8 @@ object LabRules {
     }
 
     private val REPORT = Regex("(?i)\\b(blood ?tests?|lab(?:oratory)? (?:results?|reports?|tests?)|test results?|blood results?|bloods|my results)\\b")
+    private val EVERYDAY = setOf("total", "free", "white", "red", "mean", "serum", "plasma", "blood", "full")
+
     /** Words of a question about food (the health log), not about a blood test. */
     internal val FOOD = Regex("\\b(eat|ate|eaten|eating|meals?|food|intake|calories|kcal|diet|snack|breakfast|lunch|dinner|drink|drank)\\b")
     private val EXPLAIN = Regex("(?i)^(?:please )?(?:can you |could you )?(?:explain|what does .{2,40} mean|what is .{2,40} telling me|help me understand)")
@@ -82,7 +84,9 @@ object LabRules {
         val key = LabParser.keyOf(name)
         val bracket = Regex("\\(([^)]{2,12})\\)").find(name)?.groupValues?.get(1)
         val plain = name.replace(Regex("\\s*\\([^)]*\\)"), "").trim()
-        val short = plain.replace(Regex("(?i),?\\s*25-?hydroxy|\\s+cholesterol$"), "").trim().takeIf { it.length >= 3 && it != plain }
+        // A short form that is an everyday word ("Total" from "Total Cholesterol") would name the test in "how much in total".
+        val short = plain.replace(Regex("(?i),?\\s*25-?hydroxy|\\s+cholesterol$"), "").trim()
+            .takeIf { it.length >= 3 && it != plain && it.lowercase() !in EVERYDAY }
         val extra = when (key) { "ldl" -> listOf("LDL", "bad cholesterol"); "hdl" -> listOf("HDL", "good cholesterol"); "vitamind" -> listOf("vitamin D", "vit D"); "hba1c" -> listOf("HbA1c", "blood sugar"); else -> emptyList() } +
             listOfNotNull("cholesterol".takeIf { plain.equals("Total Cholesterol", ignoreCase = true) })
         return (listOfNotNull(name, plain, bracket, short) + extra).distinct()

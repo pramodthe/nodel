@@ -35,6 +35,12 @@ class HealthAskTest {
         assertEquals(9, args("What did my September blood test show?").month)
     }
 
+    @Test fun anEverydayWordIsNotATestName() {
+        // "Total" is no short name for "Total Cholesterol": "how much have I invoiced in total?" isn't a blood test question.
+        assertNull(args("How much have I invoiced Halcyon in total?").test)
+        assertEquals("Total Cholesterol", args("What's my total cholesterol?").test)
+    }
+
     @Test fun aTestHasAShortName() {
         assertEquals("TSH", HealthAsk.short("Thyroid Stimulating Hormone (TSH)"))
         assertEquals("Vitamin D", HealthAsk.short("Vitamin D, 25-Hydroxy"))

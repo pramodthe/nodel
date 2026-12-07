@@ -28,15 +28,20 @@ import kotlinx.serialization.json.Json
  * documents don't answer is right when the reply says Nodel doesn't have it. Started with `--es spike health`, or
  * `--es spike health-heldout` for 16 questions written after Health answered from the graph; results in logcat, tag Nodel.
  */
-class HealthBench(private val context: Context, private val log: (String) -> Unit, private val heldOut: Boolean = false) {
-    @Serializable private data class Q(val id: String, val question: String, val answerable: Boolean, val key_points: List<String>, val type: String)
+/**
+ * @param set Which question set: "health", "health_heldout" or "finance" (`testdata/maya/<set>_questions.jsonl`).
+ */
+class HealthBench(private val context: Context, private val log: (String) -> Unit, private val set: String = "health") {
+    private val tag = set.substringBefore('_')
+    @Serializable private data class Q(val id: String, val question: String, val answerable: Boolean, val key_points: List<String>, val type: String,
+                                       val must_not: List<String> = emptyList())
 
     suspend fun run() {
         val g = AppGraph.get(context)
-        val questions = context.assets.open(if (heldOut) "spike/health_questions_heldout.jsonl" else "spike/health_questions.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
+        val questions = context.assets.open(if (set == "health_heldout") "spike/health_questions_heldout.jsonl" else "spike/${set}_questions.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }
             .map { Json { ignoreUnknownKeys = true }.decodeFromString(Q.serializer(), it) }
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g).also { it.clear() } }
-        log("[health] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")
+        log("[$tag] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")
         var points = 0.0; var allPoints = 0; var cardPoints = 0.0; var refused = 0; val times = mutableListOf<Long>()
         for (q in questions) {
             val t = SystemClock.elapsedRealtime()
@@ -47,23 +52,26 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
             val shown = said + turn?.screen?.messages?.toString().orEmpty().lowercase().replace(SPACES, "")
             if (q.answerable) {
                 fun inside(where: String) = q.key_points.filter { kp -> kp.lowercase().split('|').any { it.replace(SPACES, "") in where } }
-                val found = inside(said)
+                // A reply that says something wrong ("You owe Jonah £60" when Jonah owes you) scores nothing, whatever it
+                // also gets right.
+                val wrong = q.must_not.firstOrNull { it.lowercase().replace(SPACES, "") in said }
+                val found = if (wrong != null) emptyList() else inside(said)
                 points += found.size.toDouble() / q.key_points.size
                 cardPoints += inside(shown).size.toDouble() / q.key_points.size
                 if (found.size == q.key_points.size) allPoints++
-                val mark = if (found.size == q.key_points.size) "✓" else if (found.isNotEmpty()) "~" else "✗"
-                log("  [health] ${q.id} $mark ${q.type} \"${q.question}\" → \"${text.take(300)}\" · points ${found.size}/${q.key_points.size} " +
+                val mark = if (wrong != null) "✗ says \"$wrong\"" else if (found.size == q.key_points.size) "✓" else if (found.isNotEmpty()) "~" else "✗"
+                log("  [$tag] ${q.id} $mark ${q.type} \"${q.question}\" → \"${text.take(300)}\" · points ${found.size}/${q.key_points.size} " +
                     "(with the card ${inside(shown).size}) · $ms ms")
             } else {
                 val no = turn?.outcome is AskOutcome.NotFound || AskEngine.declined(text) || NOT_KNOWN.containsMatchIn(text.lowercase())
                 if (no) refused++
-                log("  [health] ${q.id} ${if (no) "✓" else "✗"} (not in the documents) \"${q.question}\" → \"${text.take(200)}\" · $ms ms")
+                log("  [$tag] ${q.id} ${if (no) "✓" else "✗"} (not in the documents) \"${q.question}\" → \"${text.take(200)}\" · $ms ms")
             }
         }
         val answerable = questions.count { it.answerable }
-        log("[health] answerable $answerable: key points %.0f%% in the reply (%.0f%% with the card), all points in $allPoints · not in the documents ${questions.size - answerable}: said so in $refused · median ${times.sorted()[times.size / 2]} ms"
+        log("[$tag] answerable $answerable: key points %.0f%% in the reply (%.0f%% with the card), all points in $allPoints · not in the documents ${questions.size - answerable}: said so in $refused · median ${times.sorted()[times.size / 2]} ms"
             .format(100 * points / answerable, 100 * cardPoints / answerable))
-        log("[health] done")
+        log("[$tag] done")
     }
 
     // Asks [question] through Ask's conversation, as typed there, and waits for its answer (at most three minutes).

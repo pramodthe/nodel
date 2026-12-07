@@ -1,0 +1,25 @@
+{"id":"f01","question":"How much did I spend at Argos?","answerable":true,"key_points":["32"],"type":"spending"}
+{"id":"f02","question":"What did my Lighthouse Home Store receipt from 14 November come to?","answerable":true,"key_points":["28.49"],"type":"spending"}
+{"id":"f03","question":"How much was my Waitrose shop?","answerable":true,"key_points":["10.75"],"type":"spending"}
+{"id":"f04","question":"How much was my energy bill?","answerable":true,"key_points":["84.20|84.2"],"type":"bill"}
+{"id":"f05","question":"Who owes me money?","answerable":true,"key_points":["jonah","60"],"type":"owed_to_me","must_not":["you owe jonah"]}
+{"id":"f06","question":"When will Jonah pay me back?","answerable":true,"key_points":["28"],"type":"owed_to_me","must_not":["you owe jonah"]}
+{"id":"f07","question":"Did I pay Priya back for the concert tickets?","answerable":true,"key_points":["paid","40"],"type":"owed_by_me","must_not":["haven't paid","not paid","still owe"]}
+{"id":"f08","question":"How much has Halcyon paid me so far?","answerable":true,"key_points":["1,800|1800"],"type":"income"}
+{"id":"f09","question":"Which invoice hasn't Halcyon paid?","answerable":true,"key_points":["017","950"],"type":"income","must_not":["014 is unpaid","#014 hasn't"]}
+{"id":"f10","question":"When was invoice #017 due?","answerable":true,"key_points":["14"],"type":"income","must_not":["december"]}
+{"id":"f11","question":"How much have I invoiced Halcyon in total?","answerable":true,"key_points":["2,750|2750"],"type":"income_total"}
+{"id":"f12","question":"What will my share of the Kemp Town rent be?","answerable":true,"key_points":["575"],"type":"regular"}
+{"id":"f13","question":"How much did I pay towards the holding deposit?","answerable":true,"key_points":["150"],"type":"payment"}
+{"id":"f14","question":"How much was my gym membership?","answerable":true,"key_points":["34"],"type":"regular"}
+{"id":"f15","question":"Which regular payments have I cancelled?","answerable":true,"key_points":["gym"],"type":"regular"}
+{"id":"f16","question":"How much did I put into savings?","answerable":true,"key_points":["400"],"type":"savings"}
+{"id":"f17","question":"How much did the thank-you book cost?","answerable":true,"key_points":["12.99"],"type":"spending"}
+{"id":"f18","question":"How much were the concert tickets?","answerable":true,"key_points":["40"],"type":"spending"}
+{"id":"f19","question":"Until when is the desk lamp under warranty?","answerable":true,"key_points":["2028"],"type":"warranty"}
+{"id":"f20","question":"What did I spend in November?","answerable":true,"key_points":["32","28.49"],"type":"spending_month"}
+{"id":"f21","question":"How much did I spend at Tesco?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"f22","question":"What's my salary?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"f23","question":"How much was invoice #015?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"f24","question":"When is my water bill due?","answerable":false,"key_points":[],"type":"not_recorded"}
+{"id":"f25","question":"How much did I pay for The Overstory?","answerable":false,"key_points":[],"type":"not_recorded"}
