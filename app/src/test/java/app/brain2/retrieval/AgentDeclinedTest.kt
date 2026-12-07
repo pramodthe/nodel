@@ -25,7 +25,9 @@ class AgentDeclinedTest {
         listOf("You live in Tokyo, which is in Japan.", "Your sister recommended Hotel Granvia.", "I see you work at Google now.",
             "Priya is your sister. I don't have her phone number, but I can look it up in your contacts.",
             "You turned down the Leeds job to stay near your friends and your neurologist [1].",
-            "Rosa's number is 07700 900123 [2]. Her surname isn't mentioned in your notes.")
+            "Rosa's number is 07700 900123 [2]. Her surname isn't mentioned in your notes.",
+            // LFM3 on the phone, 7 Dec: a right answer that mentions what isn't stated, further on.
+            "You paid Rosa £150 as her half of the holding deposit [2], and you also gave her your email for tenancy forms [8]. The total holding deposit needed is £300 split between you and Priya, but only £150 was explicitly stated as paid by you to Rosa [2][8].")
             .forEach { assertFalse(it, AskEngine.declined(it)) }
     }
 
@@ -38,5 +40,15 @@ class AgentDeclinedTest {
         assertEquals("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1].",
             AskEngine.tidy("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1]."))
         assertEquals("[1] says nothing more.", AskEngine.tidy("[1] says nothing more."))
+    }
+
+    // LFM3 on the phone, 7 Dec: a cited answer with a stray NOT_FOUND after it is the answer; reasoning to nothing isn't.
+    @Test fun aStrayNotFoundAfterACitedAnswerIsDropped() {
+        assertEquals("You paid Rosa £150 as her half of the holding deposit [2].",
+            AskEngine.withoutStrayNotFound("You paid Rosa £150 as her half of the holding deposit [2].\n\nNOT_FOUND"))
+        assertEquals(null, AskEngine.withoutStrayNotFound("[5] states Rosa's number is 07700 900123 and identifies her as Daniel's sister [5]. " +
+            "It does not give a separate number for Daniel. Therefore, no source provides Daniel's sister's phone number.\n\nNOT_FOUND"))
+        assertEquals(null, AskEngine.withoutStrayNotFound("NOT_FOUND [1]"))
+        assertEquals(null, AskEngine.withoutStrayNotFound("Priya's surname isn't known. NOT_FOUND"))
     }
 }

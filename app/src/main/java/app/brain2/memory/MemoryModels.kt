@@ -32,6 +32,14 @@ interface MemoryModels {
      */
     suspend fun textWithGrammar(prompt: String, grammar: String, maxTokens: Int): String
 
+    /**
+     * Who and what [text] names, for [labels] (each with a description), from GLiNER2.5 on the phone.
+     *
+     * @return The spans found; null when GLiNER isn't on the phone, so LFM3 lists them instead.
+     * @throws app.brain2.core.ai.AiException If GLiNER can't answer.
+     */
+    suspend fun entities(text: String, labels: Map<String, String>): List<app.brain2.core.ai.Gliner.Span>? = null
+
     /** True when the decision model (d1) is on the phone, so [yesNo] can answer. */
     fun canDecide(): Boolean
 
@@ -50,6 +58,8 @@ class AiMemoryModels(private val ai: AiClient) : MemoryModels {
     override suspend fun phoneModelName() = ai.onDeviceModelName()
     override suspend fun textWithGrammar(prompt: String, grammar: String, maxTokens: Int) =
         ai.local.generate(AiClient.SYSTEM, prompt, grammar, maxTokens).text
+    override suspend fun entities(text: String, labels: Map<String, String>) =
+        if (ai.gliner.isInstalled()) ai.gliner.entities(text, labels) else null
     override fun canDecide() = ai.decider.isInstalled()
     override suspend fun yesNo(state: String, questions: Map<String, String>) = ai.decider.yesNo(state, questions)
 }

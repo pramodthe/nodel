@@ -409,8 +409,8 @@ sequenceDiagram
 
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
-a person card. On Maya's 25 test questions, Ask gets 83% of the key points and says "I couldn't find that in your notes"
-for all 5 the notes don't answer (`bench/results/memory/maya-questions.md`).
+a person card. On Maya's 25 test questions, Ask gets 80% of the key points, cites the right note for 15 of 20, and
+answers in about 4.6 s on the phone (`bench/results/memory/maya-questions.md`).
 
 ### The context graph: every note is a source
 
@@ -458,6 +458,13 @@ More: [How a note becomes memory](docs/extraction-pipeline.md) · [What memory m
 | **LFM2.5-Embedding-350M** | 380 MB (Q8_0) | Turns text into 1,024 numbers | Finding notes and memories by meaning |
 | **LFM3-Omni-2B** | 1.5 GB with its image and audio part (4-bit Q4_0) | Copies the text in a picture; writes down speech; speaks | Photos and PDF pages, voice notes, speaking to Ask, Live mode (hearing, the camera's picture, its voice) |
 | **LFM3-VL-2B** | 2 GB with its image part (Q8_0), optional | Looks at a picture | Meal photos |
+
+One more, not a Liquid model: **GLiNER2.5 base** (`fastino/gliner2.5-base-v1`, 194M parameters, 780 MB, Apache 2.0,
+optional) marks the people, organizations, places and things a note names, for memory. LFM3 used to list them and stored
+names such as "Rang Daniel" (from "rang Daniel"); GLiNER only marks words of the note. With d1 deciding the facts as
+before, it scored facts F1 0.83 against 0.78 on relate-memory's gold set and 0.80 against 0.70 on a held-out set, in a
+quarter of the time (`bench/extraction/summary.md`). It runs on the CPU through gliner-rs, in Nodel's own native library
+(`native/nodel-gliner`); without it, LFM3 lists the names as before.
 
 One Google library remains: ML Kit's bundled image labeller tells a meal photo from anything else (no text, no download). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
 
@@ -557,6 +564,7 @@ Requirements:
 git clone https://github.com/pramodthe/nodel.git && cd nodel
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # your SDK path
 scripts/fetch-llama-android.sh                                 # llama.cpp's Snapdragon build (37 MB) into jniLibs, once
+scripts/build-gliner-android.sh                                # optional: the GLiNER bridge (Rust; needs rustup, cargo-ndk, an NDK)
 ./gradlew :app:installDebug
 ```
 
@@ -663,6 +671,7 @@ testdata/maya/           the synthetic golden set
 - Models: Liquid AI's LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and LFM3-VL-2B (GGUF, LFM Open License v1.0), downloaded at runtime from Hugging Face, never bundled.
 - Libraries:
   - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), release b13024's Snapdragon Android build, which runs the models on the NPU; fetched by `scripts/fetch-llama-android.sh`, not in git;
+  - [gliner-rs](https://github.com/apiplant/gliner-rs) (Apache 2.0, on Hugging Face's candle), which runs GLiNER2.5; built into `libnodel_gliner.so` by `scripts/build-gliner-android.sh`, not in git. The model, [GLiNER2.5 base](https://huggingface.co/fastino/gliner2.5-base-v1) by Fastino (Apache 2.0), is downloaded at runtime, never bundled;
   - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on Relate 1.4.0, an embedded graph database, built from source for Android (see relate-memory's `kotlin/scripts/build-relate-android.sh`);
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
   - ML Kit Image Labeling, kotlinx.serialization.

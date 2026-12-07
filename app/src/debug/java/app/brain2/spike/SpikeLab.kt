@@ -110,6 +110,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "tidy" -> app.brain2.spike.MayaDocsBench(day1.context, day1.log).tidy()
                 "maya-docs" -> app.brain2.spike.MayaDocsBench(day1.context, day1.log).run()
                 "memory" -> app.brain2.spike.MemoryBench(day1.context, day1.log).run()
+                "gliner" -> app.brain2.spike.GlinerBench(day1.context, day1.log).run()
                 "b4" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b4()
                 "b6" -> app.brain2.spike.Day5Bench(day1.context, day1.log).b6()
             }

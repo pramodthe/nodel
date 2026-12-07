@@ -579,6 +579,13 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val g = GeneralTurn(turn.question)
         turn.general = g
         g.reply = graph.general.answer(turn.question, history(turn), h24 = DateFormat.is24HourFormat(graph.context))
+        // "I don't have that information. I can look it up in your notes": the question was about the user's life after
+        // all ("When is the Leeds deck due?"), so the notes answer it. Their answer replaces the refusal; none, it stays.
+        val said = (g.reply as? GeneralAgent.Reply.Text)?.text ?: return
+        if (!app.brain2.retrieval.AskEngine.declined(said) || app.brain2.agent.RouterRules.needsWeb(turn.question)) return
+        turn.status = "Looking in your notes"
+        val o = try { graph.ask.ask(turn.question, history = history(turn)) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        if (o is AskOutcome.Answer) { turn.general = null; turn.outcome = o; Log.i(ROUTER, "\"${turn.question}\" → GENERAL declined; answered from the notes") }
     }
 
     // A to-do or reminder: a preview to confirm. False when the agent says it is a question for memory after all.

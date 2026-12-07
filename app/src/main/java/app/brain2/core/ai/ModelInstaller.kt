@@ -40,6 +40,12 @@ object ModelInstaller {
         Spec("LFM3-VL-2B image part (200 MB)", "https://huggingface.co/${LocalVlm.MODEL_REPO}/resolve/main/${LocalVlm.MMPROJ_FILE}",
             v.mmprojFile, VL_MMPROJ_BYTES))
 
+    /** GLiNER2.5 base (780 MB in four files), at the revision tested in Nodel; optional. */
+    fun gliner(g: Gliner) = Gliner.FILES.map { (name, bytes) ->
+        Spec(if (name == "model.safetensors") "GLiNER2.5 base (780 MB)" else "GLiNER2.5 base: $name",
+            "https://huggingface.co/${Gliner.REPO}/resolve/${Gliner.REVISION}/$name", File(g.dir, name), bytes)
+    }
+
     /** Whether [s] is fully downloaded. */
     fun installed(s: Spec) = s.file.length() == s.bytes
 

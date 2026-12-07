@@ -65,7 +65,10 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         }
         // A follow-up leans on the last question: "what about her?" is searched as "Who is Priya? what about her?".
         val follow = history.lastOrNull()?.takeIf { focus == null && FollowUp.isFollowUp(question) }
-        val parsed = parse(question, today).let { pq ->
+        // LFM3 reading the question (5–7 s) matters for its dates ("in September", "last week"): the search already uses
+        // every word of the question. A question without a time word skips it.
+        val read = if (TIME_WORDS.containsMatchIn(question.lowercase())) parse(question, today) else Query(question)
+        val parsed = read.let { pq ->
             if (follow == null) pq else pq.copy(text = follow.first + " " + question, keywords = (pq.keywords + Lexical.keywords(follow.first)).distinct())
         }; t["parse"] = System.currentTimeMillis() - t0
         lastQuery = parsed
@@ -94,6 +97,10 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val prompt = AskPrompts.answer(today.toString(), question, sources,
             context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
+                // The graph's link, as a pointer only: the 1.7B model found "Rosa's number" and still answered that no
+                // source gives "Daniel's sister's" number. The sources say how they are connected.
+                if (linked.isNotEmpty()) append("Memory links the people in the question to: ${linked.joinToString()}. " +
+                    "(A link only says they are connected; the sources say how.)\n\n")
                 // Only a follow-up gets the conversation before it: otherwise the last answers are noise to a small model.
                 if (follow != null && history.isNotEmpty()) {
                     append("Earlier in this conversation:\n")
@@ -109,10 +116,10 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         }
         t["answer"] = System.currentTimeMillis() - t0
 
-        val raw = r.value.trim()
+        val raw = r.value.trim().let { withoutStrayNotFound(it) ?: it }
         // A reply that found nothing is shown as "not found" and is not saved, so it can't be repeated later as if it
         // were what Brain2 knows.
-        if (declined(raw)) return AskOutcome.NotFound(citations, t)
+        if (declined(raw)) { Log.i(TAG, "not found; the model wrote: ${raw.take(300)}"); return AskOutcome.NotFound(citations, t) }
         // Normalise "[1, 7]" / "[1,7]" → "[1][7]" so every citation is parsed and tappable.
         // Memory's own marker for a corrected message must never reach the user, whatever the model copied.
         val text = raw.replace(OUT_OF_DATE, "")
@@ -120,7 +127,7 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val valid = citations.map { it.n }.toSet()
         val cited = CITE.findAll(text).map { it.groupValues[1].toInt() }.filter { it in valid }.toSet()
         // An answer without a single valid citation is not grounded in the notes (R7.3): show the refusal instead.
-        if (cited.isEmpty()) return AskOutcome.NotFound(citations, t)
+        if (cited.isEmpty()) { Log.i(TAG, "no source cited; the model wrote: ${raw.take(300)}"); return AskOutcome.NotFound(citations, t) }
         val clean = BRACKET.replace(text) { m ->
             // Keep "[n]" for a real source; drop anything else in brackets, including stray prompt tags such as
             // "[known_facts]" that the model echoed, and citations to sources that were not given.
@@ -169,6 +176,20 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
          * is…\"", "Source [2] says…") and a trailing run of bare citations ("… split with Priya [8]. [1] [4] [5]").
          * The answer itself, with its citations, is kept.
          */
+        /**
+         * A cited answer followed by a stray NOT_FOUND ("You paid Rosa £150 [2]. … NOT_FOUND"), as LFM3 on the phone writes
+         * at times: the answer without the word. Null when the reply opens with NOT_FOUND, cites nothing before it, or
+         * reasons its way to nothing ("Therefore, no source provides Daniel's sister's number. NOT_FOUND").
+         */
+        internal fun withoutStrayNotFound(reply: String): String? {
+            val i = reply.indexOf(AskPrompts.NOT_FOUND).takeIf { it > 0 } ?: return null
+            val before = reply.substring(0, i).trim()
+            return before.takeIf { CITE.containsMatchIn(it) && !NEGATIVE.containsMatchIn(it.lowercase().replace('’', '\'')) && !declined(it) }
+        }
+        // A reply that reasons its way to "nothing": "…does not give a separate number. Therefore, no source provides…".
+        private val NEGATIVE = Regex("\\bno source|\\bnone of the sources|\\bsources? (?:do|does) not\\b|\\b(?:does|do) not (?:give|say|state|mention|provide)|" +
+            "\\bnot (?:given|stated|mentioned|provided)\\b|\\bthere is no\\b|\\bcannot be (?:found|answered)")
+
         internal fun tidy(answer: String): String {
             val cut = QUOTING.find(answer)?.takeIf { it.range.first > 0 }?.range?.first ?: answer.length
             return answer.substring(0, cut).replace(TRAILING_CITES, "").trim()

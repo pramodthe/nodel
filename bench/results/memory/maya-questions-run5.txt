@@ -1,0 +1,34 @@
+[memory] 40 demo notes (0 added now, 0 not found)
+  [memory] learning: 53 part(s) to go, 0 note(s) not processed · 0 s
+  [memory] learning: 39 part(s) to go, 0 note(s) not processed · 61 s
+  [memory] learning: 22 part(s) to go, 0 note(s) not processed · 122 s
+  [memory] learning: 12 part(s) to go, 0 note(s) not processed · 183 s
+  [memory] learning: 3 part(s) to go, 0 note(s) not processed · 244 s
+[memory] learned in 285 s · 227 current facts
+  [memory] q01 ~ "Who is Daniel?" → "Daniel.
+  [memory] q02 ✓ "Who is Gemma?" → "Gemma.
+  [memory] q03 ✓ "Who is Aunt Carol?" → "Aunt Carol.
+  [memory] q04 ✓ "Who is Sam?" → "Sam.
+  [memory] q05 ✓ (not in the notes) "What is Priya's surname?" → "I couldn't find that in your notes." · 10950 ms
+  [memory] q06 ✗ "What's the phone number for Daniel's sister?" → "I couldn't find a number for Daniel's sister in your contacts." · points 0/1 · cites - (want n26, n30) · 6039 ms
+  [memory] q07 ✗ "How much have I paid towards the deposit on the flat owned by Daniel's sister?" → "I couldn't find that in your notes." · points 0/1 · cites - (want n26, n31) · 6476 ms
+  [memory] q08 ✓ "Why did I turn down the Leeds job?" → "You turned down the Leeds relocation because the trip back to see Mum would take four hours, all your friends were there, and you'd have to find a new neurologist [4]. You also said no to it in March earlier, which made " · points 2/2 · cites n36, n01 (want n01) · 7180 ms
+  [memory] q09 ✓ "Why did I first decide against the Kemp Town flat?" → "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to save [1][10]. You also said no in March earlier, which made you regret n" · points 1/1 · cites n27, n26, n29, n01 (want n27) · 7467 ms
+  [memory] q10 ✗ (not in the notes) "What is Dr. Okafor's first name?" → "Dr. Okafor's first name is A. [3][4][5][6][7]. However, source [3] writes "Dr A. Okafor" and source [6] mentions "Dr. Okafor". The sources give the full first name as "Okafor", but not explicitly "A." alone; yet in sourc" · 28347 ms
+  [memory] q11 ~ "Did I end up taking the Kemp Town flat, and with whom?" → "You changed your mind about the Kemp Town flat and are going to take it together with Priya [3][4]. She asked if you'd think again about splitting it five hundred seventy‑five each, which actually works [4], and Rang Dan" · points 1/2 · cites n29, n28 (want n27, n29) · 7206 ms
+  [memory] q12 ✓ "Why did I cancel my gym membership?" → "You cancelled your gym because you wanted to walk to work along the seafront instead, as £34 a month and you've been twice since January [7]. You also said you actually enjoy it [7]." · points 2/2 · cites n17 (want n17) · 5889 ms
+  [memory] q13 ✓ "What do I need to do for Mum's 60th?" → "You need to send money to Aunt Carol by the thirtieth and get invitations done this week [1][3]. You also promised to visit on the 29th [2] and said you'd design the invitations [3]." · points 2/2 · cites n34, n10, n15 (want n15, n34) · 6311 ms
+  [memory] q14 ✗ "When is the Leeds deck due and what is it for?" → "I don't have that information. I can look up details in your notes if you'd like. For Mum's 60th, remember to send money to Aunt Carol by the thirtieth and finish invitations this week; also visit on the 29th and design " · points 0/2 · cites - (want n10, n36) · 4898 ms
+  [memory] q15 ✓ (not in the notes) "When is Daniel's birthday?" → "I couldn't find that in your notes." · 6272 ms
+  [memory] q16 ✓ "What do I need to give back to Priya?" → "You need to return her copy of *The Overstory* and give her a thank‑you book at Fernhill Books for £12.99 [2][3]. You also paid Priya back the £40 for concert tickets [1] and gave Rosa a holding deposit split between you" · points 1/1 · cites n09, n40, n31, n28, n07, n29 (want n09, n40) · 7424 ms
+  [memory] q17 ✗ "When is my next appointment with Dr. Okafor and what do I want to ask?" → "Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 am [2][3]. You asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [1][3]. You also want to as" · points 0/3 · cites n39, n04 (want n39) · 8622 ms
+  [memory] q18 ✓ "How much was the Halcyon invoice for the website icons?" → "The Halcyon invoice #017 for the website icons was £950 [1][2]. It was due 31 October and Gemma apologized to pay it on Friday [2], while a separate invoice #014 for brand guidelines cost £1,800 [4][9]. You paid Rosa hal" · points 1/1 · cites n32, n38, n25, n19, n16, n31 (want n25, n32) · 8624 ms
+  [memory] q19 ✓ "How much does Jonah owe me and when will he pay me back?" → "You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1]." · points 2/2 · cites n33 (want n33) · 5434 ms
+  [memory] q20 ✓ (not in the notes) "How much was my train ticket to Leeds for the studio opening?" → "I couldn't find that in your notes." · 6504 ms
+  [memory] q21 ✓ "What did I buy at Lighthouse Home Store and how much did it cost?" → "You bought a desk lamp (model LH-200) with a bulb for £24.99 total [3], or £28.49 including card payment on 14/11/2026 [1][2]. The purchase date is 14/11/2026, and the receipt shows £28.49 total [1][2]." · points 2/2 · cites n08 (want n08) · 7296 ms
+  [memory] q22 ~ "What happened with Halcyon in September?" → "In September you told Halcyon you can't take on extra rebrand work and felt lighter after sleeping eight hours for the first time in weeks [4]; you also noted feeling completely drained and that they sent another 'small " · points 1/2 · cites n05, n06, n23 (want n05, n24, n06) · 8043 ms
+  [memory] q23 ✗ "What happened with the Kemp Town flat in October?" → "I couldn't find that in your notes." · points 0/2 · cites - (want n26, n27, n29) · 9961 ms
+  [memory] q24 ✓ "Why did Priya want me to finish The Overstory?" → "You were asked by Priya to finish *The Overstory* because she lent you her copy and made a promise to finish it before her book club in October [4][9]. You also noted that the book has been on your shelf since August and" · points 1/1 · cites n09, n22, n31 (want n22) · 6791 ms
+  [memory] q25 ✗ (not in the notes) "Why did Priya and Sam break up?" → "You need to know that Priya talked about her breakup with Sam on a long walk on the Downs [5], but the source does not state why they broke up." · 6680 ms
+[memory] answerable 20: key points 68%, all points in 12, cited the evidence in 12 · not in the notes 5: said so in 3 · median 6680 ms
+[memory] done

@@ -13,7 +13,10 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 1 | as it was (stopped at 45 °C after 10 questions) | | | | | |
 | 2 | the notes answer first; the graph's links searched too | 53% | 9/20 | 6/20 | 1/5 | 14.4 s |
 | 3 | the blind agent replaced by the chat's statements; "what happened with" a known name goes to memory; the agenda passes on what it doesn't hold; a phone number not in the contacts is looked for in the notes | 63% | 12/20 | 10/20 | 4/5 | 12.4 s |
-| 4 | the answer prompt reworded (below) | **83%** | **15/20** | **14/20** | **5/5** | 12.4 s |
+| 4 | the answer prompt reworded (below) | **83%** | 15/20 | 14/20 | **5/5** | 12.4 s |
+| 5 | memory emptied and learned again with GLiNER2.5 listing the entities (285 s for 53 parts; 227 facts) | 68% | 12/20 | 12/20 | 3/5 | 6.7 s |
+| 6 | learned again with the family-word rules; LFM3 reads a question only when it names a time; a refusal from the general agent goes to the notes | 70% | 13/20 | 13/20 | 3/5 | **4.1 s** |
+| 7 | the graph's link named in the prompt; a cited answer with a stray NOT_FOUND kept | 80% | **15/20** | **15/20** | 3/5 | 4.6 s |
 
 **What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
 phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It
@@ -38,13 +41,22 @@ in run 3 (`answer_eval.py`), 21 questions (the four "Who is" cards come from the
 
 With the old wording LFM3 found Rosa's number and still wrote "NOT_FOUND [5] states Rosa's number is 07700 900123… NOT_FOUND".
 
+**Runs 5–7.** With GLiNER2.5 the people are stored by their names ("Daniel", not "Rang Daniel"), so the "Who is"
+cards no longer read "Daniel: your Rang". Re-learning dropped some facts d1 had wrongly kept, and with them two answers
+that the old graph's links had helped; the link now goes into the prompt as a pointer ("Memory links the people in the
+question to: Rosa"), because the phone's LFM3 found "Rosa's number is 07700 900123" and still concluded that no source
+gives "Daniel's sister's" number. Two "not in your notes" misses in runs 5–7 are arguable: "Dr Okafor's first name is A."
+(the letter says "Dr A Okafor") and "Priya talked about her breakup with Sam… but the source does not state why".
+Skipping LFM3's reading of questions without a time word took the median from 6.7 s to about 4 s.
+
 **Still wrong in run 4:** "Who is Daniel?" (the graph stored him as "Rang Daniel": see `bench/extraction/summary.md`,
 GLiNER2.5), "What happened with the Kemp Town flat in October?" (not found), and a past appointment: "When is my next
 appointment with Dr Okafor" gives 12 March 2027 from Maya's clinic letter, where the questions, written before her
 documents, expect the note's 26 November. Key points are matched as written, so "five hundred seventy-five" misses
 "£575". After run 4, a quoted source and a trailing run of bare citations are trimmed from answers (`AskEngine.tidy`).
 
-**Speed.** About 12 s a question: LFM3 reads the question (5–7 s), the search takes under 0.1 s, LFM3 answers (4–8 s).
+**Speed.** In run 4 about 12 s a question: LFM3 read the question (5–7 s), the search takes under 0.1 s, LFM3 answers
+(3–8 s). Since run 6 only a question with a time word ("in September", "last week") is read by LFM3 first.
 After a burst of questions, memory learns from each chat turn, which keeps LFM3 busy and warms the phone.
 
-Raw output: `maya-questions-run1.txt` … `run4.txt`.
+Raw output: `maya-questions-run1.txt` … `run7.txt`.

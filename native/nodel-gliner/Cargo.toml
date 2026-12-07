@@ -1,0 +1,23 @@
+[package]
+name = "nodel_gliner"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Nodel's JNI bridge to gliner-rs: GLiNER2.5 entity extraction on the phone's CPU"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# gliner-rs (Apache-2.0): candle inference for GLiNER2 boundary checkpoints, pinned to the commit tested in Nodel.
+gliner-rs = { git = "https://github.com/apiplant/gliner-rs", rev = "4fa741eec466660daf4adc8703210138295e0b1b", default-features = false }
+candle-core = "0.11"
+jni = { version = "0.21", default-features = false }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

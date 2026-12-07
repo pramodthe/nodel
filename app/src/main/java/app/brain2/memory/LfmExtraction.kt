@@ -21,8 +21,11 @@ import kotlinx.serialization.json.put
  * relate-memory's extraction asks one model for everything at once (entities, facts, ended facts and preferences),
  * which a large model does well. LFM3-1.7B named the right things but stated almost no facts (facts F1 0.22 on
  * relate-memory's gold set). So the work is split by what each model is good at:
- * 1. LFM3 lists the entities the message names and the user's preferences. A grammar lets it use only words of the
- *    message or names memory knows, and quote only the message's own sentences.
+ * 1. GLiNER2.5 lists the entities the message names, when it's on the phone ([fromSpans]); LFM3 then writes the user's
+ *    preferences, only when d1 says the message states one. Without GLiNER, LFM3 lists both, its grammar allowing only
+ *    words of the message or names memory knows, and quotes of the message's own sentences. On relate-memory's gold
+ *    set, GLiNER for the entities scored facts F1 0.83 against LFM3's 0.78, and 0.80 against 0.70 on a held-out set,
+ *    in a quarter of the time (bench/extraction/summary.md).
  * 2. Code lists every fact the library's ontology allows between those entities and the user.
  * 3. d1 answers one yes/no question per fact ("Does the message say that Tom lives in Manchester?"), one per current
  *    fact ("…that it is no longer true…?") and one per preference.
@@ -113,6 +116,40 @@ object LfmExtraction {
     )
     private val EMPTY = """{"entities": [], "relations": [], "ended": [], "preferences": []}"""
 
+    /** What GLiNER looks for: the library's kinds of entities, each with what it covers. */
+    val LABELS = linkedMapOf(
+        "PERSON" to "A person named in the message, e.g. Ana, Mum, Dr Patel",
+        "ORGANIZATION" to "A company, employer, school, clinic, shop or club",
+        "LOCATION" to "A city, country, area, street, hotel, museum, station or venue",
+        "EVENT" to "A trip, meeting, appointment, party or other event",
+        "OBJECT" to "A food, drink, drug, product, book, pet or other thing",
+    )
+    // Chosen on the gold set's 23 messages with d1: its five with a preference scored 0.92–0.99, the others at most 0.13
+    // ("…what the writer likes, dislikes, needs…" missed allergies and budgets: 0.08 for "I'm allergic to penicillin").
+    private const val STATES_PREFERENCE = "Does the message state one of the writer's own preferences, allergies, limits (such as a budget) or habits?"
+    private val TITLES = setOf("dr", "mr", "mrs", "ms", "miss", "prof")
+    private fun TITLED(name: String) = Regex("\\b((?:dr|mr|mrs|ms|miss|prof)\\.?\\s+)" + Regex.escape(name) + "\\b", RegexOption.IGNORE_CASE)
+    private val POSSESSIVES = setOf("his", "her", "their", "my", "our", "your", "its")
+    private val CODE = Regex("[A-Z]{2,4}")
+    private val FAMILY = "mum|mom|mother|dad|father|parents?|sons?|daughters?|child|children|kids?|baby|sisters?|brothers?|siblings?|" +
+        "aunt|uncle|cousin|niece|nephew|gran|grandma|grandad|grandmother|grandfather|family|relatives?|in-laws?|wife|husband|" +
+        "partner|girlfriend|boyfriend|married|fianc[eé]e?"
+    private val CUES = mapOf(
+        "PARENT_OF" to Regex("\\b(?:mum|mom|mother|dad|father|parents?|sons?|daughters?|child|children|kids?|baby)\\b", RegexOption.IGNORE_CASE),
+        "SIBLING_OF" to Regex("\\b(?:sisters?|brothers?|siblings?|twin)\\b", RegexOption.IGNORE_CASE),
+        "PARTNER_OF" to Regex("\\b(?:wife|husband|partner|girlfriend|boyfriend|married|fianc[eé]e?|spouse)\\b", RegexOption.IGNORE_CASE),
+        "RELATIVE_OF" to Regex("\\b(?:$FAMILY)\\b", RegexOption.IGNORE_CASE),
+        "MANAGES" to Regex("\\b(?:manages?|managed|managing|manager|boss|reports? to|line manager|team)\\b", RegexOption.IGNORE_CASE),
+    )
+    private val PARENT_ROLES = setOf("mum", "mom", "mother", "dad", "father")
+    private val CHILD_ROLES = setOf("son", "daughter")
+    private val SIBLING_ROLES = setOf("sister", "brother")
+    private val PARTNER_ROLES = setOf("wife", "husband", "partner", "girlfriend", "boyfriend")
+    private val ROLES = listOf("best friend", "sister", "brother", "mum", "mom", "mother", "dad", "father", "aunt", "uncle", "cousin",
+        "friend", "boss", "manager", "colleague", "partner", "wife", "husband", "girlfriend", "boyfriend", "flatmate", "housemate",
+        "landlord", "landlady", "neighbour", "neighbor", "son", "daughter", "niece", "nephew", "grandma", "grandad", "gran",
+        "doctor", "gp", "dentist", "therapist")
+
     /**
      * Learns one message: the LFM3 call, then d1's questions.
      *
@@ -125,8 +162,17 @@ object LfmExtraction {
     suspend fun extract(system: String, text: String, models: MemoryModels): String {
         val req = parse(system)
         if (req.assistant) return EMPTY
-        val listed = models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text), maxTokens = 600)
-        val (found, prefs) = readThings(listed)
+        val spans = models.entities(text, LABELS)
+        val (found, prefs) = if (spans == null) {
+            readThings(models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text), maxTokens = 600))
+        } else {
+            // GLiNER names the things; LFM3 writes the writer's own preferences, only when there is one to write.
+            val states = FIRST_PERSON.containsMatchIn(text) &&
+                (!models.canDecide() || (models.yesNo(text, mapOf("p" to STATES_PREFERENCE))["p"] ?: 0.0) >= 0.5)
+            val prefs = if (!states) emptyList() else
+                readThings(models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text, withEntities = false), maxTokens = 400)).second
+            fromSpans(spans, text) to prefs
+        }
         val entities = found.filter { it.name.lowercase() != "user" && mentioned(it, text) }.distinctBy { it.name.lowercase() }
         val nodes = (if (FIRST_PERSON.containsMatchIn(text)) listOf("user" to "PERSON") else emptyList()) + entities.map { it.name to it.type }
         val candidates = candidates(nodes, req.factTypes)
@@ -138,7 +184,7 @@ object LfmExtraction {
             "p$i" to "Is \"${p.first}\" one of the writer's own likes, dislikes, needs or habits, as the message says?"
         }
         val answers = models.yesNo(text, questions + endedQ + prefQ)
-        val scored = candidates.mapIndexed { i, c -> Scored(c.first, c.second, c.third, answers["f$i"] ?: 0.0) }
+        val scored = withCues(text, byRole(entities, text, candidates.mapIndexed { i, c -> Scored(c.first, c.second, c.third, answers["f$i"] ?: 0.0) }))
         val ended = req.facts.filterIndexed { i, _ -> (answers["e$i"] ?: 0.0) >= 0.5 }
         val corrections = if (ended.isEmpty()) emptyMap() else models.yesNo(text, ended.withIndex().associate { (i, f) ->
             "c$i" to "Does the message say that it was never true (a mistake being corrected) that ${say(f.second, f.first, f.third)}?"
@@ -221,14 +267,18 @@ object LfmExtraction {
         return (known + spans).filter { it.isNotBlank() }.distinctBy { it.lowercase() }
     }
 
-    /** The grammar of LFM3's answer: entities and preferences, with names and quotes from the message only. */
-    fun thingsGrammar(req: Request, text: String): String {
+    /**
+     * The grammar of LFM3's answer: entities and preferences, with names and quotes from the message only.
+     *
+     * @param withEntities False when GLiNER lists the entities: the list is then always empty.
+     */
+    fun thingsGrammar(req: Request, text: String, withEntities: Boolean = true): String {
         val name = names(text, req.known).joinToString(" | ") { lit(it) }
         val quote = segments(text).joinToString(" | ") { lit(it) }
         val replaces = (listOf("\"null\"") + req.preferences.map { lit(it) }).joinToString(" | ")
         return listOf(
             """root ::= "{" ws "\"entities\":" ws ents "," ws "\"preferences\":" ws prefs ws "}"""",
-            """ents ::= "[" ws ( ent ( "," ws ent )* )? ws "]"""",
+            if (withEntities) """ents ::= "[" ws ( ent ( "," ws ent )* )? ws "]"""" else """ents ::= "[" ws "]"""",
             """ent ::= "{" ws "\"name\":" ws name "," ws "\"type\":" ws ( ${TYPES.joinToString(" | ") { lit(it) }} ) "," ws "\"aliases\":" ws "[" ws ( name ( "," ws name )* )? ws "]" ws "}"""",
             "name ::= $name",
             "quote ::= $quote",
@@ -319,6 +369,67 @@ object LfmExtraction {
                 ?: facts.filter { it.type in VAGUE_TYPES && it.probability >= VAGUE }.maxByOrNull { it.probability }
         }
         return entities.filter { fix(it.name) == it.name } to kept
+    }
+
+    /**
+     * GLiNER's spans as the message's entities: each name once, with its most confident label; no pronouns, no title
+     * alone ("Dr"), no possessive "'s". A title before a person's name joins it ("Dr" + "Okafor" is "Dr Okafor"), and a
+     * role the message gives a person becomes another name for them ("my sister Rosa": Rosa, alias "sister").
+     *
+     * @param spans What GLiNER found in [text].
+     * @return The entities, most confident first; empty if it found none.
+     */
+    fun fromSpans(spans: List<app.brain2.core.ai.Gliner.Span>, text: String): List<Entity> {
+        val out = LinkedHashMap<String, Entity>()
+        for (sp in spans.sortedByDescending { it.confidence }) {
+            var name = sp.text.trim().trim('.', ',', ';', ':', '!', '?', '"', '\'', '“', '”').replace(Regex("['’]s$"), "")
+            if (name.isEmpty() || ExtractionCleanup.isPronoun(name) || name.lowercase().trimEnd('.') in TITLES || name.equals("user", true)) continue
+            // "His sister" is a role, not a name (the name, if the message gives one, is its own span); "MCV" or "CRP" in
+            // a lab report is a test, not a person.
+            if (name.substringBefore(' ').lowercase() in POSSESSIVES || (sp.label == "PERSON" && CODE.matches(name))) continue
+            if (sp.label == "PERSON") TITLED(name).find(text)?.let { m -> name = m.groupValues[1].replace(".", "").trim() + " " + name }
+            out.putIfAbsent(name.lowercase(), Entity(name, sp.label, if (sp.label == "PERSON") roles(name, text) else emptyList()))
+        }
+        return out.values.toList()
+    }
+
+    // "my sister Rosa", "Rosa, my sister": the role, as another name for the person ("Rosa, my sister's friend" isn't).
+    private fun roles(name: String, text: String): List<String> {
+        val n = Regex.escape(name.substringAfterLast(' ').takeIf { name.substringBefore(' ').lowercase() in TITLES } ?: name)
+        val r = ROLES.joinToString("|")
+        return listOf(Regex("\\bmy ($r) $n\\b", RegexOption.IGNORE_CASE), Regex("\\b$n,? (?:my|our) ($r)\\b(?!['’]s)", RegexOption.IGNORE_CASE))
+            .flatMap { re -> re.findAll(text).map { it.groupValues[1].lowercase() } }.distinct()
+    }
+
+    /**
+     * A family tie, or one person managing another, needs a word for it in the message: d1 said yes to "the user is
+     * Rosa's parent" and "the user manages Tom" from notes that only mention them. Facts of those types in a message
+     * without such a word ("mother", "son", "sister", "wife", "boss"…) are set to 0, so they aren't kept.
+     */
+    fun withCues(text: String, scored: List<Scored>): List<Scored> =
+        scored.map { s -> if (CUES[s.type]?.containsMatchIn(text) == false) s.copy(probability = 0.0) else s }
+
+    /**
+     * A family tie the message names outright decides that fact, whatever d1 said: "my mother Rosa" is Rosa PARENT_OF
+     * the user (never the other way round), "my son Ben" the user PARENT_OF Ben, "my sister Anna" SIBLING_OF, "my wife
+     * Priya" PARTNER_OF. d1 sometimes chose the wrong direction or a sibling for a friend; the words leave no doubt.
+     *
+     * @return [scored] with those facts at 0.99 and their reverse at 0; unchanged when the message names no such tie.
+     */
+    fun byRole(entities: List<Entity>, text: String, scored: List<Scored>): List<Scored> {
+        val sure = HashMap<Triple<String, String, String>, Double>()
+        for (e in entities.filter { it.type == "PERSON" }) for (role in roles(e.name, text)) {
+            val (yes, no) = when (role) {
+                in PARENT_ROLES -> Triple(e.name, "PARENT_OF", "user") to Triple("user", "PARENT_OF", e.name)
+                in CHILD_ROLES -> Triple("user", "PARENT_OF", e.name) to Triple(e.name, "PARENT_OF", "user")
+                in SIBLING_ROLES -> Triple(e.name, "SIBLING_OF", "user") to null
+                in PARTNER_ROLES -> Triple(e.name, "PARTNER_OF", "user") to null
+                else -> continue
+            }
+            sure[yes] = 0.99; if (no != null) sure[no] = 0.0
+        }
+        if (sure.isEmpty()) return scored
+        return scored.map { s -> sure[Triple(s.source, s.type, s.target)]?.let { p -> s.copy(probability = p) } ?: s }
     }
 
     /** The sentence of [text] that names the first of [names] found; the first sentence if none does. */

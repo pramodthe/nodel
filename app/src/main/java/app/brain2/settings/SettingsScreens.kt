@@ -234,6 +234,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     var omniProgress by remember { mutableFloatStateOf(-1f) }
     var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
     var visionProgress by remember { mutableFloatStateOf(-1f) }
+    var glinerOk by remember { mutableStateOf(graph.ai.gliner.isInstalled()) }
+    var glinerProgress by remember { mutableFloatStateOf(-1f) }
 
     Column(Modifier.fillMaxSize().pageWash(t, Fur.you).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -419,6 +421,18 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                                 .onFailure { android.util.Log.w("Brain2Models", "meal-photo model download failed", it) }
                             visionProgress = -1f
                             visionOk = graph.ai.vision.isInstalled()
+                        }
+                    })
+                YouStatus("GLiNER2.5 base", "Finds the people, places and things in your notes for memory (optional; without it, LFM3 does)",
+                    if (glinerProgress in 0f..0.999f) "downloading ${(glinerProgress * 100).toInt()}%" else if (glinerOk) "ready" else "not downloaded", glinerOk)
+                if (!glinerOk && glinerProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download GLiNER2.5 base",
+                    "780 MB, once. Memory learns your notes four times faster, with cleaner names. It runs on the phone's processor.", {
+                        scope.launch {
+                            glinerProgress = 0f
+                            runCatching { app.brain2.core.ai.ModelInstaller.installAll(app.brain2.core.ai.ModelInstaller.gliner(graph.ai.gliner)) { glinerProgress = it } }
+                                .onFailure { android.util.Log.w("Brain2Models", "GLiNER download failed", it) }
+                            glinerProgress = -1f
+                            glinerOk = graph.ai.gliner.isInstalled()
                         }
                     })
                 YouStatus("d1 decision model", "Chooses phone actions and where each message goes, and checks what memory learns",

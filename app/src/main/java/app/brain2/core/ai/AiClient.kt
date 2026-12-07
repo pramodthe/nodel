@@ -50,6 +50,9 @@ class AiClient(context: Context) {
     /** d1 on the phone: answers questions with a probability per answer, without writing (see [Decider]). */
     val decider = Decider(context.applicationContext)
 
+    /** GLiNER2.5 on the phone's CPU: finds who and what a text names, for learning (see [Gliner]); optional. */
+    val gliner = Gliner(context.applicationContext)
+
     /**
      * A typed answer from the phone's model, for raw text.
      *

@@ -52,6 +52,27 @@ phone; GLiNER ran in Python (`gliner2` 2.2.0, CPU) behind `gliner_server.py`. To
 | LFM3 lists the entities, d1 decides (`lfm_specific`, today's) | held-out | 0.70 (0.76) | 0.63 / 0.79 | 4/5 | 0/6 | 0.88 | 7.6 |
 | **GLiNER2.5 base lists them, d1 decides** (`gliner_specific`) | held-out | **0.80** (0.91) | 0.81 / 0.79 | **5/5** | 0/6 | **0.97** | **1.4** |
 
+**In the app, on the phone** (`--es memory_gold nano`, gliner-rs in `libnodel_gliner.so` on four CPU cores, d1 and
+LFM3 on the NPU), against the earlier phone runs of today's pipeline:
+
+| Setup (phone) | Set | Facts F1 (lenient) | Precision / recall | Ended | Traps | Preferences | Entities F1 | s per message |
+|---|---|---|---|---|---|---|---|---|
+| LFM3 lists the entities (`LfmExtraction` before) | gold | 0.79 (0.83) | 0.76 / 0.83 | 4/6 | 1/7 | 3/4 | 0.89 | 4.5 |
+| **GLiNER2.5 base lists them** | gold | **0.86** (0.89) | 0.82 / 0.90 | 4/6 | 1/7 | 2/4 | **0.97** | **2.0** |
+| LFM3 lists the entities (`LfmExtraction` before) | held-out | **0.80** (0.84) | 0.81 / 0.79 | 4/5 | 1/6 | 3/3 | 0.87 | 3.9 |
+| **GLiNER2.5 base lists them** | held-out | **0.80** (**0.87**) | 0.81 / 0.79 | 4/5 | 1/6 | 3/3 | **0.97** | **1.5** |
+
+With GLiNER, LFM3 writes preferences only when d1 says the message states one. The first wording of that question
+("…what the writer likes, dislikes, needs…") missed allergies and budgets (1/4 preferences on the gold set); the
+second was chosen on the gold set's messages, so its 3/3 on the held-out set is the fair check. Also from these runs:
+a family tie the message names ("my mother Rosa") now decides that fact's direction (`LfmExtraction.byRole`): d1 had
+written "the user is Rosa's parent" (held-out 0.73 → 0.76). Then, from Maya's re-learned notes: a family tie or "manages"
+needs a word for it in the message (`withCues`: d1 had said "the user manages Tom" and "the user is Rosa's parent" from
+notes that only mention them), and "His sister" or a test code ("MCV") isn't taken for a person (held-out 0.76 →
+0.80; gold unchanged at 0.86). The held-out set's remaining strict misses are mostly name forms ("Dr Patel" for
+"Dr. Patel"). GLiNER reads a sentence in about 420 ms on
+the phone's CPU (69 ms on the Mac); learning the whole gold set took under a minute.
+
 The title rule was added after the first gold run (0.80 before it). GLiNER finds no preferences: these runs reused
 LFM3's saved ones on the gold set and had none on the held-out set, so the preferences column is left out. On Maya's 127
 sentences it took 69 ms a sentence on the Mac's CPU. Outputs: `results/gliner/`.

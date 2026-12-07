@@ -47,3 +47,6 @@ skills-lock.json
 app/src/main/jniLibs/
 app/.cxx/
 __pycache__/
+
+# The GLiNER bridge's Rust build output (scripts/build-gliner-android.sh)
+native/nodel-gliner/target/

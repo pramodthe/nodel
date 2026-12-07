@@ -1,0 +1,9 @@
+[gliner] installed: true
+[gliner] first call (load + one sentence) in 1115 ms
+[gliner] 40 notes, 127 pieces in 53556 ms (421 ms a piece)
+  [gliner] PERSON (19): Priya×9, Tom×7, Mum×5, Gemma×5, Jonah×4, Daniel×4, Rosa×3, mum×2, Sam×2, priya×2, tom, aunt carol, Aunt Carol, gemma, His sister, sam, carol, daniel, rosa
+  [gliner] ORGANIZATION (17): Halcyon×6, Northlight×2, neurologist, studio, gym, work, tea range, Pri, Priya, Halcyon freelance project, LIGHTHOUSE HOME STORE, Leeds studio, job, accounts, Okafor's clinic, Fernhill Books, folk band
+  [gliner] LOCATION (15): Leeds×7, flat×2, Kemp Town flat×2, leeds, Hove, seafront, bathroom floor, Downs, station, Kemp Town, Bond Street, kemp town, Brighton, hove, priya
+  [gliner] EVENT (39): Friday×2, day trip×2, concert×2, January×2, Monday×2, relocation package, pay rise, stand-up, trip, Leeds relocation, Leeds launch work, 60th, seizure, Wednesday, Leeds launch call, breakup, book club, Sunday lunch, seizures, appointment, sleep, driving, Keppra, Sunday dinner, rebrand, Thursday, October, Halloween, spa weekend, payday, Tuesday, March, Leeds studio opening, visit, Sunday night, November appointment, November, six months for driving, Saturday
+  [gliner] OBJECT (31): card×2, invoice #017×2, tickets, invitations, lunch, tea, £34, tongue, Keppra, colour palette, brand guidelines, £400, The Overstory, small change, packaging, website, logo, £950, take-home pay, Rosa, tenancy forms, £300, Desk lamp, soup, website icons, £40, Overstory, fifty pounds, train, Leeds deck, book
+[gliner] done

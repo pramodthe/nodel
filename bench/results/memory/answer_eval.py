@@ -9,6 +9,16 @@ db, logfile, qfile, mapfile, variants = sys.argv[1:6]
 c = sqlite3.connect(db)
 idmap = json.load(open(mapfile))
 qs = [json.loads(l) for l in open(qfile)]
+# The people memory linked for each question: "linked in memory: [Rosa]" comes just before its "Q:" line.
+LINKED = {}
+_pending = None
+for line in open(logfile, errors="ignore"):
+    m = re.search(r"Brain2Ask: linked in memory: \[(.*?)\]", line)
+    if m: _pending = [x.strip() for x in m.group(1).split(",") if x.strip()]
+    q = re.search(r"Brain2Ask: Q: (.+?) \|", line)
+    if q:
+        if _pending: LINKED[q.group(1).strip()] = _pending
+        _pending = None
 # The sources of each question, from Ask's log line: "Q: <question> | ... | sources=[1:n85{...}, 2:n103{...}] | ..."
 found = {}
 for line in open(logfile, errors="ignore"):
@@ -51,10 +61,16 @@ Rules:
 }
 TOP = {"careful8": ("careful", 8)}
 
+HINT = {"careful_linked": ("careful", "Memory links the people in the question to: {linked}. (A link says only that they are connected; the sources say how.)\n\n")}
+
 def prompt(variant, question, lines):
+    hint = ""
+    if variant in HINT:
+        variant, h = HINT[variant]
+        if LINKED.get(question): hint = h.format(linked=", ".join(LINKED[question]))
     variant, n = TOP.get(variant, (variant, None))
     if n: lines = lines[:n]
-    return RULES[variant] + "\n\nSources:\n" + "\n".join(lines) + "\n\nQuestion: " + question
+    return RULES[variant] + "\n\n" + hint + "Sources:\n" + "\n".join(lines) + "\n\nQuestion: " + question
 
 def ask(p):
     body = {"messages": [{"role": "system", "content": "You are Nodel's language model. Follow the instructions exactly and answer only with what they ask for."},
