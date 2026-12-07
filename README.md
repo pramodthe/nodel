@@ -41,15 +41,16 @@ Built for **the Relate by Neo4j Hackathon 2026** (Android). Apache-2.0.
 
 ### Results at a glance
 
-Measured on a realme GT 7 Pro (Snapdragon 8 Elite) with every model on the phone, on synthetic data. The details, the
-baselines and the caveats are under [Benchmarks](#benchmarks-reference-device-synthetic-data).
+Measured on a realme GT 7 Pro (Snapdragon 8 Elite) with every model on the phone, on synthetic data. **[BENCHMARKS.md](BENCHMARKS.md)**
+tells the whole story in one page: what each ability scored first and now, how it was measured, and what didn't work.
+The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-synthetic-data).
 
 | On the phone | Result | Compared with |
 |---|---|---|
 | **Ask:** Maya's 25 questions about her own life | **95%** of the key points (85–95% over the last four runs); the right note cited for 16 of 20; about 4–5 s | 53% on the first complete run |
 | **Learning facts** from a message (gold set / held-out set) | facts F1 **0.86 / 0.80**, about 2 s a message | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
-| **Phone actions** from new requests, models only | **36/37**, never a wrong action | LFM3 alone: 30/37 |
+| **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
 | **Reading documents** (text in photos and PDFs) | **0%** of words wrong; 50/50 amounts and dates kept | ML Kit: 11% |
 | **Voice** notes | about **6%** of words wrong; under 1 s for 5 s of speech | |
 | **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
@@ -590,7 +591,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 
 ## Benchmarks (reference device, synthetic data)
 
-Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026.
+Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026. The summary of what improved, run by run, is [BENCHMARKS.md](BENCHMARKS.md).
 
 **How they were run.** Each benchmark is a debug-build hook that drives the app's own code, as a tap or a spoken
 request would (`--es spike <name>`, listed under [Setup](#setup)). They ran one at a time, at a battery temperature
@@ -617,8 +618,8 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 |---|---|---|
 | **Router** (`router`): 39 messages with a known right agent, the model step alone | d1 **37/39**, about 0.1 s | LFM3 32/39, about 0.35 s |
 | **B14 phone actions** (`b14`) as Nodel runs them, rules first: 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17–18/18 / 0/28 | Qwen3.5-4B: 54/54 (alone: 17 of the first 18) |
-| B14's 54 requests, models only (no rules) | d1 + LFM3 **48–49/54** over two runs, never a wrong action (it asks instead) | LFM3 alone: 45–47/54 |
-| Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **36/37** / **20/20** (first runs: 27/37, 17/20) | LFM3 alone: 30/37 / 14/20 |
+| B14's 54 requests, models only (no rules) | d1 + LFM3 **48–51/54** over three runs, never a wrong action (it asks instead) | LFM3 alone: 45–47/54 |
+| Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **35–36/37** / **20/20** (first runs: 27/37, 17/20) | LFM3 alone: 30–31/37 / 14/20 |
 | **Live mode** (`live`): 9 spoken clips, heard, answered and spoken back: 5 requests, 2 of filler words ("Yes. Yes. So."), a misheard command, thanks | 9/9; a phone action takes about 2.5 s a turn, including the spoken reply; filler gets no reply; the misheard command gets "Sorry, I didn't catch that"; first sound about 0.1 s after the answer | first run: 3/5 (a who-is question went to the general agent; a form waiting in Ask was called "Done."), 4.3–25.8 s a turn |
 | **Routing memory** (`routes`): a message corrected once, then close rewordings and look-alikes | 6/6: both rewordings follow the correction; a look-alike that needs another route (0.84 similar) and unrelated messages don't | before: a correction fixed only that one turn |
 | Live with the camera (`live-camera`): "What is this?", "Read this."… about a picture | 4/4 described or read, in 1.0–2.3 s | |

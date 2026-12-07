@@ -1,0 +1,134 @@
+# Nodel's benchmarks: what improved, and how we know
+
+Everything here was measured on one phone, a realme GT 7 Pro (Snapdragon 8 Elite), with every model running on it and
+nothing sent anywhere. Each number below links to a report with its method, its caveats and every run's raw output.
+
+In early December Nodel ran a 4B model (Qwen3.5-4B) through a vendor SDK, with Google's on-device models for text
+recognition, image labels and speech. It now runs five small Liquid AI models inside the app (llama.cpp on the NPU),
+plus GLiNER2.5 base for names, and keeps the user's health records as a typed part of its memory graph, checked by
+Relate. The tables compare the first measurement of each ability with the latest.
+
+## At a glance
+
+| Ability | First measured | Now | Report |
+|---|---|---|---|
+| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **95%** (85–95% over the last four runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| **Health questions** on her lab reports and prescriptions | 45%, 1 of 5 "not recorded" right | **100%, 5 of 5**; held out: 12/12, 4 of 4 | [health](bench/results/health/health.md) |
+| **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.86 / 0.80**, 2.0 s | [extraction](bench/extraction/summary.md) |
+| Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
+| Learning Maya's 40 notes | 596 s | **217–295 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| **Routing** a message to its agent (model step) | 32/39 (LFM3 writing the answer) | **37/39**, 0.1 s (d1 deciding) | [agent](bench/results/agent/b14.md) |
+| **Phone actions**, models only, on new requests | 27/37 (first run) | **35–36/37**, never a wrong action | [agent](bench/results/agent/b14.md) |
+| Phone actions as Nodel runs them (rules first) | 54/54 (Qwen) | **54/54**; held out 17–18/18 | [agent](bench/results/agent/b14.md) |
+| **Reading documents** (words wrong) | 11% (ML Kit) | **0%** (LFM3-Omni), 50/50 amounts and dates kept | [voice](bench/results/voice/voice.md) |
+| **Sorting a photo** (meal, document, other) | 22/24 (ML Kit, meal or not) | **24/24**, 0.7–1.0 s (d1) | [vision/photo-sort](bench/results/vision/photo-sort.md) |
+| **Live mode** (spoken requests, answered and spoken back) | 3/5 | **9/9** with filler and misheard words | [live](bench/results/live/live.md) |
+| "Who is Priya?" said aloud in Live | 32–37 s | **14 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| Maya's document questions (bill, ticket, labs, medicines) | 6/8 | **8/8** | [documents/maya-docs](bench/results/documents/maya-docs.md) |
+| Voice notes (words wrong that matter) | — | **6%**, under 1 s for 5 s of speech | [voice](bench/results/voice/voice.md) |
+
+## How they were measured
+
+- **On the phone, through the app's own code.** Each benchmark is a debug-build hook (`adb shell am start -n
+  app.nodel/.MainActivity --es spike <name>`) that drives the same code a tap or a spoken request does: questions go
+  through Ask's conversation, phone actions through the router and validator, photos through the camera's sorting
+  path. Only the extraction variants were tried first on a Mac against the phone's own llama.cpp build and model files,
+  then confirmed in the app.
+- **One at a time, with the phone cool.** A script waits for a battery temperature under 39.5 °C, keeps the screen on,
+  and stops a run at 45 °C: three models at full load heated the phone to 52 °C.
+- **Scored by code.** Answers by the key points they must contain ("a|b" when either will do, spaces of any kind
+  ignored), facts by relate-memory's own `score()`, phone actions by exact tool and arguments, photos and documents by
+  their known type. A question the data doesn't answer is right only when Nodel says it doesn't know.
+- **Held-out sets** were written before their first run and, where stated, run once with no change to the code:
+  extraction (28 messages), phone actions (37 and 20 requests), health (16 questions).
+
+## What changed, and what each change bought
+
+### Ask: from a blind agent to answers from the notes
+
+| Run | Change | Key points |
+|---|---|---|
+| 2 | the notes answer first; the graph's links widen the search | 53% |
+| 4 | the answer prompt reworded (replayed on a Mac first: 37% → 60% on the same sources) | 83% |
+| 9 | a month ("in October") read by a rule, not the model | 88% |
+| 11 | people cards open with one sentence from the notes | 93% |
+| 16 | a card's "your friend" kept only if a note says "my friend"; key points ignore spaces | **95%** |
+
+Relate-memory's agent ran without tools on the phone and never saw the notes. Answering from the notes, with the graph
+only pointing the search ("Daniel's sister" also searches Rosa), made the difference: a fact a small model learned can
+be wrong, so the answer's words come from the user's own notes and must cite them.
+
+### Learning facts: split the work, then a model that can only point at words
+
+| Setup | Facts F1 (gold / held-out) | Seconds a message |
+|---|---|---|
+| Qwen3.5-4B, one call | 0.52 / — | 12.7 |
+| LFM3-1.7B, one call | 0.22 / — | 5.7 |
+| LFM3 names the things, code lists the possible facts, d1 says yes or no | 0.79 / 0.80 | 4.5 |
+| **GLiNER2.5 marks the names**, the rest as above | **0.86 / 0.80** | **2.0** |
+
+### Health: a typed part of the graph
+
+| | Key points | "Not recorded" right | Median |
+|---|---|---|---|
+| Re-reading the documents with one answer template | 45% | 1/5 | 0.19 s |
+| **Health's graph**: d1 picks one of eight Cypher functions, code fills it and writes the answer | **100%** | **5/5** | 0.5 s |
+| Held out (16 questions, run once) | **100%** | **4/4** | 0.65 s |
+
+Medicines, prescriptions and lab results are `Medicine`, `Prescription`, `LabReport` and `LabResult` nodes under
+Health's own ontology (Neo4j Ontology Graph Spec), linked to the pharmacy, surgery and lab memory already knows, and
+Relate refuses a write that breaks the ontology. When nothing matches ("TSH in 2025"), the query returns nothing and
+the answer says so instead of giving another report's value.
+
+### Deciding instead of writing
+
+d1, a decision model, gives each option a probability in one pass, so it can't invent an option. It routed 37 of 39
+messages in 0.1 s where LFM3 got 32 in 0.35 s, and choosing the phone action with d1 while LFM3 fills in only the details
+removed every wrong action from the new-request sets (LFM3 alone: 30/37 and 14/20; together: 35–36/37 and 20/20).
+
+### No Google model left
+
+LFM3-Omni replaced ML Kit's text recognition (11% of words wrong → 0%) and the phone's speech recognizer; d1 with its
+image part replaced ML Kit's image labels (22/24 → 24/24), and a 384 px picture was as accurate as 768 px at a quarter
+of the time.
+
+## What didn't work (and is kept as a record)
+
+- **One small model doing it all.** LFM3-1.7B alone scored 0.22 facts F1; asked to think first, it spent its thinking
+  restating the instructions and heated the phone.
+- **LFM3-Omni for meal photos.** It named the dishes but put a sushi platter at 120 kcal and took a receipt for
+  breakfast; meals stay with LFM3-VL.
+- **Similarity alone for the router's memory.** "How long do I boil an egg" and "how long did I boil the egg" scored
+  0.97 by meaning and need different routes; a check on the sentence's shape was needed.
+- **Relate's `db.ontology.apply` on the memory file.** It replaces the whole graph type and dropped relate-memory's 8
+  uniqueness rules (caught in a scratch file); Health's rules are added with `ALTER CURRENT GRAPH TYPE ADD` instead.
+- **Prompt rules for a small model's guesses.** Asking a card to always say who someone is to the user made it guess
+  ("Aunt Carol is your friend's sister"); any quoted example was copied into every answer; a rule against "her friend
+  Daniel" made Rosa "your sister". A check in code fixed it.
+- **A function for every relationship.** A d1 router over 56 narrow retrieval functions scored well on questions written
+  for it, but one function answers only about 4 of Maya's 20 answerable questions: real questions need search, several
+  steps and reading the notes. Narrow functions worked for Health, whose records are typed.
+
+## Read these honestly
+
+- **The data is synthetic and small:** Maya's 40 notes, 13 documents and a few dozen questions per benchmark. One
+  question is 4–5 points.
+- **One author** wrote the data, most question sets and the code. Held-out sets help, but a question set written by
+  someone else, without seeing the code, would be the fairer test.
+- **Clean inputs:** printed PDFs, stock photos, macOS voices. Real camera shots of paper and real speech in noise are
+  not yet measured.
+- **Runs vary.** The models are deterministic per prompt, but prompts include the time and memory changes between runs;
+  Maya's questions move by about one question from run to run.
+
+## Run them
+
+```bash
+adb shell am start -n app.nodel/.MainActivity --es spike memory          # Maya's 25 questions (loads and learns her notes)
+adb shell am start -n app.nodel/.MainActivity --es spike health          # 25 health questions (add her documents first: maya-docs)
+adb shell am start -n app.nodel/.MainActivity --es spike health-heldout  # 16 held-out health questions
+adb shell am start -n app.nodel/.MainActivity --es spike b14             # phone actions; also router, b16, maya-docs, voice, live, photo-sort, routes
+adb shell am start -n app.nodel/.MainActivity --es memory_gold nano      # fact learning, relate-memory's gold set
+```
+
+Results go to logcat under the tag `Nodel` (debug builds only). See [`README.md`](README.md#benchmarks-reference-device-synthetic-data)
+for every benchmark's full table.
