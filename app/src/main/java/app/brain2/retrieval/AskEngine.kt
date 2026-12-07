@@ -8,14 +8,19 @@ import app.brain2.core.data.Brain2Database
 import java.time.LocalDate
 
 /**
- * Answers a question in Ask. A question about the user's life goes to the memory library's agent ([agent]). A request
- * to find a stored note or document, a question about a pinned note, or any question when the agent can't run, is
- * answered from the notes: parse on the phone, find the pieces of notes that bear on it, redact and leak-check, answer
- * on the phone first, put names back, and keep only an answer that cites its sources.
+ * Answers a question in Ask from what the user wrote: parse it on the phone, find the pieces of notes that bear on it
+ * (by meaning and by words, plus the people memory's graph links to the people it names) and what they told Nodel in
+ * the chat about it, and keep only an answer that cites those sources. A request to find a stored note or document
+ * returns the notes themselves.
+ *
+ * Before December 2026 the memory library's agent answered first. On the phone it runs without tools, so it saw
+ * neither the notes nor the graph's facts, and answered from the chat alone; now the chat's statements are sources here.
  */
 class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ranker: HybridRanker, private val contextChars: () -> Int = { 5_000 },
-                /** The memory agent, for questions about the user's life; null answers everything from the notes. */
-                private val agent: AskAgent? = null) {
+                /** The people memory links to the people a question names (e.g. Rosa for "Daniel's sister"); searched too. */
+                private val linkedPeople: (suspend (String) -> List<String>)? = null,
+                /** What the user told Nodel in the chat that bears on a question ("My sister Anna lives in Melbourne"). */
+                private val toldInChat: (suspend (String) -> List<ToldInChat>)? = null) {
     /** The on-device parse of the last question (intent + entities + time range). */
     @Volatile var lastQuery: Query? = null
 
@@ -60,34 +65,25 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         }
         // A follow-up leans on the last question: "what about her?" is searched as "Who is Priya? what about her?".
         val follow = history.lastOrNull()?.takeIf { focus == null && FollowUp.isFollowUp(question) }
-        // Memory questions go to the memory library's agent (not for a pinned note or a request to find a note). If it
-        // can't run, or finds nothing, the notes answer instead.
-        if (focus == null && !FIND.containsMatchIn(question)) agent?.let { a ->
-            val reply = try {
-                a.ask(question)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "memory agent failed; answering from the notes instead", e)
-                null
-            }
-            t["agent"] = System.currentTimeMillis() - t0
-            // An answer that found nothing ("I don't have that") falls through to the notes: the phone's small model can
-            // miss what memory gave it.
-            if (reply != null && declined(reply.text)) Log.i(TAG, "memory agent found nothing; answering from the notes instead")
-            else if (reply != null) return AskOutcome.Answer(reply.text, Source.ON_DEVICE, emptyList(), emptySet(),
-                t, traceId = reply.traceId, calls = reply.calls, seconds = reply.seconds)
-            t0 = System.currentTimeMillis()
-        }
-        val q = parse(question, today).let { pq ->
+        val parsed = parse(question, today).let { pq ->
             if (follow == null) pq else pq.copy(text = follow.first + " " + question, keywords = (pq.keywords + Lexical.keywords(follow.first)).distinct())
         }; t["parse"] = System.currentTimeMillis() - t0
-        lastQuery = q
-        onParsed(q)
+        lastQuery = parsed
+        onParsed(parsed)
+        // The graph finds the way, the notes give the answer: "Daniel's sister" is searched with Rosa's name too.
+        t0 = System.currentTimeMillis()
+        val linked = if (focus != null || linkedPeople == null) emptyList() else try { linkedPeople.invoke(question) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "graph links failed", e); emptyList() }
+        if (linked.isNotEmpty()) { t["graph"] = System.currentTimeMillis() - t0; Log.i(TAG, "linked in memory: $linked") }
+        val q = if (linked.isEmpty()) parsed else parsed.copy(keywords = (parsed.keywords + linked).distinct())
         t0 = System.currentTimeMillis()
         val pinnedRefs = pinned.map { it.ref }.toSet()
         val results = pinned + ranker.rank(q, k = 12, today = today).filterNot { it.ref in pinnedRefs }; t["retrieve"] = System.currentTimeMillis() - t0
-        val citations = assemble(results, budgetChars = contextChars())
+        val fromNotes = assemble(results, budgetChars = contextChars())
+        // Then what the user said in the chat, numbered after the notes: memory learned it, but no note holds it.
+        val told = if (focus != null || FIND.containsMatchIn(question) || toldInChat == null) emptyList() else try { toldInChat.invoke(question) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "chat statements failed", e); emptyList() }
+        val citations = fromNotes + told.mapIndexed { i, x -> chatCitation(fromNotes.size + i + 1, i, x) }
         if (citations.isEmpty()) return AskOutcome.NotFound(emptyList(), t)
         if (FIND.containsMatchIn(question)) {
             // One result per note, best first: the user wants the note itself (e.g. the receipt photo).
@@ -98,14 +94,18 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
         val prompt = AskPrompts.answer(today.toString(), question, sources,
             context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
-                if (history.isNotEmpty()) {
+                // Only a follow-up gets the conversation before it: otherwise the last answers are noise to a small model.
+                if (follow != null && history.isNotEmpty()) {
                     append("Earlier in this conversation:\n")
                     history.takeLast(2).forEach { (hq, ha) -> append("User: $hq\nBrain2: ${CITE.replace(ha, "").take(300)}\n") }
                 }
             })
         t0 = System.currentTimeMillis()
+        // An engine hiccup (it stopped answering, or ran past its time while memory was learning) gets one more try.
         val r = try { ai.answer(prompt) } catch (e: AiException) {
-            return AskOutcome.Failed(e.failure.name.lowercase().replace('_', ' '), citations, t)
+            if (e.failure != app.brain2.core.ai.AiFailure.OTHER) return AskOutcome.Failed(e.failure.name.lowercase().replace('_', ' '), citations, t)
+            Log.w(TAG, "answer failed once; trying again", e)
+            try { ai.answer(prompt) } catch (e2: AiException) { return AskOutcome.Failed(e2.failure.name.lowercase().replace('_', ' '), citations, t) }
         }
         t["answer"] = System.currentTimeMillis() - t0
 
@@ -126,10 +126,18 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
             // "[known_facts]" that the model echoed, and citations to sources that were not given.
             val n = m.groupValues[1].trim().toIntOrNull()
             if (n != null && n in valid) "[$n]" else ""
-        }.replace(Regex("\\s{2,}"), " ").trim()
+        }.replace(Regex("\\s{2,}"), " ").trim().let(::tidy)
         if (clean.isBlank()) return AskOutcome.NotFound(citations, t)
         val evidence = citations.associate { c -> c.n to c.line }
         return AskOutcome.Answer(clean, r.source, citations, cited, t, Verifier.check(clean, evidence))
+    }
+
+    // A chat statement as source [n]: it has no note, so its note id is CHAT_SOURCE and tapping it shows its words only.
+    private fun chatCitation(n: Int, i: Int, x: ToldInChat): Citation {
+        val day = x.date?.toString().orEmpty()
+        val r = RankedResult(SourceRef(SourceRef.Kind.CHUNK, -(i + 1L)), CHAT_SOURCE, x.date, app.brain2.core.data.ChunkSource(-(i + 1L), CHAT_SOURCE, x.text, day),
+            RetrievalTrace(mapOf(CHAT to i + 1), 0.0))
+        return Citation(n, r, "[$n] (${day.ifEmpty { "earlier" }}, told in the chat) \"${x.text.replace('\n', ' ').take(400)}\"")
     }
 
     /** A pinned note's pieces, first in the sources. */
@@ -156,7 +164,25 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
     }
 
     companion object {
+        /**
+         * Removes what a small model adds after its answer: a sentence quoting a source ("[5] states \"Rosa's number
+         * is…\"", "Source [2] says…") and a trailing run of bare citations ("… split with Priya [8]. [1] [4] [5]").
+         * The answer itself, with its citations, is kept.
+         */
+        internal fun tidy(answer: String): String {
+            val cut = QUOTING.find(answer)?.takeIf { it.range.first > 0 }?.range?.first ?: answer.length
+            return answer.substring(0, cut).replace(TRAILING_CITES, "").trim()
+        }
+        // A sentence that starts by pointing at a source: "[5] states", "[3] mentions", "Source [2] says", "[1] \"…".
+        private val QUOTING = Regex("(?<=[.!?])\\s+(?:Source |source )?\\[\\d{1,2}](?:\\s*\\[\\d{1,2}])*\\s*(?:states|says|mentions|notes|shows|writes|reads|also|\"|“)")
+        // Citations after the last full stop, standing alone: "… [8]. [1] [4] [5]".
+        private val TRAILING_CITES = Regex("(?<=[.!?])(?:\\s*\\[\\d{1,2}])+\\s*$")
+
         const val TAG = "Brain2Ask"
+        /** The note id of a source that is something the user said in the chat, not a note. */
+        const val CHAT_SOURCE = -1L
+        /** The signal name of a chat statement in a source's trace. */
+        const val CHAT = "chat"
         private val CITE = Regex("\\[(\\d{1,2})]")
         /** Any bracketed run on one line; the answer keeps only those that cite a source number that exists. */
         private val OUT_OF_DATE = Regex("\\s*\\[out of date:[^\\]\\n]*]")
@@ -172,13 +198,19 @@ class AskEngine(private val db: Brain2Database, private val ai: AiClient, val ra
             // The model can write a curly apostrophe ("don’t"); the patterns are written with a straight one.
             val r = reply.trim().lowercase().replace('’', '\'')
             val first = r.split(Regex("(?<=[.!?])\\s")).first()
-            if (r.isEmpty() || AskPrompts.NOT_FOUND.lowercase() in r || SOFT_REFUSAL.containsMatchIn(r) || DONT_KNOW.containsMatchIn(first)) return true
+            if (r.isEmpty() || AskPrompts.NOT_FOUND.lowercase() in r || SOFT_REFUSAL.containsMatchIn(r) || DONT_KNOW.containsMatchIn(first) ||
+                NEEDS_TO_LOOK.containsMatchIn(first) || NOT_STATED.containsMatchIn(first)) return true
             // Opening with an offer to go and look, with "I don't have that" further on, is a non-answer too ("I can look up
             // who Priya is in your notes if you'd like. I don't have that information right now."). An answer that comes
             // first and offers more after it ("Priya is your sister. … I can look it up") is still an answer.
             return OFFER.containsMatchIn(first) && r.split(Regex("(?<=[.!?])\\s")).any { DONT_KNOW.containsMatchIn(it) || SOFT_REFUSAL.containsMatchIn(it) }
         }
         private val OFFER = Regex("\\b(?:i can|i could|i'll|i will|let me) (?:look|check|search)\\b")
+        // A model without tools narrating a search it can't make: "I need to check my memory for why you turned down…".
+        private val NEEDS_TO_LOOK = Regex("^(?:i need to|i'll need to|i have to|let me) (?:check|look|search|find|go through)\\b")
+        // "Priya's surname is not explicitly stated in the provided memory.", "There is no mention of a Dr. Okafor".
+        private val NOT_STATED = Regex("\\b(?:no mention of|is not (?:explicitly )?(?:stated|mentioned|given|recorded)|isn't (?:explicitly )?(?:stated|mentioned|given|recorded)|" +
+            "not (?:explicitly )?(?:stated|mentioned) in)\\b")
         // A first sentence saying it doesn't have, know or remember it: "I don't have that in my memory."
         private val DONT_KNOW = Regex("^(?:(?:i'm |i am )?sorry,? )?(?:i (?:do not|don't|can't|cannot|couldn't|could not) (?:have|remember|recall|know|find|see)\\b" +
             "|there(?:'s| is) no (?:record|note|information))|\\bin my memory\\b")

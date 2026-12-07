@@ -1,0 +1,22 @@
+[memory] 40 demo notes (40 added now, 0 not found)
+  [memory] learning: 2 part(s) to go, 40 note(s) not processed · 0 s
+  [memory] learning: 39 part(s) to go, 0 note(s) not processed · 61 s
+  [memory] learning: 34 part(s) to go, 0 note(s) not processed · 121 s
+  [memory] learning: 31 part(s) to go, 0 note(s) not processed · 182 s
+  [memory] learning: 26 part(s) to go, 0 note(s) not processed · 243 s
+  [memory] learning: 22 part(s) to go, 0 note(s) not processed · 303 s
+  [memory] learning: 18 part(s) to go, 0 note(s) not processed · 364 s
+  [memory] learning: 14 part(s) to go, 0 note(s) not processed · 424 s
+  [memory] learning: 9 part(s) to go, 0 note(s) not processed · 485 s
+  [memory] learning: 4 part(s) to go, 0 note(s) not processed · 546 s
+[memory] learned in 596 s · 327 current facts
+  [memory] q01 ~ "Who is Daniel?" → "Daniel: your Rang.
+  [memory] q02 ✓ "Who is Gemma?" → "Gemma: your contact, Chased Gemma.
+  [memory] q03 ✓ "Who is Aunt Carol?" → "Aunt Carol Mum's younger sister: your aunt carol, Mum's younger sister.
+  [memory] q04 ✓ "Who is Sam?" → "Sam.
+  [memory] q05 ✗ (not in the notes) "What is Priya's surname?" → "Priya's surname is not explicitly stated in the provided memory. However, there are several references to "Priya" and connections:
+  [memory] q06 ✗ "What's the phone number for Daniel's sister?" → "I couldn't find a number for Daniel's sister in your contacts." · points 0/1 · cites - (want n26, n30) · 348 ms
+  [memory] q07 ✗ "How much have I paid towards the deposit on the flat owned by Daniel's sister?" → "I need to find information about the deposit on the flat owned by Daniel's sister. Let me search my memory for relevant details.
+  [memory] q08 ✗ "Why did I turn down the Leeds job?" → "I need to check my memory for why you turned down the Leeds job. Looking through the recent conversation and your preferences:
+  [memory] q09 ✗ "Why did I first decide against the Kemp Town flat?" → "Based on your [food] and [transport] preferences:
+  [memory] q10 ✓ (not in the notes) "What is Dr. Okafor's first name?" → "I need to check my memory for information about "Dr. Okafor". Looking through the provided <user_preferences> and recent conversation:

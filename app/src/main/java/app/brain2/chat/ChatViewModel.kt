@@ -285,13 +285,16 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.status = "Looking at your to-dos and documents, on this phone"
         val now = java.time.LocalDateTime.now()
         val items = app.brain2.agent.Agenda.items(graph.db.actions().open(), graph.db.docs().stored(), now)
+        // "When is my next appointment with Dr Okafor?": when nothing coming up names them, the notes may (a letter, a
+        // past visit), so memory answers instead of an unrelated list.
+        val named = app.brain2.agent.Agenda.namedIn(turn.question)
+        if (named.isNotEmpty() && items.none { i -> named.any { it in i.what.lowercase() } }) return false
         val g = GeneralTurn(turn.question)
         turn.general = g
         g.reply = GeneralAgent.Reply.Text(app.brain2.agent.Agenda.answer(items, now), by = "agenda")
         return true
     }
 
-    // "Who is Priya?": what memory knows about a person, straight from the graph on the phone (no model, nothing sent).
     // "How much was the energy bill?", "When is my train?": one detail of a stored document, answered from its fields
     // on the phone (no model), with the document's card under the answer. Nothing found: the usual agents answer.
     private suspend fun docFact(turn: Turn): Boolean {
@@ -310,6 +313,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         return true
     }
 
+    // "Who is Priya?": what memory knows about a person, straight from the graph on the phone (no model, nothing sent).
     private suspend fun whoIs(turn: Turn): Boolean {
         val name = app.brain2.memory.WhoIs.asks(turn.question) ?: return false
         turn.status = "Looking in your memory, on this phone"
@@ -494,7 +498,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             if (u is Understanding.Clarify && u.question == turn.answersQuestion)
                 u = Understanding.NotUnderstood("I still couldn't tell from that. Say the whole request again with what's missing, " +
                     "for example \"remind me to see the doctor on 4 December at 9am\"")
-            show(d, u)
+            val lookup = runsAtOnce(u)?.takeIf { it.tool == app.brain2.agent.device.DeviceTool.LOOKUP_CONTACT }
+            if (lookup == null) { show(d, u); return }
+            // A number or address the contacts don't have may be in the notes ("Rosa's number is 07700 900123"): Ask looks
+            // there, and shows the notes' answer instead. Found nowhere: "not in your contacts" stands.
+            d.understanding = u
+            runNow(d, lookup, fallback = false)
+            if (d.result is DeviceResult.Failed) {
+                turn.status = "Looking in your notes"
+                val o = try { graph.ask.ask(turn.question, history = history(turn)) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+                if (o is AskOutcome.Answer) { turn.device = null; turn.outcome = o }
+            }
             return
         }
         // Several commands in one message: each gets its own card and runs in order. Harmless steps run at once; after

@@ -1,0 +1,34 @@
+gliner_specific moved: [('user', 'RESIDES_AT', 'Bristol')] ended=[('user', 'RESIDES_AT', 'Brighton')] prefs=[]
+gliner_specific new_job: [('Kenji', 'EMPLOYED_BY', 'Nintendo'), ('Kenji', 'KNOWS', 'user')] ended=[('Kenji', 'EMPLOYED_BY', 'Sony')] prefs=[]
+gliner_specific mother: [('Seville', 'LOCATED_IN', 'Spain'), ('user', 'PARENT_OF', 'Rosa'), ('Rosa', 'RESIDES_AT', 'Seville')] ended=[] prefs=[]
+gliner_specific allergy_prefs: [('user', 'ALLERGIC_TO', 'shellfish'), ('user', 'PLANS_TO_VISIT', 'aisle seats')] ended=[] prefs=[]
+gliner_specific recommend: [('Priya', 'KNOWS', 'user'), ('Priya', 'RECOMMENDED', 'Tate Modern')] ended=[] prefs=[]
+gliner_specific booking: [('Hotel Arts', 'LOCATED_AT', 'Barcelona'), ('user', 'BOOKED', 'Hotel Arts'), ('user', 'PLANS_TO_VISIT', 'Barcelona')] ended=[] prefs=[]
+gliner_specific never_been: [('Luca', 'KNOWS', 'user'), ('Luca', 'RESIDES_AT', 'Milan')] ended=[] prefs=[]
+gliner_specific left_club: [('user', 'PARENT_OF', 'Ben')] ended=[('Ben', 'MEMBER_OF', 'Hove Juniors football club')] prefs=[]
+gliner_specific gave_away: [('Sam', 'OWNS', 'Kindle'), ('Sam', 'SIBLING_OF', 'user')] ended=[('user', 'OWNS', 'Kindle')] prefs=[]
+gliner_specific taste_change: [('user', 'DISLIKES', 'sushi')] ended=[('user', 'LIKES', 'sushi')] prefs=[]
+gliner_specific trip_plans: [('user', 'PLANS_TO_VISIT', 'Vienna'), ('Jo', 'PARTNER_OF', 'user'), ('user', 'VISITED', 'Lisbon')] ended=[] prefs=[]
+gliner_specific gp: [('user', 'OWNS', 'metformin'), ('user', 'RECOMMENDED', 'Dr Patel'), ('Dr Patel', 'EMPLOYED_BY', 'Northgate Surgery')] ended=[] prefs=[]
+gliner_specific works_there: [('Ingrid', 'KNOWS', 'user'), ('Bluefin Labs', 'HEADQUARTERS_AT', 'Oslo')] ended=[] prefs=[]
+gliner_specific small_talk: [] ended=[] prefs=[]
+lfm_specific moved: [('user', 'RESIDES_AT', 'Bristol')] ended=[('user', 'RESIDES_AT', 'Brighton')] prefs=[]
+lfm_specific new_job: [('Kenji', 'EMPLOYED_BY', 'Nintendo'), ('Kenji', 'DISLIKES', 'Sony'), ('Kenji', 'KNOWS', 'user')] ended=[('Kenji', 'EMPLOYED_BY', 'Sony')] prefs=[]
+lfm_specific mother: [('Seville', 'LOCATED_IN', 'Spain'), ('Rosa', 'PARENT_OF', 'user'), ('Rosa', 'RESIDES_AT', 'Seville')] ended=[] prefs=[]
+lfm_specific allergy_prefs: [('user', 'DISLIKES', 'loud'), ('user', 'DISLIKES', 'restaurants'), ('user', 'ALLERGIC_TO', 'shellfish'), ('user', 'LIKES', 'aisle seats')] ended=[] prefs=['allergic to shellfish', 'dislikes loud restaurants', 'prefers aisle seats']
+lfm_specific recommend: [('Priya', 'KNOWS', 'user'), ('Priya', 'RECOMMENDED', 'Tate Modern')] ended=[] prefs=[]
+lfm_specific booking: [('Hotel Arts', 'LOCATED_AT', 'Barcelona'), ('user', 'PLANS_TO_VISIT', 'Barcelona'), ('user', 'BOOKED', 'Hotel Arts')] ended=[] prefs=[]
+lfm_specific never_been: [('Luca', 'KNOWS', 'user'), ('Luca', 'RESIDES_AT', 'Milan')] ended=[] prefs=[]
+lfm_specific left_club: [('user', 'PARENT_OF', 'Ben')] ended=[('Ben', 'USES', 'Hove Juniors'), ('Ben', 'LIKES', 'football')] prefs=[]
+lfm_specific gave_away: [('user', 'BOOKED', 'gave'), ('Sam', 'SIBLING_OF', 'user'), ('gave', 'INVOLVED', 'Kindle'), ('bought', 'INVOLVED', 'Kindle'), ('user', 'BOOKED', 'bought')] ended=[('user', 'OWNS', 'Kindle')] prefs=['purchased a Kindle last week']
+lfm_specific taste_change: [('user', 'DISLIKES', 'sushi')] ended=[] prefs=['dislikes nothing mentioned about food', 'dislikes sushi']
+lfm_specific trip_plans: [('user', 'PLANS_TO_VISIT', 'Vienna'), ('Jo', 'PARTNER_OF', 'user'), ('user', 'VISITED', 'Lisbon')] ended=[] prefs=['want to visit Vienna this winter']
+lfm_specific gp: [('user', 'OWNS', 'metformin'), ('Dr Patel', 'OWNS', 'GP'), ('Dr Patel', 'EMPLOYED_BY', 'Northgate Surgery'), ('user', 'USES', 'GP'), ('user', 'RECOMMENDED', 'Dr Patel')] ended=[] prefs=['takes metformin every morning']
+lfm_specific works_there: [('Ingrid', 'KNOWS', 'user'), ('Bluefin Labs', 'HEADQUARTERS_AT', 'Oslo')] ended=[] prefs=[]
+lfm_specific small_talk: [] ended=[] prefs=[]
+
+setup       facts F1 strict  lenient   P/R strict  ended R  traps  prefs R  entities F1  s/msg
+gliner_specific             0.80     0.91  0.81/0.79    5/5    0/6    0/3           0.97   1.44
+lfm_specific             0.70     0.76  0.63/0.79    4/5    0/6    3/3           0.88   7.60
+
+facts: current facts at the end; ended R: changed/corrected facts recorded as ended; traps: false facts left current (lower is better); prefs R: current preferences found; s/msg: learning time per message (LLM setups include the call over the internet).

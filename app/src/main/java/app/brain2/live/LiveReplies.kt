@@ -43,7 +43,8 @@ object LiveReplies {
         when (val o = turn.outcome) {
             is AskOutcome.Answer -> return o.text
             is AskOutcome.NotFound -> return "I couldn't find that in your notes."
-            is AskOutcome.Failed -> return o.message.ifBlank { "I couldn't answer that just now." }
+            // The failure's name ("other", "model unavailable") is for the log, not to be spoken.
+            is AskOutcome.Failed -> return "I couldn't answer that just now. Try again in a moment."
             is AskOutcome.Found -> return when (o.citations.size) {
                 0 -> "I couldn't find any notes about that."
                 1 -> "I found one note. It's on the Ask screen."

@@ -1,0 +1,30 @@
+[memory] done
+[memory] 40 demo notes (0 added now, 0 not found)
+[memory] learned in 0 s · 345 current facts
+  [memory] q01 ~ "Who is Daniel?" → "Daniel: your Rang.
+  [memory] q02 ✓ "Who is Gemma?" → "Gemma: your contact, Chased Gemma.
+  [memory] q03 ✓ "Who is Aunt Carol?" → "Aunt Carol Mum's younger sister: your aunt carol, Mum's younger sister.
+  [memory] q04 ✓ "Who is Sam?" → "Sam.
+  [memory] q05 ✓ (not in the notes) "What is Priya's surname?" → "I couldn't find that in your notes." · 34780 ms
+  [memory] q06 ✓ "What's the phone number for Daniel's sister?" → "The phone number for Rosa (Daniel's sister) is 07700 900123 [5]." · points 1/1 · cites n30 (want n26, n30) · 20156 ms
+  [memory] q07 ✓ "How much have I paid towards the deposit on the flat owned by Daniel's sister?" → "You paid £150 to Rosa (Daniel's sister) as her half of the holding deposit [1][8]. [1] [8]" · points 1/1 · cites n31, n30 (want n26, n31) · 8013 ms
+  [memory] q08 ✗ "Why did I turn down the Leeds job?" → "other" · points 0/2 · cites - (want n01) · 13304 ms
+  [memory] q09 ✓ "Why did I first decide against the Kemp Town flat?" → "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take-home pay and you'd have nothing left to save [2]. You also noted that Priya and you were going to take it togeth" · points 1/1 · cites n27, n29, n28 (want n27) · 15038 ms
+  [memory] q10 ✗ (not in the notes) "What is Dr. Okafor's first name?" → "Dr. Okafor's first name is Okafor [3][6][7]." · 9991 ms
+  [memory] q11 ✓ "Did I end up taking the Kemp Town flat, and with whom?" → "You initially decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take-home pay [2]. Later you changed your mind and are going to take it together — Priya and you will split" · points 2/2 · cites n27, n29, n28 (want n27, n29) · 12574 ms
+  [memory] q12 ✓ "Why did I cancel my gym membership?" → "You cancelled your gym because £34 a month and you've been twice since January, and you'll walk to work along the seafront instead — forty minutes, which you actually enjoy [7]." · points 2/2 · cites n17 (want n17) · 11693 ms
+  [memory] q13 ✓ "What do I need to do for Mum's 60th?" → "You need to send money by the thirtieth to Aunt Carol about mum's sixtieth lunch on Sunday the thirteenth of December at her in Hove, and get invitations done this week [3]. You also need to arrange a spa weekend for mum" · points 2/2 · cites n34, n15 (want n15, n34) · 12418 ms
+  [memory] q14 ✗ "When is the Leeds deck due and what is it for?" → "I couldn't find that in your notes." · points 0/2 · cites - (want n10, n36) · 21571 ms
+  [memory] q15 ✓ (not in the notes) "When is Daniel's birthday?" → "I couldn't find that in your notes." · 18742 ms
+  [memory] q16 ✓ "What do I need to give back to Priya?" → "You need to return her copy of *The Overstory* and pay £40 for the concert tickets [1][2]. You also owe Rosa a half holding deposit of £150, which you paid on 7 November [7], and she needs a £300 holding deposit split be" · points 1/1 · cites n09, n40, n31, n30 (want n09, n40) · 10579 ms
+  [memory] q17 ✗ "When is my next appointment with Dr. Okafor and what do I want to ask?" → "Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2]. You asked about moving your evening dose to 8 pm with dinner and whether the six‑month driving period starts in June [1][3]. [2] also notes that if " · points 0/3 · cites n39, n04 (want n39) · 13452 ms
+  [memory] q18 ✗ "How much was the Halcyon invoice for the website icons?" → "I couldn't find that in your notes." · points 0/1 · cites - (want n25, n32) · 12751 ms
+  [memory] q19 ✗ "How much does Jonah owe me and when will he pay me back?" → "I couldn't find that in your notes." · points 0/2 · cites - (want n33) · 8527 ms
+  [memory] q20 ✓ (not in the notes) "How much was my train ticket to Leeds for the studio opening?" → "I couldn't find that in your notes." · 12228 ms
+  [memory] q21 ✓ "What did I buy at Lighthouse Home Store and how much did it cost?" → "You bought a desk lamp (model LH-200) with bulb E27 at Lighthouse Home Store for £24.99, total £28.49 [1], and also purchased the same product on 14/11/2026 with a 2-year warranty, serial number 99812-B, keep card with p" · points 2/2 · cites n08 (want n08) · 20919 ms
+  [memory] q22 ✗ "What happened with Halcyon in September?" → "I couldn't find that in your notes." · points 0/2 · cites - (want n05, n24, n06) · 17955 ms
+  [memory] q23 ✗ "What happened with the Kemp Town flat in October?" → "I couldn't find that in your notes." · points 0/2 · cites - (want n26, n27, n29) · 9892 ms
+  [memory] q24 ✓ "Why did Priya want me to finish The Overstory?" → "You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise to do so [7]. It is described as enormous. [7]" · points 1/1 · cites n22 (want n22) · 9857 ms
+  [memory] q25 ✓ (not in the notes) "Why did Priya and Sam break up?" → "I couldn't find that in your notes." · 15553 ms
+[memory] answerable 20: key points 63%, all points in 12, cited the evidence in 10 · not in the notes 5: said so in 4 · median 12418 ms
+[memory] done

@@ -130,6 +130,13 @@ class RouterRulesTest {
     }
 
     // Found on the phone: "Who is Dr Okafor?" went to the general agent because the name is stored as "Dr. Okafor".
+    @Test fun whatHappenedWithSomethingMemoryKnowsIsTheUsersLife() {
+        val keys = RouterRules.nameKeys(listOf("Halcyon", "Kemp Town"))
+        assertEquals(Intent.MEMORY, RouterRules.quick("What happened with Halcyon in September?", keys))
+        assertEquals(Intent.MEMORY, RouterRules.quick("What happened with the Kemp Town flat in October?", keys))
+        assertEquals(Intent.GENERAL, RouterRules.quick("What happened in Gaza today?", keys))
+    }
+
     @Test fun namesMatchWithoutPunctuationAndByTheirParts() {
         val keys = RouterRules.nameKeys(listOf("Dr. Okafor", "Aunt Carol", "Kemp Town"))
         assertEquals(Intent.MEMORY, RouterRules.quick("Who is Dr Okafor?", keys))

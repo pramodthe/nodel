@@ -1,0 +1,34 @@
+lfm_specific correction: [('Tokyo', 'LOCATED_IN', 'Japan'), ('user', 'RESIDES_AT', 'Tokyo')] ended=[('Tokyo', 'LOCATED_IN', 'USA')] prefs=[]
+lfm_specific change: [('user', 'EMPLOYED_BY', 'Google')] ended=[('user', 'EMPLOYED_BY', 'Acme')] prefs=[]
+lfm_specific partner: [('Alex', 'PARTNER_OF', 'user')] ended=[('Sam', 'PARTNER_OF', 'user')] prefs=[]
+lfm_specific role_words: [('user', 'USES', 'called'), ('Anna', 'SIBLING_OF', 'user'), ('Anna', 'RECOMMENDED', 'Hotel Granvia'), ('Hotel Granvia', 'LOCATED_AT', 'Kyoto')] ended=[] prefs=[]
+lfm_specific multi_hop: [('Anna', 'SIBLING_OF', 'user')] ended=[] prefs=[]
+lfm_specific duplicates: [('user', 'BOOKED', 'Hotel Granvia'), ('Hotel Granvia', 'LOCATED_AT', 'Kyoto Station')] ended=[] prefs=[]
+lfm_specific preferences: [] ended=[] prefs=['allergic to peanuts']
+lfm_specific family_school: [('Lily', 'USES', 'Oakwood Academy'), ('user', 'PARENT_OF', 'Lily')] ended=[] prefs=[]
+lfm_specific brother: [('Manchester', 'LOCATED_IN', 'England'), ('Tom', 'SIBLING_OF', 'user'), ('Tom', 'RESIDES_AT', 'Manchester')] ended=[] prefs=[]
+lfm_specific negation: [('Raj', 'LOCATED_AT', 'Bangalore'), ('Raj', 'EMPLOYED_BY', 'Infosys'), ('Raj', 'KNOWS', 'user'), ('Infosys', 'LOCATED_AT', 'Bangalore')] ended=[] prefs=[]
+lfm_specific health: [('Okafor', 'EMPLOYED_BY', 'Riverside Clinic')] ended=[] prefs=['allergic to penicillin']
+lfm_specific purchase: [('user', 'BOOKED', 'returned'), ('user', 'OWNS', 'Dyson vacuum at Argos'), ('returned', 'INVOLVED', 'Dyson vacuum at Argos')] ended=[('user', 'BOOKED', 'Dyson vacuum at Argos')] prefs=['purchased a Dyson vacuum']
+lfm_specific taste: [('user', 'LIKES', 'spicy food')] ended=[] prefs=['likes spicy food now']
+lfm_specific trip: [('user', 'PLANS_TO_VISIT', 'Lisbon'), ('Priya', 'VISITED', 'Paris'), ('Priya', 'PARTNER_OF', 'user'), ('user', 'VISITED', 'Paris')] ended=[] prefs=[]
+gliner_specific correction: [('Tokyo', 'LOCATED_IN', 'Japan')] ended=[('Tokyo', 'LOCATED_IN', 'USA'), ('user', 'RESIDES_AT', 'Tokyo'), ('user', 'RESIDES_AT', 'USA')] prefs=[]
+gliner_specific change: [('user', 'EMPLOYED_BY', 'Google')] ended=[('user', 'EMPLOYED_BY', 'Acme')] prefs=[]
+gliner_specific partner: [('Alex', 'PARTNER_OF', 'user')] ended=[('Sam', 'PARTNER_OF', 'user')] prefs=[]
+gliner_specific role_words: [('Anna', 'SIBLING_OF', 'user'), ('Anna', 'RECOMMENDED', 'Hotel Granvia'), ('Hotel Granvia', 'LOCATED_AT', 'Kyoto')] ended=[] prefs=[]
+gliner_specific multi_hop: [('Kyoto National Museum', 'NEAR', 'Sanjusangendo temple'), ('Anna', 'PLANS_TO_VISIT', 'Kyoto National Museum'), ('Anna', 'SIBLING_OF', 'user'), ('user', 'PLANS_TO_VISIT', 'Kyoto National Museum')] ended=[] prefs=[]
+gliner_specific duplicates: [('user', 'BOOKED', 'Hotel Granvia'), ('Anna', 'RECOMMENDED', 'Hotel Granvia'), ('Hotel Granvia', 'LOCATED_AT', 'Kyoto Station')] ended=[] prefs=[]
+gliner_specific preferences: [('user', 'ALLERGIC_TO', 'peanuts')] ended=[] prefs=['allergic to peanuts']
+gliner_specific family_school: [('Lily', 'MEMBER_OF', 'Oakwood Academy'), ('Lily', 'MEMBER_OF', 'schools'), ('user', 'PARENT_OF', 'Lily')] ended=[('Lily', 'MEMBER_OF', 'Greenfield Primary School')] prefs=[]
+gliner_specific brother: [('Manchester', 'LOCATED_IN', 'England'), ('Tom', 'SIBLING_OF', 'user'), ('Tom', 'RESIDES_AT', 'Manchester')] ended=[] prefs=[]
+gliner_specific negation: [('Raj', 'KNOWS', 'user'), ('Raj', 'LOCATED_AT', 'Bangalore'), ('Raj', 'EMPLOYED_BY', 'Infosys')] ended=[] prefs=[]
+gliner_specific health: [('Okafor', 'EMPLOYED_BY', 'Riverside Clinic'), ('Dr', 'EMPLOYED_BY', 'Riverside Clinic'), ('user', 'ALLERGIC_TO', 'penicillin')] ended=[] prefs=['allergic to penicillin']
+gliner_specific purchase: [('user', 'OWNS', 'Dyson vacuum'), ('user', 'BOOKED', 'Dyson vacuum'), ('user', 'BOOKED', 'Argos')] ended=[] prefs=[]
+gliner_specific taste: [('user', 'LIKES', 'spicy food'), ('user', 'DISLIKES', 'spicy food')] ended=[] prefs=['dislikes spicy food', 'likes spicy food now']
+gliner_specific trip: [('user', 'PLANS_TO_VISIT', 'Lisbon'), ('Priya', 'VISITED', 'Paris'), ('Priya', 'PARTNER_OF', 'user'), ('user', 'VISITED', 'Paris')] ended=[] prefs=[]
+
+setup       facts F1 strict  lenient   P/R strict  ended R  traps  prefs R  entities F1  s/msg
+lfm_specific             0.78     0.81  0.79/0.77    4/6    1/7    3/4           0.88   6.53
+gliner_specific             0.80     0.85  0.74/0.87    4/6    2/7    3/4           0.96   1.85
+
+facts: current facts at the end; ended R: changed/corrected facts recorded as ended; traps: false facts left current (lower is better); prefs R: current preferences found; s/msg: learning time per message (LLM setups include the call over the internet).

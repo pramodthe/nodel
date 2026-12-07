@@ -38,6 +38,16 @@ object Agenda {
     data class Item(val at: LocalDateTime?, val what: String, val fromDocument: Boolean)
 
     /**
+     * The names an agenda question asks about, in lower case: "When is my next appointment with Dr Okafor?" gives
+     * ["okafor"] (a title such as "Dr" is dropped). Empty for a general question ("What's coming up?").
+     */
+    fun namedIn(text: String): List<String> =
+        Regex("\\b(?:with|at|for|see|seeing)\\s+((?:(?i:dr|mr|mrs|ms|miss|prof)\\.?\\s+)?\\p{Lu}[\\p{L}'-]+(?:\\s+\\p{Lu}[\\p{L}'-]+)*)")
+            .findAll(text.replace('’', '\'')).flatMap { m -> m.groupValues[1].split(Regex("\\s+")) }
+            .map { it.trimEnd('.').removeSuffix("'s").lowercase() }.filter { it.length > 2 && it !in setOf("the", "my", "dr", "mrs", "prof", "miss") }
+            .distinct().toList()
+
+    /**
      * Returns what is coming up, in order: overdue and timed to-dos, appointments found in documents (from now on), then
      * to-dos without a time.
      *

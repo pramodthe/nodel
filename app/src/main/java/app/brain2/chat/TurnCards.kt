@@ -391,7 +391,8 @@ internal fun TraceSheet(c: Citation, onShowGraph: () -> Unit, onOpenNote: () -> 
     val r = c.result
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Source [${c.n}]", style = MaterialTheme.typography.headlineSmall)
-        Text(listOfNotNull(r.date?.toString()?.let(::dayLabel), "note").joinToString(", ").replaceFirstChar { it.uppercase() },
+        val chat = r.noteId == app.brain2.retrieval.AskEngine.CHAT_SOURCE
+        Text(listOfNotNull(r.date?.toString()?.let(::dayLabel), if (chat) "what you told Nodel in Ask" else "note").joinToString(", ").replaceFirstChar { it.uppercase() },
             style = MaterialTheme.typography.bodySmall, color = t.muted)
         HighlightedWords(r.chunk.text.take(400), listOf(0..r.chunk.text.take(400).length),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(16.dp))
@@ -401,6 +402,7 @@ internal fun TraceSheet(c: Citation, onShowGraph: () -> Unit, onOpenNote: () -> 
                 val label = when (sig) {
                     Fusion.VECTOR -> "Similar meaning (#$rank)"
                     Fusion.LEXICAL -> "Same words (#$rank)"
+                    app.brain2.retrieval.AskEngine.CHAT -> "Said in the chat"
                     else -> "$sig (#$rank)"
                 }
                 Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
@@ -408,7 +410,7 @@ internal fun TraceSheet(c: Citation, onShowGraph: () -> Unit, onOpenNote: () -> 
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill("Open the note", solid = true, modifier = Modifier.weight(1f), onClick = onOpenNote)
+            if (!chat) Pill("Open the note", solid = true, modifier = Modifier.weight(1f), onClick = onOpenNote)
             Pill("Show on the graph", solid = false, modifier = Modifier.weight(1f), onClick = onShowGraph)
         }
     }

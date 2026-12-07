@@ -63,3 +63,9 @@ sealed interface AskOutcome {
     data class Documents(val query: DocQuery, val docs: List<FoundDoc>, override val citations: List<Citation>,
                          override val timings: Map<String, Long>) : AskOutcome
 }
+
+/**
+ * Something the user said in Ask's chat that taught memory a fact, e.g. "My sister Anna lives in Melbourne", with the
+ * day they said it (null if memory didn't keep it).
+ */
+data class ToldInChat(val text: String, val date: java.time.LocalDate?)

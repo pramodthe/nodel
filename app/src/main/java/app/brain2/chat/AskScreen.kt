@@ -228,7 +228,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
                         if (turn.marker != null) { item(key = "m-${turn.at}") { Marker(turn.marker!!) }; return@forEach }
                         item(key = "q-${turn.at}") { Mine(turn) }
                         item(key = "a-${turn.at}") {
-                            TurnAnswer(chat, graph, turn, onCite = { c -> if (turn.restored) onOpenNote(c.result.noteId) else trace = c },
+                            TurnAnswer(chat, graph, turn, onCite = { c -> if (!turn.restored) trace = c else if (c.result.noteId > 0) onOpenNote(c.result.noteId) },
                                 onOpenNote = onOpenNote, onOpenActions = onOpenActions, onOpenHealth = onOpenHealth, onLedger = onLedger, onAllow = ::allow)
                         }
                     }

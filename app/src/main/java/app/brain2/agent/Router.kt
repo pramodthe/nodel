@@ -146,6 +146,7 @@ object RouterRules {
         (aliases + app.brain2.core.privacy.NameSpotter.nameParts(aliases)).map { it.lowercase() }.distinct()
 
     // Anchored at the start: "remind me to buy flowers before I see Priya" stays a reminder.
+    private val WHAT_HAPPENED = Regex("\\bwhat happened\\b")
     private val BRIEF = Regex("^(?:please )?(?:prepare me for|prep me for|brief me on|catch me up on|get me ready for)\\b")
 
     fun quick(text: String, names: Collection<String>): Intent? {
@@ -173,7 +174,9 @@ object RouterRules {
         if (DeviceRules.looksLikeDevice(text)) return Intent.DEVICE
         val n = DeviceRules.norm(text)
         // Weather, news, scores, opening hours: the web (on tap), even when it names a place Brain2 knows ("weather in Brighton").
-        if (needsWeb(text) && !app.brain2.health.HealthRules.isHealthTopic(text)) return Intent.GENERAL
+        // "What happened with Halcyon in September?" names something memory knows: the user's own life, not the news.
+        if (needsWeb(text) && !app.brain2.health.HealthRules.isHealthTopic(text) && !(WHAT_HAPPENED.containsMatchIn(n) && mentions(n, names)))
+            return Intent.GENERAL
         // Food, diet, weight, steps or exercise, about the user and naming nobody: the health agent, with the health log.
         if (app.brain2.health.HealthRules.isHealthTopic(text) && !mentions(n, names))
             return Intent.HEALTH

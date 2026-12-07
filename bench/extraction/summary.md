@@ -33,6 +33,29 @@ The "specific fact first" rule came from its errors (d1 gave "Kenji likes Ninten
 0.73), so the held-out set is no longer untouched: 0.80 is after that change. The rule was checked on the gold set
 first (0.83 offline, 0.79 in the app).
 
+## GLiNER2.5 for the entities (7 December 2026, measured on a Mac)
+
+The weakest step was LFM3 listing the entities: on Maya's 40 notes it stored "Rang Daniel", "Chased Gemma", "Sam She
+asked" and "I'm" as people. GLiNER2.5 base (`fastino/gliner2.5-base-v1`, 194M parameters, Apache 2.0) is made for that
+step: it marks the spans of a message that are people, organizations and so on, with the labels given at run time. In
+`gliner_specific` it lists the entities and everything after is unchanged: d1 says yes or no to each fact the ontology
+allows, then the same rules (`specific_first`). A title joins the name after it ("Dr" + "Okafor" is "Dr Okafor").
+
+Both setups ran on a Mac (M4) with llama.cpp b13024, the phone's build, and the same LFM3 and d1 files copied from the
+phone; GLiNER ran in Python (`gliner2` 2.2.0, CPU) behind `gliner_server.py`. Today's pipeline scored 0.78 here against
+0.79 on the phone, so the Mac stands in fairly.
+
+| Setup | Set | Facts F1 (lenient) | Precision / recall | Ended | Traps | Entities F1 | s per message |
+|---|---|---|---|---|---|---|---|
+| LFM3 lists the entities, d1 decides (`lfm_specific`, today's) | gold | 0.78 (0.81) | 0.79 / 0.77 | 4/6 | 1/7 | 0.88 | 6.5 |
+| **GLiNER2.5 base lists them, d1 decides** (`gliner_specific`) | gold | **0.83** (0.88) | 0.77 / 0.90 | 4/6 | 2/7 | **0.97** | **1.7** |
+| LFM3 lists the entities, d1 decides (`lfm_specific`, today's) | held-out | 0.70 (0.76) | 0.63 / 0.79 | 4/5 | 0/6 | 0.88 | 7.6 |
+| **GLiNER2.5 base lists them, d1 decides** (`gliner_specific`) | held-out | **0.80** (0.91) | 0.81 / 0.79 | **5/5** | 0/6 | **0.97** | **1.4** |
+
+The title rule was added after the first gold run (0.80 before it). GLiNER finds no preferences: these runs reused
+LFM3's saved ones on the gold set and had none on the held-out set, so the preferences column is left out. On Maya's 127
+sentences it took 69 ms a sentence on the Mac's CPU. Outputs: `results/gliner/`.
+
 ## Known misses
 
 - d1 reads only the new message, so a pronoun for something in an earlier one ("My friend Ingrid works there") loses its
@@ -50,6 +73,7 @@ From relate-memory's Python checkout (for `evals.extractors`), with the phone's 
 python bench/extraction/run_gold.py <relate-memory dir> decide_v2 [--set heldout]   # live, on the phone
 python bench/extraction/run_gold.py <relate-memory dir> r_specific                 # replayed from results/
 python bench/extraction/score_set.py <relate-memory dir> name=results/gold-lfm3-d1.json
+python bench/extraction/run_gold.py <relate-memory dir> gliner_specific,lfm_specific [--set heldout]   # GLiNER: gliner_server.py on 9960
 ```
 
 Running three models at once on the phone heated it to a battery temperature of 52 °C; one or two at a time stayed

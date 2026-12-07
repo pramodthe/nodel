@@ -31,4 +31,11 @@ class AgendaTest {
         assertEquals("Coming up:\n• Tomorrow, 6pm · Call Mum\n• Fri 4 Dec, 9:15am · Blood test (from a document)\n• Buy a card", text)
         assertTrue(Agenda.answer(emptyList(), now).startsWith("Nothing coming up"))
     }
+
+    @Test fun anAgendaQuestionCanNameWhoItIsAbout() {
+        assertEquals(listOf("okafor"), Agenda.namedIn("When is my next appointment with Dr. Okafor and what do I want to ask?"))
+        assertEquals(listOf("priya"), Agenda.namedIn("When am I seeing Priya?"))
+        assertEquals(emptyList<String>(), Agenda.namedIn("What's coming up this week?"))
+        assertEquals(emptyList<String>(), Agenda.namedIn("When is my next dentist appointment?"))
+    }
 }

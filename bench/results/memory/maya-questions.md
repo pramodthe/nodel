@@ -1,0 +1,50 @@
+# Maya's 25 questions, answered by Ask on the phone
+
+`MemoryBench` (`--es spike memory`, debug builds) loads Maya's 40 demo notes with the app's own loader, waits until
+memory has learned every part, then asks the 25 questions of `testdata/maya/questions.jsonl` through Ask, as typed.
+An answerable question (20) scores the share of its key points in the answer ("sound engineer", "priya" for "Who is
+Daniel?") and whether the answer cites a note that holds the evidence; a question the notes don't answer (5) is right
+when Nodel says so. realme GT 7 Pro, 7 December 2026, all on the phone.
+
+Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
+
+| Run | What changed | Key points | All points | Cites the evidence | "Not in your notes" right | Median |
+|---|---|---|---|---|---|---|
+| 1 | as it was (stopped at 45 °C after 10 questions) | | | | | |
+| 2 | the notes answer first; the graph's links searched too | 53% | 9/20 | 6/20 | 1/5 | 14.4 s |
+| 3 | the blind agent replaced by the chat's statements; "what happened with" a known name goes to memory; the agenda passes on what it doesn't hold; a phone number not in the contacts is looked for in the notes | 63% | 12/20 | 10/20 | 4/5 | 12.4 s |
+| 4 | the answer prompt reworded (below) | **83%** | **15/20** | **14/20** | **5/5** | 12.4 s |
+
+**What was wrong.** Since the cloud was removed (6 December), Ask's first step was relate-memory's agent, which on the
+phone runs without tools: its prompt held the user's preferences and the chat, never the notes or the graph's facts. It
+answered "I need to check my memory… there's no mention of a Leeds job", or from preferences ("you're not going for
+the Kemp Town flat due to cost"), while the notes say plainly. The search over the notes ran only when it declined.
+
+**What Ask does now** (`retrieval/AskEngine`): it searches the notes by meaning and by words, adds the people memory's
+graph links to the people the question names (`NoteMemory.linkedPeople`: "Daniel's sister" also searches Rosa), adds
+what the user told Nodel in the chat that shares words with the question (`NoteMemory.toldInChat`), and keeps only an
+answer that cites those sources. The graph finds the way; the answer's words come from the notes, because a fact a
+small model learned can be wrong ("you are Rosa's parent" was in the graph).
+
+**The prompt.** Replayed on a Mac with LFM3 (llama.cpp b13024, the phone's build) on the exact sources the phone found
+in run 3 (`answer_eval.py`), 21 questions (the four "Who is" cards come from the graph):
+
+| Answer prompt | Key points | All points | Cites the evidence | "Not in your notes" right |
+|---|---|---|---|---|
+| as it was | 37% | 6/20 | 9/20 | 4/5 |
+| answer first, two sources may be needed | 58% | 10/20 | 14/20 | 3/5 |
+| **+ connect only what a source connects, nothing beside the answer** (now) | **60%** | **11/20** | **14/20** | **4/5** |
+| the same with 8 sources instead of 12 | 52% | 9/20 | 13/20 | 3/5 |
+
+With the old wording LFM3 found Rosa's number and still wrote "NOT_FOUND [5] states Rosa's number is 07700 900123… NOT_FOUND".
+
+**Still wrong in run 4:** "Who is Daniel?" (the graph stored him as "Rang Daniel": see `bench/extraction/summary.md`,
+GLiNER2.5), "What happened with the Kemp Town flat in October?" (not found), and a past appointment: "When is my next
+appointment with Dr Okafor" gives 12 March 2027 from Maya's clinic letter, where the questions, written before her
+documents, expect the note's 26 November. Key points are matched as written, so "five hundred seventy-five" misses
+"£575". After run 4, a quoted source and a trailing run of bare citations are trimmed from answers (`AskEngine.tidy`).
+
+**Speed.** About 12 s a question: LFM3 reads the question (5–7 s), the search takes under 0.1 s, LFM3 answers (4–8 s).
+After a burst of questions, memory learns from each chat turn, which keeps LFM3 busy and warms the phone.
+
+Raw output: `maya-questions-run1.txt` … `run4.txt`.

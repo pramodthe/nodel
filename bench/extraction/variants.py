@@ -434,15 +434,18 @@ def say(kind: str, a: str, b: str) -> str:
     return SAY.get(kind, "{a} " + kind.lower().replace("_", " ") + " {b}").format(a=who(a), b=who(b))
 
 
-def decide(system: str, text: str, threshold: float = 0.5, batch: int = 16) -> str:
+def decide(system: str, text: str, threshold: float = 0.5, batch: int = 16, things_fn=None) -> str:
     p = parse_library_prompt(system)
     if p["assistant"]:
         return _json.dumps({"entities": [], "relations": [], "ended": [], "preferences": []})
-    r = _post(LFM_URL, body(things_prompt(p, text), grammar=things_grammar(p, text), max_tokens=600))
-    try:
-        things = _json.loads((r["choices"][0]["message"]["content"] or "").split("</think>")[-1])
-    except Exception:
-        things = {"entities": [], "preferences": []}
+    if things_fn is not None:
+        things = things_fn(p, text)
+    else:
+        r = _post(LFM_URL, body(things_prompt(p, text), grammar=things_grammar(p, text), max_tokens=600))
+        try:
+            things = _json.loads((r["choices"][0]["message"]["content"] or "").split("</think>")[-1])
+        except Exception:
+            things = {"entities": [], "preferences": []}
     ents = []
     for e in things.get("entities", []):
         if e["name"].lower() != "user" and mentioned(e["name"], e.get("aliases", []), text) and e["name"].lower() not in {x["name"].lower() for x in ents}:
@@ -675,3 +678,56 @@ def r_specific(system, text):
 
 def r_v2_offline(system, text):
     return {"_direct": _json.dumps(filtered(_json.loads(_json.dumps(_saved(text))), parse_library_prompt(system)))}
+
+
+# ---------------------------------------------------------------- GLiNER2.5 names the things, d1 decides the facts
+# GLiNER2.5 (fastino/gliner2.5-base-v1, 194M parameters, Apache 2.0) marks the spans of a message that are people,
+# organizations and so on; d1 then answers yes or no to each fact the ontology allows between them, as in decide().
+# It runs as a local service (gliner_server.py, port 9960). Preferences aren't its job: LFM3's saved ones are reused.
+GLINER_URL = "http://127.0.0.1:9960/entities"
+GLINER_LABELS = {
+    "PERSON": "A person named in the message, e.g. Ana, Mum, Dr Patel",
+    "ORGANIZATION": "A company, employer, school, clinic, shop or club",
+    "LOCATION": "A city, country, area, street, hotel, museum, station or venue",
+    "EVENT": "A trip, meeting, appointment, party or other event",
+    "OBJECT": "A food, drink, drug, product, book, pet or other thing",
+}
+TITLES = ["dr", "mr", "mrs", "ms", "miss", "prof"]
+PRONOUNS = {"i", "me", "my", "mine", "we", "us", "our", "you", "your", "he", "him", "his", "she", "her", "hers", "they",
+            "them", "their", "it", "its", "i'm", "user"}
+
+
+def gliner_things(p: dict, text: str, threshold: float = 0.5) -> dict:
+    r = _post(GLINER_URL, {"text": text, "labels": GLINER_LABELS, "threshold": threshold})
+    ents = {}
+    for e in sorted(r["entities"], key=lambda e: -e["confidence"]):
+        name = _re.sub(r"['’]s$", "", e["text"].strip(" .,;:!?\"'"))
+        if not name or name.lower() in PRONOUNS or name.lower().rstrip(".") in TITLES:
+            continue
+        # GLiNER marks "Okafor" in "Dr Okafor": the person is named with the title the message gives them.
+        m = _re.search(r"\b((?:" + "|".join(TITLES) + r")\.?\s+)" + _re.escape(name) + r"\b", text, _re.I) if e["label"] == "PERSON" else None
+        if m:
+            name = m.group(1).replace(".", "").strip() + " " + name
+        ents.setdefault(name.lower(), {"name": name, "type": e["label"], "aliases": []})
+    try:
+        prefs = _saved(text).get("preferences", [])
+    except KeyError:
+        prefs = []
+    return {"entities": list(ents.values()), "preferences": [{k: x[k] for k in ("category", "preference", "replaces", "evidence") if k in x} for x in prefs]}
+
+
+def _specific_live(things_fn):
+    def variant(system, text):
+        p = parse_library_prompt(system)
+        o = specific_first(_json.loads(decide(system, text, threshold=0.5, things_fn=things_fn)), p)
+        if o["preferences"]:
+            q = {f"p{i}": f"Is \"{x['preference']}\" one of the writer's own likes, dislikes, needs or habits, as the message says?"
+                 for i, x in enumerate(o["preferences"])}
+            a = ask_d1(text, q)
+            o["preferences"] = [x for i, x in enumerate(o["preferences"]) if a.get(f"p{i}", 0) >= 0.5]
+        return {"_direct": _json.dumps(o)}
+    return variant
+
+
+lfm_specific = _specific_live(None)              # today's pipeline (LfmExtraction), live
+gliner_specific = _specific_live(gliner_things)  # GLiNER2.5 base for the entities, the rest the same

@@ -1,5 +1,6 @@
 package app.brain2.retrieval
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,12 +13,30 @@ class AgentDeclinedTest {
             "There is no record of that.", "I don't have that in my memory. Could you remind me what you take every morning?",
             // LFM3 on the phone, 7 Dec, asked "Who is Priya?" with nobody of that name in memory.
             "I can look up who Priya is in your notes if you'd like. I don’t have that information right now. Let me know how else I can help!",
+            // LFM3 without tools, 7 Dec, on Maya's notes: narrating a search it can't make, or saying memory doesn't say.
+            "I need to check my memory for why you turned down the Leeds job. Looking through the recent conversation and your preferences:",
+            "I need to find information about the deposit on the flat owned by Daniel's sister. Let me search my memory for relevant details.",
+            "Priya's surname is not explicitly stated in the provided memory. However, there are several references to \"Priya\" and connections:",
+            "There is no mention of a \"Dr. Okafor\" anywhere in the listed preferences.",
         ).forEach { assertTrue(it, AskEngine.declined(it)) }
     }
 
     @Test fun anAnswerIsBrain2() {
         listOf("You live in Tokyo, which is in Japan.", "Your sister recommended Hotel Granvia.", "I see you work at Google now.",
-            "Priya is your sister. I don't have her phone number, but I can look it up in your contacts.")
+            "Priya is your sister. I don't have her phone number, but I can look it up in your contacts.",
+            "You turned down the Leeds job to stay near your friends and your neurologist [1].",
+            "Rosa's number is 07700 900123 [2]. Her surname isn't mentioned in your notes.")
             .forEach { assertFalse(it, AskEngine.declined(it)) }
+    }
+
+    // LFM3 on the phone, 7 Dec, Maya's questions: what follows the answer is trimmed, the answer stays.
+    @Test fun whatFollowsTheAnswerIsTrimmed() {
+        assertEquals("You paid Rosa half of the holding deposit, £150 [1]. You also gave her your email [8][9].",
+            AskEngine.tidy("You paid Rosa half of the holding deposit, £150 [1]. You also gave her your email [8][9]. [1] [4] [5] [6] [7] [8]"))
+        assertEquals("The phone number for Rosa (Daniel's sister) is 07700 900123 [5][9].",
+            AskEngine.tidy("The phone number for Rosa (Daniel's sister) is 07700 900123 [5][9]. [5] states \"Rosa's number is 07700 900123 — text\" [9] co"))
+        assertEquals("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1].",
+            AskEngine.tidy("You owe Jonah £60 [1], and he says he'll pay you back on payday, the 28th [1]."))
+        assertEquals("[1] says nothing more.", AskEngine.tidy("[1] says nothing more."))
     }
 }

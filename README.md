@@ -226,7 +226,7 @@ Within the filter, items are ranked by the content words, by Nodel's hybrid sear
 **What you get back**
 - Result cards with a thumbnail, *why this one* ("Receipt · 22 Nov 2026 · mentions “kettle”"), the matching words highlighted, and **Open**.
 - If the document mentions a future appointment, a button such as **Add blood test to calendar · 4 Dec, 9:15 am**. It hands the details to the device agent, which shows its usual one-tap card.
-- **Answering questions:** "How much was the kettle?" is answered from the receipt by the memory agent.
+- **Answering questions:** "How much was the energy bill?" and "When is my train?" are answered from the document's own fields, with its card; other questions from the notes, with citations.
 - **Routing:** find / show me / where's / I need / do I have plus a receipt, letter, scan, photo and similar always go to memory, never to a phone action.
 
 Documents are sorted from their text, not from the picture: LFM3-Omni copies the text, then LFM3 and the rules read it. Meal photos go to LFM3-VL. Video isn't supported yet.
@@ -290,7 +290,7 @@ Nodel keeps a private health log next to your memory, and the assistant can talk
 - **Open questions go to LFM3 on the phone** with a health context built from your log: "What should I have for dinner?", "How's my diet this week?".
   - The context holds your profile, target, today's meals and macros, the last 7 days, steps and the weight trend. Every number is computed in code.
   - The prompt rules out medical advice, diagnoses and extreme diets.
-- Questions that name a person ("What did Priya eat at the party?") or ask about your past ("When did I last go to the gym?") stay with the memory agent.
+- Questions that name a person ("What did Priya eat at the party?") or ask about your past ("When did I last go to the gym?") go to memory, answered from your notes.
 
 Estimates are for everyday tracking, not medical advice. Photo estimates can be 20–40% off, which is why every meal shows a range.
 
@@ -392,19 +392,25 @@ sequenceDiagram
   autonumber
   participant U as You
   participant R as Router
-  participant M as Memory agent
+  participant A as Ask
   participant G as Context graph
+  participant N as Notes (vectors + full text)
   participant L as LFM3-1.7B
-  U->>R: "How much does Jonah owe me?"
-  R->>M: a memory question (rules; d1 when the rules can't tell)
-  M->>G: recall: the closest facts, preferences and note parts (LFM2.5-Embedding + the graph)
-  G-->>M: "Jonah owes the user £60", with the note it came from
-  M->>L: the question + what memory recalled
-  L-->>M: the answer
-  M-->>U: "Jonah owes you £60 …", with citations (answered on this phone)
+  U->>R: "What's the phone number for Daniel's sister?"
+  R->>A: a memory question (rules; d1 when the rules can't tell)
+  A->>G: who do the people it names link to?
+  G-->>A: Daniel → Rosa
+  A->>N: search the question, plus "Rosa"
+  N-->>A: note pieces, numbered: "His sister is called Rosa" [3], "Rosa's number is 07700 900123" [5]
+  A->>L: the question + the numbered sources (+ what you told Nodel in the chat about it)
+  L-->>A: "The phone number for Rosa (Daniel's sister) is 07700 900123 [5]."
+  A-->>U: the answer, kept only because it cites a source
 ```
 
-If memory recalls nothing useful, Ask answers from the notes instead: a hybrid search (vectors + full text + graph) over note pieces, answered by LFM3 with `[n]` citations. A question about a person memory knows goes straight to the graph and comes back as a person card.
+The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
+written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
+a person card. On Maya's 25 test questions, Ask gets 83% of the key points and says "I couldn't find that in your notes"
+for all 5 the notes don't answer (`bench/results/memory/maya-questions.md`).
 
 ### The context graph: every note is a source
 
