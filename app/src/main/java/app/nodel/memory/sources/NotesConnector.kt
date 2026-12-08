@@ -26,7 +26,7 @@ class NotesConnector(private val db: NodelDatabase) : Connector {
      * @return The item; null if the note is in the trash or has no words to learn from.
      */
     suspend fun item(note: Note): SourceItem? {
-        val text = note.text.trim()
+        val text = learnable(note.text).trim()
         if (note.trashedAt != null || text.length < 3 || text == NO_SPEECH) return null
         val doc = db.docs().get(note.id)
         val document = doc != null || note.kind == Note.Kind.DOCUMENT
@@ -44,6 +44,15 @@ class NotesConnector(private val db: NodelDatabase) : Connector {
     companion object {
         const val PREFIX = "note-"
         private const val NO_SPEECH = "(no speech detected)"
+
+        // A line saying the document is a sample: "SAMPLE REPORT - fictional data made for the Maya demo. Not a real
+        // patient.", "Sample for demonstration only.". Learned, it became an event, "Maya demo", that involved every
+        // lab result. The line stays on the document; memory doesn't learn it.
+        private val SAMPLE_LINE = Regex("(?im)^[^\\n]*(?:\\bsample\\b[^\\n]*\\b(?:demo|demonstration|fictional|not a real)\\b|" +
+            "\\bfictional data\\b|\\bnot a real (?:patient|person|customer)\\b|\\bfor demonstration only\\b)[^\\n]*(?:\\n|$)")
+
+        /** [text] without the lines that say it is a sample, which say nothing about the user (see [SAMPLE_LINE]). */
+        fun learnable(text: String): String = SAMPLE_LINE.replace(text, "")
 
         /** The source id of a note, e.g. "note-42". */
         fun idOf(noteId: Long) = "$PREFIX$noteId"

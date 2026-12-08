@@ -34,6 +34,9 @@ object FactCues {
         "EMPLOYED_BY" to words("work|works|worked|working|job|jobs|employ\\w*|hired|colleagues?|boss|office|studio|contracts?|" +
             "freelance\\w*|clients?|team|joined|joining|role|position|career|shifts?|redundan\\w*|promot\\w*|intern\\w*|salary|" +
             "staff|quit|resign\\w*|start(?:s|ed)? at|lead|leading"),
+        "MEMBER_OF" to words("member\\w*|join|joined|joining|registered|signed up|enrolled|schools?|class|students?|pupils?|" +
+            "club|team|union|society|church|congregation|gym|volunteer\\w*|plays for|goes to"),
+        "WORKS_IN" to words("work|works|worked|working|job|jobs|career|industry|field|sector|department|team|role"),
         "RECOMMENDED" to words("recommend\\w*|suggest\\w*|tips?|advice|advis\\w*|swears? by|should try|must try|told me to|" +
             "worth|rav(?:e|ed|ing) about"),
         "GAVE" to words("gave|give|gives|giving|given|donat\\w*|lent|lend|lends|gift\\w*|handed|sent"),
@@ -79,7 +82,7 @@ object FactCues {
         val windows = ends.mapNotNull { window(text, it, ownName = type in KIN) }
         if (windows.isEmpty()) return false
         val withUser = ends.size < 2
-        if (type == "EMPLOYED_BY" && !source.equals("user", ignoreCase = true) && windows.any { OCCUPATION.containsMatchIn(it) }) return true
+        if (type in setOf("EMPLOYED_BY", "MEMBER_OF") && !source.equals("user", ignoreCase = true) && windows.any { OCCUPATION.containsMatchIn(it) }) return true
         return windows.any { w -> cue.findAll(w).any { m -> !(type in KIN && withUser && OWNED.containsMatchIn(w.substring(0, m.range.first))) } }
     }
 

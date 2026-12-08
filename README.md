@@ -464,7 +464,7 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 5. **Rules keep one fact per pair**: a specific fact at d1 ≥ 0.6 wins over a vague one, which needs ≥ 0.8; dates, amounts, feelings and generic words are never things. A family tie the message names ("my mother Rosa") sets that fact's direction, and a family tie or "manages" needs a word for it in the message.
 6. **The library checks** each fact's type and quote, as above.
 
-For 15 fact types, d1's yes counts only with a cue word near the fact's other end, in its sentence or document line (`memory/FactCues`): on Maya's documents d1 had made every letterhead the user's employer, her lab results things she owns, and "Messaged Tom" (in a note that said "Mum" elsewhere) the user Tom's parent. With the rule, gold 0.86 → 0.89 and held-out 0.80 → 0.87, no gold trap left; the 142 such facts already in Maya's memory were removed after reading each ([fact-cues](bench/results/memory/fact-cues.md)).
+For 17 fact types, d1's yes counts only with a cue word near the fact's other end, in its sentence or document line (`memory/FactCues`): on Maya's documents d1 had made every letterhead the user's employer, her lab results things she owns, and "Messaged Tom" (in a note that said "Mum" elsewhere) the user Tom's parent. With the rule, gold 0.86 → 0.89 and held-out 0.80 → 0.87, no gold trap left; the 142 such facts already in Maya's memory were removed after reading each ([fact-cues](bench/results/memory/fact-cues.md)).
 
 Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). On the phone, GLiNER2.5 + d1 scores facts F1 0.86 on relate-memory's gold set and 0.80 on a held-out set, in 1.5–2 s a message; LFM3 + d1 scored 0.79 and 0.80 in 4–4.5 s. The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
 
@@ -709,7 +709,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 406 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 408 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;

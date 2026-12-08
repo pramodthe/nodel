@@ -23,7 +23,7 @@ parent.
 
 ## The rule (`memory/FactCues`)
 
-For 15 fact types, a cue word must be near the fact's other end: within its sentence (a line of a document), eight
+For 17 fact types, a cue word must be near the fact's other end: within its sentence (a line of a document), eight
 words each side, the name itself not counting ("pedal works" is no job). Jobs need "work", "job", "joined",
 "freelance"…, or for someone else a job title ("Dr. Patel at Northgate Surgery is my GP"; a letter's "Consultant
 Neurologist" is never the user's job). A family word owned by someone else ("his sister Rosa") isn't the user's
@@ -60,8 +60,28 @@ concert, PLANS_TO_VISIT Royal Sussex County Hospital (an appointment; Plans has 
 | Two-agent | 93% | 93% |
 | Routing, 229 one-agent messages | 214 | 214 |
 
+## The demo documents' banner (9 December 2026)
+
+Seven of Maya's synthetic documents carry a line saying so ("SAMPLE REPORT - fictional data made for the Maya demo. Not
+a real patient.", "Sample for demonstration only."). Memory learned it as an event, "Maya demo", that "involved" every
+lab result (13 facts), and a thing called "Sample". Such a line now stays on the document but isn't learned
+(`NotesConnector.learnable`; a note that mentions "a urine sample" is left alone). The seven documents were learned
+again on the phone (memory backed up first to `backups/nodel-phone-2026-12-09-before-banner-relearn`): 27 facts of the
+old text forgotten, 29 learned; "Maya demo" and "Sample" are gone. Their new facts showed two more types to check,
+MEMBER_OF ("Brighton Health Diagnostics", where she is a patient) and WORKS_IN ("UREA & ELECTROLYTES", a panel
+heading): with cue words ("registered", "joined", "school", "club"…; the job words), gold and held-out are unchanged
+(0.89, 0.87), and the check removed exactly those two (backup `…-before-cue-check-3`).
+
+| Set, after | Before | After |
+|---|---|---|
+| Maya's 25 | 95%, "not in the notes" 3 of 5 | 95%, 4 of 5 ("What is Dr. Okafor's first name?" now "I couldn't find that", before "A.") |
+| Personal, newest notes set | 100%, 87% | 100%, 87% |
+
+Memory now holds 90 people, places and things and 101 facts (130 and 258 before the clean-up).
+
 ## Limits
 
 - A cue word near the name is enough, whatever it says ("Tom's colleague" is a job word near Tom).
 - A fact the message only implies is lost when its type is checked and no cue is near it.
-- Facts of the other types (KNOWS, RESIDES_AT, LOCATED_IN, ALLERGIC_TO…) are as d1 said.
+- Facts of the other types (KNOWS, RESIDES_AT, LOCATED_IN, INVOLVED, ALLERGIC_TO…) are as d1 said: empty things
+  ("repeat", "train", "visit", "six months for driving") still head clusters of the graph through them.

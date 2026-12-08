@@ -105,7 +105,7 @@ under 40 °C.
 ## Cue words near the fact (8 December 2026, phone)
 
 d1 said yes to facts the words don't support once memory held Maya's documents (a letterhead as the user's employer,
-lab results as things she owns). `memory/FactCues` now asks, for 15 types, for a cue word near the fact's other end
+lab results as things she owns). `memory/FactCues` now asks, for 17 types, for a cue word near the fact's other end
 (`bench/results/memory/fact-cues.md`).
 
 | Set | Facts F1 (lenient) | Precision / recall | Ended | Traps |
