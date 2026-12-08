@@ -11,6 +11,13 @@ object MemoryPrefs {
     private const val CONTACTS = "learn_contacts"
     private const val CHAT_SESSION = "chat_session"
     private const val VALUE_FACTS = "value_facts"
+    private const val YOUR_NAME = "your_name"
+
+    /** The user's name, e.g. "Maya Hart", so documents addressed to them are theirs ([YourName]); null until given. */
+    fun yourName(context: Context): String? = prefs(context).getString(YOUR_NAME, null)?.takeIf { it.isNotBlank() }
+
+    /** Saves the user's name; blank clears it (what was already folded into the user stays). */
+    fun setYourName(context: Context, name: String) = prefs(context).edit().putString(YOUR_NAME, name.trim()).commit()
 
     /**
      * Returns the memory session the chat writes to now, e.g. "chat-1764501234567": one conversation for memory, as

@@ -338,6 +338,7 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 
 - A privacy summary with the mascot.
+- **Your name**: your notes rarely say it, but your letters do. Given your name, Nodel folds every person memory learned under it ("Ms Maya Hart" on a policy, with or without a title) into you, and later documents addressed to you are yours. Maya's demo fills in "Maya Hart". Only the whole name counts; someone with exactly your name would be counted as you too.
 - **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Nodel set and every action, with undo), and the **Memory graph**.
 - **The AI on this phone**: the status of each model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-Omni-2B, LFM3-VL-2B) with a download button for any that is missing, and of the pipeline.
 - **Delete everything**: type DELETE to confirm. Notes, memories and the ledger are wiped; models are kept.
@@ -706,7 +707,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 396 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 403 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;

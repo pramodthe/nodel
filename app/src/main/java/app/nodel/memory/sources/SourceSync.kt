@@ -36,6 +36,8 @@ class SourceSync(
      * learning waits for it, so a new note or document is organised first. Read before each part.
      */
     private val othersFirst: suspend () -> Boolean = { false },
+    /** Runs after each part is learned, e.g. to fold the people learned under the user's own name into the user. */
+    private val afterLearned: suspend () -> Unit = {},
 ) {
     private val learning = Mutex()
     // A busy or rate-limited model fails every source alike: then nothing is tried until this time (epoch ms).
@@ -132,7 +134,7 @@ class SourceSync(
         } catch (e: Exception) {
             listOf("${e.javaClass.simpleName}: ${e.message}")
         }
-        if (errors.isEmpty()) { rests = 0; attempts -= source.id; retryAt -= source.id; return@withLock 0 }
+        if (errors.isEmpty()) { rests = 0; attempts -= source.id; retryAt -= source.id; afterLearned(); return@withLock 0 }
         val failure = model.lastFailure ?: AiFailure.OTHER
         if (failure in RESTING) {
             // Nothing wrong with this part: leave it waiting and rest the queue.

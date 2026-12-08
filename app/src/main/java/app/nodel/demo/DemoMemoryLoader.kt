@@ -18,6 +18,11 @@ object DemoMemoryLoader {
             val kind = if (n.kind == "voice") Note.Kind.VOICE else Note.Kind.TEXT   // photo notes arrive with OCR on Day 5
             graph.notes.addText(n.text, LocalDate.parse(n.date), kind = kind)
         }
+        // Maya's documents are addressed to "Ms Maya Hart": her name makes them hers (memory.YourName).
+        if (app.nodel.memory.MemoryPrefs.yourName(context) == null) app.nodel.memory.MemoryPrefs.setYourName(context, PERSONA)
         return notes.size
     }
+
+    /** The demo persona's name, as her documents give it. */
+    const val PERSONA = "Maya Hart"
 }

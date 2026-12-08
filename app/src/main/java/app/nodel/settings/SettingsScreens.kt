@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -68,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -225,6 +228,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     var confirm by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName() }
     var showExport by remember { mutableStateOf(false) }
+    var showName by remember { mutableStateOf(false) }
+    var yourName by remember { mutableStateOf(app.nodel.memory.MemoryPrefs.yourName(ctx)) }
     var llmProgress by remember { mutableFloatStateOf(-1f) }
     var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
     var d1Progress by remember { mutableFloatStateOf(-1f) }
@@ -251,11 +256,15 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         }
         Text("Your memory", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
+            YouRow(Icons.Outlined.Badge, t.mint, yourName ?: "Your name",
+                if (yourName == null) "So letters and documents addressed to you are yours, not someone else's" else "Documents addressed to you are yours",
+                { showName = true })
             YouRow(Icons.Outlined.Hub, t.violet, "Memory graph", "Everything Nodel learned, as a graph you can query", onGraph)
             YouRow(Icons.Outlined.IosShare, t.link, "Export my memory",
                 "One Relate file you own: open it on a laptop with the relate tool, or let an assistant read it", { showExport = true }, last = true)
         }
         if (showExport) ExportSheet(graph, onDone = { showExport = false })
+        if (showName) NameSheet(graph, onDone = { showName = false; yourName = app.nodel.memory.MemoryPrefs.yourName(ctx) })
         // Nodel beyond the app: each row hands the choice to Android or the launcher; the user confirms there.
         Text("Nodel everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         var morning by remember { mutableStateOf(app.nodel.genui.MorningBrief.enabled(ctx)) }
@@ -537,6 +546,66 @@ private fun ExportSheet(graph: AppGraph, onDone: () -> Unit) {
                 "People, places, facts, preferences and each fact's short quote. Not your notes' full text.", { if (!busy) export(false) })
             YouRow(Icons.Outlined.Description, t.amber, "Everything, with your notes' text",
                 "Also every note in full. Anyone who gets the file can read them.", { if (!busy) export(true) }, last = true)
+        }
+    }
+}
+
+/**
+ * The user's name: saved, then every person memory learned under it ("Ms Maya Hart" from a letter) is folded into the
+ * user ([app.nodel.memory.YourName]), and later documents addressed to them are theirs.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NameSheet(graph: AppGraph, onDone: () -> Unit) {
+    val t = LocalTokens.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var draft by remember { mutableStateOf(app.nodel.memory.MemoryPrefs.yourName(ctx).orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<String?>(null) }
+    fun save() {
+        if (busy || draft.isBlank()) return
+        busy = true
+        app.nodel.memory.MemoryPrefs.setYourName(ctx, draft)
+        scope.launch {
+            val folded = runCatching { graph.memory.use { app.nodel.memory.YourName.fold(it, draft) } }
+                .onFailure { android.util.Log.w("NodelMemory", "couldn't fold your name", it) }.getOrNull()
+            done = when {
+                folded == null -> "Saved. Memory is busy; it will be applied after the next note it learns."
+                folded.isEmpty() -> "Saved. Memory knows no one else by that name."
+                else -> "Saved. ${folded.joinToString(" and ")} ${if (folded.size == 1) "is" else "are"} now you."
+            }
+            busy = false
+        }
+    }
+    // Opened in full, so the field and what it did are above the navigation bar.
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDone, containerColor = t.canvas,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconDisc(Icons.Outlined.Badge, t.mint, 48.dp)
+            Text("Your name", style = MaterialTheme.typography.headlineSmall)
+            Text("Your letters and documents say your name. With it, \u201cMs Maya Hart\u201d on a policy is you, not someone else.",
+                style = MaterialTheme.typography.bodyMedium, color = t.muted)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(t.card).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    if (draft.isEmpty()) Text("First and last name", style = MaterialTheme.typography.bodyLarge, color = t.faint)
+                    androidx.compose.foundation.text.BasicTextField(draft, { draft = it; done = null }, singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = t.text), cursorBrush = androidx.compose.ui.graphics.SolidColor(t.link),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words,
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your name" })
+                }
+                Box(Modifier.size(40.dp).clip(CircleShape).background(if (draft.isBlank() || busy) t.fill else t.ink)
+                    .clickable(role = Role.Button, onClickLabel = "Save", onClick = ::save), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Check, "Save", tint = if (draft.isBlank() || busy) t.muted else t.inkLabel)
+                }
+            }
+            if (busy) Text("Looking through memory\u2026", style = MaterialTheme.typography.bodyMedium, color = t.link)
+            done?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Text("Only the whole name counts, with or without a title such as Ms or Dr. Someone with exactly your name would count as you too.",
+                style = MaterialTheme.typography.bodySmall, color = t.faint)
         }
     }
 }

@@ -91,7 +91,9 @@ class AppGraph private constructor(val context: Context) {
             // Learning also waits while a Live conversation is on (see LiveActivity).
             app.nodel.live.LiveActivity.on.value ||
                 db.jobs().earliestPending(kinds)?.let { it <= app.nodel.pipeline.ProcessingQueue.now() } == true
-        })
+        },
+        // A document addressed to the user ("Ms Maya Hart") teaches a person of that name: fold it into the user.
+        afterLearned = { app.nodel.memory.YourName.foldSaved(context, memory) })
 
     /** What memory learned from each note, for the note page. */
     val noteMemory = app.nodel.memory.NoteMemory(memory, sources)

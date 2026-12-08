@@ -82,3 +82,28 @@ is written by LFM3 from the notes that name the person (`memory/WhoIsModel`), an
   INTERESTED_IN Sodium"); before, they were attached to "Dr A".
 - The library's rule is unchanged: a lower-case person from anything other than Nodel's extraction would still be taken
   for a role word.
+
+## The user's own name (8 December 2026)
+
+The memory graph viewer showed "Ms Maya Hart" as a person apart from the user, a hub of 36 facts (her policy, her
+address, her lab reports): memory learned her from the letters and documents addressed to her, and nothing told it that
+name is the user. Nodel's extraction never writes `ALIAS_OF` (it is skipped), so "my name is Maya Hart" wouldn't have
+linked it either, and relate-memory's "same person" answer (`settleDuplicate`) keeps a real name over a lower-case
+one: the user's entity is named "user", so it would have folded the user into "Ms Maya Hart".
+
+Now You → Your name (Maya's demo fills in "Maya Hart") folds every person memory knows by that whole name, with or
+without a title, into the user, with relate-memory's own merge query keeping the user (`memory/YourName`); it runs when
+the name is saved and after each learned part. On the phone (memory backed up first to
+`backups/nodel-phone-2026-12-08-before-your-name`): "Ms Maya Hart" and "Maya Hart" now point at the user, who has 79
+facts (44 + 36, one combined) and both names as aliases.
+
+| Set, after the fold | Before | After |
+|---|---|---|
+| Maya's 25 | 95% | 95% |
+| Personal, held out | 100%, 100% | 100%, 100% |
+| Notes | 91% | 91% |
+| Routing, 229 one-agent messages | 214 | 214 |
+
+Limits: the facts that came with her are as good as their extraction: "You EMPLOYED_BY Seafront Dental Practice" (she
+is a patient there) was wrong before, and is now the user's. The demo documents' banner ("fictional data made for the
+Maya demo") was learned as an event, "Maya demo", that involved the vitamin results.

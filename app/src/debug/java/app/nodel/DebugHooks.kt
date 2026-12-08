@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]).
  * - `--ez graph_export true`: writes the memory graph page and its data to the app's external files folder.
+ * - `--es your_name "Maya Hart"`: saves the user's name and folds the people memory knows by it into the user.
  * - `--es memory_export only|all`: exports the memory as one `.rl` file (memories only, or with the notes' text) and
  *   copies it to the app's external files folder, as You → Export my memory does before the share sheet.
  * - `--ez loop_plan true`: check-ins look at the records now; `--ez loop_now true` / `--ei loop_in <seconds>`: every
@@ -52,6 +53,15 @@ object DebugHooks {
                             "${r.file.name} ${r.bytes} bytes ${r.counts} → ${dir}/${r.file.name}")
                     }
                     .onFailure { android.util.Log.w("NodelDebug", "memory export failed", it) }
+            }
+        }
+        // --es your_name "Maya Hart": save the user's name and fold the people memory knows by it into the user.
+        intent.getStringExtra("your_name")?.let { name ->
+            intent.removeExtra("your_name")
+            app.nodel.memory.MemoryPrefs.setYourName(activity, name)
+            graph.scope.launch {
+                val folded = runCatching { graph.memory.use { app.nodel.memory.YourName.fold(it, name) } }
+                android.util.Log.i("NodelDebug", "your name \"$name\": folded ${folded.getOrNull() ?: folded.exceptionOrNull()}")
             }
         }
         if (intent.getBooleanExtra("graph_export", false)) {
