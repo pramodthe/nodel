@@ -101,3 +101,18 @@ python bench/extraction/run_gold.py <relate-memory dir> gliner_specific,lfm_spec
 
 Running three models at once on the phone heated it to a battery temperature of 52 °C; one or two at a time stayed
 under 40 °C.
+
+## Cue words near the fact (8 December 2026, phone)
+
+d1 said yes to facts the words don't support once memory held Maya's documents (a letterhead as the user's employer,
+lab results as things she owns). `memory/FactCues` now asks, for 15 types, for a cue word near the fact's other end
+(`bench/results/memory/fact-cues.md`).
+
+| Set | Facts F1 (lenient) | Precision / recall | Ended | Traps |
+|---|---|---|---|---|
+| gold, before | 0.86 (0.89) | 0.82 / 0.90 | 4/6 | 1/7 |
+| gold, with cues | **0.89** (0.92) | 0.87 / 0.90 | 5/6 | **0/7** |
+| held-out, before | 0.80 (0.87) | 0.81 / 0.79 | 4/5 | 1/6 |
+| held-out, with cues | **0.87** (0.87) | 0.89 / 0.86 | 4/5 | 1/6 |
+
+Results in `results/cues/`.

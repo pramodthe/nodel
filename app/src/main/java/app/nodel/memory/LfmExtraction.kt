@@ -133,16 +133,6 @@ object LfmExtraction {
     private val ONE_NAME = Regex("\\p{L}[\\p{L}'’-]{1,20}")
     private val POSSESSIVES = setOf("his", "her", "their", "my", "our", "your", "its")
     private val CODE = Regex("[A-Z]{2,4}")
-    private val FAMILY = "mum|mom|mother|dad|father|parents?|sons?|daughters?|child|children|kids?|baby|sisters?|brothers?|siblings?|" +
-        "aunt|uncle|cousin|niece|nephew|gran|grandma|grandad|grandmother|grandfather|family|relatives?|in-laws?|wife|husband|" +
-        "partner|girlfriend|boyfriend|married|fianc[eé]e?"
-    private val CUES = mapOf(
-        "PARENT_OF" to Regex("\\b(?:mum|mom|mother|dad|father|parents?|sons?|daughters?|child|children|kids?|baby)\\b", RegexOption.IGNORE_CASE),
-        "SIBLING_OF" to Regex("\\b(?:sisters?|brothers?|siblings?|twin)\\b", RegexOption.IGNORE_CASE),
-        "PARTNER_OF" to Regex("\\b(?:wife|husband|partner|girlfriend|boyfriend|married|fianc[eé]e?|spouse)\\b", RegexOption.IGNORE_CASE),
-        "RELATIVE_OF" to Regex("\\b(?:$FAMILY)\\b", RegexOption.IGNORE_CASE),
-        "MANAGES" to Regex("\\b(?:manages?|managed|managing|manager|boss|reports? to|line manager|team)\\b", RegexOption.IGNORE_CASE),
-    )
     private val PARENT_ROLES = setOf("mum", "mom", "mother", "dad", "father")
     private val CHILD_ROLES = setOf("son", "daughter")
     private val SIBLING_ROLES = setOf("sister", "brother")
@@ -449,12 +439,13 @@ object LfmExtraction {
     }
 
     /**
-     * A family tie, or one person managing another, needs a word for it in the message: d1 said yes to "the user is
-     * Rosa's parent" and "the user manages Tom" from notes that only mention them. Facts of those types in a message
-     * without such a word ("mother", "son", "sister", "wife", "boss"…) are set to 0, so they aren't kept.
+     * A family tie, a job, a recommendation, a gift, owning or using something needs a word for it near the fact's other
+     * end ([FactCues]): d1 said yes to "the user is Rosa's parent", "the user manages Tom" and "the user works for Sussex
+     * Pathology" (a letterhead) from messages that only mention them. Such facts without one are set to 0, so they
+     * aren't kept. (The word was once looked for anywhere in the message: "Mum" in a note made the user Tom's parent.)
      */
     fun withCues(text: String, scored: List<Scored>): List<Scored> =
-        scored.map { s -> if (CUES[s.type]?.containsMatchIn(text) == false) s.copy(probability = 0.0) else s }
+        scored.map { s -> if (!FactCues.supports(text, s.source, s.type, s.target)) s.copy(probability = 0.0) else s }
 
     /**
      * A family tie the message names outright decides that fact, whatever d1 said: "my mother Rosa" is Rosa PARENT_OF

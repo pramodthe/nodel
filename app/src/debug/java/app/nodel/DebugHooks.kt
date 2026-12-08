@@ -129,6 +129,15 @@ object DebugHooks {
                 runCatching { app.nodel.memory.ShortTermCheck.dropQuestionFacts(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
             }
         }
+        // --ez memory_cue_check true [--ez apply true]: current facts their own messages don't support (FactCues);
+        // listed, or removed with apply (see CueCheck). Back up memory first.
+        if (intent.getBooleanExtra("memory_cue_check", false)) {
+            val apply = intent.getBooleanExtra("apply", false)
+            intent.removeExtra("memory_cue_check"); intent.removeExtra("apply")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.nodel.memory.CueCheck.run(graph, apply) }.onFailure { android.util.Log.w("NodelCues", "cue check failed", it) }
+            }
+        }
         // --ez memory_embeddings true: the current chat's vectors, chunks and vector indexes (see ShortTermCheck.embeddings).
         if (intent.getBooleanExtra("memory_embeddings", false)) {
             intent.removeExtra("memory_embeddings")

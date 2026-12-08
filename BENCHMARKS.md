@@ -21,7 +21,7 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
 | **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 90%**, nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
 | **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **216/229; held out 36/40** | [router](bench/results/agent/router.md) |
 | **Mixed questions held out** (30, run once before and after fixing what the first held-out run found) | 63% of key points | **94%** | [router](bench/results/agent/router.md) |
-| **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.86 / 0.80**, 2.0 s | [extraction](bench/extraction/summary.md) |
+| **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.89 / 0.87**, 2.0 s (0.86 / 0.80 before cue words) | [extraction](bench/extraction/summary.md), [fact-cues](bench/results/memory/fact-cues.md) |
 | Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
 | Learning Maya's 40 notes | 596 s | **217–295 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | **Routing** a message to its agent (model step) | 32/39 (LFM3 writing the answer) | **37/39**, 0.1 s (d1 deciding) | [agent](bench/results/agent/b14.md) |
