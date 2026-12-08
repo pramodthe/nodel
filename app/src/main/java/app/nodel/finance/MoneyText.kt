@@ -5,16 +5,41 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * The money in a note's words, found by rule: each amount ("£1,800", "£12.99") with the sentence it is in, an invoice's
- * number ("invoice #017"), a regular payment's period ("a month"), a cancellation, and when something is due ("payment
- * within 14 days", "by 6 November", "on payday, the 28th"). What each amount *is* (bought, lent, owed…) is d1's choice
- * ([FinanceGraph]); this only finds and reads. Pure, so it is unit-tested.
+ * The money in a note's words, found by rule: each amount ("£1,800", "£12.99", or said in words as a voice note writes
+ * it: "fifty pounds") with the sentence it is in, an invoice's number ("invoice #017"), a regular payment's period ("a
+ * month"), a cancellation, and when something is due ("payment within 14 days", "by 6 November", "on payday, the 28th").
+ * What each amount *is* (bought, lent, owed…) is d1's choice ([FinanceGraph]); this only finds and reads. Pure, so it is
+ * unit-tested. Limit: an amount in words counts only with "pounds" or "quid" after it ("five hundred and seventy five
+ * each" isn't read).
  */
 object MoneyText {
     /** One amount in a note: its value, as written, the sentence it is in, and the sentences before and after. */
     data class Amount(val value: Double, val written: String, val sentence: String, val before: String?, val after: String? = null)
 
     private val AMOUNT = Regex("£\\s?(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{2}))?")
+    // An amount said in words, as a voice note writes it: "fifty pounds", "five hundred and seventy five quid".
+    private val NUMBER_WORDS = mapOf("one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5, "six" to 6, "seven" to 7, "eight" to 8,
+        "nine" to 9, "ten" to 10, "eleven" to 11, "twelve" to 12, "thirteen" to 13, "fourteen" to 14, "fifteen" to 15, "sixteen" to 16,
+        "seventeen" to 17, "eighteen" to 18, "nineteen" to 19, "twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50, "sixty" to 60,
+        "seventy" to 70, "eighty" to 80, "ninety" to 90)
+    private val SAID = Regex("(?i)\\b((?:(?:a|${NUMBER_WORDS.keys.joinToString("|")}|hundred|thousand)(?:[\\s-]+(?:and[\\s-]+)?|$))+?)\\s*(?:pounds?|quid)\\b")
+
+    /** True when [text] has an amount, written ("£50") or said ("fifty pounds"). */
+    fun hasAmount(text: String): Boolean = AMOUNT.containsMatchIn(text) || SAID.findAll(text).any { said(it.groupValues[1]) != null }
+
+    // "five hundred and seventy five" → 575; null when the words aren't a number ("a" alone).
+    internal fun said(words: String): Int? {
+        var total = 0; var part = 0; var any = false
+        for (w in words.lowercase().split(Regex("[\\s-]+")).filter { it.isNotEmpty() && it != "and" }) {
+            when (w) {
+                "a" -> part = maxOf(part, 1)
+                "hundred" -> { part = maxOf(part, 1) * 100; any = true }
+                "thousand" -> { total += maxOf(part, 1) * 1000; part = 0; any = true }
+                else -> { part += NUMBER_WORDS[w] ?: return null; any = true }
+            }
+        }
+        return (total + part).takeIf { any && it > 0 }
+    }
     private val SENTENCE = Regex("(?<=[.!?])\\s+|\\n+")
     private val MONTHS = (1..12).map { java.time.Month.of(it).getDisplayName(TextStyle.FULL, Locale.UK).lowercase() }
 
@@ -29,6 +54,8 @@ object MoneyText {
                 val pounds = m.groupValues[1].replace(",", "").toDouble()
                 val pence = m.groupValues[2].takeIf { it.isNotEmpty() }?.toDouble()?.div(100) ?: 0.0
                 Amount(pounds + pence, m.value, s, sentences.getOrNull(i - 1), sentences.getOrNull(i + 1))
+            }.toList() + SAID.findAll(s).mapNotNull { m ->
+                said(m.groupValues[1])?.let { Amount(it.toDouble(), m.value.trim(), s, sentences.getOrNull(i - 1), sentences.getOrNull(i + 1)) }
             }.toList()
         }
     }

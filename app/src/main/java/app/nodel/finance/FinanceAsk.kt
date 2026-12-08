@@ -95,7 +95,8 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         // Debts and income are offered only when the question has words for them: "Which invoice hasn't Halcyon paid?"
         // is about income, not money the user owes.
         val owing = OWING.containsMatchIn(q)
-        val earning = EARNING.containsMatchIn(q) || a.invoice != null || (client && PAY.containsMatchIn(q))
+        // A client who owes the user ("Am I owed anything by Halcyon?") is an unpaid invoice, not a loan.
+        val earning = EARNING.containsMatchIn(q) || a.invoice != null || (client && (PAY.containsMatchIn(q) || OWING.containsMatchIn(q)))
         // Which way a debt runs, when the words say: "pay me back" is owed to the user, "pay Priya back" by the user.
         val toMe = TO_ME.containsMatchIn(q)
         val byMe = BY_ME.containsMatchIn(q)
@@ -315,7 +316,9 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         private val MADE = Regex("\\b(?:paid|sent|gave|transferred)\\b")
         // Words for each kind of money question: d1 is offered a function only when the question has words for it.
         private val OWING = Regex("\\b(?:owe|owes|owed|owing|lent|lend|borrow\\w*|debt|settle\\w*)\\b|\\bpa(?:y|id|ying) (?:\\w+ ){1,2}back\\b")
-        private val EARNING = Regex("\\b(?:invoice\\w*|client|earn\\w*|income|salary|wages?|fees?)\\b|\\bpa(?:id|y|ying) me\\b(?! back)")
+        // "Did I get paid for the guidelines?" is income: the user was paid, not paying (it got the payment to Rosa).
+        internal val EARNING = Regex("\\b(?:invoice\\w*|client|earn\\w*|income|salary|wages?|fees?)\\b|\\bpa(?:id|y|ying) me\\b(?! back)|" +
+            "\\b(?:get|gets|got|getting|been|be|was|were) paid\\b(?! back)")
         private val BILLS = Regex("\\b(?:bills?|energy|electric\\w*|gas|water|phone|broadband|council tax|utilit\\w*)\\b")
         private val WARRANTIES = Regex("\\b(?:warrant\\w*|guarantee\\w*)\\b")
         private val SAVINGS_WORDS = Regex("\\bsav(?:e|ed|ing|ings)\\b")
@@ -323,8 +326,9 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         private val SPENDING = Regex("\\b(?:spend|spent|spending|buy|bought|purchas\\w*|shop\\w*|receipt|cost|costs|costing|price)\\b")
         private val PAYMENTS = Regex("\\b(?:deposit|payments?)\\b")
         private val PAY = Regex("\\b(?:pay|paid|paying|pays)\\b")
-        internal val TO_ME = Regex("\\b(?:owes? me|owing me|pa(?:y|id|ying) me back|(?:i|did i|have i) lent|(?:i|did i) lend|lend (?!me\\b)\\w+)\\b")
-        internal val BY_ME = Regex("\\b(?:i owe|i owed|do i owe|did i owe|i borrowed|borrowed from|pa(?:y|id|ying) (?!me\\b)\\w+ back|pa(?:y|id) back)\\b")
+        internal val TO_ME = Regex("\\b(?:owes? me|owing me|pa(?:y|id|ying) me back|(?:i|did i|have i) lent|(?:i|did i) lend|lend (?!me\\b)\\w+|am i owed|owed (?:to )?me|owed \\w+ by)\\b")
+        // "Am I owed…" is owed to the user, though it says "I owed".
+        internal val BY_ME = Regex("\\b(?:(?<!am )i owed?|do i owe|did i owe|i borrowed|borrowed from|pa(?:y|id|ying) (?!me\\b)\\w+ back|pa(?:y|id) back)\\b")
 
         // The sentence of [r]'s words that holds its amount ("She needs a £300 holding deposit…"), not the ones around it.
         private fun own(r: Rec): String {

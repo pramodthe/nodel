@@ -31,6 +31,8 @@ class FinanceAskTest {
             assertTrue(q, FinanceAsk.TO_ME.containsMatchIn(q) && !FinanceAsk.BY_ME.containsMatchIn(q))
         for (q in listOf("did i pay priya back for the concert tickets?", "how much do i owe rosa?"))
             assertTrue(q, FinanceAsk.BY_ME.containsMatchIn(q) && !FinanceAsk.TO_ME.containsMatchIn(q))
+        for (q in listOf("am i owed anything by jonah?", "is money owed to me?"))
+            assertTrue(q, FinanceAsk.TO_ME.containsMatchIn(q) && !FinanceAsk.BY_ME.containsMatchIn(q))
         val either = "have i settled up with priya?"
         assertTrue(!FinanceAsk.TO_ME.containsMatchIn(either) && !FinanceAsk.BY_ME.containsMatchIn(either))
     }
@@ -44,6 +46,12 @@ class FinanceAskTest {
         assertTrue(FinanceAsk.MONEY.containsMatchIn("who owes me money?"))
         assertTrue(FinanceAsk.MONEY.containsMatchIn("which regular payments have i cancelled?"))
         assertTrue(!FinanceAsk.MONEY.containsMatchIn("what's my tsh?"))
+    }
+
+    @Test fun beingPaidIsIncomeButBeingPaidBackIsADebt() {
+        assertTrue(FinanceAsk.EARNING.containsMatchIn("did i get paid for the guidelines?"))
+        assertTrue(FinanceAsk.EARNING.containsMatchIn("have i been paid for the website icons?"))
+        assertTrue(!FinanceAsk.EARNING.containsMatchIn("have i been paid back by jonah?"))
     }
 
     @Test fun aShareSaysEachOrWhoseHalf() {

@@ -37,6 +37,24 @@ class PersonalAskTest {
         assertEquals(listOf("email"), a.topic)
     }
 
+    @Test fun twoDetailsAskedTogether() {
+        assertEquals(listOf("What's my blood type?", "What's my donor number?"), PersonalAsk.details("What's my blood type and my donor number?"))
+        assertEquals(listOf("What's the Wi-Fi network?", "What's the Wi-Fi password?"), PersonalAsk.details("What's the Wi-Fi network and password?"))
+        assertEquals(listOf("What's my NHS number?", "What's my blood group?"), PersonalAsk.details("What's my NHS number and blood group?"))
+        assertEquals(null, PersonalAsk.details("What's my NHS number?"))
+        assertEquals(null, PersonalAsk.details("What did I buy at Marks and Spencer?"))
+    }
+
+    @Test fun aLeadInIsNotWhatIsAsked() {
+        assertEquals("what frame number do I give the police?", PersonalAsk.afterLeadIn("If my bike gets stolen, what frame number do I give the police?"))
+        assertEquals("what's my NHS number?", PersonalAsk.afterLeadIn("I'm at the surgery reception, what's my NHS number?"))
+        // The part after the comma asks for no detail: the whole question is kept.
+        assertEquals("I need my NHS number for a form, what is it?", PersonalAsk.afterLeadIn("I need my NHS number for a form, what is it?"))
+        assertEquals("frame", PersonalAsk.detailName("what frame number do I give the police?"))
+        assertEquals("nhs", PersonalAsk.detailName("what's my NHS number?"))
+        assertEquals(null, PersonalAsk.detailName("What's Rosa's phone number?"))
+    }
+
     @Test fun aRequestIsNotAQuestion() {
         assertTrue(!app.nodel.agent.RouterRules.isQuestion("Remind me to call the dentist tomorrow at 10."))
         assertTrue(!app.nodel.agent.RouterRules.isQuestion("Call Rosa"))

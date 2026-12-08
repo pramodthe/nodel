@@ -1,0 +1,30 @@
+{"id": "w01", "question": "Does Halcyon still owe me money?", "answerable": true, "key_points": ["950"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w02", "question": "Is any client yet to pay me?", "answerable": true, "key_points": ["950"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w03", "question": "Have I been paid for the website icons?", "answerable": true, "key_points": ["950"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w04", "question": "When did I get paid for the brand guidelines?", "answerable": true, "key_points": ["28 july"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w05", "question": "How much did Jonah borrow from me?", "answerable": true, "key_points": ["60"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w06", "question": "How much do I need to send Carol for Mum's present?", "answerable": true, "key_points": ["50|fifty"], "type": "finance", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "w07", "question": "How much did the desk lamp cost?", "answerable": true, "key_points": ["24"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "w08", "question": "I'm at the surgery reception, what's my NHS number?", "answerable": true, "key_points": ["999 123 4567|9991234567"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w09", "question": "If I get locked out, who has my spare key?", "answerable": true, "key_points": ["okoye"], "type": "notes", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "w10", "question": "My bike's been stolen, what's its frame number?", "answerable": true, "key_points": ["wtu 2741 9k|wtu27419k"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w11", "question": "For the tenancy form, what's my current address?", "answerable": true, "key_points": ["41 ditchling rise"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w12", "question": "What's the Wi-Fi network and password?", "answerable": true, "key_points": ["hart-home-5g", "tidal-orchid-58"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w13", "question": "What's my NHS number and blood group?", "answerable": true, "key_points": ["999 123 4567|9991234567", "o negative|o-negative|o neg"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w14", "question": "What's the dentist's number and my patient number there?", "answerable": true, "key_points": ["01632 960 314|01632960314", "sd-30417"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "w15", "question": "Who is Dr Okafor?", "answerable": true, "key_points": ["neurolog"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "w16", "question": "Who's Mrs Okoye?", "answerable": true, "key_points": ["spare key|39"], "type": "notes", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "w17", "question": "Who is Tom?", "answerable": true, "key_points": ["leeds|northlight"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "w18", "question": "What's Rosa's number and when can I look round the flat?", "answerable": true, "key_points": ["07700 900123|07700900123", "14|saturday"], "type": "personal+notes", "agents": ["personal", "notes"], "also_ok": []}
+{"id": "w19", "question": "How much was my energy bill and when is my levetiracetam repeat due?", "answerable": true, "key_points": ["84.20|84.2", "18 dec|18 december|18/12"], "type": "finance+health", "agents": ["finance", "health"], "also_ok": []}
+{"id": "w20", "question": "What's my donor number, and who is Gemma?", "answerable": true, "key_points": ["dn 5830 214|dn5830214", "halcyon"], "type": "personal+notes", "agents": ["personal", "notes"], "also_ok": []}
+{"id": "w21", "question": "Which lab did my November bloods, and how much does Jonah owe me?", "answerable": true, "key_points": ["sussex pathology", "60"], "type": "health+finance", "agents": ["health", "finance"], "also_ok": []}
+{"id": "w22", "question": "What's a healthy ferritin level?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": ["health"]}
+{"id": "w23", "question": "How do invoices usually work for freelancers?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": []}
+{"id": "w24", "question": "What's the difference between an NHS number and a National Insurance number?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": []}
+{"id": "w25", "question": "Remind me to give Priya her book back on Saturday", "answerable": false, "key_points": [], "type": "tasks", "agents": ["tasks"], "also_ok": []}
+{"id": "w26", "question": "Call Rosa", "answerable": false, "key_points": [], "type": "phone", "agents": ["phone"], "also_ok": []}
+{"id": "w27", "question": "Text Mum I'm on the train", "answerable": false, "key_points": [], "type": "phone", "agents": ["phone"], "also_ok": []}
+{"id": "w28", "question": "What did I promise Tom?", "answerable": true, "key_points": ["deck"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "w29", "question": "When is Mum's 60th lunch?", "answerable": true, "key_points": ["13"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "w30", "question": "What did I do with the \u00a3400 from Halcyon?", "answerable": true, "key_points": ["savings"], "type": "finance", "agents": ["finance"], "also_ok": ["notes"]}

@@ -11,8 +11,9 @@ experiments (the phone's model files, temperature 0).
 hold 90% of the key points (all of them in 12 of 15), with nothing false in any of them. Questions for one agent:
 213 → 216 of 229 sent to the right one, and every earlier question set scores as before. On 45 messages written before
 the router code and run once on each build: routed right 34 → 36 of 40, both agents 0 → 5 of 5, key points in the
-answers 72% → 78%. d1 alone, as the router, would have been worse (below), so it is used for the one thing the
-measurements showed it does well.
+answers 72% → 78%. Fixing the misses that run found inside Finance and Personal, then a second held-out set of 30, run
+once before and after those fixes: key points 63% → 94%. d1 alone, as the router, would have been worse (below), so it
+is used for the one thing the measurements showed it does well.
 
 ## The labels
 
@@ -151,13 +152,57 @@ parts right. After, the second part went to the notes as "When am I visiting her
 after this run (a family word in the first part names the person too; on the phone the part is now "When am I visiting
 Mum?" and gets "You promised to visit on the 29th"), so this fix hasn't had a held-out run of its own.
 
-Still wrong after, and not the router's: "Has my thyroid improved since February?" and "Were my iron levels low in the
+Still wrong after, and not the router's (the Finance and Personal ones are fixed in round 2, below): "Has my thyroid improved since February?" and "Were my iron levels low in the
 summer?" go to the notes (Health knows TSH and ferritin, not "thyroid" or "iron levels"); "Am I owed anything by
 Halcyon?" ("I don't have any money you owe Halcyon": Finance read the debt the wrong way round) and "Did I get paid for
 the guidelines?" (Finance gave the payment to Rosa); "How much am I chipping in for Mum's spa weekend?" (the note says
 "fifty pounds" in words, and Finance reads only £ amounts); Personal refused "If my bike gets stolen, what frame number
 do I give the police?" and "What's my blood type and my donor number?" (two details, no second question word, so not
 split); "How does a holding deposit work in the UK?" still goes to Finance (d1 chose Finance for it).
+
+## Round 2: the misses inside the agents
+
+The held-out run's misses were inside Finance and Personal, not in the routing. Before touching them, 30 more messages
+were written ([`route_questions_heldout2.jsonl`](../../../testdata/maya/route_questions_heldout2.jsonl)), new wordings
+of the same kinds plus the rest, run once on the build before these fixes (commit f3cf8cc) and once after.
+
+| Cause | Fix |
+|---|---|
+| "Am I owed anything by Halcyon?" was read as a debt the user owes | A client who owes the user is an unpaid invoice; "am I owed" is owed to the user |
+| "Did I get paid for the guidelines?" got the payment to Rosa | "Get / got / been paid" is income ("paid back" stays a debt) |
+| "chipping in fifty pounds" (a voice note) wasn't money | `MoneyText` reads an amount said in words before "pounds" or "quid" |
+| "If my bike gets stolen, what frame number…" was refused: no record says "stolen" or "police" | Personal asks what follows a lead-in ("…, what frame number…"); a record whose name is the word before "number", "password", "code" ("frame number") answers |
+| "What's my blood type and my donor number?" was refused, or got only the donor number | Personal answers two details asked together one at a time and joins them |
+
+| Held out 2 (30 messages, 24 with key points) | Before | After |
+|---|---|---|
+| Routed right: one agent / two | 24/26 / 4/4 | 24/26 / 4/4 |
+| Answers: key points | 63%, all in 13 | **94%, all in 22** |
+
+Raw: [`router/heldout2-answers-before.txt`](router/heldout2-answers-before.txt),
+[`router/heldout2-answers-after.txt`](router/heldout2-answers-after.txt) (and `heldout2-routing-*`). The first held-out
+45, after these fixes: 100% of key points (it found them, so it no longer tests them;
+[`router/heldout-answers-after-fixes.txt`](router/heldout-answers-after-fixes.txt)). Every earlier set as before:
+Finance and Personal 100% on all six, every "not recorded" right, the answer first in 86 of 88; two-agent questions 90%;
+Maya's 25 98%. Finance's graph has one record more (Maya's £50 for Mum's present).
+
+One reply before shows why the right function matters more than the check: "When did I get paid for the brand
+guidelines?" got "You were paid £150 by Rosa on 4 November 2026…". Every value was one of the facts', so the check
+passed it; it was the payment the user made, said the other way round. Read as income, the facts are the right ones.
+
+Read reply by reply, four of the 24 after state something false, all from the notes and memory, which these fixes didn't
+touch:
+
+- **"Who is Tom?" → "Jonah is moving to Leeds…"** Memory learned "tom" as another name for Jonah, so the person card
+  for Tom is Jonah's. A copy of the phone's memory shows it, and more: "Dr A. Okafor" was learned as a person "Dr A"
+  (the name cut at its dot), which is why "Who is Dr Okafor?" finds no person and the notes answer "You are Maya Hart,
+  who sees Dr A. Okafor…". Both are fact learning's errors.
+- **"…when can I look round the flat?"**, answered from the notes: "You can visit on the 29th as promised to Mum" (it's
+  Saturday 14th at 11).
+- **"What did I promise Tom?"**: the notes' answer turns who asked whom around ("You also asked him to come up").
+- **"When is Mum's 60th lunch?"** went to the health log: the router's rules take "lunch" for food.
+
+And "What's the difference between an NHS number and a National Insurance number?" went to Personal (d1 chose it).
 
 ## Limits
 
@@ -166,6 +211,8 @@ split); "How does a holding deposit work in the UK?" still goes to Finance (d1 c
 - d1 checks only messages that name no one and aren't in the first person; a general question in the first person ("What
   should my TSH be?") still goes to Health.
 - "How much…" debts and payments, shares as a split of a regular payment, and a recipient not being the owner were fixed
-  on the 15 two-agent questions; the held-out run found new Finance and Personal misses (above) that are not fixed.
+  on the 15 two-agent questions; round 2's fixes on the first held-out set's misses, then measured on a second.
+- What these sets still get wrong is mostly the notes' answers and what memory learned (a wrong alias, a name cut at its
+  dot), not which agent answers.
 - The labels, the questions and the code are by one author; the held-out 45 were written before the router code and run
   once on each build.

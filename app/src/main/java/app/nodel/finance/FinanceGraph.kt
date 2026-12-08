@@ -78,7 +78,7 @@ class FinanceGraph(
             val docs = db.docs().stored()
             val docIds = docs.map { it.noteId }.toSet()
             val allNotes = db.notes().timeline().first().filter { it.id !in docIds }
-            val notes = allNotes.filter { "£" in it.text }
+            val notes = allNotes.filter { MoneyText.hasAmount(it.text) }
             val known = memory.use { m ->
                 m.client.db.runRaw("MATCH (e:Entity {user_id: \$u}) WHERE e.type IN ['PERSON', 'ORGANIZATION'] AND e.name <> 'user' " +
                     "RETURN e.name AS name, e.type AS type", mapOf("u" to NodelMemory.USER))

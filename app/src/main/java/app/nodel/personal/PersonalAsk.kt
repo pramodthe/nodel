@@ -63,11 +63,28 @@ class PersonalAsk(
      * @return The answer; null when it doesn't ask for a personal detail, or asks for someone else's that isn't recorded.
      */
     suspend fun answer(question: String): Answer? {
-        val q = question.trim().replace('’', '\'')
-        if (!app.nodel.agent.RouterRules.isQuestion(q)) return null
+        // "What's my blood type and my donor number?": two details asked together, each answered alone and joined. Read
+        // as one, no record's words held both, and the detail named last was all that came back.
+        details(question.trim().replace('’', '\''))?.let { parts ->
+            val each = parts.map { one(it) }
+            val found = each.filterNotNull()
+            if (found.size == parts.size) return Answer(found.joinToString(" ") { it.text }, found.firstNotNullOfOrNull { it.kind },
+                found.any { it.sensitive }, found.joinToString("\n") { it.facts })
+        }
+        return one(question)
+    }
+
+    // One detail's answer (see [answer]).
+    private suspend fun one(question: String): Answer? {
+        val whole = question.trim().replace('’', '\'')
+        if (!app.nodel.agent.RouterRules.isQuestion(whole)) return null
         val recs = load()
         if (recs.isEmpty()) return null
         val known = recs.map { it.whose }.filter { it != PersonalText.ME }.distinct()
+        // "If my bike gets stolen, what frame number do I give the police?": what is asked comes after the lead-in, whose
+        // words ("bike gets stolen") no record says. Kept whole when the part after the comma asks for no detail ("I need
+        // my NHS number for a form, what is it?").
+        val q = afterLeadIn(whole)
         val a = asked(q, known) ?: return null
         val links = if (a.names.isEmpty()) emptyList() else runCatching { linked(q) }.getOrDefault(emptyList())
         val names = (a.names + links).distinct()
@@ -83,9 +100,12 @@ class PersonalAsk(
         fun fits(r: Rec) = r.kind in a.kinds && (names.isEmpty() || names.any { n -> r.whose.equals(n, ignoreCase = true) }) &&
             (r.kind != Kind.CONTACT || medium == null || r.medium == medium)
         fun hits(r: Rec, words: List<String>) = topic.count { t -> words.any { w -> same(t, w) } }
-        // All the question's words in a record's own words: it answers. All only somewhere in its note, or some of them:
-        // d1 decides, and may say none of them does.
+        // The detail's own name, the word before "number", "password", "code"… ("what frame number do I give the police").
+        val head = detailName(q)
+        // All the question's words in a record's own words: it answers; failing that, a record of the detail's name does.
+        // All only somewhere in its note, or some of them: d1 decides, and may say none of them does.
         val strict = recs.filter { fits(it) && hits(it, it.own) == topic.size }
+            .ifEmpty { if (head == null) emptyList() else recs.filter { r -> fits(r) && tokens(r.label).any { same(it, head) } } }
         val partial = if (strict.isNotEmpty()) emptyList() else recs.filter { fits(it) && (topic.isEmpty() || hits(it, it.words) > 0) }
         Log.i(TAG, "\"$question\" → $a; ${strict.size} fit, ${partial.size} in part")
         val chosen = when {
@@ -184,6 +204,33 @@ class PersonalAsk(
         private const val PICK = "Which of these answers the question?"
         private const val NONE = "NONE"
         private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
+        /**
+         * The two questions in [q] when it asks for two details together ("What's my blood type and my donor number?" →
+         * "What's my blood type?", "What's my donor number?"; "What's the Wi-Fi network and password?" → "What's the Wi-Fi
+         * network?", "What's the Wi-Fi password?"); null when it asks for one.
+         */
+        internal fun details(q: String): List<String>? {
+            val m = TWO_DETAILS.find(q) ?: return null
+            val (lead, det1, a, det2, b) = m.destructured
+            // "and" inside a name ("Marks and Spencer") isn't two details: the second must be a kind of detail.
+            if (KINDS.none { it.first.containsMatchIn(b.lowercase()) }) return null
+            // "network and password": the second shares the first's other words ("Wi-Fi").
+            val second = if (' ' !in b && ' ' in a) a.substringBeforeLast(' ') + " " + b else b
+            return listOf("$lead$det1$a?", "$lead${det2.ifEmpty { det1 }}$second?")
+        }
+
+        private val TWO_DETAILS = Regex("^(.*?\\b(?:what's|what is|what are|tell me|remind me of)\\s+)((?:my|the|our|your)\\s+)?(.+?)\\s+and\\s+" +
+            "((?:my|the|our|your)\\s+)?(.+?)\\s*\\??$", RegexOption.IGNORE_CASE)
+
+        /** [q] without a lead-in before the question ("If my bike gets stolen, what frame number…" → "what frame number…"). */
+        internal fun afterLeadIn(q: String): String = LEAD_IN.findAll(q).lastOrNull()?.let { q.substring(it.range.last + 1) }
+            ?.takeIf { c -> KINDS.any { it.first.containsMatchIn(c.lowercase()) } } ?: q
+
+        /** The name [q] gives the detail, the word before "number", "password"…: "frame" for "what frame number"; null if none. */
+        internal fun detailName(q: String): String? = HEAD.find(q.lowercase())?.groupValues?.get(1)?.takeIf { it !in STOP && it.length >= 3 }
+
+        private val LEAD_IN = Regex(",\\s*(?=(?:what|what's|which|who|who's|where|where's|when|when's|how)\\b)", RegexOption.IGNORE_CASE)
+        private val HEAD = Regex("\\b([a-z][a-z'-]+)\\s+(?:number|no\\.|password|passcode|pin|code|combination|reference|ref)\\b")
         private val SPOKEN_DIGITS = Regex("(?i)(?:(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)[ -]*){3,}")
         private val KINDS = listOf(
             Regex("\\b(?:number|no\\.|nr|reference|ref|serial|registration|reg)\\b") to setOf(Kind.NUMBER, Kind.CONTACT),

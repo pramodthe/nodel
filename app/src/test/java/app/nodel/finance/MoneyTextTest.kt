@@ -23,6 +23,20 @@ class MoneyTextTest {
         assertEquals("Cancelled the gym.", MoneyText.amounts("Cancelled the gym. £34 a month and I've been twice.")[0].before)
     }
 
+    @Test fun anAmountSaidInWords() {
+        val a = MoneyText.amounts("aunt carol rang about mum's sixtieth everyone's chipping in fifty pounds for a spa weekend for mum").single()
+        assertEquals(50.0, a.value, 0.001)
+        assertEquals("fifty pounds", a.written)
+        assertEquals(575, MoneyText.said("five hundred and seventy five"))
+        assertEquals(100, MoneyText.said("a hundred"))
+        assertEquals(25, MoneyText.said("twenty-five"))
+        assertEquals(null, MoneyText.said("a"))
+        // Words alone aren't money, and "a pound coin" names no amount.
+        assertTrue(MoneyText.amounts("it's five hundred and seventy five each which actually works").isEmpty())
+        assertTrue(MoneyText.hasAmount("I owe Sam twenty quid"))
+        assertTrue(!MoneyText.hasAmount("found a pound coin"))
+    }
+
     @Test fun anInvoiceNumberAPeriodAndACancellation() {
         assertEquals("017", MoneyText.invoiceNumber("Sent Gemma all 24 icons and invoice #017 for £950"))
         assertEquals("014", MoneyText.invoiceNumber("Sent Halcyon invoice #014 for the brand guidelines"))
