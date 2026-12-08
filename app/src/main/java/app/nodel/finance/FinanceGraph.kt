@@ -5,6 +5,7 @@ import android.util.Log
 import app.nodel.core.ai.Decider
 import app.nodel.core.data.NodelDatabase
 import app.nodel.memory.NodelMemory
+import app.nodel.memory.SourceLinks
 import app.nodel.memory.OntologyRules
 import io.github.pramodthe.relatememory.providers.ChatModel
 import io.github.pramodthe.relatememory.providers.Embedder
@@ -51,7 +52,7 @@ class FinanceGraph(
     }
 
     /** What one [sync] wrote. */
-    data class Synced(val records: Int, val linked: Int, val settled: Int, val refused: Int)
+    data class Synced(val records: Int, val linked: Int, val settled: Int, val refused: Int, val sourced: Int = 0)
 
     private data class Who(val name: String, val type: String)
     private data class Rec(val kind: Kind, val amount: Double, val on: LocalDate, val what: String, val source: Long,
@@ -217,7 +218,9 @@ class FinanceGraph(
             WITH p, head(collect(i)) AS i
             CREATE (p)-[:PAYS]->(i) RETURN count(*) AS n
         """.trimIndent(), emptyMap()).firstOrNull()?.get("n") as? Number
-        Synced(records.size + docs.count { it.type in setOf("receipt", "invoice", "bill", "warranty") }, linked, settled + (paid?.toInt() ?: 0), refused)
+        // Each record joined to the note or document it was read from.
+        val sourced = SourceLinks.link(g, listOf("Spending", "Bill", "Income", "Payment", "Loan", "Regular", "Saving", "Warranty"), "source")
+        Synced(records.size + docs.count { it.type in setOf("receipt", "invoice", "bill", "warranty") }, linked, settled + (paid?.toInt() ?: 0), refused, sourced)
             .also { Log.i(TAG, "Finance's graph: $it") }
     }
 

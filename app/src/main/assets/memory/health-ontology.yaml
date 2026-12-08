@@ -7,6 +7,8 @@
 # the user's health and back. Relate enforces this file once applied (db.ontology.apply): a medicine without a name, a
 # result whose value isn't a number, or a PRESCRIBES that doesn't end at a medicine is refused.
 
+# Each prescription and lab report is also joined to the document it was read from, (x)-[:FROM_SOURCE]->(Source), memory's
+# own node for that document: by code after each rebuild (memory/SourceLinks), not a rule of this file.
 schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
 version: '1'
 id: health

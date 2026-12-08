@@ -35,7 +35,7 @@ class HealthGraph(
     private val embedder: Embedder,
 ) {
     /** What one [sync] wrote. */
-    data class Synced(val medicines: Int, val prescriptions: Int, val reports: Int, val results: Int, val linked: Int, val refused: Int)
+    data class Synced(val medicines: Int, val prescriptions: Int, val reports: Int, val results: Int, val linked: Int, val refused: Int, val sourced: Int = 0)
 
     private val lock = Mutex()
 
@@ -104,7 +104,9 @@ class HealthGraph(
                     OPTIONAL MATCH (t:LabResult) RETURN medicines, prescriptions, reports, count(t) AS results
                 """.trimIndent(), emptyMap()).first()
                 fun n(k: String) = (count[k] as? Number)?.toInt() ?: 0
-                Synced(n("medicines"), n("prescriptions"), n("reports"), n("results"), linked, refused)
+                // Each prescription and lab report joined to the document it was read from.
+                val sourced = app.nodel.memory.SourceLinks.link(db, listOf("Prescription", "LabReport"), "document")
+                Synced(n("medicines"), n("prescriptions"), n("reports"), n("results"), linked, refused, sourced)
                     .also { Log.i(TAG, "Health's graph: $it") }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {

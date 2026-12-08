@@ -7,6 +7,8 @@
 # value is kept exactly as written, copied by code from the text: no model writes it. Relate enforces this file: a
 # detail without its value, its label or the note it came from is refused.
 
+# Each detail is also joined to the note or document it was read from, (detail)-[:FROM_SOURCE]->(Source), memory's own
+# node for that note: by code after each rebuild (memory/SourceLinks), not a rule of this file.
 schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
 version: '1'
 id: personal

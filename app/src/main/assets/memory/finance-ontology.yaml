@@ -7,6 +7,8 @@
 # owes me money?" and "Which invoice is unpaid?" are graph questions. Relate enforces this file: an amount that isn't a
 # number, a loan without its direction, or a REPAYS that doesn't end at a loan is refused.
 
+# Each record is also joined to the note or document it was read from, (record)-[:FROM_SOURCE]->(Source), memory's own
+# node for that note: by code after each rebuild (memory/SourceLinks), not a rule of this file.
 schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
 version: '1'
 id: finance

@@ -56,7 +56,11 @@ class SourceSync(
     suspend fun put(item: SourceItem): Boolean {
         val result = memory.use { m ->
             m.addSource(item.id, item.text, NodelMemory.USER, kind = item.kind, title = item.title, author = item.author,
-                createdAt = item.createdAt, extract = false)
+                createdAt = item.createdAt, extract = false).also {
+                // A document's type ("receipt", "lab_report") on its source, so the graph says what each document is.
+                if (item.docType != null) m.client.db.runRaw("MATCH (s:Source {source_id: \$id}) SET s.doc_type = \$type",
+                    mapOf("id" to item.id, "type" to item.docType))
+            }
         }
         if (result.changed) {
             givenUp -= item.id; attempts -= item.id; retryAt -= item.id

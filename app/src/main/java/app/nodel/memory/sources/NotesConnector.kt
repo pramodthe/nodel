@@ -37,6 +37,7 @@ class NotesConnector(private val db: NodelDatabase) : Connector {
             title = doc?.title?.takeIf { it.isNotBlank() } ?: note.title?.takeIf { it.isNotBlank() }
                 ?: note.mediaPath?.substringAfterLast('/')?.takeIf { document } ?: firstLine(text),
             createdAt = writtenAt(note),
+            docType = doc?.type,
         )
     }
 

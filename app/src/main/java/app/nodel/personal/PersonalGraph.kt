@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import app.nodel.core.data.NodelDatabase
 import app.nodel.memory.NodelMemory
+import app.nodel.memory.SourceLinks
 import app.nodel.memory.OntologyRules
 import app.nodel.personal.PersonalText.Kind
 import io.github.pramodthe.relatememory.providers.ChatModel
@@ -31,7 +32,7 @@ class PersonalGraph(
     private val embedder: Embedder,
 ) {
     /** What one [sync] wrote. */
-    data class Synced(val details: Int, val linked: Int, val refused: Int)
+    data class Synced(val details: Int, val linked: Int, val refused: Int, val sourced: Int = 0)
 
     private data class Rec(val d: PersonalText.Detail, val whose: String, val on: LocalDate, val source: Long, val context: String,
                            val document: String?, val issuer: String?)
@@ -106,7 +107,9 @@ class PersonalGraph(
             }.onFailure { refused++; Log.w(TAG, "refused by Personal's rules: ${it.message?.lineSequence()?.firstOrNull()}") }.getOrNull()
             if (rows?.firstOrNull()?.get("linked") == true) linked++
         }
-        Synced(records.size - refused, linked, refused).also { Log.i(TAG, "Personal's graph: $it") }
+        // Each detail joined to the note or document it was read from.
+        val sourced = SourceLinks.link(g, listOf("Identifier", "Secret", "ContactPoint", "Address", "Expiry", "MedicalDetail"), "source")
+        Synced(records.size - refused, linked, refused, sourced).also { Log.i(TAG, "Personal's graph: $it") }
     }
 
     companion object {
