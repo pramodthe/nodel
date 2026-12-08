@@ -105,6 +105,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "maya-docs" -> app.nodel.spike.MayaDocsBench(context, log).run()
                 "memory" -> app.nodel.spike.MemoryBench(context, log).run()
                 "gliner" -> app.nodel.spike.GlinerBench(context, log).run()
+                "gliner-names" -> app.nodel.spike.GlinerBench(context, log).names()
                 "photo-sort" -> app.nodel.spike.PhotoSortBench(context, log).run()
                 "routes" -> app.nodel.spike.RouteBench(context, log).run()
                 "health" -> app.nodel.spike.HealthBench(context, log).run()

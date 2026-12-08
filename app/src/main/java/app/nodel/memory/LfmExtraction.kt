@@ -147,6 +147,7 @@ object LfmExtraction {
     private val CHILD_ROLES = setOf("son", "daughter")
     private val SIBLING_ROLES = setOf("sister", "brother")
     private val PARTNER_ROLES = setOf("wife", "husband", "partner", "girlfriend", "boyfriend")
+    private val ALL_ROLES = PARENT_ROLES + CHILD_ROLES + SIBLING_ROLES + PARTNER_ROLES
     private val ROLES = listOf("best friend", "sister", "brother", "mum", "mom", "mother", "dad", "father", "aunt", "uncle", "cousin",
         "friend", "boss", "manager", "colleague", "partner", "wife", "husband", "girlfriend", "boyfriend", "flatmate", "housemate",
         "landlord", "landlady", "neighbour", "neighbor", "son", "daughter", "niece", "nephew", "grandma", "grandad", "gran",
@@ -175,7 +176,7 @@ object LfmExtraction {
                 readThings(models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text, withEntities = false), maxTokens = 400)).second
             retype(fromSpans(spans, text), text, models) to prefs
         }
-        val entities = found.filter { it.name.lowercase() != "user" && mentioned(it, text) }.distinctBy { it.name.lowercase() }
+        val entities = found.filter { it.name.lowercase() != "user" && mentioned(it, text) }.map(::capitalised).distinctBy { it.name.lowercase() }
         val nodes = (if (FIRST_PERSON.containsMatchIn(text)) listOf("user" to "PERSON") else emptyList()) + entities.map { it.name to it.type }
         val candidates = candidates(nodes, req.factTypes)
         val questions = candidates.withIndex().associate { (i, c) -> "f$i" to "Does the message say that ${say(c.second, c.first, c.third)}?" }
@@ -374,9 +375,21 @@ object LfmExtraction {
     }
 
     /**
+     * [e] with a person's name capitalised when a voice note wrote it in lower case ("tom" → "Tom", "aunt carol" → "Aunt
+     * Carol"). The memory library takes a person whose name is all lower case for a role word ("sister", "boss") and
+     * merges or flags it with a named person who has the same link to the user: Maya's "told tom…" made Tom, her boss,
+     * part of Jonah. A role word itself ("sister", "best friend") stays as it is.
+     */
+    fun capitalised(e: Entity): Entity {
+        if (e.type != "PERSON" || e.name != e.name.lowercase() || e.name in ROLES || e.name in ALL_ROLES) return e
+        return e.copy(name = e.name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } })
+    }
+
+    /**
      * GLiNER's spans as the message's entities: each name once, with its most confident label; no pronouns, no title
-     * alone ("Dr"), no possessive "'s". A title before a person's name joins it ("Dr" + "Okafor" is "Dr Okafor"), and a
-     * role the message gives a person becomes another name for them ("my sister Rosa": Rosa, alias "sister").
+     * alone ("Dr"), no possessive "'s". A title before a person's name joins it ("Dr" + "Okafor" is "Dr Okafor"), a span
+     * that stops at a title's or an initial's dot takes the surname after it ("Dr A." in "Dr A. Okafor" is "Dr Okafor"),
+     * and a role the message gives a person becomes another name for them ("my sister Rosa": Rosa, alias "sister").
      *
      * @param spans What GLiNER found in [text].
      * @return The entities, most confident first; empty if it found none.
@@ -385,6 +398,10 @@ object LfmExtraction {
         val out = LinkedHashMap<String, Entity>()
         for (sp in spans.sortedByDescending { it.confidence }) {
             var name = sp.text.trim().trim('.', ',', ';', ':', '!', '?', '"', '\'', '“', '”').replace(Regex("['’]s$"), "")
+            // GLiNER's span stops at the dot of a title or an initial: "Dr A." of "Dr A. Okafor", "Dr." of "Dr. Okafor"
+            // (memory learned a person "Dr A", and no Okafor at all). The surname after it is the name; the initial is
+            // dropped, so a letter's "Dr A. Okafor" and a note's "Dr. Okafor" are one person, "Dr Okafor".
+            if (sp.label == "PERSON") surnameAfter(sp.text.trim(), text)?.let { name = it }
             if (name.isEmpty() || ExtractionCleanup.isPronoun(name) || name.lowercase().trimEnd('.') in TITLES || name.equals("user", true)) continue
             // "His sister" is a role, not a name (the name, if the message gives one, is its own span); "MCV" or "CRP" in
             // a lab report is a test, not a person.
@@ -393,6 +410,19 @@ object LfmExtraction {
             out.putIfAbsent(name.lowercase(), Entity(name, sp.label, if (sp.label == "PERSON") roles(name, text) else emptyList()))
         }
         return out.values.toList()
+    }
+
+    // "Dr A." followed by "Okafor" in [text] → "Dr Okafor"; "A." → "Okafor". Null unless [span] ends with a title or an
+    // initial and its dot, and a capitalised word follows it.
+    private fun surnameAfter(span: String, text: String): String? {
+        if (!span.endsWith(".")) return null
+        val words = span.trimEnd('.').split(Regex("\\s+"))
+        val last = words.last()
+        if (last.lowercase() !in TITLES && !Regex("[A-Z]").matches(last)) return null
+        // "Dr. Okafor's clinic": the name, not its possessive.
+        val surname = Regex(Regex.escape(span) + "\\s+([A-Z][\\p{L}'’-]+)").find(text)?.groupValues?.get(1)?.replace(Regex("['’]s$"), "") ?: return null
+        val title = words.firstOrNull { it.lowercase() in TITLES }
+        return listOfNotNull(title, surname).joinToString(" ")
     }
 
     /**

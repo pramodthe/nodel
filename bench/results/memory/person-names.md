@@ -1,0 +1,64 @@
+# Who memory thinks people are: two wrong people, traced and fixed
+
+Held-out questions found two person cards that were wrong: "Who is Tom?" opened Jonah's ("Jonah is moving to Leeds…"),
+and "Who is Dr Okafor?" found nobody, so the notes search answered "You are Maya Hart, who sees Dr A. Okafor…". A copy
+of the phone's memory file, read with Relate, showed why: Tom had been merged into Jonah on 7 December (Jonah kept
+"tom" as another name), and the doctors were people called "Dr A" and "Dr L", with no Okafor or Mensah at all.
+realme GT 7 Pro, Maya's synthetic notes and documents.
+
+## "Dr A": the name finder stops at the dot
+
+GLiNER2.5, run on the phone on the exact lines (`--es spike gliner-names`):
+
+| Line | GLiNER's person | Learned as |
+|---|---|---|
+| "Requested by: Dr A. Okafor" (three lab reports) | "Dr A." | "Dr A" |
+| "Thank you for attending your annual review with Dr A. Okafor." | "Dr A." | "Dr A" |
+| "Dentist: Dr L. Mensah" | "Dr L." | "Dr L" |
+| "Neurologist appointment with Dr. Okafor." (Maya's notes) | "Dr." | nothing (a title alone is dropped) |
+| "Mrs Okoye at number 39 has the spare key." | "Mrs Okoye" | "Mrs Okoye" |
+
+**Fix** (`LfmExtraction.fromSpans`): a person span that stops at a title's or an initial's dot takes the capitalised
+word after it, without the initial or a possessive: "Dr A. Okafor", "Dr. Okafor" and "Dr. Okafor's clinic" are all "Dr
+Okafor". A name that ends a sentence isn't joined to the next one ("I met Tom. Then…").
+
+## Tom into Jonah: a lower-case name is a role word to the memory library
+
+relate-memory (0.2.0) merges two people on its own only when their names share a word, or one is a *role word*
+("sister", "boss") and the other a named person with the same link to the user; it decides a name is a role word by its
+being all lower case. Maya's voice notes write names in lower case ("anyway I told tom I'd give him an answer"), so
+"tom" was taken for a role word and joined to Jonah, a named person with the same kind of link to Maya. The merge
+happened three minutes after Maya's 25 questions had been asked in Ask, at a time when every chat turn was still learned
+from; whether it was merged silently or through a "maybe the same" card answered yes can't be told now, but either way
+the lower-case name is what made it possible.
+
+**Fix** (`LfmExtraction.capitalised`): a person's name written in lower case gets capitals as a name has ("tom" → "Tom",
+"aunt carol" → "Aunt Carol"); a role word itself ("sister", "best friend", "mum") stays as it is, so the library's rule
+still merges "my sister" into Anna.
+
+## The repair
+
+The phone's app data was backed up (`backups/nodel-phone-2026-12-08-before-name-repair/`), memory was emptied
+(`--ez memory_forget true`) and every note and document learned again (`--ez memory_backfill true`, 65 parts, about 4
+minutes). A merge can't be undone in place: relearning only the notes about Tom would still have found "tom" as Jonah's
+other name.
+
+| | Before | After |
+|---|---|---|
+| People | "Dr A", "Dr L", "tom" merged into Jonah, "sam", "aunt carol" | "Dr Okafor", "Dr Mensah", Tom, Jonah, Sam, Aunt Carol; no wrong merge |
+| "Maybe the same" pairs flagged for the user | — | "Carol" / "Aunt Carol" in the first relearn (a shared word: asked, not merged) |
+| "Who is Tom?" | Jonah's card | Tom's card |
+
+Every benchmark on the relearned memory: Health, Finance and Personal 100% on all nine sets with every "not recorded"
+right; two-agent questions 90%; Maya's 25 98%; the router's second held-out set 90% (94% before: the only change is
+below).
+
+## Still wrong
+
+- The person card's opening sentence, from the notes that name the person, is missing for Tom and Dr Okafor ("Dr
+  Okafor."). Before, the notes search's wrong answer about Dr Okafor happened to say "neurology", which the held-out
+  set counted.
+- Facts learned from the lab reports' tables are attached to Dr Okafor now that the reports name her ("Dr Okafor
+  INTERESTED_IN Sodium"); before, they were attached to "Dr A".
+- The library's rule is unchanged: a lower-case person from anything other than Nodel's extraction would still be taken
+  for a role word.

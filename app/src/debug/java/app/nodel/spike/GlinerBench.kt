@@ -12,6 +12,23 @@ import app.nodel.memory.LfmExtraction
  * as `LfmExtraction`). Started with `--es spike gliner`; results in logcat, tag Nodel.
  */
 class GlinerBench(private val context: Context, private val log: (String) -> Unit) {
+    /**
+     * GLiNER's raw spans and the names memory would learn from them, for lines that name people by an initial and a
+     * surname (`--es spike gliner-names`): where "Dr A. Okafor" became a person called "Dr A".
+     */
+    suspend fun names() {
+        val g = AppGraph.get(context).ai.gliner
+        if (!g.isInstalled()) { log("[gliner] not installed"); log("[gliner] done"); return }
+        for (t in listOf("Requested by: Dr A. Okafor", "Thank you for attending your annual review with Dr A. Okafor.",
+                "Dentist: Dr L. Mensah", "Neurologist appointment with Dr. Okafor.", "Mrs Okoye at number 39 has the spare key.",
+                "Tom pulled me into the small meeting room after stand-up.")) {
+            val spans = g.entities(t, LfmExtraction.LABELS)
+            log("[gliner] \"$t\" → spans ${spans.joinToString { "\"${it.text}\"/${it.label} %.2f".format(it.confidence) }} → names " +
+                LfmExtraction.fromSpans(spans, t).joinToString { it.name })
+        }
+        log("[gliner] done")
+    }
+
     suspend fun run() {
         val g = AppGraph.get(context).ai.gliner
         log("[gliner] installed: ${g.isInstalled()}")

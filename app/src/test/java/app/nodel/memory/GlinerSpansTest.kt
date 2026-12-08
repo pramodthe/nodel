@@ -15,6 +15,28 @@ class GlinerSpansTest {
             names(listOf(Span("Okafor", "PERSON", 0.97), Span("Dr.", "PERSON", 0.6), Span("Riverside Clinic", "ORGANIZATION", 0.9)), text))
     }
 
+    // What GLiNER2.5 gave on the phone: its span stops at the dot.
+    @Test fun aSpanThatStopsAtAnInitialsDotTakesTheSurname() {
+        assertEquals(listOf("Dr Okafor/PERSON/[]"), names(listOf(Span("Dr A.", "PERSON", 0.98)), "Requested by: Dr A. Okafor"))
+        assertEquals(listOf("Dr Okafor/PERSON/[]"), names(listOf(Span("Dr.", "PERSON", 0.97)), "Neurologist appointment with Dr. Okafor."))
+        assertEquals(listOf("Dr Mensah/PERSON/[]"), names(listOf(Span("Dr L.", "PERSON", 0.98)), "Dentist: Dr L. Mensah"))
+        assertEquals(listOf("Dr Okafor/PERSON/[]"), names(listOf(Span("Dr.", "PERSON", 0.97)), "Letter from Dr. Okafor's clinic."))
+        // A name at a sentence's end isn't joined to the next sentence.
+        assertEquals(listOf("Tom/PERSON/[]"), names(listOf(Span("Tom.", "PERSON", 0.9)), "I met Tom. Then we left."))
+    }
+
+    // A lower-case name is a role word to the memory library, which merged Maya's "tom" (her boss) into Jonah.
+    @Test fun aLowerCaseNameFromAVoiceNoteGetsCapitals() {
+        fun c(name: String, type: String = "PERSON") = LfmExtraction.capitalised(LfmExtraction.Entity(name, type, emptyList())).name
+        assertEquals("Tom", c("tom"))
+        assertEquals("Aunt Carol", c("aunt carol"))
+        assertEquals("sister", c("sister"))
+        assertEquals("best friend", c("best friend"))
+        assertEquals("mum", c("mum"))
+        assertEquals("kemp town", c("kemp town", "LOCATION"))
+        assertEquals("Priya", c("Priya"))
+    }
+
     @Test fun pronounsPossessivesAndRepeatsAreDropped() {
         val text = "rang daniel about the flat. His sister Rosa says she'll hold it. Priya's book club."
         assertEquals(listOf("Rosa/PERSON/[]", "daniel/PERSON/[]", "Priya/ORGANIZATION/[]"),
