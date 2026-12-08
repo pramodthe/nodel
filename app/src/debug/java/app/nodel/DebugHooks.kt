@@ -58,10 +58,8 @@ object DebugHooks {
             intent.removeExtra("graph_export")
             graph.scope.launch {
                 val dir = activity.getExternalFilesDir(null)
-                val (html, data) = graph.memory.use { m ->
-                    m.graphHtml(app.nodel.memory.NodelMemory.USER, title = "Maya's memory", theme = "light", embedded = true) to
-                        m.graphData(app.nodel.memory.NodelMemory.USER).toString()
-                }
+                val html = app.nodel.graph.viewerPage(graph, "Maya's memory")
+                val data = graph.memory.use { m -> m.graphData(app.nodel.memory.NodelMemory.USER).toString() }
                 java.io.File(dir, "graph-export.html").writeText(app.nodel.graph.GraphSkin.apply(html))
                 java.io.File(dir, "graph-export.json").writeText(data)
                 android.util.Log.i("NodelDebug", "graph exported: ${html.length} + ${data.length} chars")

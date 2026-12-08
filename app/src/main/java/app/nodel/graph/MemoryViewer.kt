@@ -21,7 +21,8 @@ import app.nodel.memory.NodelMemory
 
 /**
  * relate-memory's memory graph viewer: the people, places and things memory knows, linked by the facts about them, with
- * the words each came from (a note by its name, a chat by its date) and a timeline of what was learned when.
+ * the words each came from (a note by its name, a chat by its date) and a timeline of what was learned when; and the
+ * agents' records (a promise, a loan, an ID number), linked to the people they involve and the notes they came from.
  *
  * The page is made on the phone from memory and shown offline: JavaScript runs in it, but it can't load anything from
  * the network, and links never leave it. It wears Nodel's look (see [GraphSkin]), in Nodel's light theme whatever the
@@ -29,6 +30,20 @@ import app.nodel.memory.NodelMemory
  *
  * @param refresh Change it to load the page again, e.g. after memory learned something.
  */
+/**
+ * The viewer's page: memory's people, places and things with the agents' records added ([AgentLayer]). The records are
+ * left out, and memory's graph shown as it is, if reading them fails.
+ *
+ * @param title The page's title, e.g. "Nodel's memory".
+ * @return The page, before Nodel's look ([GraphSkin]).
+ */
+suspend fun viewerPage(graph: AppGraph, title: String): String = graph.memory.use { m ->
+    val records = runCatching { AgentLayer.read(m.client.db) }
+        .onFailure { android.util.Log.w("NodelGraph", "couldn't read the agents' records for the viewer", it) }.getOrDefault(emptyList())
+    android.util.Log.i(AgentLayer.TAG, "viewer: ${records.size} agent records added")
+    AgentLayer.page(io.github.pramodthe.relatememory.memory.graphPage(AgentLayer.add(m.graphData(NodelMemory.USER), records), title, "light", true))
+}
+
 @Composable
 fun MemoryViewer(graph: AppGraph, modifier: Modifier = Modifier, refresh: Int = 0) {
     val tokens = LocalTokens.current
@@ -36,7 +51,7 @@ fun MemoryViewer(graph: AppGraph, modifier: Modifier = Modifier, refresh: Int = 
         // A second try: right after Nodel restarts, the memory file can still be held by the process that just ended.
         var result: Result<String> = Result.failure(IllegalStateException("not loaded"))
         for (attempt in 1..3) {
-            result = runCatching { GraphSkin.apply(graph.memory.use { it.graphHtml(NodelMemory.USER, title = "Nodel's memory", theme = "light", embedded = true) }, tokens) }
+            result = runCatching { GraphSkin.apply(viewerPage(graph, "Nodel's memory"), tokens) }
             if (result.isSuccess) break
             kotlinx.coroutines.delay(800L * attempt)
         }

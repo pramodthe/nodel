@@ -79,7 +79,7 @@ One Android app, no server. State lives in two places on the phone: a **Room dat
 
 **Export.** You → Export my memory (`memory/MemoryExport.kt`, debug hook `--es memory_export only|all`) writes a fresh `.rl` file with only the live graph, built node by node through Relate, because Relate keeps deleted data in a file's free space; "memories only" drops notes' full text and vectors (`NOTE_TEXT`). `docs/memory-on-laptop.md` has the tested laptop queries and the read-only MCP setup.
 
-**UI.** Jetpack Compose with tokens in `core/ui/Theme`; generative cards are A2UI v0.9 surfaces (`genui/`). The Memory screen shows relate-memory's own graph viewer in a WebView with network loads blocked, restyled by `GraphSkin`.
+**UI.** Jetpack Compose with tokens in `core/ui/Theme`; generative cards are A2UI v0.9 surfaces (`genui/`). The Memory screen shows relate-memory's own graph viewer in a WebView with network loads blocked, restyled by `GraphSkin`; `graph/AgentLayer` adds the agents' records to its data (squares coloured by agent, linked to the people they involve and to their notes; notes hidden at first; passwords, codes and ID numbers by name only) and teaches the library's page those kinds by exact text changes (`AgentLayerTest` fails when one no longer applies).
 
 Longer reading: `README.md` (very long; Architecture, The models, Setup, Project layout and Status sections) and `docs/`. The design specs in `spec/` (requirements, design, agent architecture, agent-v2, tasks, strategy) are private and git-ignored, kept only on the author's machine and written for the earlier version built on Google's models; so are `docs/devpost.md` and `docs/video-script.md`. Keep them out of commits.
 

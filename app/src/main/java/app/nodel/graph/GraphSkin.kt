@@ -67,6 +67,8 @@ object GraphSkin {
           --you: ${t.link.hex()};
           --kind-person: #DD6B26; --kind-place: #0C9070; --kind-org: ${t.violet.hex()}; --kind-event: #D23C78;
           --kind-thing: #7A8A16; --kind-other: #737A85; --pref: #B98306;
+          /* The agents' records (AgentLayer), drawn as squares: Health red, Money sky, Personal brown, Plans gold; notes slate. */
+          --kind-health: #D64040; --kind-money: #0F8FC9; --kind-detail: #8A5A2B; --kind-plan: #C99500; --kind-note: #4B5563;
           --font-ui: "Nodel Inter", system-ui, sans-serif; --font-display: "Nodel Inter", system-ui, sans-serif;
           color-scheme: light;
         }
