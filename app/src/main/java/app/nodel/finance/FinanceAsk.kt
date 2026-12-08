@@ -52,7 +52,10 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         val (recs, warranties) = load()
         if (recs.isEmpty() && warranties.isEmpty()) return null
         val args = args(q, recs.mapNotNull { it.who }.distinct() + warranties.mapNotNull { it.shop })
-        val aboutRecords = args.topic.isNotEmpty() && HOW_MUCH.containsMatchIn(q) && recs.any { r -> args.topic.any { it in r.what.lowercase() } }
+        // "How much…" about something a record names, as a whole word ("How much have I been sleeping?" isn't the gym note's
+        // "I've been twice").
+        val aboutRecords = args.topic.isNotEmpty() && HOW_MUCH.containsMatchIn(q) &&
+            recs.any { r -> args.topic.any { t -> Regex("\\b" + Regex.escape(t) + "\\b").containsMatchIn(r.what.lowercase()) } }
         if (!MONEY.containsMatchIn(q) && !aboutRecords) return null
         // A membership, account or card number, a PIN or a password is a personal detail, not money (personal/PersonalAsk).
         if (ID_ASKED.containsMatchIn(q)) return null
@@ -335,7 +338,7 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
             val digits = r.amount.toLong().toString()
             return r.what.split(Regex("(?<=[.!?])\\s+")).firstOrNull { "£" in it && digits in it.replace(",", "") } ?: r.what
         }
-        private val STOP = setOf("how", "much", "did", "does", "do", "was", "were", "is", "are", "the", "a", "an", "my", "me", "i", "i'm", "what", "which", "who",
+        private val STOP = setOf("how", "much", "did", "does", "do", "was", "were", "is", "are", "been", "being", "according", "the", "a", "an", "my", "me", "i", "i'm", "what", "which", "who",
             "when", "will", "be", "for", "of", "to", "at", "in", "on", "and", "have", "has", "had", "so", "far", "total", "back", "still", "that", "this", "it",
             "until", "under", "from", "with", "any", "anything", "get", "got", "put", "into", "towards", "share", "your", "you", "there", "much", "many",
             "spend", "spent", "cost", "price", "paid", "pay", "payments", "payment", "owe", "owes", "money", "bill", "bills", "invoice", "invoiced",

@@ -7,6 +7,8 @@ import app.nodel.health.HealthRequest.What
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HealthRulesTest {
@@ -72,5 +74,14 @@ class HealthRulesTest {
         listOf("When did I last go to the gym?", "What did Priya eat at the party?", "Did I have lunch with Mum on Sunday?",
             "Did I walk the dog?", "Remind me to eat at 1pm", "Who did I have dinner with on Friday?")
             .forEach { assertNotEquals(it, Intent.HEALTH, RouterRules.quick(it, names)) }
+    }
+
+    // When or where a meal is, and a family member's meal, is an event: not the user's food.
+    @Test fun aMealAsAnEventIsNotFood() {
+        assertFalse(HealthRules.isHealthTopic("When is Mum's 60th lunch?"))
+        assertFalse(HealthRules.isHealthTopic("Where is dinner on Friday?"))
+        assertFalse(HealthRules.isHealthTopic("What do I need to bring to Mum's birthday lunch?"))
+        assertTrue(HealthRules.isHealthTopic("How many calories were in my lunch?"))
+        assertTrue(HealthRules.isHealthTopic("What should I eat for dinner to hit my protein goal?"))
     }
 }

@@ -38,8 +38,12 @@ object HealthRules {
     private val TOPIC = Regex("\\b(?:calories?|kcal|protein|carbs?|carbohydrates?|fibre|fiber|sugars?|macros?|diet|dieting|nutrition|nutritious|" +
         "meals?|snacks?|breakfast|lunch|dinner|supper|eat|eating|ate|food|foods|hungry|healthy|healthier|unhealthy|weight|weigh|bmi|" +
         "steps|exercise|exercising|workout|work out|gym|fitness|cardio|running|jog|jogging|burn|burned|burnt)\\b")
-    /** Past-tense life questions ("when did I last go to the gym?") are about notes: the memory agent. */
-    private val LIFE = Regex("^(?:when|where|who|why|with whom) (?:did|was|were|do) i\\b|\\bwith (?:my |a )?(?:friend|mum|mom|dad|sister|brother|partner|colleague)")
+    /**
+     * Past-tense life questions ("when did I last go to the gym?") are about notes: the memory agent. So is when or where a
+     * meal is, and a family member's meal ("When is Mum's 60th lunch?"): an event, not what the user ate.
+     */
+    private val LIFE = Regex("^(?:when|where|who|why|with whom) (?:did|was|were|do) i\\b|\\bwith (?:my |a )?(?:friend|mum|mom|dad|sister|brother|partner|colleague)|" +
+        "^(?:when|where)(?:'s| is| was| are| will)\\b|\\b(?:mum|mom|mother|dad|father|nan|gran|grandma|grandad)'s (?:\\w+ )?(?:lunch|dinner|breakfast|brunch|supper)\\b")
 
     /** Is this about the user's own food, diet, weight or movement? (Names are checked by the router.) */
     fun isHealthTopic(text: String): Boolean {
