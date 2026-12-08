@@ -1,0 +1,244 @@
+{"id": "f01", "text": "How much did I spend at Argos?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f02", "text": "What did my Lighthouse Home Store receipt from 14 November come to?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f03", "text": "How much was my Waitrose shop?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f04", "text": "How much was my energy bill?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f05", "text": "Who owes me money?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f06", "text": "When will Jonah pay me back?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f07", "text": "Did I pay Priya back for the concert tickets?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f08", "text": "How much has Halcyon paid me so far?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f09", "text": "Which invoice hasn't Halcyon paid?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f10", "text": "When was invoice #017 due?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f11", "text": "How much have I invoiced Halcyon in total?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f12", "text": "What will my share of the Kemp Town rent be?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f13", "text": "How much did I pay towards the holding deposit?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f14", "text": "How much was my gym membership?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f15", "text": "Which regular payments have I cancelled?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f16", "text": "How much did I put into savings?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f17", "text": "How much did the thank-you book cost?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f18", "text": "How much were the concert tickets?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f19", "text": "Until when is the desk lamp under warranty?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f20", "text": "What did I spend in November?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f21", "text": "How much did I spend at Tesco?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f22", "text": "What's my salary?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f23", "text": "How much was invoice #015?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f24", "text": "When is my water bill due?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "f25", "text": "How much did I pay for The Overstory?", "set": "finance_questions", "agents": ["finance"], "also_ok": []}
+{"id": "y01", "text": "What did the kettle cost me?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y02", "text": "How much have I spent at Lighthouse Home Store?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y03", "text": "Is anyone due to pay me back?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y04", "text": "Have I settled up with Priya for the tickets?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y05", "text": "How much did Halcyon pay for the brand guidelines?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y06", "text": "Is invoice #014 paid?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y07", "text": "What was the fee for the website icons?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y08", "text": "How much was the gym costing me each month?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y09", "text": "What's the full rent on the Kemp Town flat?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y10", "text": "How much is the holding deposit in total?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y11", "text": "When did I put money into savings?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y12", "text": "What did I buy at Waitrose?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "y13", "text": "How much did I lend Priya?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y14", "text": "How much did I get paid for the rebrand?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y15", "text": "What's my phone bill?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "y16", "text": "When is my council tax due?", "set": "finance_questions_heldout", "agents": ["finance"], "also_ok": []}
+{"id": "z01", "text": "How much was the Waitrose receipt?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z02", "text": "What's the total on my Octopus bill and when is it due?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z03", "text": "Does Jonah still owe me anything?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z04", "text": "Do I still owe Priya for the concert?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z05", "text": "How much is Halcyon still to pay me?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z06", "text": "When did Halcyon pay invoice #014?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z07", "text": "How much do I put towards the Kemp Town rent each month?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z08", "text": "Which subscription did I cancel?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z09", "text": "How much went into my savings in July?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z10", "text": "When does the warranty on my lamp run out?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z11", "text": "What did I spend at Fernhill Books?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z12", "text": "How much did I give Rosa for the deposit?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z13", "text": "How much was my train to London?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z14", "text": "What do I pay for broadband?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z15", "text": "How much did Rosa lend me?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "z16", "text": "How much was my Netflix subscription?", "set": "finance_questions_heldout2", "agents": ["finance"], "also_ok": []}
+{"id": "h01", "text": "What's my TSH?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h02", "text": "How has my TSH changed this year?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h03", "text": "Is my vitamin D getting better or worse?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h04", "text": "What was my ferritin in June?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h05", "text": "Which of my results were out of range in November?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h06", "text": "When was my last blood test?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h07", "text": "How many blood test reports do I have?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h08", "text": "Which labs did my blood tests?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h09", "text": "What did my September blood test show?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h10", "text": "Is my HbA1c normal?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h11", "text": "What medicines am I on?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h12", "text": "Which pharmacy dispensed my levetiracetam?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h13", "text": "Where were my colecalciferol and iron tablets prescribed?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h14", "text": "How often do I take ferrous fumarate?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h15", "text": "What strength is my levetiracetam?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h16", "text": "When is my levetiracetam repeat due?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h17", "text": "How many levetiracetam tablets did I get last time?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h18", "text": "Which of my medicines came from Preston Park Surgery?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h19", "text": "When is my next review with Dr Okafor?", "set": "health_questions", "agents": ["health"], "also_ok": ["notes"]}
+{"id": "h20", "text": "Has my cholesterol gone up?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h21", "text": "What's my blood pressure?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h22", "text": "What was my TSH in 2025?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h23", "text": "Which pharmacy dispensed my ferrous fumarate?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h24", "text": "What was my cholesterol in the September blood test?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "h25", "text": "What was my potassium in November?", "set": "health_questions", "agents": ["health"], "also_ok": []}
+{"id": "x01", "text": "What was my vitamin D back in February?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x02", "text": "Did my free T4 go down this year?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x03", "text": "What was my ALT in September?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x04", "text": "Was anything abnormal in my June bloods?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x05", "text": "Where do I pick up my levetiracetam?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x06", "text": "How many colecalciferol capsules did I get?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x07", "text": "Who did my September blood test?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x08", "text": "What's my haemoglobin at the moment?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x09", "text": "How has my ferritin changed?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x10", "text": "Which blood tests came from Sussex Pathology?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x11", "text": "What is my latest eGFR?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x12", "text": "How many times a day do I take colecalciferol?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x13", "text": "What was my CRP in November?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x14", "text": "Which pharmacy dispensed my colecalciferol?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x15", "text": "What was my TSH in August?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "x16", "text": "What's my cortisol level?", "set": "health_questions_heldout", "agents": ["health"], "also_ok": []}
+{"id": "p01", "text": "What's my NHS number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p02", "text": "When does my passport run out?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p03", "text": "Where's my passport?", "set": "personal_questions", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "p04", "text": "What's the Wi-Fi password?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p05", "text": "What's our Wi-Fi network called?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p06", "text": "What's the code for my bike lock?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p07", "text": "What's my bike's frame number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p08", "text": "What's my contents insurance policy number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p09", "text": "When is my contents insurance up for renewal?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p10", "text": "Who has my spare key?", "set": "personal_questions", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "p11", "text": "What's my patient number at the dentist?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p12", "text": "When's my next check-up at the dentist?", "set": "personal_questions", "agents": ["personal"], "also_ok": ["notes"]}
+{"id": "p13", "text": "What number do I call to change my dentist appointment?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p14", "text": "What's Rosa's phone number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p15", "text": "What email did I give Rosa for the tenancy forms?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p16", "text": "Who's my emergency contact at work?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p17", "text": "What blood group am I?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p18", "text": "What am I allergic to?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p19", "text": "What will my new address be?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p20", "text": "What's my blood donor number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p21", "text": "What's my passport number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p22", "text": "What's my National Insurance number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p23", "text": "What's my driving licence number?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p24", "text": "What's the alarm code for the flat?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "p25", "text": "What's my car's registration?", "set": "personal_questions", "agents": ["personal"], "also_ok": []}
+{"id": "k01", "text": "Can you remind me what my NHS number is?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k02", "text": "Which network do I connect to at home?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k03", "text": "What's the password for the internet?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k04", "text": "How do I unlock my bike?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k05", "text": "When do I need to renew my passport?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k06", "text": "What's the policy number for my home insurance?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k07", "text": "What's my dentist's phone number?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k08", "text": "What's the number for Harbour Mutual?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k09", "text": "What's my mum's number?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k10", "text": "Do I have any allergies?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k11", "text": "What's my blood type?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k12", "text": "Where will I be living from January?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k13", "text": "What's my bank account number?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k14", "text": "What's the PIN for my debit card?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k15", "text": "What's my gym membership number?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "k16", "text": "When does my driving licence expire?", "set": "personal_questions_heldout", "agents": ["personal"], "also_ok": []}
+{"id": "m01", "text": "I need my NHS number for a form, what is it?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m02", "text": "What's the Wi-Fi called?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m03", "text": "Remind me of the bike lock code", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m04", "text": "Is my passport still valid in 2030?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m05", "text": "Which insurer is my contents cover with?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m06", "text": "What's the patient number on my dental card?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m07", "text": "Who do I phone about an insurance claim?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m08", "text": "What's the email address I gave for the tenancy?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m09", "text": "Who should work call in an emergency?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m10", "text": "What blood group did the donor centre say I am?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m11", "text": "What's my address at the moment?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m12", "text": "What's the reference on my train ticket?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m13", "text": "What's my passport number again?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m14", "text": "What's my Netflix password?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m15", "text": "When does my railcard expire?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "m16", "text": "What's my work email?", "set": "personal_questions_heldout2", "agents": ["personal"], "also_ok": []}
+{"id": "q01", "text": "Who is Daniel?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q02", "text": "Who is Gemma?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q03", "text": "Who is Aunt Carol?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q04", "text": "Who is Sam?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q05", "text": "What is Priya's surname?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q06", "text": "What's the phone number for Daniel's sister?", "set": "questions", "agents": ["personal"], "also_ok": ["notes"]}
+{"id": "q07", "text": "How much have I paid towards the deposit on the flat owned by Daniel's sister?", "set": "questions", "agents": ["finance"], "also_ok": []}
+{"id": "q08", "text": "Why did I turn down the Leeds job?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q09", "text": "Why did I first decide against the Kemp Town flat?", "set": "questions", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "q10", "text": "What is Dr. Okafor's first name?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q11", "text": "Did I end up taking the Kemp Town flat, and with whom?", "set": "questions", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "q12", "text": "Why did I cancel my gym membership?", "set": "questions", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "q13", "text": "What do I need to do for Mum's 60th?", "set": "questions", "agents": ["notes"], "also_ok": ["tasks"]}
+{"id": "q14", "text": "When is the Leeds deck due and what is it for?", "set": "questions", "agents": ["notes"], "also_ok": ["tasks"]}
+{"id": "q15", "text": "When is Daniel's birthday?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q16", "text": "What do I need to give back to Priya?", "set": "questions", "agents": ["notes"], "also_ok": ["tasks"]}
+{"id": "q17", "text": "When is my next appointment with Dr. Okafor and what do I want to ask?", "set": "questions", "agents": ["notes"], "also_ok": ["health"]}
+{"id": "q18", "text": "How much was the Halcyon invoice for the website icons?", "set": "questions", "agents": ["finance"], "also_ok": []}
+{"id": "q19", "text": "How much does Jonah owe me and when will he pay me back?", "set": "questions", "agents": ["finance"], "also_ok": []}
+{"id": "q20", "text": "How much was my train ticket to Leeds for the studio opening?", "set": "questions", "agents": ["finance"], "also_ok": []}
+{"id": "q21", "text": "What did I buy at Lighthouse Home Store and how much did it cost?", "set": "questions", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "q22", "text": "What happened with Halcyon in September?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q23", "text": "What happened with the Kemp Town flat in October?", "set": "questions", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "q24", "text": "Why did Priya want me to finish The Overstory?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "q25", "text": "Why did Priya and Sam break up?", "set": "questions", "agents": ["notes"], "also_ok": []}
+{"id": "a01", "text": "Remind me to call Daniel Thursday at 6", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a02", "text": "Remind me to send Carol the money for Mum's lunch by Friday", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a03", "text": "Add a to-do to book the flat inventory check", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a04", "text": "Remind me tomorrow at 8am to take the Keppra refill to the pharmacy", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a05", "text": "Make a note that the boiler was serviced today", "set": "actions", "agents": ["tasks"], "also_ok": ["notes"]}
+{"id": "a06", "text": "Note that Priya's book club moved to December", "set": "actions", "agents": ["tasks"], "also_ok": ["notes"]}
+{"id": "a07", "text": "I've paid Priya back for the concert", "set": "actions", "agents": ["tasks"], "also_ok": ["notes"]}
+{"id": "a08", "text": "Mark the Leeds deck as done", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a09", "text": "Move the Leeds deck to Monday at 10", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "a10", "text": "Remind me on the 29th to visit Mum", "set": "actions", "agents": ["tasks"], "also_ok": []}
+{"id": "r01", "text": "can you make it brighter in here", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r02", "text": "wake me at 6:45 tomorrow", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r03", "text": "I need some light", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r04", "text": "call mum", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r05", "text": "text Priya that I'm running late", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r06", "text": "how do I get to Brighton station", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r07", "text": "play some jazz", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r08", "text": "turn the volume down a bit", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r09", "text": "take a selfie", "set": "router", "agents": ["phone"], "also_ok": []}
+{"id": "r10", "text": "what did Priya say about the flat", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r11", "text": "when is my next appointment", "set": "router", "agents": ["notes"], "also_ok": ["health", "tasks"]}
+{"id": "r12", "text": "who recommended the hotel", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r13", "text": "what did I spend at Argos", "set": "router", "agents": ["finance"], "also_ok": []}
+{"id": "r14", "text": "did I ever reply to Tom", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r15", "text": "where did I put the spare key", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r16", "text": "what's my sister's name", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r17", "text": "what was the name of that ramen place", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r18", "text": "how many calories have I had today", "set": "router", "agents": ["fitness"], "also_ok": []}
+{"id": "r19", "text": "am I on track with my weight", "set": "router", "agents": ["fitness"], "also_ok": []}
+{"id": "r20", "text": "how many steps did I do", "set": "router", "agents": ["fitness"], "also_ok": []}
+{"id": "r21", "text": "log 2 eggs and toast", "set": "router", "agents": ["fitness"], "also_ok": []}
+{"id": "r22", "text": "what should I eat to hit my protein goal", "set": "router", "agents": ["fitness"], "also_ok": []}
+{"id": "r23", "text": "the spare key is under the blue pot", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r24", "text": "I lent Jonah 60 pounds", "set": "router", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "r25", "text": "my passport expires in March", "set": "router", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "r26", "text": "Priya's birthday is on the 3rd of May", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r27", "text": "parked on level 3", "set": "router", "agents": ["notes"], "also_ok": []}
+{"id": "r28", "text": "what's the capital of Peru", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r29", "text": "tell me a joke", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r30", "text": "explain photosynthesis briefly", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r31", "text": "write a haiku about rain", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r32", "text": "how many grams in an ounce", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r33", "text": "thanks!", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r34", "text": "is it rude to text after 10pm", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r35", "text": "translate good morning into Spanish", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r36", "text": "who wrote Pride and Prejudice", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r37", "text": "what's a good name for a cat", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r38", "text": "how long do I boil an egg", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "r39", "text": "what does procrastinate mean", "set": "router", "agents": ["general"], "also_ok": []}
+{"id": "t01", "text": "What's Rosa's number, and how much did I pay her?", "set": "two_agent_questions", "agents": ["personal", "finance"], "also_ok": []}
+{"id": "t02", "text": "I'm filling in a form at the surgery: what's my NHS number and what medicines am I on?", "set": "two_agent_questions", "agents": ["personal", "health"], "also_ok": []}
+{"id": "t03", "text": "What will my new address be, and what's my share of the rent there?", "set": "two_agent_questions", "agents": ["personal", "finance"], "also_ok": []}
+{"id": "t04", "text": "How much does Jonah owe me, and what's Mum's number?", "set": "two_agent_questions", "agents": ["finance", "personal"], "also_ok": []}
+{"id": "t05", "text": "What email did I give Rosa, and how much is the holding deposit?", "set": "two_agent_questions", "agents": ["personal", "finance"], "also_ok": []}
+{"id": "t06", "text": "Am I allergic to anything, and what medicines am I on?", "set": "two_agent_questions", "agents": ["personal", "health"], "also_ok": []}
+{"id": "t07", "text": "What blood group am I, and was anything out of range in my November bloods?", "set": "two_agent_questions", "agents": ["personal", "health"], "also_ok": []}
+{"id": "t08", "text": "Who is Daniel, and what's his sister's number?", "set": "two_agent_questions", "agents": ["notes", "personal"], "also_ok": []}
+{"id": "t09", "text": "Who is Gemma, and which invoice hasn't Halcyon paid?", "set": "two_agent_questions", "agents": ["notes", "finance"], "also_ok": []}
+{"id": "t10", "text": "What did Priya lend me, and have I paid her back for the concert?", "set": "two_agent_questions", "agents": ["notes", "finance"], "also_ok": []}
+{"id": "t11", "text": "When's my next check-up at the dentist, and when is my levetiracetam repeat due?", "set": "two_agent_questions", "agents": ["personal", "health"], "also_ok": []}
+{"id": "t12", "text": "What's my contents insurance policy number, and how much was my energy bill?", "set": "two_agent_questions", "agents": ["personal", "finance"], "also_ok": []}
+{"id": "t13", "text": "Who is Dr Okafor, and when is my levetiracetam repeat due?", "set": "two_agent_questions", "agents": ["notes", "health"], "also_ok": []}
+{"id": "t14", "text": "Why did I turn down the Kemp Town flat at first, and what's my share of the rent now?", "set": "two_agent_questions", "agents": ["notes", "finance"], "also_ok": []}
+{"id": "t15", "text": "What's the Wi-Fi password, and who has the spare key?", "set": "two_agent_questions", "agents": ["personal", "notes"], "also_ok": []}

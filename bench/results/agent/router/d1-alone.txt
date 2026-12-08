@@ -1,0 +1,45 @@
+single, top choice right: 211/229
+  wrong by agent: {'finance': '2/63', 'health': '0/41', 'personal': '9/56', 'notes': '4/33', 'tasks': '3/10', 'phone': '0/9', 'fitness': '0/5', 'general': '0/12'}
+   z04  want finance  got notes    0.43  Do I still owe Priya for the concert?
+   z13  want finance  got general  0.41  How much was my train to London?
+   p07  want personal got notes    0.32  What's my bike's frame number?
+   p09  want personal got finance  0.52  When is my contents insurance up for renewal?
+   p11  want personal got health   0.44  What's my patient number at the dentist?
+   p12  want personal got health   0.57  When's my next check-up at the dentist?
+   p13  want personal got health   0.33  What number do I call to change my dentist appointment?
+   k04  want personal got general  0.64  How do I unlock my bike?
+   m05  want personal got finance  0.39  Which insurer is my contents cover with?
+   m07  want personal got general  0.37  Who do I phone about an insurance claim?
+   m12  want personal got general  0.42  What's the reference on my train ticket?
+   q02  want notes    got general  0.92  Who is Gemma?
+   q10  want notes    got general  0.49  What is Dr. Okafor's first name?
+   a05  want tasks    got notes    0.91  Make a note that the boiler was serviced today
+   a06  want tasks    got notes    0.93  Note that Priya's book club moved to December
+   a07  want tasks    got notes    0.47  I've paid Priya back for the concert
+   r16  want notes    got personal 0.52  what's my sister's name
+   r17  want notes    got general  0.49  what was the name of that ramen place
+two-agent, both in top two: 10/15
+   t01 want personal+finance   top [('personal', 0.77), ('notes', 0.08), ('finance', 0.06)]
+   t02 want personal+health    top [('personal', 0.82), ('health', 0.15), ('general', 0.02)]
+   t03 want personal+finance   top [('personal', 0.68), ('finance', 0.21), ('general', 0.06)]
+   t04 want finance+personal   top [('personal', 0.69), ('notes', 0.12), ('finance', 0.09)]
+   t05 want personal+finance   top [('personal', 0.69), ('notes', 0.13), ('finance', 0.12)]
+   t06 want personal+health    top [('health', 0.63), ('personal', 0.35), ('general', 0.01)]
+   t07 want personal+health    top [('personal', 0.58), ('health', 0.4), ('general', 0.01)]
+   t08 want notes+personal     top [('personal', 0.5), ('notes', 0.3), ('general', 0.14)]
+   t09 want notes+finance      top [('finance', 0.85), ('notes', 0.06), ('general', 0.06)]
+   t10 want notes+finance      top [('finance', 0.63), ('notes', 0.27), ('general', 0.07)]
+   t11 want personal+health    top [('health', 0.92), ('notes', 0.03), ('general', 0.02)]
+   t12 want personal+finance   top [('personal', 0.58), ('finance', 0.35), ('general', 0.05)]
+   t13 want notes+health       top [('health', 0.89), ('notes', 0.07), ('personal', 0.02)]
+   t14 want notes+finance      top [('finance', 0.65), ('notes', 0.2), ('general', 0.08)]
+   t15 want personal+notes     top [('personal', 0.85), ('general', 0.06), ('phone', 0.04)]
+  second agent at p >= 0.05: two-agent both 10/15; single messages given two 132/229
+  second agent at p >= 0.1: two-agent both 8/15; single messages given two 86/229
+  second agent at p >= 0.15: two-agent both 7/15; single messages given two 65/229
+  second agent at p >= 0.2: two-agent both 7/15; single messages given two 46/229
+  second agent at p >= 0.3: two-agent both 3/15; single messages given two 17/229
+yes/no per graph agent:
+  at 0.3: single right set 120/229; two-agent both 12/15 (exactly 6)
+  at 0.5: single right set 151/229; two-agent both 11/15 (exactly 8)
+  at 0.7: single right set 167/229; two-agent both 8/15 (exactly 8)

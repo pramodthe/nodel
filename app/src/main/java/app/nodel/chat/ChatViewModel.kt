@@ -167,8 +167,11 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 untimed.done = "Replaced below, with the date."
                 nodelAction(turn, "${untimed.question} $question")
             } else {
-                val handled = forced == null && (healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) ||
-                    textTask(turn, pin) || medicines(turn) || labs(turn))
+                // Health, Finance and Personal answer only what may be about the user's own records (d1 checks a message
+                // that names no one and isn't in the first person: "Is it rude to text after 10pm?" isn't Personal's).
+                val records = forced == null && graph.router.mayBeAboutUser(turn.question)
+                val handled = forced == null && (records && (twoParts(turn, pin) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn)) ||
+                    docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
                 if (!handled) route(turn, request, forced ?: Intent.MEMORY.takeIf { app.nodel.memory.WhoIs.asks(request) != null }, allowSave, pin, corrects)
@@ -440,6 +443,70 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PERSONAL, a.facts, a.text)
         turn.pastFoot = "From Personal's part of your memory graph, on this phone. Nothing was sent."
         turn.sensitive = a.sensitive
+        return true
+    }
+
+    // One part of a message that asks two things, and who answers it alone: "health", "finance", "personal" (with that
+    // agent's reply and facts) or "notes".
+    private class PartAnswer(val question: String, val by: String, val text: String? = null, val facts: String? = null, val sensitive: Boolean = false)
+
+    // "What's Rosa's number, and how much did I pay her?": a message that asks two things (agent/Parts), each answered by
+    // the agent that holds it, Health, Finance or Personal alone, or else the notes. Finance's and Personal's parts are
+    // written as one reply (AgentReplyModel.writeTwo); Health's part keeps its own reply; a notes part is answered from
+    // the notes under it. The message is answered whole, as before, when both parts go to the same agent, a part isn't
+    // about the user's own life, or a note is pinned.
+    private suspend fun twoParts(turn: Turn, pin: Focus?): Boolean {
+        if (pin != null) return false
+        val people = runCatching { graph.noteMemory.people() }.getOrDefault(emptyList())
+        val parts = app.nodel.agent.Parts.of(turn.question, people) ?: return false
+        val answers = parts.map { part ->
+            runCatching { graph.healthAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "health", it.text) }
+                ?: runCatching { graph.financeAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "finance", it.text, it.facts) }
+                ?: runCatching { graph.personalAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "personal", it.text, it.facts, it.sensitive) }
+                ?: PartAnswer(part, "notes").takeIf { graph.router.route(part).intent == Intent.MEMORY }
+                ?: return false
+        }
+        if (answers[0].by == answers[1].by) return false
+        Log.i(ROUTER, "\"${turn.question}\" → TWO PARTS ${answers.joinToString(" + ") { "${it.by.uppercase()} \"${it.question}\"" }}")
+        turn.status = "Writing the answer, on this phone"
+        val agentOf = mapOf("finance" to app.nodel.agent.AgentReplyModel.Agent.FINANCE, "personal" to app.nodel.agent.AgentReplyModel.Agent.PERSONAL)
+        val written = answers.filter { it.by in agentOf }
+        val records = answers.filter { it.by != "notes" }
+        val both = if (written.size == 2) graph.agentReply.writeTwo(turn.question,
+            written.map { app.nodel.agent.AgentReplyModel.Piece(agentOf.getValue(it.by), it.question, it.facts!!, it.text!!) }).text else null
+        // The part only the notes hold, answered as Ask answers it alone: a stored document's detail ("When's my next
+        // check-up at the dentist?"), who someone is (the person card's sentence), or else the notes, under the rest.
+        val notes = answers.firstOrNull { it.by == "notes" }?.let { n ->
+            turn.status = "Looking in your notes, on this phone"
+            Turn(n.question).also { sub ->
+                if (!docFact(sub) && !whoIs(sub)) sub.outcome = try {
+                    graph.ask.ask(n.question, history = history(turn), focus = null, onParsed = { turn.status = "Answering from your notes" })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "ask failed", e)
+                    AskOutcome.Failed("", emptyList(), emptyMap())
+                }
+            }
+        }
+        // In the order asked; Health's part keeps its own reply.
+        turn.pastReply = (both?.let { listOf(it) } ?: answers.mapNotNull { a ->
+            when (a.by) {
+                "health" -> a.text
+                "notes" -> null
+                else -> graph.agentReply.write(agentOf.getValue(a.by), a.question, a.facts!!, a.text!!).text
+            }
+        }).let { said ->
+            // A document's detail or who someone is goes in its place; an answer from the notes comes under the rest.
+            val note = notes?.pastReply?.substringBefore('\n')
+            if (note == null) said else if (answers[0].by == "notes") listOf(note) + said else said + note
+        }.joinToString(" ")
+        turn.found = records.joinToString(" ") { it.text!! }
+        turn.facts = written.joinToString("\n") { it.facts!! }.ifEmpty { null }
+        turn.sensitive = answers.any { it.sensitive }
+        turn.pastFoot = "From ${records.joinToString(" and ") { "${it.by.replaceFirstChar(Char::uppercase)}'s" }} part${if (records.size > 1) "s" else ""} " +
+            "of your memory graph${if (notes != null) " and your notes" else ""}, on this phone. Nothing was sent."
+        notes?.let { n -> turn.outcome = n.outcome; n.screen?.let { turn.screen = it } }
         return true
     }
 

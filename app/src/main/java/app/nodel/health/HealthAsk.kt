@@ -41,6 +41,8 @@ class HealthAsk(private val memory: NodelMemory, private val decider: Decider) {
      *   none (then Health's other answers, or the notes, take it).
      */
     suspend fun answer(question: String): Answer? {
+        // Only questions: "Remind me tomorrow at 8am to take the Keppra refill to the pharmacy" is a reminder to set.
+        if (!app.nodel.agent.RouterRules.isQuestion(question)) return null
         val q = question.lowercase().replace('’', '\'')
         val names = memory.use { m ->
             val db = m.client.db

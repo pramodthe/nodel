@@ -1,6 +1,7 @@
 package app.nodel.finance
 
 import android.util.Log
+import kotlin.math.abs
 import app.nodel.core.ai.Decider
 import app.nodel.memory.NodelMemory
 import java.time.LocalDate
@@ -45,6 +46,8 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
      * @return The answer; null when the question isn't about the user's money or the graph holds none.
      */
     suspend fun answer(question: String): Answer? {
+        // Only questions: "I've paid Priya back for the concert" tells Nodel something (a to-do to tick off).
+        if (!app.nodel.agent.RouterRules.isQuestion(question)) return null
         val q = question.lowercase().replace('’', '\'')
         val (recs, warranties) = load()
         if (recs.isEmpty() && warranties.isEmpty()) return null
@@ -100,7 +103,11 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
             val spending = SPENDING.containsMatchIn(q) || a.placeAsked != null
             if (spending) put(Fn.SPENT_AT, "What the user spent at a shop or place${who?.let { ": $it" }.orEmpty()}")
             if (spending) a.month?.let { put(Fn.SPENT_IN, "What the user spent in ${month(it)}: their purchases that month") }
-            if (!earning && (spending || HOW_MUCH.containsMatchIn(q))) put(Fn.COST_OF, "What one thing cost: the price of something the user bought or someone mentioned")
+            // "How much does Jonah owe me?" is the debt and "How much did I pay Rosa?" the payment, not a price: d1 took both
+            // for what one thing cost when it was offered.
+            val paidSomeone = a.who != null && Regex("\\b(?:pay|paid|give|gave|send|sent) " + Regex.escape(a.who.lowercase()) + "\\b").containsMatchIn(q)
+            if (!earning && !owing && !paidSomeone && (spending || HOW_MUCH.containsMatchIn(q)))
+                put(Fn.COST_OF, "What one thing cost: the price of something the user bought or someone mentioned")
             if (BILLS.containsMatchIn(q)) put(Fn.BILL, "A household bill the user was sent (energy, water, phone, council tax): its amount and date")
             if (owing && !earning && !(byMe && !toMe)) put(Fn.OWED_TO_ME, "Who owes the user money: money the user lent, and when it will be paid back")
             if (owing && !earning && !(toMe && !byMe)) put(Fn.OWED_BY_ME, "Money the user owes or owed someone, and whether the user paid it back")
@@ -230,16 +237,27 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
                 // the rent itself is a regular payment, not the share.
                 val related = topical(recs.filter { it.kind == "Regular" || it.kind == "Payment" || it.kind == "Spending" })
                 val shares = related.filter { SHARED.containsMatchIn(own(it).lowercase()) }
+                val shareAsked = SHARE.containsMatchIn(q) && !cancelledOnly
+                // A share whose words don't name the payment ("my share of the rent" when the note says "£575 each" about
+                // the flat): a regular payment's amount split two, three or four ways. Given the full rent instead, LFM3
+                // wrote "your share is £1,150".
+                val regulars = related.filter { it.kind == "Regular" }.ifEmpty { regular }.filter { it.cancelled != true }
+                val splits = if (!shareAsked || shares.isNotEmpty()) emptyList() else recs.filter { s ->
+                    SHARED.containsMatchIn(own(s).lowercase()) && regulars.any { r -> r !== s && (2..4).any { n -> abs(r.amount - n * s.amount) < 0.005 } }
+                }
                 val shown = when {
                     cancelledOnly -> regular
-                    SHARE.containsMatchIn(q) && shares.isNotEmpty() -> shares
+                    shareAsked && shares.isNotEmpty() -> shares
+                    shareAsked && splits.isNotEmpty() -> splits
                     a.topic.isNotEmpty() -> related.filter { it.kind == "Regular" }.ifEmpty { related }.ifEmpty { regular }
                     else -> regular
                 }.distinctBy { listOf(it.kind, it.amount, it.per, it.cancelled) }
+                // Asked for a share and none found: the facts say so, rather than leave the full amount to be read as it.
+                val noShare = "Your share of it: not recorded.".takeIf { shareAsked && shares.isEmpty() && splits.isEmpty() }
                 if (shown.isEmpty()) Answer(if (cancelledOnly) "I don't have any regular payments you cancelled." else "I don't have any regular payments in your notes.", fn)
                 else Answer(shown.joinToString(" ") { r ->
                     "£${money(r.amount)}${r.per?.let { " a $it" }.orEmpty()}${if (r.cancelled == true && r.kind == "Regular") " (cancelled)" else ""}, from your note of ${date(r.on)}: ${toYou(r.what)}"
-                }, fn, lines(shown.flatMap { if (it in shares) listOf(shareFact(it)) else fact(it) }))
+                }, fn, lines(shown.flatMap { if (it in shares || it in splits) listOf(shareFact(it)) else fact(it) } + listOfNotNull(noShare)))
             }
             Fn.PAYMENT -> {
                 // Paying back a debt is a debt's answer (owed by me), not a payment's.

@@ -78,6 +78,26 @@ object RouterRules {
 
     fun isSave(text: String) = SAVE_START.containsMatchIn(DeviceRules.norm(text))
 
+    /** True when [text] is in the first person ("my", "I", "we"); "remind me", "tell me" and the like don't count. */
+    fun inFirstPerson(text: String): Boolean = FIRST_PERSON.containsMatchIn(DeviceRules.norm(text).replace(HELPER_ME, " "))
+
+    // A question, or "remind me what…", "tell me my…"; not "Remind me to call the dentist", a request for a reminder,
+    // nor "Can you call Rosa?", a request asked as a question.
+    private val ASKS = Regex("^(?:what|what's|whats|when|when's|where|where's|who|who's|which|how|do|does|did|is|are|was|were|have|has|am|" +
+        "(?:can you )?(?:remind|tell) me (?:what|of|how|when|where|who|my|the|about))\\b")
+    private val ASKS_TO_DO = Regex("^(?:(?:can|could|would|will) you (?:please )?)?(?:remind me to|remind me that|set|add|call|text|send|email|ring|" +
+        "make|book|create|schedule)\\b")
+
+    /**
+     * True when [text] asks for something the user's records hold ("What's my NHS number?", "Remind me of the bike lock
+     * code"), not a request ("Remind me tomorrow at 8 to take the Keppra refill", "Can you call Rosa?") or a statement
+     * ("I've paid Priya back for the concert"). Health, Finance and Personal answer only questions.
+     */
+    fun isQuestion(text: String): Boolean {
+        val lower = text.trim().lowercase().replace('’', '\'')
+        return !ASKS_TO_DO.containsMatchIn(lower) && (ASKS.containsMatchIn(lower) || lower.endsWith("?"))
+    }
+
     // An explicit request for a note: "Note: …", "Add a note …", "Jot down …", "Write this down", "Save this".
     private val NOTE_START = Regex("^(?:please\\s+)?(?:note(?: that\\b|\\s*:)|note to self\\b|jot (?:this |that )?down\\b|write (?:this |that )?down\\b|" +
         "(?:add|take|make|create|write|new) (?:a |an |another )?(?:quick )?note\\b|save (?:this|that)\\b|keep (?:this|that)\\b)")
@@ -217,6 +237,28 @@ class Router(
      * @param like With "precedent": the earlier message the user corrected, e.g. "what was that ramen place".
      */
     data class Decision(val intent: Intent, val by: String, val asked: Boolean = false, val confidence: Double? = null, val like: String? = null)
+
+    /**
+     * Whether [text] may be about the user's own records, before Health, Finance or Personal answer it: "Is it rude to
+     * text after 10pm?" isn't, though Personal's words ("text") matched it.
+     *
+     * A message in the first person, or naming someone or something memory knows, may be; for any other, d1 chooses
+     * among Nodel's agents ([RouterPrompts.AGENTS]), and it may be only if d1 chooses one that answers from memory. On
+     * the 244 labelled messages this stopped every graph agent's answer to a message for another agent, and none of the
+     * graph agents' right answers ("What's the Wi-Fi password?" names no one and isn't in the first person, and d1 chose
+     * Personal); on 45 held out it stopped "What is an NHS number used for?" but not "How does a holding deposit work in
+     * the UK?" (d1 chose Finance). Without d1, or when it fails, it may be.
+     *
+     * @return False only when d1 says another agent should answer.
+     */
+    suspend fun mayBeAboutUser(text: String): Boolean {
+        if (RouterRules.inFirstPerson(text)) return true
+        val names = RouterRules.nameKeys(runCatching { knownNames() }.getOrDefault(emptyList()))
+        if (RouterRules.mentions(text, names) || !ai.decider.isInstalled()) return true
+        val p = runCatching { ai.decider.choose("Message: $text", RouterPrompts.AGENT_QUESTION, RouterPrompts.AGENTS) }.getOrNull() ?: return true
+        val top = p.maxByOrNull { it.value } ?: return true
+        return (top.key in RouterPrompts.MEMORY_AGENTS).also { if (!it) android.util.Log.i("NodelRouter", "\"$text\" isn't the user's records: d1 chose ${top.key} %.2f".format(top.value)) }
+    }
 
     /** [allowSave] false: the user said "I was asking", so a statement goes to the model as a question. */
     suspend fun route(text: String, allowSave: Boolean = true): Decision {

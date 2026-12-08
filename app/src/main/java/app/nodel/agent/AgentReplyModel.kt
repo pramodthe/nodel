@@ -60,9 +60,72 @@ class AgentReplyModel(private val llm: LocalLlm) {
         return if (why == null) Reply(text, true, "written", g.ms) else Reply(found, false, why, g.ms)
     }
 
+    /**
+     * One part of a message that asked two things, and what its agent found.
+     *
+     * @property question The part, e.g. "How much did I pay Rosa?".
+     * @property facts What the agent found, one labelled fact a line (as for [write]).
+     * @property found The agent's own reply to the part.
+     */
+    data class Piece(val agent: Agent, val question: String, val facts: String, val found: String)
+
+    /**
+     * One reply to a message that asked two things, each looked up by its own agent ("What's Rosa's number, and how much
+     * did I pay her?" → "Rosa's phone number is 07700 900123, and you paid her £150 on 4 November 2026.").
+     *
+     * LFM3 writes it from both agents' facts, one sentence a part, in the order asked. Only its first paragraph is
+     * kept: it sometimes adds a note or its working after a blank line. The same checks as [write] apply to both agents'
+     * facts together, and the reply must hold a value from each part's facts that has any (so neither part is dropped).
+     * A part its agent refused ("I don't have that…") isn't written: each part is then answered alone, as [write] does.
+     * On the Mac with the phone's LFM3 file, on 10 two-part questions, it stated nothing false; written apart and joined,
+     * one of the 10 called the current address the new one.
+     *
+     * @param question The whole message, e.g. "What's Rosa's number, and how much did I pay her?".
+     * @param pieces Its two parts, in the order asked.
+     * @return LFM3's reply when it passes the checks; otherwise each part answered alone ([write]), joined.
+     */
+    suspend fun writeTwo(question: String, pieces: List<Piece>): Reply {
+        suspend fun apart(why: String, ms: Long): Reply {
+            val each = pieces.map { write(it.agent, it.question, it.facts, it.found) }
+            return Reply(each.joinToString(" ") { it.text }, false, why, ms + each.sumOf { it.ms })
+        }
+        if (pieces.any { refusal(it.found) }) return apart("a part refused", 0)
+        if (!llm.isInstalled()) return apart("no model", 0)
+        val who = pieces.joinToString(" and ") { "your ${it.agent.label} agent looked up ${it.agent.about.substringBefore(':')}" }
+        val user = "Question: $question\n\n" + pieces.joinToString("\n\n") { "What your ${it.agent.label} agent found, for \"${it.question}\":\n${it.facts}" }
+        val g = try {
+            llm.generate(two(who), user, null, MAX_TOKENS)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "couldn't write the two-part reply", e)
+            return apart("failed", 0)
+        }
+        val text = g.text.trim().replace("**", "").split(Regex("\\n\\s*\\n")).first().trim()
+        val facts = pieces.joinToString("\n") { it.facts }
+        val dashes = { s: String -> s.replace('–', '-').replace('‑', '-') }
+        val said = values(text).map(dashes).toSet()
+        // Each part answered: a value of its facts in the reply, when its facts have any ("penicillin" has none).
+        val dropped = pieces.firstOrNull { p -> values(p.facts).isNotEmpty() && values(p.facts).none { dashes(it) in said } }
+        val why = problem(facts, text) ?: dropped?.let { "left out: ${it.question}" }
+            ?: "no shorter".takeIf { text.length >= pieces.sumOf { it.found.length + 1 } }
+        Log.i(TAG, "two parts (${pieces.joinToString { it.agent.label }}) in ${g.ms} ms, ${if (why == null) "written" else "apart ($why)"}: \"$text\"")
+        return if (why == null) Reply(text, true, "written", g.ms) else apart(why, g.ms)
+    }
+
     companion object {
         const val TAG = "NodelReply"
         private const val MAX_TOKENS = 160
+
+        // Measured on the Mac with the phone's LFM3 file on 10 two-part questions (bench/results/agent/router.md).
+        private fun two(who: String) = """You are Nodel, on the user's phone. The user asked two things, and two of your agents each looked up one: $who. Write your reply to the user from what they found.
+
+Rules:
+- Answer the first question, then the second, each in one sentence that gives its answer first: a "when" question gets the date, a "how much" question the amount, a "which" or "who" question the name.
+- Copy every amount, date, number, code, email and name exactly as it is written in what they found.
+- Leave out what doesn't answer the questions.
+- If what an agent found doesn't answer its question, say you don't have it, and don't guess.
+- Speak to the user as "you". No lists, no quotes, no source numbers."""
 
         // Measured on the Mac with the phone's LFM3 file (prompt v1): the answer first in 110 of 111 replies, against 103.
         private fun system(agent: Agent) = """You are Nodel's ${agent.label} agent, on the user's phone. You looked up ${agent.about} to answer their question. Write your reply to the user from what you found.

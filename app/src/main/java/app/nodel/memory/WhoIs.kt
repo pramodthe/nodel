@@ -34,13 +34,15 @@ object WhoIs {
     data class Fact(val source: String, val type: String, val target: String, val quote: String?)
 
     /**
-     * Returns the people in [people] that [asked] names: by name or alias, ignoring case, or by the name a learned
-     * sentence opener hides ("Paid Priya" is Priya).
+     * Returns the people in [people] that [asked] names: by name or alias, ignoring case and punctuation ("Dr Okafor"
+     * is "Dr. Okafor"), or by the name a learned sentence opener hides ("Paid Priya" is Priya).
      */
     fun matches(asked: String, people: List<Person>): List<Person> {
-        val a = asked.trim().removePrefix("the ").lowercase()
+        // Punctuation doesn't matter: "Who is Dr Okafor?" is about "Dr. Okafor".
+        fun bare(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), "").replace(Regex("\\s+"), " ").trim()
+        val a = bare(asked.trim().removePrefix("the "))
         return people.filter { p ->
-            p.name.equals(a, true) || p.aliases.any { it.equals(a, true) } || NameSpotter.tidy(p.name, "person")?.equals(a, true) == true
+            bare(p.name) == a || p.aliases.any { bare(it) == a } || NameSpotter.tidy(p.name, "person")?.let(::bare) == a
         }
     }
 

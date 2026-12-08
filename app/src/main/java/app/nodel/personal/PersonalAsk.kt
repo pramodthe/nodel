@@ -64,7 +64,7 @@ class PersonalAsk(
      */
     suspend fun answer(question: String): Answer? {
         val q = question.trim().replace('’', '\'')
-        if (!isQuestion(q)) return null
+        if (!app.nodel.agent.RouterRules.isQuestion(q)) return null
         val recs = load()
         if (recs.isEmpty()) return null
         val known = recs.map { it.whose }.filter { it != PersonalText.ME }.distinct()
@@ -184,16 +184,6 @@ class PersonalAsk(
         private const val PICK = "Which of these answers the question?"
         private const val NONE = "NONE"
         private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
-        // A question, or "remind me what…", "tell me my…": not "Remind me to call the dentist", a request for a reminder.
-        private val QUESTION = Regex("^(?:what|what's|whats|when|when's|where|where's|who|who's|which|how|do|does|did|is|are|" +
-            "(?:can you )?(?:remind|tell) me (?:what|of|how|when|where|who|my|the|about))\\b")
-        private val REQUEST = Regex("^(?:remind me to|remind me that|set|add|call|text|send|email|ring|make|book|create|schedule)\\b")
-
-        /** True when [q] asks something ("What's my NHS number?", "Remind me of the bike lock code"), not a request. */
-        internal fun isQuestion(q: String): Boolean {
-            val lower = q.trim().lowercase()
-            return !REQUEST.containsMatchIn(lower) && (QUESTION.containsMatchIn(lower) || lower.endsWith("?"))
-        }
         private val SPOKEN_DIGITS = Regex("(?i)(?:(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)[ -]*){3,}")
         private val KINDS = listOf(
             Regex("\\b(?:number|no\\.|nr|reference|ref|serial|registration|reg)\\b") to setOf(Kind.NUMBER, Kind.CONTACT),
@@ -224,7 +214,10 @@ class PersonalAsk(
                 known.filter { k -> Regex("(?i)\\b" + Regex.escape(k) + "\\b").containsMatchIn(q) && Regex("(?i)\\b" + Regex.escape(k) + "'s\\b|\\bfor " + Regex.escape(k) + "\\b").containsMatchIn(q) }
                 ).distinct().toList()
             val named = names.map { it.lowercase() }.toSet()
-            val topic = tokens(lower).map { it.removeSuffix("'s") }.filter { it !in STOP && it !in named && it.length >= 2 }.distinct()
+            // "What email did I give Rosa?": Rosa got the user's own email, so her name says neither whose it is nor what
+            // it is about (the note says "Gave her my email").
+            val given = Regex("\\b(?:give|gave|given|send|sent)\\s+([A-Z][a-z]+)\\b").findAll(q).map { it.groupValues[1].lowercase() }.toSet() - named
+            val topic = tokens(lower).map { it.removeSuffix("'s") }.filter { it !in STOP && it !in named && it !in given && it.length >= 2 }.distinct()
             // The word after a name's "'s" ("Daniel's sister"): who it is, for memory's links, rather than what is asked.
             val relations = names.flatMap { n -> Regex("\\b" + Regex.escape(n) + "'s\\s+([a-z]+)").findAll(q).map { it.groupValues[1] }.toList() }
             return Asked(kinds, names, topic, relations)

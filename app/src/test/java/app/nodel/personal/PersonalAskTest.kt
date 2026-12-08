@@ -31,13 +31,24 @@ class PersonalAskTest {
         assertEquals(listOf("Mum"), asked("What's my mum's mobile?")!!.names)
     }
 
+    @Test fun whoGotItIsNotWhatItIsAbout() {
+        val a = asked("What email did I give Rosa?")!!
+        assertTrue(a.names.isEmpty())
+        assertEquals(listOf("email"), a.topic)
+    }
+
     @Test fun aRequestIsNotAQuestion() {
-        assertTrue(!PersonalAsk.isQuestion("Remind me to call the dentist tomorrow at 10."))
-        assertTrue(!PersonalAsk.isQuestion("Call Rosa"))
-        assertTrue(!PersonalAsk.isQuestion("Text Mum that I'm on my way"))
-        assertTrue(PersonalAsk.isQuestion("Remind me of the bike lock code"))
-        assertTrue(PersonalAsk.isQuestion("Can you remind me what my NHS number is?"))
-        assertTrue(PersonalAsk.isQuestion("I need my NHS number for a form, what is it?"))
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("Remind me to call the dentist tomorrow at 10."))
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("Call Rosa"))
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("Text Mum that I'm on my way"))
+        assertTrue(app.nodel.agent.RouterRules.isQuestion("Remind me of the bike lock code"))
+        assertTrue(app.nodel.agent.RouterRules.isQuestion("Can you remind me what my NHS number is?"))
+        assertTrue(app.nodel.agent.RouterRules.isQuestion("I need my NHS number for a form, what is it?"))
+        // A request asked as a question, a reminder with a time first, and a statement.
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("Can you call Rosa?"))
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("Remind me tomorrow at 8am to take the Keppra refill to the pharmacy"))
+        assertTrue(!app.nodel.agent.RouterRules.isQuestion("I've paid Priya back for the concert"))
+        assertTrue(app.nodel.agent.RouterRules.isQuestion("Have I settled up with Priya for the tickets"))
     }
 
     @Test fun stems() {

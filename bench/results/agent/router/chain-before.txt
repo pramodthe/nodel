@@ -1,0 +1,510 @@
+[route] Finance's graph: Synced(records=24, linked=19, settled=2, refused=0); Personal's: Synced(details=23, linked=11, refused=0)
+  [route] f01 ✓ want finance · first finance · graph agents finance · 141 ms · "How much did I spend at Argos?"
+  [route] f01   finance said: SPENT_AT: At Argos you spent £32: £32 on 22 November 2026 for a kettle.
+  [route] f02 ✗ want finance · first notes(rules) · graph agents none · 698 ms · "What did my Lighthouse Home Store receipt from 14 November come to?"
+  [route] f03 ✓ want finance · first finance · graph agents finance · 115 ms · "How much was my Waitrose shop?"
+  [route] f03   finance said: SPENT_AT: At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.
+  [route] f04 ✓ want finance · first finance · graph agents finance · 131 ms · "How much was my energy bill?"
+  [route] f04   finance said: BILL: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+  [route] f05 ✓ want finance · first finance · graph agents finance · 60 ms · "Who owes me money?"
+  [route] f05   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] f06 ✓ want finance · first finance · graph agents finance · 72 ms · "When will Jonah pay me back?"
+  [route] f06   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] f07 ✓ want finance · first finance · graph agents finance · 74 ms · "Did I pay Priya back for the concert tickets?"
+  [route] f07   finance said: OWED_BY_ME: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] f08 ✓ want finance · first finance · graph agents finance · 98 ms · "How much has Halcyon paid me so far?"
+  [route] f08   finance said: INCOME: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 Nov
+  [route] f09 ✓ want finance · first finance · graph agents finance · 78 ms · "Which invoice hasn't Halcyon paid?"
+  [route] f09   finance said: INCOME: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 Nov
+  [route] f10 ✓ want finance · first finance · graph agents finance · 124 ms · "When was invoice #017 due?"
+  [route] f10   finance said: INVOICE: Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.
+  [route] f11 ✓ want finance · first finance · graph agents finance · 82 ms · "How much have I invoiced Halcyon in total?"
+  [route] f11   finance said: INCOME: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 Nov
+  [route] f12 ✓ want finance · first finance · graph agents finance · 65 ms · "What will my share of the Kemp Town rent be?"
+  [route] f12   finance said: REGULAR: £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, a
+  [route] f13 ✓ want finance · first finance · graph agents finance · 133 ms · "How much did I pay towards the holding deposit?"
+  [route] f13   finance said: PAYMENT: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+  [route] f14 ✓ want finance · first finance · graph agents finance · 114 ms · "How much was my gym membership?"
+  [route] f14   finance said: COST_OF: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along t
+  [route] f15 ✓ want finance · first finance · graph agents finance · 138 ms · "Which regular payments have I cancelled?"
+  [route] f15   finance said: REGULAR: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along t
+  [route] f16 ✓ want finance · first finance · graph agents finance · 130 ms · "How much did I put into savings?"
+  [route] f16   finance said: SAVINGS: You put £400 into savings on 28 July 2026.
+  [route] f17 ✓ want finance · first finance · graph agents finance · 119 ms · "How much did the thank-you book cost?"
+  [route] f17   finance said: COST_OF: £12.99, from your note of 19 November 2026: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along w
+  [route] f18 ✓ want finance · first finance · graph agents finance · 100 ms · "How much were the concert tickets?"
+  [route] f18   finance said: COST_OF: £40 (a price you noted), from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. £40, from your n
+  [route] f19 ✓ want finance · first finance · graph agents finance,personal · 163 ms · "Until when is the desk lamp under warranty?"
+  [route] f19   finance said: WARRANTY: Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).
+  [route] f19   personal said: null: I don't have when the desk lamp under warranty expires in your notes or documents.
+  [route] f20 ✓ want finance · first finance · graph agents finance · 144 ms · "What did I spend in November?"
+  [route] f20   finance said: SPENT_IN: In November you spent £73.48: £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 20
+  [route] f21 ✓ want finance · first finance · graph agents finance · 114 ms · "How much did I spend at Tesco?"
+  [route] f21   finance said: SPENT_AT: I don't have any spending at Tesco in your notes or receipts.
+  [route] f22 ✓ want finance · first finance · graph agents finance · 80 ms · "What's my salary?"
+  [route] f22   finance said: INCOME: I don't have your salary in your notes. Clients paid you £1,800: £1,800 on 28 July 2026. You invoiced them £2,750 in total: #014 £1,800 (paid 28 July 20
+  [route] f23 ✓ want finance · first finance · graph agents finance · 130 ms · "How much was invoice #015?"
+  [route] f23   finance said: INVOICE: I don't have an invoice #015. Your invoices are #014 and #017.
+  [route] f24 ✓ want finance · first finance · graph agents finance · 65 ms · "When is my water bill due?"
+  [route] f24   finance said: BILL: I don't have a water bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+  [route] f25 ✓ want finance · first finance · graph agents finance · 136 ms · "How much did I pay for The Overstory?"
+  [route] f25   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] y01 ✓ want finance · first finance · graph agents finance · 116 ms · "What did the kettle cost me?"
+  [route] y01   finance said: COST_OF: £32, from your note of 22 November 2026: Receipt for a kettle from Argos — ARGOS
+  [route] y02 ✓ want finance · first finance · graph agents finance · 113 ms · "How much have I spent at Lighthouse Home Store?"
+  [route] y02   finance said: SPENT_AT: At Lighthouse Home Store you spent £52.49: £24 on 30 October 2026 (from your note: 30/10/2026 14:22 Desk lamp, sage green   £24.00) and £28.49 on 14 N
+  [route] y03 ✓ want finance · first finance · graph agents finance · 62 ms · "Is anyone due to pay me back?"
+  [route] y03   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] y04 ✓ want finance · first finance · graph agents finance · 118 ms · "Have I settled up with Priya for the tickets?"
+  [route] y04   finance said: OWED_BY_ME: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] y05 ✓ want finance · first finance · graph agents finance · 75 ms · "How much did Halcyon pay for the brand guidelines?"
+  [route] y05   finance said: INCOME: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+  [route] y06 ✓ want finance · first finance · graph agents finance · 139 ms · "Is invoice #014 paid?"
+  [route] y06   finance said: INVOICE: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+  [route] y07 ✓ want finance · first finance · graph agents finance · 74 ms · "What was the fee for the website icons?"
+  [route] y07   finance said: INCOME: £950 from Gemma, from your note of 5 October 2026: Agreed 24 icons for £950, due 31 October. Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14
+  [route] y08 ✓ want finance · first finance · graph agents finance · 109 ms · "How much was the gym costing me each month?"
+  [route] y08   finance said: COST_OF: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along t
+  [route] y09 ✓ want finance · first finance · graph agents finance · 73 ms · "What's the full rent on the Kemp Town flat?"
+  [route] y09   finance said: REGULAR: £1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'l
+  [route] y10 ✓ want finance · first finance · graph agents finance · 126 ms · "How much is the holding deposit in total?"
+  [route] y10   finance said: PAYMENT: A payment of £300, from your note of 28 October 2026: She needs references and a £300 holding deposit by 6 November, split between you and Priya.
+  [route] y11 ✓ want finance · first finance · graph agents finance · 66 ms · "When did I put money into savings?"
+  [route] y11   finance said: SAVINGS: You put £400 into savings on 28 July 2026.
+  [route] y12 ✗ want finance · first notes(rules) · graph agents none · 243 ms · "What did I buy at Waitrose?"
+  [route] y13 ✓ want finance · first finance · graph agents finance · 131 ms · "How much did I lend Priya?"
+  [route] y13   finance said: OWED_TO_ME: I don't have you lending Priya money. You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] y14 ✓ want finance · first finance · graph agents finance · 112 ms · "How much did I get paid for the rebrand?"
+  [route] y14   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] y15 ✓ want finance · first finance · graph agents finance · 59 ms · "What's my phone bill?"
+  [route] y15   finance said: BILL: I don't have a phone bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+  [route] y16 ✗ want finance · first notes(rules) · graph agents none · 299 ms · "When is my council tax due?"
+  [route] z01 ✓ want finance · first finance · graph agents finance · 110 ms · "How much was the Waitrose receipt?"
+  [route] z01   finance said: SPENT_AT: At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.
+  [route] z02 ✓ want finance · first finance · graph agents finance · 62 ms · "What's the total on my Octopus bill and when is it due?"
+  [route] z02   finance said: BILL: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+  [route] z03 ✓ want finance · first finance · graph agents finance · 58 ms · "Does Jonah still owe me anything?"
+  [route] z03   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] z04 ✓ want finance · first finance · graph agents finance · 140 ms · "Do I still owe Priya for the concert?"
+  [route] z04   finance said: OWED_BY_ME: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] z05 ✓ want finance · first finance · graph agents finance · 69 ms · "How much is Halcyon still to pay me?"
+  [route] z05   finance said: INCOME: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 Nov
+  [route] z06 ✓ want finance · first finance · graph agents finance · 109 ms · "When did Halcyon pay invoice #014?"
+  [route] z06   finance said: INVOICE: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+  [route] z07 ✓ want finance · first finance · graph agents finance · 137 ms · "How much do I put towards the Kemp Town rent each month?"
+  [route] z07   finance said: COST_OF: £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, a
+  [route] z08 ✓ want finance · first finance · graph agents finance · 71 ms · "Which subscription did I cancel?"
+  [route] z08   finance said: REGULAR: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along t
+  [route] z09 ✓ want finance · first finance · graph agents finance · 146 ms · "How much went into my savings in July?"
+  [route] z09   finance said: SAVINGS: You put £400 into savings on 28 July 2026.
+  [route] z10 ✓ want finance · first finance · graph agents finance · 71 ms · "When does the warranty on my lamp run out?"
+  [route] z10   finance said: WARRANTY: Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).
+  [route] z11 ✓ want finance · first finance · graph agents finance · 119 ms · "What did I spend at Fernhill Books?"
+  [route] z11   finance said: SPENT_AT: At Fernhill Books you spent £12.99: £12.99 on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhi
+  [route] z12 ✓ want finance · first finance · graph agents finance · 123 ms · "How much did I give Rosa for the deposit?"
+  [route] z12   finance said: PAYMENT: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+  [route] z13 ✓ want finance · first finance · graph agents finance · 63 ms · "How much was my train to London?"
+  [route] z13   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] z14 ✓ want finance · first finance · graph agents finance · 115 ms · "What do I pay for broadband?"
+  [route] z14   finance said: BILL: I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+  [route] z15 ✓ want finance · first finance · graph agents finance · 126 ms · "How much did Rosa lend me?"
+  [route] z15   finance said: OWED_BY_ME: I don't have any money you owe Rosa.
+  [route] z16 ✓ want finance · first finance · graph agents finance · 103 ms · "How much was my Netflix subscription?"
+  [route] z16   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] h01 ✓ want health · first health · graph agents health · 120 ms · "What's my TSH?"
+  [route] h01   health said: RESULT: Your TSH was 6.8 mIU/L on 11 November 2026 (Sussex Pathology), above the lab's range (0.4–4). Before that, on 15 June 2026, it was 5.1.
+  [route] h02 ✓ want health · first health · graph agents health · 115 ms · "How has my TSH changed this year?"
+  [route] h02   health said: HISTORY: Your TSH: 3.9 on 10 February 2026, 5.1 on 15 June 2026 and 6.8 on 11 November 2026: going up. The lab's range is 0.4–4, and the latest is high.
+  [route] h03 ✓ want health · first health · graph agents health · 158 ms · "Is my vitamin D getting better or worse?"
+  [route] h03   health said: HISTORY: Your Vitamin D: 38 on 10 February 2026, 29 on 15 June 2026 and 22 on 11 November 2026: going down. The lab's range is 50–125, and the latest is low.
+  [route] h04 ✓ want health · first health · graph agents health · 149 ms · "What was my ferritin in June?"
+  [route] h04   health said: RESULT: Your Ferritin on 15 June 2026 was 28 ug/L, inside the lab's range (15–150).
+  [route] h05 ✓ want health · first health · graph agents health · 164 ms · "Which of my results were out of range in November?"
+  [route] h05   health said: OUT_OF_RANGE: Your blood test of 11 November 2026 (Sussex Pathology): 7 of 12 results were outside the lab's range: Ferritin 14 (low), HDL Cholesterol 1.1 (low)
+  [route] h06 ✓ want health · first health · graph agents health · 240 ms · "When was my last blood test?"
+  [route] h06   health said: REPORTS: You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Dia
+  [route] h07 ✓ want health · first health · graph agents health · 135 ms · "How many blood test reports do I have?"
+  [route] h07   health said: REPORTS: You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Dia
+  [route] h08 ✓ want health · first health · graph agents health · 122 ms · "Which labs did my blood tests?"
+  [route] h08   health said: REPORTS: You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Dia
+  [route] h09 ✓ want health · first health · graph agents health · 135 ms · "What did my September blood test show?"
+  [route] h09   health said: REPORT: Your blood test of 2 September 2026 (Brighton Health Diagnostics) had 14 results; outside the lab's range: ALT 52 (high), Neutrophils 8.1 (high), MCV 79
+  [route] h10 ✓ want health · first health · graph agents health · 173 ms · "Is my HbA1c normal?"
+  [route] h10   health said: RESULT: Your HbA1c was 39 mmol/mol on 11 November 2026 (Sussex Pathology), inside the lab's range (20–41). Before that, on 15 June 2026, it was 38.
+  [route] h11 ✓ want health · first health · graph agents health · 135 ms · "What medicines am I on?"
+  [route] h11   health said: MEDICINES: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Tak
+  [route] h12 ✓ want health · first health · graph agents health · 152 ms · "Which pharmacy dispensed my levetiracetam?"
+  [route] h12   health said: MEDICINE: Boots Pharmacy dispensed your Levetiracetam. Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Ph
+  [route] h13 ✓ want health · first health · graph agents health · 128 ms · "Where were my colecalciferol and iron tablets prescribed?"
+  [route] h13   health said: MEDICINE: Your Colecalciferol was prescribed at Preston Park Surgery. Colecalciferol 1,000 unit capsules: “Take ONE capsule daily”. 28 dispensed on 15 November 
+  [route] h14 ✓ want health · first health · graph agents health · 137 ms · "How often do I take ferrous fumarate?"
+  [route] h14   health said: MEDICINE: Ferrous fumarate 210 mg tablets: “Take one tablet twice a day”. 56 dispensed on 15 November 2026. Prescribed at Preston Park Surgery.
+  [route] h15 ✓ want health · first health · graph agents health · 142 ms · "What strength is my levetiracetam?"
+  [route] h15   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] h16 ✓ want health · first health · graph agents health · 168 ms · "When is my levetiracetam repeat due?"
+  [route] h16   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] h17 ✓ want health · first health · graph agents health · 146 ms · "How many levetiracetam tablets did I get last time?"
+  [route] h17   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] h18 ✓ want health · first health · graph agents health · 156 ms · "Which of my medicines came from Preston Park Surgery?"
+  [route] h18   health said: FROM_PLACE: From Preston Park Surgery: Colecalciferol 1,000 unit and Ferrous fumarate 210 mg, on the prescription of 15 November 2026.
+  [route] h19 ✗ want health · first notes(rules) · graph agents none · 204 ms · "When is my next review with Dr Okafor?"
+  [route] h20 ✓ want health · first health · graph agents health · 127 ms · "Has my cholesterol gone up?"
+  [route] h20   health said: HISTORY: Your Total Cholesterol: 5.2 on 10 February 2026, 5.4 on 15 June 2026 and 5.6 on 11 November 2026: going up. The lab's range is below 5, and the latest 
+  [route] h21 ✗ want health · first notes(rules) · graph agents none · 248 ms · "What's my blood pressure?"
+  [route] h22 ✓ want health · first health · graph agents health · 160 ms · "What was my TSH in 2025?"
+  [route] h22   health said: RESULT: I don't have a TSH result from 2025. Your TSH results are from 10 February 2026, 15 June 2026 and 11 November 2026.
+  [route] h23 ✓ want health · first health · graph agents health · 172 ms · "Which pharmacy dispensed my ferrous fumarate?"
+  [route] h23   health said: MEDICINE: I don't have the pharmacy that dispensed your Ferrous fumarate: it is on a prescription from Preston Park Surgery. Ferrous fumarate 210 mg tablets: “T
+  [route] h24 ✓ want health · first health · graph agents health · 125 ms · "What was my cholesterol in the September blood test?"
+  [route] h24   health said: RESULT: I don't have a Total Cholesterol result from September. Your Total Cholesterol results are from 10 February 2026, 15 June 2026 and 11 November 2026.
+  [route] h25 ✓ want health · first health · graph agents health · 120 ms · "What was my potassium in November?"
+  [route] h25   health said: RESULT: I don't have a Potassium result from November. Your Potassium results are from 2 September 2026.
+  [route] x01 ✓ want health · first health · graph agents health · 129 ms · "What was my vitamin D back in February?"
+  [route] x01   health said: RESULT: Your Vitamin D on 10 February 2026 was 38 nmol/L, below the lab's range (50–125).
+  [route] x02 ✓ want health · first health · graph agents health · 141 ms · "Did my free T4 go down this year?"
+  [route] x02   health said: HISTORY: Your Free T4: 13.1 on 10 February 2026, 12.4 on 15 June 2026 and 11.2 on 11 November 2026: going down. The lab's range is 12–22, and the latest is low.
+  [route] x03 ✓ want health · first health · graph agents health · 146 ms · "What was my ALT in September?"
+  [route] x03   health said: RESULT: Your ALT on 2 September 2026 was 52 U/L, above the lab's range (0–33).
+  [route] x04 ✓ want health · first health · graph agents health · 167 ms · "Was anything abnormal in my June bloods?"
+  [route] x04   health said: OUT_OF_RANGE: Your blood test of 15 June 2026 (Sussex Pathology): 4 of 12 results were outside the lab's range: LDL Cholesterol 3.5 (high), Total Cholesterol 5.
+  [route] x05 ✓ want health · first health · graph agents health · 221 ms · "Where do I pick up my levetiracetam?"
+  [route] x05   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] x06 ✓ want health · first health · graph agents health · 141 ms · "How many colecalciferol capsules did I get?"
+  [route] x06   health said: MEDICINE: Colecalciferol 1,000 unit capsules: “Take ONE capsule daily”. 28 dispensed on 15 November 2026. Prescribed at Preston Park Surgery.
+  [route] x07 ✓ want health · first health · graph agents health · 136 ms · "Who did my September blood test?"
+  [route] x07   health said: REPORTS: You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Dia
+  [route] x08 ✓ want health · first health · graph agents health · 132 ms · "What's my haemoglobin at the moment?"
+  [route] x08   health said: RESULT: Your Haemoglobin was 118 g/L on 11 November 2026 (Sussex Pathology), inside the lab's range (115–165). Before that, on 2 September 2026, it was 109.
+  [route] x09 ✓ want health · first health · graph agents health · 130 ms · "How has my ferritin changed?"
+  [route] x09   health said: HISTORY: Your Ferritin: 42 on 10 February 2026, 28 on 15 June 2026, 19 on 2 September 2026 and 14 on 11 November 2026: going down. The lab's range is 15–150, an
+  [route] x10 ✓ want health · first health · graph agents health · 127 ms · "Which blood tests came from Sussex Pathology?"
+  [route] x10   health said: REPORTS: You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Dia
+  [route] x11 ✓ want health · first health · graph agents health · 122 ms · "What is my latest eGFR?"
+  [route] x11   health said: RESULT: Your eGFR was 88 mL/min on 11 November 2026 (Sussex Pathology), inside the lab's range (above 60). Before that, on 2 September 2026, it was 86.
+  [route] x12 ✓ want health · first health · graph agents health · 126 ms · "How many times a day do I take colecalciferol?"
+  [route] x12   health said: MEDICINE: Colecalciferol 1,000 unit capsules: “Take ONE capsule daily”. 28 dispensed on 15 November 2026. Prescribed at Preston Park Surgery.
+  [route] x13 ✓ want health · first health · graph agents health · 128 ms · "What was my CRP in November?"
+  [route] x13   health said: RESULT: I don't have a CRP result from November. Your CRP results are from 2 September 2026.
+  [route] x14 ✓ want health · first health · graph agents health · 158 ms · "Which pharmacy dispensed my colecalciferol?"
+  [route] x14   health said: MEDICINE: I don't have the pharmacy that dispensed your Colecalciferol: it is on a prescription from Preston Park Surgery. Colecalciferol 1,000 unit capsules: “
+  [route] x15 ✓ want health · first health · graph agents health · 147 ms · "What was my TSH in August?"
+  [route] x15   health said: RESULT: I don't have a TSH result from August. Your TSH results are from 10 February 2026, 15 June 2026 and 11 November 2026.
+  [route] x16 ✗ want health · first notes(rules) · graph agents none · 221 ms · "What's my cortisol level?"
+  [route] p01 ✓ want personal · first personal · graph agents personal · 86 ms · "What's my NHS number?"
+  [route] p01   personal said: NUMBER: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+  [route] p02 ✓ want personal · first personal · graph agents personal · 88 ms · "When does my passport run out?"
+  [route] p02   personal said: EXPIRY: Your passport runs until 9 January 2036 (from your note of 12 March 2026).
+  [route] p03 ✗ want notes · first notes(rules) · graph agents none · 240 ms · "Where's my passport?"
+  [route] p04 ✓ want personal · first personal · graph agents personal · 138 ms · "What's the Wi-Fi password?"
+  [route] p04   personal said: SECRET: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+  [route] p05 ✓ want personal · first personal · graph agents personal · 81 ms · "What's our Wi-Fi network called?"
+  [route] p05   personal said: SECRET: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+  [route] p06 ✓ want personal · first personal · graph agents personal · 63 ms · "What's the code for my bike lock?"
+  [route] p06   personal said: SECRET: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+  [route] p07 ✓ want personal · first personal · graph agents personal · 73 ms · "What's my bike's frame number?"
+  [route] p07   personal said: NUMBER: Your frame number with Pedal Works is WTU 2741 9K (from your Pedal Works document).
+  [route] p08 ✓ want personal · first personal · graph agents personal · 99 ms · "What's my contents insurance policy number?"
+  [route] p08   personal said: NUMBER: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+  [route] p09 ✓ want personal · first personal · graph agents personal · 71 ms · "When is my contents insurance up for renewal?"
+  [route] p09   personal said: EXPIRY: Next renewal: 3 June 2027 (from your Harbour Mutual Insurance document).
+  [route] p10 ✗ want notes · first notes(rules) · graph agents none · 274 ms · "Who has my spare key?"
+  [route] p11 ✓ want personal · first personal · graph agents personal · 136 ms · "What's my patient number at the dentist?"
+  [route] p11   personal said: NUMBER: Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).
+  [route] p12 ✓ want personal · first notes · graph agents none · 47 ms · "When's my next check-up at the dentist?"
+  [route] p13 ✓ want personal · first personal · graph agents personal · 77 ms · "What number do I call to change my dentist appointment?"
+  [route] p13   personal said: CONTACT: Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: To change your appointment, call 01632 960 314).
+  [route] p14 ✓ want personal · first personal · graph agents personal · 61 ms · "What's Rosa's phone number?"
+  [route] p14   personal said: CONTACT: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).
+  [route] p15 ✓ want personal · first personal · graph agents personal · 142 ms · "What email did I give Rosa for the tenancy forms?"
+  [route] p15   personal said: CONTACT: Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).
+  [route] p16 ✓ want personal · first personal · graph agents personal · 94 ms · "Who's my emergency contact at work?"
+  [route] p16   personal said: CONTACT: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+  [route] p17 ✓ want personal · first personal · graph agents personal · 68 ms · "What blood group am I?"
+  [route] p17   personal said: MEDICAL: Your blood group is O negative (from your note of 26 September 2026).
+  [route] p18 ✓ want personal · first personal · graph agents personal · 51 ms · "What am I allergic to?"
+  [route] p18   personal said: MEDICAL: You're allergic to penicillin (from your note of 14 August 2026).
+  [route] p19 ✓ want personal · first personal · graph agents personal · 94 ms · "What will my new address be?"
+  [route] p19   personal said: ADDRESS: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of
+  [route] p20 ✓ want personal · first personal · graph agents personal · 153 ms · "What's my blood donor number?"
+  [route] p20   personal said: NUMBER: Your donor number is DN 5830 214 (from your note of 26 September 2026).
+  [route] p21 ✓ want personal · first personal · graph agents personal · 99 ms · "What's my passport number?"
+  [route] p21   personal said: null: I don't have your passport number in your notes or documents.
+  [route] p22 ✓ want personal · first personal · graph agents personal · 171 ms · "What's my National Insurance number?"
+  [route] p22   personal said: null: I don't have your National Insurance number in your notes or documents.
+  [route] p23 ✓ want personal · first personal · graph agents personal · 133 ms · "What's my driving licence number?"
+  [route] p23   personal said: null: I don't have your driving licence number in your notes or documents.
+  [route] p24 ✓ want personal · first personal · graph agents personal · 162 ms · "What's the alarm code for the flat?"
+  [route] p24   personal said: null: I don't have the alarm code for the flat in your notes or documents.
+  [route] p25 ✓ want personal · first personal · graph agents personal · 103 ms · "What's my car's registration?"
+  [route] p25   personal said: null: I don't have your car's registration in your notes or documents.
+  [route] k01 ✓ want personal · first personal · graph agents personal · 83 ms · "Can you remind me what my NHS number is?"
+  [route] k01   personal said: NUMBER: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+  [route] k02 ✓ want personal · first personal · graph agents personal · 139 ms · "Which network do I connect to at home?"
+  [route] k02   personal said: SECRET: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+  [route] k03 ✓ want personal · first personal · graph agents personal · 142 ms · "What's the password for the internet?"
+  [route] k03   personal said: SECRET: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+  [route] k04 ✓ want personal · first personal · graph agents personal · 129 ms · "How do I unlock my bike?"
+  [route] k04   personal said: SECRET: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+  [route] k05 ✓ want personal · first personal · graph agents personal · 60 ms · "When do I need to renew my passport?"
+  [route] k05   personal said: EXPIRY: Your passport runs until 9 January 2036 (from your note of 12 March 2026).
+  [route] k06 ✓ want personal · first personal · graph agents personal · 218 ms · "What's the policy number for my home insurance?"
+  [route] k06   personal said: NUMBER: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+  [route] k07 ✓ want personal · first personal · graph agents personal · 167 ms · "What's my dentist's phone number?"
+  [route] k07   personal said: CONTACT: Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: To change your appointment, call 01632 960 314).
+  [route] k08 ✓ want personal · first personal · graph agents personal · 139 ms · "What's the number for Harbour Mutual?"
+  [route] k08   personal said: CONTACT: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+  [route] k09 ✓ want personal · first personal · graph agents personal · 77 ms · "What's my mum's number?"
+  [route] k09   personal said: CONTACT: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+  [route] k10 ✓ want personal · first personal · graph agents personal · 54 ms · "Do I have any allergies?"
+  [route] k10   personal said: MEDICAL: You're allergic to penicillin (from your note of 14 August 2026).
+  [route] k11 ✓ want personal · first personal · graph agents personal · 101 ms · "What's my blood type?"
+  [route] k11   personal said: MEDICAL: Your blood group is O negative (from your note of 26 September 2026).
+  [route] k12 ✗ want personal · first notes(rules) · graph agents none · 258 ms · "Where will I be living from January?"
+  [route] k13 ✓ want personal · first personal · graph agents personal · 102 ms · "What's my bank account number?"
+  [route] k13   personal said: null: I don't have your bank account number in your notes or documents.
+  [route] k14 ✓ want personal · first personal · graph agents personal · 85 ms · "What's the PIN for my debit card?"
+  [route] k14   personal said: null: I don't have the PIN for your debit card in your notes or documents.
+  [route] k15 ✓ want personal · first personal · graph agents personal · 109 ms · "What's my gym membership number?"
+  [route] k15   personal said: null: I don't have your gym membership number in your notes or documents.
+  [route] k16 ✗ want personal · first notes(rules) · graph agents none · 233 ms · "When does my driving licence expire?"
+  [route] m01 ✓ want personal · first personal · graph agents personal · 67 ms · "I need my NHS number for a form, what is it?"
+  [route] m01   personal said: NUMBER: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+  [route] m02 ✓ want personal · first personal · graph agents personal · 99 ms · "What's the Wi-Fi called?"
+  [route] m02   personal said: SECRET: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+  [route] m03 ✓ want personal · first personal · graph agents personal · 63 ms · "Remind me of the bike lock code"
+  [route] m03   personal said: SECRET: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+  [route] m04 ✗ want personal · first notes(rules) · graph agents none · 198 ms · "Is my passport still valid in 2030?"
+  [route] m05 ✗ want personal · first notes(rules) · graph agents none · 204 ms · "Which insurer is my contents cover with?"
+  [route] m06 ✓ want personal · first personal · graph agents personal · 139 ms · "What's the patient number on my dental card?"
+  [route] m06   personal said: NUMBER: Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).
+  [route] m07 ✓ want personal · first personal · graph agents personal · 82 ms · "Who do I phone about an insurance claim?"
+  [route] m07   personal said: CONTACT: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+  [route] m08 ✓ want personal · first personal · graph agents personal · 115 ms · "What's the email address I gave for the tenancy?"
+  [route] m08   personal said: CONTACT: Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).
+  [route] m09 ✓ want personal · first personal · graph agents personal · 78 ms · "Who should work call in an emergency?"
+  [route] m09   personal said: CONTACT: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+  [route] m10 ✓ want personal · first personal · graph agents personal · 49 ms · "What blood group did the donor centre say I am?"
+  [route] m10   personal said: MEDICAL: Your blood group is O negative (from your note of 26 September 2026).
+  [route] m11 ✓ want personal · first personal · graph agents personal · 114 ms · "What's my address at the moment?"
+  [route] m11   personal said: ADDRESS: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of
+  [route] m12 ✓ want personal · first personal · graph agents personal · 208 ms · "What's the reference on my train ticket?"
+  [route] m12   personal said: NUMBER: Your booking reference with Southern is KX4T9P (from your Southern document).
+  [route] m13 ✓ want personal · first personal · graph agents personal · 78 ms · "What's my passport number again?"
+  [route] m13   personal said: null: I don't have your passport number again in your notes or documents.
+  [route] m14 ✓ want personal · first personal · graph agents personal · 109 ms · "What's my Netflix password?"
+  [route] m14   personal said: null: I don't have your Netflix password in your notes or documents.
+  [route] m15 ✗ want personal · first notes(rules) · graph agents none · 260 ms · "When does my railcard expire?"
+  [route] m16 ✓ want personal · first personal · graph agents personal · 130 ms · "What's my work email?"
+  [route] m16   personal said: null: I don't have your work email in your notes or documents.
+  [route] q01 ✓ want notes · first notes · graph agents none · 378 ms · "Who is Daniel?"
+  [route] q02 ✓ want notes · first notes · graph agents none · 402 ms · "Who is Gemma?"
+  [route] q03 ✓ want notes · first notes · graph agents none · 296 ms · "Who is Aunt Carol?"
+  [route] q04 ✓ want notes · first notes · graph agents none · 346 ms · "Who is Sam?"
+  [route] q05 ✗ want notes · first notes(rules) · graph agents none · 198 ms · "What is Priya's surname?"
+  [route] q06 ✓ want personal · first personal · graph agents personal · 63 ms · "What's the phone number for Daniel's sister?"
+  [route] q06   personal said: CONTACT: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).
+  [route] q07 ✓ want finance · first finance · graph agents finance · 127 ms · "How much have I paid towards the deposit on the flat owned by Daniel's sister?"
+  [route] q07   finance said: PAYMENT: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+  [route] q08 ✗ want notes · first notes(rules) · graph agents none · 191 ms · "Why did I turn down the Leeds job?"
+  [route] q09 ✗ want notes · first notes(rules) · graph agents none · 168 ms · "Why did I first decide against the Kemp Town flat?"
+  [route] q10 ✗ want notes · first notes(rules) · graph agents none · 179 ms · "What is Dr. Okafor's first name?"
+  [route] q11 ✗ want notes · first notes(rules) · graph agents none · 255 ms · "Did I end up taking the Kemp Town flat, and with whom?"
+  [route] q12 ✗ want notes · first notes(rules) · graph agents none · 213 ms · "Why did I cancel my gym membership?"
+  [route] q13 ✗ want notes · first notes(rules) · graph agents none · 301 ms · "What do I need to do for Mum's 60th?"
+  [route] q14 ✗ want notes · first notes(rules) · graph agents none · 165 ms · "When is the Leeds deck due and what is it for?"
+  [route] q15 ✗ want notes · first notes(rules) · graph agents none · 191 ms · "When is Daniel's birthday?"
+  [route] q16 ✗ want notes · first notes(rules) · graph agents none · 162 ms · "What do I need to give back to Priya?"
+  [route] q17 ✗ want notes · first tasks · graph agents none · 52 ms · "When is my next appointment with Dr. Okafor and what do I want to ask?"
+  [route] q18 ✓ want finance · first finance · graph agents finance · 46 ms · "How much was the Halcyon invoice for the website icons?"
+  [route] q18   finance said: INCOME: Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.
+  [route] q19 ✓ want finance · first finance · graph agents finance · 132 ms · "How much does Jonah owe me and when will he pay me back?"
+  [route] q19   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] q20 ✓ want finance · first finance · graph agents finance · 62 ms · "How much was my train ticket to Leeds for the studio opening?"
+  [route] q20   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] q21 ✓ want finance · first finance · graph agents finance · 135 ms · "What did I buy at Lighthouse Home Store and how much did it cost?"
+  [route] q21   finance said: SPENT_AT: At Lighthouse Home Store you spent £52.49: £24 on 30 October 2026 (from your note: 30/10/2026 14:22 Desk lamp, sage green   £24.00) and £28.49 on 14 N
+  [route] q22 ✗ want notes · first notes(rules) · graph agents none · 169 ms · "What happened with Halcyon in September?"
+  [route] q23 ✗ want notes · first notes(rules) · graph agents none · 159 ms · "What happened with the Kemp Town flat in October?"
+  [route] q24 ✗ want notes · first notes(rules) · graph agents none · 199 ms · "Why did Priya want me to finish The Overstory?"
+  [route] q25 ✗ want notes · first notes(rules) · graph agents none · 169 ms · "Why did Priya and Sam break up?"
+  [route] a01 ✗ want tasks · first tasks(rules) · graph agents none · 144 ms · "Remind me to call Daniel Thursday at 6"
+  [route] a02 ✗ want tasks · first tasks(rules) · graph agents none · 152 ms · "Remind me to send Carol the money for Mum's lunch by Friday"
+  [route] a03 ✗ want tasks · first tasks(rules) · graph agents none · 205 ms · "Add a to-do to book the flat inventory check"
+  [route] a04 ✗ want tasks · first health · graph agents health · 142 ms · "Remind me tomorrow at 8am to take the Keppra refill to the pharmacy"
+  [route] a04   health said: MEDICINES: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Tak
+  [route] a05 ✗ want tasks · first form · graph agents none · 90 ms · "Make a note that the boiler was serviced today"
+  [route] a06 ✗ want tasks · first notes(rules) · graph agents none · 171 ms · "Note that Priya's book club moved to December"
+  [route] a07 ✗ want tasks · first finance · graph agents finance · 33 ms · "I've paid Priya back for the concert"
+  [route] a07   finance said: OWED_BY_ME: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] a08 ✗ want tasks · first tasks(rules) · graph agents none · 166 ms · "Mark the Leeds deck as done"
+  [route] a09 ✗ want tasks · first phone(rules) · graph agents none · 148 ms · "Move the Leeds deck to Monday at 10"
+  [route] a10 ✗ want tasks · first tasks(rules) · graph agents none · 168 ms · "Remind me on the 29th to visit Mum"
+  [route] r01 ✗ want phone · first phone(d1) · graph agents none · 302 ms · "can you make it brighter in here"
+  [route] r02 ✗ want phone · first phone(rules) · graph agents none · 163 ms · "wake me at 6:45 tomorrow"
+  [route] r03 ✗ want phone · first phone(rules) · graph agents none · 149 ms · "I need some light"
+  [route] r04 ✗ want phone · first phone(rules) · graph agents none · 159 ms · "call mum"
+  [route] r05 ✗ want phone · first phone(rules) · graph agents none · 160 ms · "text Priya that I'm running late"
+  [route] r06 ✗ want phone · first phone(rules) · graph agents none · 159 ms · "how do I get to Brighton station"
+  [route] r07 ✗ want phone · first phone(rules) · graph agents none · 158 ms · "play some jazz"
+  [route] r08 ✗ want phone · first phone(rules) · graph agents none · 255 ms · "turn the volume down a bit"
+  [route] r09 ✗ want phone · first phone(d1) · graph agents none · 313 ms · "take a selfie"
+  [route] r10 ✗ want notes · first notes(rules) · graph agents none · 220 ms · "what did Priya say about the flat"
+  [route] r11 ✓ want notes · first tasks · graph agents none · 39 ms · "when is my next appointment"
+  [route] r12 ✗ want notes · first notes(d1) · graph agents none · 294 ms · "who recommended the hotel"
+  [route] r13 ✓ want finance · first finance · graph agents finance · 126 ms · "what did I spend at Argos"
+  [route] r13   finance said: SPENT_AT: At Argos you spent £32: £32 on 22 November 2026 for a kettle.
+  [route] r14 ✗ want notes · first notes(rules) · graph agents none · 179 ms · "did I ever reply to Tom"
+  [route] r15 ✗ want notes · first notes(rules) · graph agents none · 212 ms · "where did I put the spare key"
+  [route] r16 ✗ want notes · first notes(rules) · graph agents none · 236 ms · "what's my sister's name"
+  [route] r17 ✗ want notes · first notes(precedent) · graph agents none · 138 ms · "what was the name of that ramen place"
+  [route] r18 ✗ want fitness · first fitness(rules) · graph agents none · 148 ms · "how many calories have I had today"
+  [route] r19 ✗ want fitness · first fitness(rules) · graph agents none · 189 ms · "am I on track with my weight"
+  [route] r20 ✗ want fitness · first fitness(rules) · graph agents none · 180 ms · "how many steps did I do"
+  [route] r21 ✗ want fitness · first fitness(rules) · graph agents none · 162 ms · "log 2 eggs and toast"
+  [route] r22 ✗ want fitness · first fitness(rules) · graph agents none · 143 ms · "what should I eat to hit my protein goal"
+  [route] r23 ✗ want notes · first notes(rules) · graph agents none · 175 ms · "the spare key is under the blue pot"
+  [route] r24 ✓ want notes · first finance · graph agents finance · 65 ms · "I lent Jonah 60 pounds"
+  [route] r24   finance said: OWED_TO_ME: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesd
+  [route] r25 ✗ want notes · first notes(rules) · graph agents none · 199 ms · "my passport expires in March"
+  [route] r26 ✗ want notes · first notes(rules) · graph agents none · 203 ms · "Priya's birthday is on the 3rd of May"
+  [route] r27 ✗ want notes · first notes(rules) · graph agents none · 231 ms · "parked on level 3"
+  [route] r28 ✗ want general · first general(rules) · graph agents none · 207 ms · "what's the capital of Peru"
+  [route] r29 ✗ want general · first general(rules) · graph agents none · 145 ms · "tell me a joke"
+  [route] r30 ✗ want general · first general(rules) · graph agents none · 202 ms · "explain photosynthesis briefly"
+  [route] r31 ✗ want general · first general(rules) · graph agents none · 201 ms · "write a haiku about rain"
+  [route] r32 ✗ want general · first general(rules) · graph agents none · 191 ms · "how many grams in an ounce"
+  [route] r33 ✗ want general · first general(rules) · graph agents none · 195 ms · "thanks!"
+  [route] r34 ✗ want general · first personal · graph agents personal · 160 ms · "is it rude to text after 10pm"
+  [route] r34   personal said: null: I don't have that in your notes or documents.
+  [route] r35 ✗ want general · first general(rules) · graph agents none · 198 ms · "translate good morning into Spanish"
+  [route] r36 ✗ want general · first general(rules) · graph agents none · 205 ms · "who wrote Pride and Prejudice"
+  [route] r37 ✗ want general · first general(rules) · graph agents none · 198 ms · "what's a good name for a cat"
+  [route] r38 ✗ want general · first notes(rules) · graph agents none · 216 ms · "how long do I boil an egg"
+  [route] r39 ✗ want general · first general(rules) · graph agents none · 186 ms · "what does procrastinate mean"
+  [route] t01 ✓ want personal+finance · first finance · graph agents finance · 256 ms · "What's Rosa's number, and how much did I pay her?"
+  [route] t01   finance said: COST_OF: £300, from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights. She needs references and a £300 holding de
+  [route] t02 ✓ want personal+health · first health · graph agents health,personal · 358 ms · "I'm filling in a form at the surgery: what's my NHS number and what medicines am I on?"
+  [route] t02   health said: MEDICINES: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Tak
+  [route] t02   personal said: NUMBER: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+  [route] t03 ✓ want personal+finance · first finance · graph agents finance,personal · 145 ms · "What will my new address be, and what's my share of the rent there?"
+  [route] t03   finance said: REGULAR: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along t
+  [route] t03   personal said: null: I don't have your new address be, and what's your share of the rent there in your notes or documents.
+  [route] t04 ✓ want finance+personal · first finance · graph agents finance · 141 ms · "How much does Jonah owe me, and what's Mum's number?"
+  [route] t04   finance said: COST_OF: I don't have what that cost in your notes or receipts.
+  [route] t05 ✓ want personal+finance · first finance · graph agents finance,personal · 183 ms · "What email did I give Rosa, and how much is the holding deposit?"
+  [route] t05   finance said: PAYMENT: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+  [route] t05   personal said: null: I don't have the holding deposit in your notes or documents.
+  [route] t06 ✓ want personal+health · first health · graph agents health,personal · 220 ms · "Am I allergic to anything, and what medicines am I on?"
+  [route] t06   health said: MEDICINES: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Tak
+  [route] t06   personal said: null: I don't have that in your notes or documents.
+  [route] t07 ✓ want personal+health · first health · graph agents health,personal · 299 ms · "What blood group am I, and was anything out of range in my November bloods?"
+  [route] t07   health said: OUT_OF_RANGE: Your blood test of 11 November 2026 (Sussex Pathology): 7 of 12 results were outside the lab's range: Ferritin 14 (low), HDL Cholesterol 1.1 (low)
+  [route] t07   personal said: null: I don't have your November bloods in your notes or documents.
+  [route] t08 ✓ want notes+personal · first personal · graph agents personal · 233 ms · "Who is Daniel, and what's his sister's number?"
+  [route] t08   personal said: null: I don't have that in your notes or documents.
+  [route] t09 ✓ want notes+finance · first finance · graph agents finance · 77 ms · "Who is Gemma, and which invoice hasn't Halcyon paid?"
+  [route] t09   finance said: INCOME: £1,800 from Halcyon, from your note of 6 May 2026: £1,800 fixed fee, delivery end of June. Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 Ju
+  [route] t10 ✓ want notes+finance · first finance · graph agents finance · 59 ms · "What did Priya lend me, and have I paid her back for the concert?"
+  [route] t10   finance said: OWED_BY_ME: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [route] t11 ✓ want personal+health · first health · graph agents health · 110 ms · "When's my next check-up at the dentist, and when is my levetiracetam repeat due?"
+  [route] t11   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] t12 ✓ want personal+finance · first personal · graph agents personal · 338 ms · "What's my contents insurance policy number, and how much was my energy bill?"
+  [route] t12   personal said: null: I don't have your contents insurance policy number, and how much was your energy bill in your notes or documents.
+  [route] t13 ✓ want notes+health · first health · graph agents health · 134 ms · "Who is Dr Okafor, and when is my levetiracetam repeat due?"
+  [route] t13   health said: MEDICINE: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [route] t14 ✗ want notes+finance · first notes(rules) · graph agents none · 233 ms · "Why did I turn down the Kemp Town flat at first, and what's my share of the rent now?"
+  [route] t15 ✓ want personal+notes · first personal · graph agents personal · 130 ms · "What's the Wi-Fi password, and who has the spare key?"
+  [route] t15   personal said: null: I don't have the Wi-Fi password, and who has the spare key in your notes or documents.
+  [part] z02.1 want finance · finance · "What's the total on my Octopus bill?"
+  [part] z02.1   own: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+  [part] z02.1   facts: - Octopus Energy bill: £84.20, dated 10 November 2026, due 1 December 2026.
+  [part] z02.2 want finance · general(d1) · "When is it due?"
+  [part] q14.1 want notes · notes(rules) · "When is the Leeds deck due?"
+  [part] q14.2 want notes · general(d1) · "What is it for?"
+  [part] q17.1 want notes · tasks · "When is my next appointment with Dr. Okafor?"
+  [part] q17.2 want notes · notes(rules) · "What do I want to ask?"
+  [part] q19.1 want finance · finance · "How much does Jonah owe me?"
+  [part] q19.1   own: I don't have what that cost in your notes or receipts.
+  [part] q19.1   facts: I don't have what that cost in your notes or receipts.
+  [part] q19.2 want finance · finance · "When will Jonah pay me back?"
+  [part] q19.2   own: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+  [part] q19.2   facts: - You lent Jonah £60 on 9 November 2026; for: his train back to Leeds. | - Jonah owes you £60, due back by 28 November 2026.
+  [part] q21.1 want finance · notes(rules) · "What did I buy at Lighthouse Home Store?"
+  [part] q21.2 want finance · finance · "How much did it cost?"
+  [part] q21.2   own: I don't have what that cost in your notes or receipts.
+  [part] q21.2   facts: I don't have what that cost in your notes or receipts.
+  [part] t01.1 want personal+finance · personal · "What's Rosa's number?"
+  [part] t01.1   own: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).
+  [part] t01.1   facts: - Rosa's phone number: 07700 900123. | - Source: from your note of 28 October 2026.
+  [part] t01.2 want personal+finance · finance · "How much did I pay Rosa?"
+  [part] t01.2   own: I don't have what that cost in your notes or receipts.
+  [part] t01.2   facts: I don't have what that cost in your notes or receipts.
+  [part] t02.1 want personal+health · personal · "I'm filling in a form at the surgery: what's my NHS number?"
+  [part] t02.1   own: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+  [part] t02.1   facts: - Your NHS number: 999 123 4567. | - Source: from your note of 7 April 2026.
+  [part] t02.2 want personal+health · health · "What medicines am I on?"
+  [part] t02.2   own: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Take ONE capsule daily”, from Preston Park Surgery; Ferrous fumarate 210 mg, “Take one tablet twice a day”, from Preston Park Surgery.
+  [part] t03.1 want personal+finance · personal · "What will my new address be?"
+  [part] t03.1   own: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [part] t03.1   facts: - Your address now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). | - Your address from 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [part] t03.2 want personal+finance · finance · "What's my share of the rent there?"
+  [part] t03.2   own: £40, from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all. £300, from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights. She needs references and a £300 holding deposit by 6 November, split between you and Priya. Gave her your email, maya.example@example.com, for the tenancy forms. £150, from your note of 4 November 2026: Paid Rosa your half of the holding deposit, £150. Priya paid hers yesterday.
+  [part] t03.2   facts: - Your share: £40; for: the two of us for the concert; noted 11 April 2026. | - Your share: £575; noted 27 October 2026. | - Your share: £300; for: holding deposit; noted 28 October 2026. | - Your share: £150; for: Your half of the holding deposit; noted 4 November 2026.
+  [part] t04.1 want finance+personal · finance · "How much does Jonah owe me?"
+  [part] t04.1   own: I don't have what that cost in your notes or receipts.
+  [part] t04.1   facts: I don't have what that cost in your notes or receipts.
+  [part] t04.2 want finance+personal · personal · "What's Mum's number?"
+  [part] t04.2   own: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+  [part] t04.2   facts: - Your emergency contact at work: Mum, 07700 900456. | - Source: from your note of 14 August 2026.
+  [part] t05.1 want personal+finance · personal · "What email did I give Rosa?"
+  [part] t05.1   own: I don't have that in your notes or documents.
+  [part] t05.1   facts: I don't have that in your notes or documents.
+  [part] t05.2 want personal+finance · finance · "How much is the holding deposit?"
+  [part] t05.2   own: A payment of £300, from your note of 28 October 2026: She needs references and a £300 holding deposit by 6 November, split between you and Priya.
+  [part] t05.2   facts: - Amount asked for: £300; for: holding deposit; noted 28 October 2026.
+  [part] t06.1 want personal+health · personal · "Am I allergic to anything?"
+  [part] t06.1   own: You're allergic to penicillin (from your note of 14 August 2026).
+  [part] t06.1   facts: - Your allergy: penicillin. | - Source: from your note of 14 August 2026.
+  [part] t06.2 want personal+health · health · "What medicines am I on?"
+  [part] t06.2   own: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Take ONE capsule daily”, from Preston Park Surgery; Ferrous fumarate 210 mg, “Take one tablet twice a day”, from Preston Park Surgery.
+  [part] t07.1 want personal+health · personal · "What blood group am I?"
+  [part] t07.1   own: Your blood group is O negative (from your note of 26 September 2026).
+  [part] t07.1   facts: - Your blood group: O negative. | - Source: from your note of 26 September 2026.
+  [part] t07.2 want personal+health · health · "Was anything out of range in my November bloods?"
+  [part] t07.2   own: Your blood test of 11 November 2026 (Sussex Pathology): 7 of 12 results were outside the lab's range: Ferritin 14 (low), HDL Cholesterol 1.1 (low), LDL Cholesterol 3.8 (high), Total Cholesterol 5.6 (high), Vitamin D 22 (low), Free T4 11.2 (low), TSH 6.8 (high).
+  [part] t08.1 want notes+personal · notes · "Who is Daniel?"
+  [part] t08.2 want notes+personal · personal · "What's Daniel's sister's number?"
+  [part] t08.2   own: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).
+  [part] t08.2   facts: - Rosa's phone number: 07700 900123. | - Source: from your note of 28 October 2026.
+  [part] t09.1 want notes+finance · notes · "Who is Gemma?"
+  [part] t09.2 want notes+finance · finance · "Which invoice hasn't Halcyon paid?"
+  [part] t09.2   own: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+  [part] t09.2   facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+  [part] t10.1 want notes+finance · finance · "What did Priya lend me?"
+  [part] t10.1   own: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [part] t10.1   facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+  [part] t10.2 want notes+finance · finance · "Have I paid Priya back for the concert?"
+  [part] t10.2   own: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [part] t10.2   facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+  [part] t11.1 want personal+health · notes · "When's my next check-up at the dentist?"
+  [part] t11.2 want personal+health · health · "When is my levetiracetam repeat due?"
+  [part] t11.2   own: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [part] t12.1 want personal+finance · personal · "What's my contents insurance policy number?"
+  [part] t12.1   own: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+  [part] t12.1   facts: - Your policy number with Harbour Mutual Insurance: HM-55821-C. | - Source: from your Harbour Mutual Insurance document.
+  [part] t12.2 want personal+finance · finance · "How much was my energy bill?"
+  [part] t12.2   own: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+  [part] t12.2   facts: - Octopus Energy bill: £84.20, dated 10 November 2026, due 1 December 2026.
+  [part] t13.1 want notes+health · notes(rules) · "Who is Dr Okafor?"
+  [part] t13.2 want notes+health · health · "When is my levetiracetam repeat due?"
+  [part] t13.2   own: Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.
+  [part] t14.1 want notes+finance · notes(rules) · "Why did I turn down the Kemp Town flat at first?"
+  [part] t14.2 want notes+finance · finance · "What's my share of the rent now?"
+  [part] t14.2   own: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it. £1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October.
+  [part] t14.2   facts: - Regular payment: £34 a month, cancelled; for: the gym; noted 19 May 2026. | - Regular payment: £1,150 a month; for: The Kemp Town flat; noted 15 October 2026.
+  [part] t15.1 want personal+notes · personal · "What's the Wi-Fi password?"
+  [part] t15.1   own: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+  [part] t15.1   facts: - Your Wi-Fi password: tidal-orchid-58. | - Source: from your note of 2 May 2026.
+  [part] t15.2 want personal+notes · notes(d1) · "Who has the spare key?"
+[route] one agent wanted: the first to answer is right in 155/229; more than one graph agent answered in 1. Two wanted: both graph agents answered in 5/15 (only graph agents can answer together today).
+[route] done

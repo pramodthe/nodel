@@ -116,6 +116,10 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "personal-heldout" -> app.nodel.spike.HealthBench(context, log, "personal_heldout").run()
                 "personal-heldout2" -> app.nodel.spike.HealthBench(context, log, "personal_heldout2").run()
                 "personal-probe" -> app.nodel.spike.PersonalProbe(context, log).run()
+                "route-chain" -> app.nodel.spike.RouteChainBench(context, log).run()
+                "two-agent" -> app.nodel.spike.HealthBench(context, log, "two_agent").run()
+                "route-heldout" -> app.nodel.spike.HealthBench(context, log, "route_heldout").run()
+                "route-chain-heldout" -> app.nodel.spike.RouteChainBench(context, log, "route_questions_heldout").run()
             }
         } catch (e: Exception) {
             Log.e("Nodel", "auto spike failed", e)

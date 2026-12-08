@@ -34,7 +34,9 @@ object LiveReplies {
      */
     fun spoken(turn: Turn, said: String?): String {
         // A password or an ID number isn't read aloud where others may hear it; the screen shows it.
-        if (turn.sensitive) return "It's on your screen. I don't read numbers and passwords aloud."
+        // A message that asked two things: what the notes answered is said after it.
+        if (turn.sensitive) return listOfNotNull("It's on your screen. I don't read numbers and passwords aloud.", (turn.outcome as? AskOutcome.Answer)?.text)
+            .joinToString(" ")
         turn.device?.let { return device(it) }
         (turn.general?.reply as? GeneralAgent.Reply.Text)?.let { return it.text }
         (turn.general?.reply as? GeneralAgent.Reply.Failed)?.let { return it.reason }
@@ -50,8 +52,10 @@ object LiveReplies {
             }
         }
         when (val o = turn.outcome) {
-            is AskOutcome.Answer -> return o.text
-            is AskOutcome.NotFound -> return if (said != null && heardWrong(said)) DIDNT_CATCH else "I couldn't find that in your notes."
+            // A message that asked two things: the part from the records, then the part from the notes.
+            is AskOutcome.Answer -> return listOfNotNull(turn.pastReply, o.text).joinToString(" ")
+            is AskOutcome.NotFound -> return turn.pastReply?.let { "$it I couldn't find the rest in your notes." }
+                ?: if (said != null && heardWrong(said)) DIDNT_CATCH else "I couldn't find that in your notes."
             // The failure's name ("other", "model unavailable") is for the log, not to be spoken.
             is AskOutcome.Failed -> return "I couldn't answer that just now. Try again in a moment."
             is AskOutcome.Found -> return when (o.citations.size) {

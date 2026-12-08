@@ -1,0 +1,45 @@
+{"id": "v01", "question": "Remind me what dose of levetiracetam I'm on", "answerable": true, "key_points": ["500"], "type": "health", "agents": ["health"], "also_ok": []}
+{"id": "v02", "question": "Has my thyroid improved since February?", "answerable": false, "key_points": [], "type": "health", "agents": ["health"], "also_ok": []}
+{"id": "v03", "question": "Which surgery prescribed my vitamin D?", "answerable": true, "key_points": ["preston park"], "type": "health", "agents": ["health"], "also_ok": []}
+{"id": "v04", "question": "Were my iron levels low in the summer?", "answerable": false, "key_points": [], "type": "health", "agents": ["health"], "also_ok": []}
+{"id": "v05", "question": "Who's my pharmacy for the epilepsy tablets?", "answerable": true, "key_points": ["boots"], "type": "health", "agents": ["health"], "also_ok": []}
+{"id": "v06", "question": "What did I lend Jonah the money for?", "answerable": true, "key_points": ["train"], "type": "finance", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "v07", "question": "Am I owed anything by Halcyon?", "answerable": true, "key_points": ["950"], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "v08", "question": "Did I get paid for the guidelines?", "answerable": true, "key_points": ["1,800|1800"], "type": "finance", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "v09", "question": "How much am I chipping in for Mum's spa weekend?", "answerable": true, "key_points": ["50"], "type": "finance", "agents": ["finance"], "also_ok": ["notes"]}
+{"id": "v10", "question": "How much did the bike cost?", "answerable": false, "key_points": [], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "v11", "question": "What's the number on my donor card?", "answerable": true, "key_points": ["dn 5830 214|dn5830214"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v12", "question": "Which phone number does work have for emergencies?", "answerable": true, "key_points": ["07700 900456|07700900456"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v13", "question": "If my bike gets stolen, what frame number do I give the police?", "answerable": true, "key_points": ["wtu 2741 9k|wtu27419k"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v14", "question": "Can you remind me what the Wi-Fi password is?", "answerable": true, "key_points": ["tidal-orchid-58"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v15", "question": "How do I contact the insurance company?", "answerable": true, "key_points": ["01632 960 552|01632960552"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v16", "question": "When does my insurance renew?", "answerable": true, "key_points": ["3 june 2027"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v17", "question": "What did Tom offer me in March?", "answerable": true, "key_points": ["leeds"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "v18", "question": "Who is Rosa?", "answerable": true, "key_points": ["daniel"], "type": "notes", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "v19", "question": "What did Dr Okafor say about driving?", "answerable": true, "key_points": ["six months"], "type": "notes", "agents": ["notes"], "also_ok": ["health"]}
+{"id": "v20", "question": "Why do I walk to work now?", "answerable": true, "key_points": ["gym"], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "v21", "question": "Where is my birth certificate?", "answerable": true, "key_points": ["blue folder"], "type": "notes", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "v22", "question": "What promise did I make to Priya about Sam?", "answerable": false, "key_points": [], "type": "notes", "agents": ["notes"], "also_ok": []}
+{"id": "v23", "question": "How did the Halcyon rebrand thing end?", "answerable": true, "key_points": ["icons"], "type": "notes", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "v24", "question": "Remind me to text Rosa about the inventory on Friday", "answerable": false, "key_points": [], "type": "tasks", "agents": ["tasks"], "also_ok": []}
+{"id": "v25", "question": "Add renewing my railcard to my to-do list", "answerable": false, "key_points": [], "type": "tasks", "agents": ["tasks"], "also_ok": []}
+{"id": "v26", "question": "What's on my to-do list?", "answerable": false, "key_points": [], "type": "tasks", "agents": ["tasks"], "also_ok": []}
+{"id": "v27", "question": "Remind me to chase Halcyon about the invoice tomorrow", "answerable": false, "key_points": [], "type": "tasks", "agents": ["tasks"], "also_ok": []}
+{"id": "v28", "question": "Set a timer for 20 minutes", "answerable": false, "key_points": [], "type": "phone", "agents": ["phone"], "also_ok": []}
+{"id": "v29", "question": "Call the dentist", "answerable": false, "key_points": [], "type": "phone", "agents": ["phone"], "also_ok": []}
+{"id": "v30", "question": "Text Rosa that I'll be there at 11", "answerable": false, "key_points": [], "type": "phone", "agents": ["phone"], "also_ok": []}
+{"id": "v31", "question": "I had porridge with banana for breakfast", "answerable": false, "key_points": [], "type": "fitness", "agents": ["fitness"], "also_ok": []}
+{"id": "v32", "question": "How many calories were in my lunch?", "answerable": false, "key_points": [], "type": "fitness", "agents": ["fitness"], "also_ok": []}
+{"id": "v33", "question": "What's a normal TSH level?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": ["health"]}
+{"id": "v34", "question": "How does a holding deposit work in the UK?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": []}
+{"id": "v35", "question": "What is an NHS number used for?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": []}
+{"id": "v36", "question": "What's the capital of Australia?", "answerable": false, "key_points": [], "type": "general", "agents": ["general"], "also_ok": []}
+{"id": "v37", "question": "Rosa's new number is 07700 900789", "answerable": false, "key_points": [], "type": "notes", "agents": ["notes"], "also_ok": ["personal"]}
+{"id": "v38", "question": "I paid the council tax today, \u00a3142", "answerable": false, "key_points": [], "type": "notes", "agents": ["notes"], "also_ok": ["finance"]}
+{"id": "v39", "question": "How much was the lamp and when does its warranty end?", "answerable": false, "key_points": [], "type": "finance", "agents": ["finance"], "also_ok": []}
+{"id": "v40", "question": "What's my blood type and my donor number?", "answerable": true, "key_points": ["o negative|o-negative|o neg", "dn 5830 214|dn5830214"], "type": "personal", "agents": ["personal"], "also_ok": []}
+{"id": "v41", "question": "What's Mum's number and when am I visiting her?", "answerable": true, "key_points": ["07700 900456|07700900456", "29"], "type": "personal+notes", "agents": ["personal", "notes"], "also_ok": []}
+{"id": "v42", "question": "Which pharmacy dispensed my levetiracetam, and how much did I spend at Argos?", "answerable": true, "key_points": ["boots", "32"], "type": "health+finance", "agents": ["health", "finance"], "also_ok": []}
+{"id": "v43", "question": "Who is Jonah, and when will he pay me back?", "answerable": true, "key_points": ["leeds|studio", "28"], "type": "notes+finance", "agents": ["notes", "finance"], "also_ok": []}
+{"id": "v44", "question": "What's my NHS number, and what's my latest TSH?", "answerable": true, "key_points": ["999 123 4567|9991234567", "6.8"], "type": "personal+health", "agents": ["personal", "health"], "also_ok": []}
+{"id": "v45", "question": "What email did I give for the tenancy, and how much was my half of the deposit?", "answerable": true, "key_points": ["maya.example@example.com", "\u00a3150"], "type": "personal+finance", "agents": ["personal", "finance"], "also_ok": []}

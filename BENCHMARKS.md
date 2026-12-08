@@ -17,6 +17,8 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
 | **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96% | [finance](bench/results/finance/finance.md) |
 | **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83% | [personal](bench/results/personal/personal.md) |
 | **Agents' replies**: the answer in the first sentence / rewritten replies that state something false | 112/120 / 8 of 62 | **115/120 / 0 of 29** (longest reply 122 → 47 words) | [agent replies](bench/results/agent/agent-replies.md) |
+| **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 90%**, nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
+| **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **216/229; held out 36/40** | [router](bench/results/agent/router.md) |
 | **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.86 / 0.80**, 2.0 s | [extraction](bench/extraction/summary.md) |
 | Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
 | Learning Maya's 40 notes | 596 s | **217–295 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
@@ -164,6 +166,12 @@ of the time.
 - **Learning from every chat turn.** Questions were learned from too, and their assumptions became facts: "How much was
   my Netflix subscription?" taught "user MEMBER_OF Netflix". All 53 facts on the test phone that only chat messages
   stated came from benchmark questions. Now only a turn that tells Nodel something is learned from.
+- **d1 as the router for questions that need two agents.** Its choice is one probability shared among the agents, so
+  a question for two splits it: a second agent at 5% or more found both for 10 of 15 two-part questions and gave a
+  second agent to 132 of 229 one-agent questions. A rule on the words splits them instead. As the only router for
+  one-agent questions it chose right about as often as the word rules (211 against 213 of 229), but its misses lose
+  answers ("Who is Gemma?" to the general agent); it now only decides whether a question that names no one and isn't in
+  the first person is about the user at all.
 - **A function for every relationship.** A d1 router over 56 narrow retrieval functions scored well on questions written
   for it, but one function answers only about 4 of Maya's 20 answerable questions: real questions need search, several
   steps and reading the notes. Narrow functions worked for Health and Finance, whose records are typed.

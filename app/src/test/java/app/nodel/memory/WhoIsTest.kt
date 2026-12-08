@@ -20,6 +20,7 @@ class WhoIsTest {
         assertEquals(listOf("Priya", "Paid Priya"), WhoIs.matches("priya", people).map { it.name })
         assertEquals(listOf("Priya"), WhoIs.matches("best friend", people).map { it.name })
         assertEquals(emptyList<WhoIs.Person>(), WhoIs.matches("Sofia", people))
+        assertEquals(listOf("Dr. Okafor"), WhoIs.matches("Dr Okafor", listOf(WhoIs.Person("Dr. Okafor", emptyList()))).map { it.name })
     }
 
     @Test fun theAnswerQuotesTheWords() {

@@ -1,0 +1,50 @@
+=== t01 What's Rosa's number, and how much did I pay her?
+  A joined: Rosa's phone number is 07700 900123. You paid Rosa £150 on 4 November 2026 for your half of the holding deposit.   [changed: []]
+  B one:    Rosa's phone number is 07700 900123, and you paid her £150 on 4 November 2026.
+
+You paid Rosa £150 on 4 November 2026 for your half of the holding deposit.   [changed: []]
+
+=== t03 What will my new address be, and what's my share of the rent there?
+  A joined: Your new address is Flat 3, 41 Ditchling Rise, Brighton as listed on your Harbour Mutual Insurance document. Previously, you had Flat 2, 14 Marlow Terrace, Brighton noted on 20 November 2026. Your share of the rent is £575, noted on 27 October 2026.   [changed: []]
+  B one:    Your new address is Flat 2, 14 Marlow Terrace, Brighton from 9 January, and your share of the rent there is £575.   [changed: []]
+
+=== t04 How much does Jonah owe me, and what's Mum's number?
+  A joined: Jonah owes you £60, due back by 28 November 2026. Mum's number is 07700 900456.   [changed: []]
+  B one:    Jonah owes you £60, due back by 28 November 2026, and Mum's number is 07700 900456.   [changed: []]
+
+=== t05 What email did I give Rosa, and how much is the holding deposit?
+  A joined: You gave the email maya.example@example.com to Rosa. The holding deposit is £300, noted on 28 October 2026.   [changed: []]
+  B one:    You gave Rosa the email maya.example@example.com, and the holding deposit is £300.   [changed: []]
+
+=== t12 What's my contents insurance policy number, and how much was my energy bill?
+  A joined: Your contents insurance policy number is HM-55821-C. Your Octopus Energy bill was £84.20, dated 10 November 2026 and due 1 December 2026.   [changed: []]
+  B one:    Your contents insurance policy number with Harbour Mutual Insurance is HM-55821-C, and your Octopus Energy bill for energy was £84.20, dated 10 November 2026.
+
+(Note: The date on the energy bill appears to be in the future relative to today's date; I have copied it exactly as found.)   [changed: []]
+
+=== e1 What's my NHS number and which invoice hasn't Halcyon paid?
+  A joined: Your NHS number is 999 123 4567. Invoice #017 to Halcyon for £950 (sent 31 October 2026, due 14 November 2026) hasn't been paid yet. Invoice #014 was paid on 28 July 2026.   [changed: []]
+  B one:    Your NHS number is 999 123 4567, and the invoice Halcyon hasn't paid yet is Invoice #017 for £950, which was sent on 31 October 2026, due 14 November 2026, for all 24 website icons.   [changed: []]
+
+=== e2 When does my contents insurance renew, and how much did I put into savings?
+  A joined: Your contents insurance renews on 3 June 2027, according to your Harbour Mutual Insurance document. You put £400 into savings on 28 July 2026.   [changed: []]
+  B one:    Your contents insurance renews on 3 June 2027 with Harbour Mutual Insurance, and you put £400 into savings on 28 July 2026.   [changed: []]
+
+=== e3 How much was my gym membership and what's the Wi-Fi password?
+  A joined: Your regular gym membership payment is £34 a month, but it was cancelled on 19 May 2026. So there is no current amount due. Your Wi-Fi password is tidal-orchid-58.   [changed: []]
+  B one:    Your gym membership regular payment was £34 a month and it was cancelled on 19 May 2026, and your Wi-Fi password is tidal-orchid-58 from your note of 2 May 2026.
+
+Wait — the question asks "How much was my gym membership and what's the Wi-Fi password?" I need to give both answers in one sentence each? The instruction: "Answer the first question, then the second, each in one sentence that gives its answer first: a 'when' question gets the date, a 'how much' question the amount, a 'which' or 'who' question the name." So I need two sentences. First sentence for gym membership amount: £34 a month (cancelled). Second sentence for Wi-Fi password: tidal-orchid-58.
+
+Let me craft:
+
+1. "Your Finance agent found that your regular payment for the gym was £34 a month, cancelled on 19 May 2026." That's   [changed: ['1']]
+
+=== e4 What's the dentist's number, and how much did the thank-you book cost?
+  A joined: The dentist's number for Seafront Dental Practice is 01632 960 314. The thank-you book cost £12.99, which you spent at Fernhill Books on 19 November 2026.   [changed: []]
+  B one:    The dentist's number is 01632 960 314, and the thank-you book cost £12.99.   [changed: []]
+
+=== e5 What's my donor number, and how much do I put towards the Kemp Town rent each month?
+  A joined: Your donor number is DN 5830 214, from your note dated 26 September 2026. You should put £575 towards the Kemp Town rent each month, as noted on 27 October 2026.   [changed: []]
+  B one:    Your donor number is DN 5830 214 (from your note of 26 September 2026), and you put £575 towards the Kemp Town rent each month (noted 27 October 2026).   [changed: []]
+
