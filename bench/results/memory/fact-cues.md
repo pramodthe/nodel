@@ -79,9 +79,39 @@ heading): with cue words ("registered", "joined", "school", "club"…; the job w
 
 Memory now holds 90 people, places and things and 101 facts (130 and 258 before the clean-up).
 
+## The empty things that headed the graph's clusters (9 December 2026)
+
+"repeat", "train", "visit" and "six months for driving" still labelled clusters of the graph. Two causes: the check
+looked only at current facts, and "user INTERESTED_IN visit" had ended (the viewer draws ended facts as history); and
+six more types were said yes to on a mention: INVOLVED ("Halloween involved soup", "repeat involved Ferrous
+fumarate"), PARTNER_WITH and SUBSIDIARY_OF between a letter's organisations, LIKES ("Jonah likes Tom" from "Tom took
+the Leeds answer better than I expected"), DISLIKES and RESIDES_AT ("Priya lives on the Downs" from a walk there). They
+have cue words now, and the check reads ended facts too. Liking is looked for further from the name (20 words: "Priya
+and I are going to take it together… living with my best friend"), punctuation isn't a word ("Daniel joined us — he's
+a sound engineer, really funny"), and a street word marks an address ("Flat 3, 41 Ditchling Rise"): each found in the
+dry run, where they would have removed a true fact. LOCATED_IN and LOCATED_AT are as before: an address line ("North
+Street, Brighton") is real evidence of where a place is.
+
+| Set (phone) | Before any cues | 17 types | 23 types |
+|---|---|---|---|
+| Gold, facts F1 | 0.86 | 0.89 | **0.90** (0.90 / 0.90) |
+| Held-out, facts F1 | 0.80 | 0.87 | **0.89** (0.92 / 0.86) |
+
+The check then removed 29 facts (backup `…-before-cue-check-4`), all empty or weak: the weak ones are "the day trip
+involved the train", "the concert involved tickets", "Blood Sciences is part of the hospital", "you plan to visit Hove"
+(the lunch; Plans has it). Memory now holds 70 people, places and things and 75 facts; the graph's labels are people
+and places (Tom, Rosa, Priya, Aunt Carol, Gemma, Mrs Okoye, Preston Park Surgery, Brighton).
+
+| Set, after | Before | After |
+|---|---|---|
+| Maya's 25 | 95% | 95% |
+| Notes | 94%, "not in the notes" 3 of 5 | 94%, 4 of 5 ("What is Dr. Okafor's first name?" now "I couldn't find that") |
+| Personal, held out | 100%, 100% | 100%, 100% |
+| Two-agent, routing | 93%, 214 | 93%, 214 |
+
 ## Limits
 
 - A cue word near the name is enough, whatever it says ("Tom's colleague" is a job word near Tom).
 - A fact the message only implies is lost when its type is checked and no cue is near it.
-- Facts of the other types (KNOWS, RESIDES_AT, LOCATED_IN, INVOLVED, ALLERGIC_TO…) are as d1 said: empty things
-  ("repeat", "train", "visit", "six months for driving") still head clusters of the graph through them.
+- Facts of the other types (KNOWS, LOCATED_IN, LOCATED_AT, HEADQUARTERS_AT, ALLERGIC_TO…) are as d1 said: a receipt's
+  shop address still makes "kettle LOCATED_AT Brighton Churchill Square".

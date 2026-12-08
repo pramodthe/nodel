@@ -4,7 +4,8 @@ import android.util.Log
 import app.nodel.AppGraph
 
 /**
- * Memory's current facts checked with the rule new messages now get ([FactCues]): a fact of a checked type that none of
+ * Memory's facts, current and ended (the graph viewer draws ended ones as history), checked with the rule new messages
+ * now get ([FactCues]): a fact of a checked type that none of
  * its messages supports (no cue near its other end) is listed, and removed with apply. Learned before the rule, Maya's
  * memory had the user working for every letterhead and owning her lab results.
  */
@@ -20,7 +21,7 @@ object CueCheck {
         val db = m.client.db
         val rows = db.runRaw("""
             MATCH (s:Entity {user_id: ${'$'}u})-[:SUBJECT_OF]->(f:Fact)-[:OBJECT]->(o:Entity)
-            WHERE f.valid_until IS NULL AND f.type IN ${'$'}types
+            WHERE f.type IN ${'$'}types
             MATCH (msg:Message)-[:STATES]->(f)
             RETURN f.id AS id, s.name AS s, f.type AS t, o.name AS o, collect(msg.content) AS texts
         """.trimIndent(), mapOf("u" to NodelMemory.USER, "types" to FactCues.CUES.keys.toList()))

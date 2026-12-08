@@ -20,7 +20,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 
 - **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU. An optional sixth, **GLiNER2.5 base** (194M parameters, on the CPU), marks the names in a note for memory.
 - **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
-- **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With GLiNER2.5 naming the things, code listing every fact the ontology allows between them, d1 answering yes or no to each, and a yes counting only with a word for it near the fact ("works", "my sister"), it scores **0.89** (0.87 on a held-out set) in about 2 s a message: higher than the 4B model this replaced (0.52 at 12.7 s). [What we learned](#what-we-learned-about-small-models-on-a-phone).
+- **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With GLiNER2.5 naming the things, code listing every fact the ontology allows between them, d1 answering yes or no to each, and a yes counting only with a word for it near the fact ("works", "my sister"), it scores **0.90** (0.89 on a held-out set) in about 2 s a message: higher than the 4B model this replaced (0.52 at 12.7 s). [What we learned](#what-we-learned-about-small-models-on-a-phone).
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
@@ -48,7 +48,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | On the phone | Result | Compared with |
 |---|---|---|
 | **Ask:** Maya's 25 questions about her own life | **95–98%** of the key points over the last two runs (85–98% over the last nine); the right note cited for 11 of 20 (16 before her money and contact questions moved to Finance's and Personal's graphs, which quote the note instead); about 3–5 s | 53% on the first complete run |
-| **Learning facts** from a message (gold set / held-out set) | facts F1 **0.89 / 0.87**, about 2 s a message (0.86 / 0.80 before cue words: a letterhead was the user's employer) | a 4B model doing it alone: 0.52, 12.7 s |
+| **Learning facts** from a message (gold set / held-out set) | facts F1 **0.90 / 0.89**, about 2 s a message (0.86 / 0.80 before cue words: a letterhead was the user's employer) | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
 | **Reading documents** (text in photos and PDFs) | **0%** of words wrong; 50/50 amounts and dates kept | ML Kit: 11% |
@@ -464,7 +464,7 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 5. **Rules keep one fact per pair**: a specific fact at d1 ≥ 0.6 wins over a vague one, which needs ≥ 0.8; dates, amounts, feelings and generic words are never things. A family tie the message names ("my mother Rosa") sets that fact's direction, and a family tie or "manages" needs a word for it in the message.
 6. **The library checks** each fact's type and quote, as above.
 
-For 17 fact types, d1's yes counts only with a cue word near the fact's other end, in its sentence or document line (`memory/FactCues`): on Maya's documents d1 had made every letterhead the user's employer, her lab results things she owns, and "Messaged Tom" (in a note that said "Mum" elsewhere) the user Tom's parent. With the rule, gold 0.86 → 0.89 and held-out 0.80 → 0.87, no gold trap left; the 142 such facts already in Maya's memory were removed after reading each ([fact-cues](bench/results/memory/fact-cues.md)).
+For 23 fact types, d1's yes counts only with a cue word near the fact's other end, in its sentence or document line (`memory/FactCues`): on Maya's documents d1 had made every letterhead the user's employer, her lab results things she owns, and "Messaged Tom" (in a note that said "Mum" elsewhere) the user Tom's parent. With the rule, gold 0.86 → 0.90 and held-out 0.80 → 0.89, no gold trap left; the 173 such facts already in Maya's memory were removed after reading each ([fact-cues](bench/results/memory/fact-cues.md)).
 
 Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). On the phone, GLiNER2.5 + d1 scores facts F1 0.86 on relate-memory's gold set and 0.80 on a held-out set, in 1.5–2 s a message; LFM3 + d1 scored 0.79 and 0.80 in 4–4.5 s. The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
 
@@ -619,10 +619,10 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | Benchmark | This build | Compared with |
 |---|---|---|
 | **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points (98% the run before); all of them in 18/20; the right note cited in 11/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 3/5; median 3.4 s (run 21, on 47 notes; runs 13–21: 85–98%; q05, a trap, answered with a made-up surname in run 21) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
-| **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.86 / 0.80** (GLiNER2.5 + d1) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
-| … precision / recall (gold) | 0.82 / 0.90 | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
+| **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.90 / 0.89** (GLiNER2.5 + d1 + cue words; 0.86 / 0.80 without them) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
+| … precision / recall (gold) | 0.90 / 0.90 (0.82 / 0.90 without cue words) | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
-| … ended facts recorded / false facts kept / preferences (gold) | 4/6 / 1 of 7 / 2/4 (held-out: 4/5 / 1 of 6 / 3/3) | LFM3 + d1: 4/6 / 1 of 7 / 3/4 · Qwen3.5-4B: 3/6 / 1 of 7 / 4/4 |
+| … ended facts recorded / false facts kept / preferences (gold) | 5/6 / 0 of 7 / 3/4 (held-out: 4/5 / 1 of 6 / 3/3) | LFM3 + d1: 4/6 / 1 of 7 / 3/4 · Qwen3.5-4B: 3/6 / 1 of 7 / 4/4 |
 | … seconds per message (gold / held-out) | **2.0 / 1.5** | LFM3 + d1: 4.5 / 3.9 · Qwen3.5-4B: 12.7 |
 | Learning Maya's 40 demo notes (53 parts) | 217–295 s | 596 s with LFM3 listing the names |
 | Retrieval by meaning, Maya's 10 notes and 8 questions: top-1 / top-3 | 6/8 / 7/8 | |

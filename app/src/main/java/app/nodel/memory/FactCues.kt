@@ -37,6 +37,14 @@ object FactCues {
         "MEMBER_OF" to words("member\\w*|join|joined|joining|registered|signed up|enrolled|schools?|class|students?|pupils?|" +
             "club|team|union|society|church|congregation|gym|volunteer\\w*|plays for|goes to"),
         "WORKS_IN" to words("work|works|worked|working|job|jobs|career|industry|field|sector|department|team|role"),
+        "LIKES" to words("like|likes|liked|love|loves|loved|enjoy\\w*|fond|adore\\w*|fan|favou?rite|best friend|funny|kind|lovely|" +
+            "great|nice|brilliant|organised"),
+        "DISLIKES" to words("dislike\\w*|hate|hates|hated|can't stand|cannot stand|don't like|doesn't like|not a fan|anymore|annoy\\w*"),
+        "RESIDES_AT" to words("live|lives|lived|living|moved|moving|move|home|flat|house|address|stay|stays|staying|rent\\w*|" +
+            "based|number|neighbou?r|next door|road|street|rise|lane|avenue|terrace|close|crescent|gardens|square|way|drive|place"),
+        "PARTNER_WITH" to words("partner\\w*|together with|working with|collaborat\\w*|joint|teamed up"),
+        "SUBSIDIARY_OF" to words("part of|owned by|subsidiar\\w*|division|branch of|belongs to"),
+        "INVOLVED" to words("involv\\w*|includ\\w*|featur\\w*|consist\\w*|made up of"),
         "RECOMMENDED" to words("recommend\\w*|suggest\\w*|tips?|advice|advis\\w*|swears? by|should try|must try|told me to|" +
             "worth|rav(?:e|ed|ing) about"),
         "GAVE" to words("gave|give|gives|giving|given|donat\\w*|lent|lend|lends|gift\\w*|handed|sent"),
@@ -64,6 +72,8 @@ object FactCues {
     private val OWNED = Regex("\\b(?:[Hh]is|[Hh]er|[Tt]heir|(?!(?:It|it|That|that|He|he|She|she|There|there|What|what|Here|here|Who|who|Let|let)['’]s)" +
         "[\\p{L}]+['’]s)\\s+(?:(?![Mm]y\\b|[Oo]ur\\b)\\w+\\s+)?$")
     private const val RADIUS = 8
+    private const val WIDE_RADIUS = 20
+    private val WIDE = setOf("LIKES", "DISLIKES")
     private val BOUNDARY = Regex("[!?;\\n]|(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|St|[A-Z]))\\.")
 
     /**
@@ -79,7 +89,8 @@ object FactCues {
         if (ends.isEmpty()) return true
         // Near either named end. A fact whose other end the message doesn't write has nothing in it to support it
         // ("Cancelled the gym." doesn't say the user works at pedal works).
-        val windows = ends.mapNotNull { window(text, it, ownName = type in KIN) }
+        // Liking is often said further on ("Priya and I are going to take it together… living with my best friend").
+        val windows = ends.mapNotNull { window(text, it, ownName = type in KIN, radius = if (type in WIDE) WIDE_RADIUS else RADIUS) }
         if (windows.isEmpty()) return false
         val withUser = ends.size < 2
         if (type in setOf("EMPLOYED_BY", "MEMBER_OF") && !source.equals("user", ignoreCase = true) && windows.any { OCCUPATION.containsMatchIn(it) }) return true
@@ -92,7 +103,7 @@ object FactCues {
      *
      * @return Null when [text] doesn't write [name] or a word of it longer than three letters.
      */
-    internal fun window(text: String, name: String, ownName: Boolean = false): String? {
+    internal fun window(text: String, name: String, ownName: Boolean = false, radius: Int = RADIUS): String? {
         val low = text.lowercase()
         val found = (listOf(name) + name.split(' ').filter { it.length > 3 }).firstNotNullOfOrNull { w ->
             Regex("(?<![\\p{L}])" + Regex.escape(w.lowercase()) + "(?![\\p{L}])").find(low)
@@ -101,8 +112,10 @@ object FactCues {
         // or an initial doesn't end one ("Dentist: Dr L. Mensah").
         val start = BOUNDARY.findAll(text.substring(0, found.range.first)).lastOrNull()?.range?.last?.plus(1) ?: 0
         val end = BOUNDARY.find(text, found.range.last + 1)?.range?.first ?: text.length
-        val before = text.substring(start, found.range.first).split(Regex("\\s+")).filter { it.isNotBlank() }.takeLast(RADIUS)
-        val after = text.substring(found.range.last + 1, end).split(Regex("\\s+")).filter { it.isNotBlank() }.take(RADIUS)
+        // Words, not dashes: "Daniel joined us — he's a sound engineer, really funny" is eight words from Daniel to "funny".
+        fun words(t: String) = t.split(Regex("\\s+")).filter { w -> w.any { it.isLetterOrDigit() } }
+        val before = words(text.substring(start, found.range.first)).takeLast(radius)
+        val after = words(text.substring(found.range.last + 1, end)).take(radius)
         val own = if (ownName) listOf(text.substring(found.range)) else emptyList()
         return (before + own + after).joinToString(" ")
     }
