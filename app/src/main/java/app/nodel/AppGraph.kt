@@ -140,6 +140,8 @@ class AppGraph private constructor(val context: Context) {
     val financeGraph = app.nodel.finance.FinanceGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Finance's questions answered from that graph. */
     val financeAsk = app.nodel.finance.FinanceAsk(memory, ai.decider, financeGraph)
+    /** Health, Finance and Personal write their reply for the question from what their query found, with LFM3. */
+    val agentReply = app.nodel.agent.AgentReplyModel(ai.local)
     /** Personal's part of the memory graph (ID numbers, codes, contact details, addresses, expiry dates), from the notes and documents. */
     val personalGraph = app.nodel.personal.PersonalGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Personal's questions answered from that graph; "Daniel's sister" is found through memory's links. */

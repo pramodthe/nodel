@@ -56,7 +56,7 @@ class FinanceGraph(
     private data class Who(val name: String, val type: String)
     private data class Rec(val kind: Kind, val amount: Double, val on: LocalDate, val what: String, val source: Long,
                            val due: LocalDate? = null, val invoice: String? = null, val per: String? = null, val cancelled: Boolean = false,
-                           var who: String? = null)
+                           var who: String? = null, val purpose: String? = null)
 
     /** Held while the nodes are rebuilt, so answers ([FinanceAsk]) never read them half written. */
     internal val lock = Mutex()
@@ -127,7 +127,7 @@ class FinanceGraph(
             val order = if (kind in setOf(Kind.INCOME, Kind.RECEIVED, Kind.PURCHASE)) ORG_FIRST else PERSON_FIRST
             val who = named(listOfNotNull(a.sentence, a.before, text), known, order)?.name
             Rec(kind, a.value, on, what, id, due = MoneyText.due(a.sentence, on) ?: after?.let { MoneyText.due(it, on) }, invoice = MoneyText.invoiceNumber(a.sentence),
-                per = MoneyText.period(a.sentence), cancelled = MoneyText.cancelled(text), who = who)
+                per = MoneyText.period(a.sentence), cancelled = MoneyText.cancelled(text), who = who, purpose = MoneyText.purpose(a))
         }
     }
 
@@ -168,8 +168,8 @@ class FinanceGraph(
                 Kind.REGULAR -> "CREATE (x:Regular {amount: \$amount, on: date(\$on), what: \$what, source: \$source, cancelled: ${r.cancelled}}) SET x.per = \$per" to null
                 Kind.SAVED -> "CREATE (x:Saving {amount: \$amount, on: date(\$on), what: \$what, source: \$source})" to null
             }
-            val rows = run(create + " " + (rel?.let { link(it, r.who) }?.ifEmpty { null } ?: "RETURN false AS linked"),
-                base + mapOf("invoice" to r.invoice, "per" to r.per))
+            val rows = run(create + " SET x.purpose = \$purpose " + (rel?.let { link(it, r.who) }?.ifEmpty { null } ?: "RETURN false AS linked"),
+                base + mapOf("invoice" to r.invoice, "per" to r.per, "purpose" to r.purpose))
             if (rows?.firstOrNull()?.get("linked") == true) linked++
         }
         // Documents: receipts are spending, bills are bills, warranty cards are warranties, each with its shop or sender.
@@ -178,9 +178,12 @@ class FinanceGraph(
             val who = d.merchant?.let { merchant(it, known) }
             val what = listOfNotNull(d.title, d.merchant).joinToString(" — ")
             val amount = d.total?.replace(Regex("[^0-9.]"), "")?.toDoubleOrNull()
-            val p = mapOf("amount" to amount, "on" to on.toString(), "what" to what, "source" to d.noteId, "user" to NodelMemory.USER, "who" to who)
+            // What a receipt was for: its item, from the title Nodel read ("Receipt for a kettle from Argos" → "a kettle").
+            val item = d.title?.takeIf { it.startsWith("Receipt for ", ignoreCase = true) }?.substring("Receipt for ".length)?.substringBefore(" from ")
+            val p = mapOf("amount" to amount, "on" to on.toString(), "what" to what, "source" to d.noteId, "user" to NodelMemory.USER, "who" to who, "item" to item)
             val rows = when (d.type) {
                 "receipt" -> amount?.let { run("CREATE (x:Spending {amount: \$amount, on: date(\$on), what: \$what, source: \$source, price_only: false}) " +
+                    "SET x.purpose = \$item " +
                     (link("AT", who).ifEmpty { "RETURN false AS linked" }), p) }
                 "invoice", "bill" -> amount?.let { run("CREATE (x:Bill {amount: \$amount, on: date(\$on), what: \$what, source: \$source}) " +
                     "SET x.due = CASE WHEN \$due IS NULL THEN null ELSE date(\$due) END " +

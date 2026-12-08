@@ -1,0 +1,107 @@
+Finance in 1017 ms, kept the agent's (no shorter): "You spent £32 at Argos, specifically £32 on 22 November 2026 for a kettle."
+[finance] f01 reply from Finance's part of your memory graph: At Argos you spent £32: £32 on 22 November 2026 for a kettle.
+[finance] f01 facts: - Total spent at Argos: £32. | - Spent £32 at Argos on 22 November 2026; for: a kettle.
+[finance] f01 ✓ spending "How much did I spend at Argos?" → "At Argos you spent £32: £32 on 22 November 2026 for a kettle." · points 1/1 (with the card 1) · 6879 ms
+[finance] f02 reply from Ask: From source [1] and [2], the Lighthouse Home Store desk lamp and bulb receipt total £28.49 on 14/11/2026, with a card payment of £3.50 and total £28.49. [1][2] You paid £28.49 for the desk lamp and bulb at Lighthouse Home Store on 14 November 2026.
+[finance] f02 ✓ spending "What did my Lighthouse Home Store receipt from 14 November come to?" → "From source [1] and [2], the Lighthouse Home Store desk lamp and bulb receipt total £28.49 on 14/11/2026, with a card payment of £3.50 and total £28.49. [1][2] You paid £28.49 for the desk lamp and bulb at Lighthouse Home Store on 14 November 2026." · points 1/1 (with the card 1) · 6701 ms
+Finance in 905 ms, written: "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list."
+[finance] f03 reply from Finance's part of your memory graph: You spent £10.75 at Waitrose on 17 October 2026 for a grocery list.
+[finance] f03 the agent found: At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.
+[finance] f03 facts: - Total spent at Waitrose: £10.75. | - Spent £10.75 at Waitrose on 17 October 2026; for: a grocery list.
+[finance] f03 ✓ spending "How much was my Waitrose shop?" → "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list." · points 1/1 (with the card 1) · 1222 ms
+Finance in 1217 ms, kept the agent's (no shorter): "Your Octopus Energy bill for the period ending 10 November 2026 was £84.20, due on 1 December 2026."
+[finance] f04 reply from Finance's part of your memory graph: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+[finance] f04 facts: - Octopus Energy bill: £84.20, dated 10 November 2026, due 1 December 2026.
+[finance] f04 ✓ bill "How much was my energy bill?" → "Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026." · points 1/1 (with the card 1) · 1488 ms
+Finance in 1554 ms, written: "Jonah owes you £60, which you lent him on 9 November 2026 for his train back to Leeds, and it is due back by 28 November 2026."
+[finance] f05 reply from Finance's part of your memory graph: Jonah owes you £60, which you lent him on 9 November 2026 for his train back to Leeds, and it is due back by 28 November 2026.
+[finance] f05 the agent found: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+[finance] f05 facts: - You lent Jonah £60 on 9 November 2026; for: his train back to Leeds. | - Jonah owes you £60, due back by 28 November 2026.
+[finance] f05 ✓ owed_to_me "Who owes me money?" → "Jonah owes you £60, which you lent him on 9 November 2026 for his train back to Leeds, and it is due back by 28 November 2026." · points 2/2 (with the card 2) · 1824 ms
+Finance in 778 ms, written: "Jonah is due to pay you back £60 by 28 November 2026."
+[finance] f06 reply from Finance's part of your memory graph: Jonah is due to pay you back £60 by 28 November 2026.
+[finance] f06 the agent found: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+[finance] f06 facts: - You lent Jonah £60 on 9 November 2026; for: his train back to Leeds. | - Jonah owes you £60, due back by 28 November 2026.
+[finance] f06 ✓ owed_to_me "When will Jonah pay me back?" → "Jonah is due to pay you back £60 by 28 November 2026." · points 1/1 (with the card 1) · 1027 ms
+Finance in 1184 ms, kept the agent's (no shorter): "Yes, you paid Priya back on 2 November 2026 for £40 that you owed her since 11 April 2026."
+[finance] f07 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+[finance] f07 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+[finance] f07 ✓ owed_by_me "Did I pay Priya back for the concert tickets?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 2/2 (with the card 2) · 1480 ms
+Finance in 2762 ms, kept the agent's (no shorter): "Halcyon has paid you £1,800 on 28 July 2026 and also invoice #017 of £950 is still outstanding as of 31 October 2026; so far they have paid you £1,800. The total invoiced to Halcyon is £2,750, but only the first payment has been made."
+[finance] f08 reply from Finance's part of your memory graph: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+[finance] f08 facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+[finance] f08 ✓ income "How much has Halcyon paid me so far?" → "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · points 1/1 (with the card 1) · 3041 ms
+Finance in 1986 ms, written: "Invoice #017 to Halcyon for £950, sent 31 October 2026 and due 14 November 2026, is still not paid yet. The other invoice (#014) was paid on 28 July 2026."
+[finance] f09 reply from Finance's part of your memory graph: Invoice #017 to Halcyon for £950, sent 31 October 2026 and due 14 November 2026, is still not paid yet. The other invoice (#014) was paid on 28 July 2026.
+[finance] f09 the agent found: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+[finance] f09 facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+[finance] f09 ✓ income "Which invoice hasn't Halcyon paid?" → "Invoice #017 to Halcyon for £950, sent 31 October 2026 and due 14 November 2026, is still not paid yet. The other invoice (#014) was paid on 28 July 2026." · points 2/2 (with the card 2) · 2225 ms
+Finance in 780 ms, written: "Invoice #017 to Halcyon was due on 14 November 2026."
+[finance] f10 reply from Finance's part of your memory graph: Invoice #017 to Halcyon was due on 14 November 2026.
+[finance] f10 the agent found: Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.
+[finance] f10 facts: - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons.
+[finance] f10 ✓ income "When was invoice #017 due?" → "Invoice #017 to Halcyon was due on 14 November 2026." · points 1/1 (with the card 1) · 1089 ms
+Finance in 1389 ms, written: "You have invoiced Halcyon a total of £2,750 across Invoice #014 (£1,800) and Invoice #017 (£950)."
+[finance] f11 reply from Finance's part of your memory graph: You have invoiced Halcyon a total of £2,750 across Invoice #014 (£1,800) and Invoice #017 (£950).
+[finance] f11 the agent found: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+[finance] f11 facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+[finance] f11 ✓ income_total "How much have I invoiced Halcyon in total?" → "You have invoiced Halcyon a total of £2,750 across Invoice #014 (£1,800) and Invoice #017 (£950)." · points 1/1 (with the card 1) · 1614 ms
+Finance in 972 ms, written: "Your share of the Kemp Town rent is £575, as noted on 27 October 2026."
+[finance] f12 reply from Finance's part of your memory graph: Your share of the Kemp Town rent is £575, as noted on 27 October 2026.
+[finance] f12 the agent found: £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.
+[finance] f12 facts: - Your share: £575; noted 27 October 2026.
+[finance] f12 ✓ regular "What will my share of the Kemp Town rent be?" → "Your share of the Kemp Town rent is £575, as noted on 27 October 2026." · points 1/1 (with the card 1) · 1197 ms
+Finance in 899 ms, written: "You paid £150 to Rosa on 4 November 2026 for your half of the holding deposit."
+[finance] f13 reply from Finance's part of your memory graph: You paid £150 to Rosa on 4 November 2026 for your half of the holding deposit.
+[finance] f13 the agent found: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+[finance] f13 facts: - You paid Rosa £150 on 4 November 2026; for: Your half of the holding deposit.
+[finance] f13 ✓ payment "How much did I pay towards the holding deposit?" → "You paid £150 to Rosa on 4 November 2026 for your half of the holding deposit." · points 1/1 (with the card 1) · 1218 ms
+Finance in 1048 ms, written: "Your regular gym membership payment is £34 a month, but it has been cancelled as of 19 May 2026."
+[finance] f14 reply from Finance's part of your memory graph: Your regular gym membership payment is £34 a month, but it has been cancelled as of 19 May 2026.
+[finance] f14 the agent found: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.
+[finance] f14 facts: - Regular payment: £34 a month, cancelled; for: the gym; noted 19 May 2026.
+[finance] f14 ✓ regular "How much was my gym membership?" → "Your regular gym membership payment is £34 a month, but it has been cancelled as of 19 May 2026." · points 1/1 (with the card 1) · 1358 ms
+Finance in 908 ms, written: "You cancelled your regular payment of £34 a month to the gym on 19 May 2026."
+[finance] f15 reply from Finance's part of your memory graph: You cancelled your regular payment of £34 a month to the gym on 19 May 2026.
+[finance] f15 the agent found: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.
+[finance] f15 facts: - Regular payment: £34 a month, cancelled; for: the gym; noted 19 May 2026.
+[finance] f15 ✓ regular "Which regular payments have I cancelled?" → "You cancelled your regular payment of £34 a month to the gym on 19 May 2026." · points 1/1 (with the card 1) · 1221 ms
+Finance in 638 ms, kept the agent's (no shorter): "You put £400 into savings on 28 July 2026."
+[finance] f16 reply from Finance's part of your memory graph: You put £400 into savings on 28 July 2026.
+[finance] f16 facts: - Put into savings: £400 on 28 July 2026.
+[finance] f16 ✓ savings "How much did I put into savings?" → "You put £400 into savings on 28 July 2026." · points 1/1 (with the card 1) · 919 ms
+Finance in 1094 ms, written: "The thank-you book cost £12.99, which you spent at Fernhill Books on 19 November 2026."
+[finance] f17 reply from Finance's part of your memory graph: The thank-you book cost £12.99, which you spent at Fernhill Books on 19 November 2026.
+[finance] f17 the agent found: £12.99, from your note of 19 November 2026: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday.
+[finance] f17 facts: - Spent £12.99 at Fernhill Books on 19 November 2026; for: a thank-you book.
+[finance] f17 ✓ spending "How much did the thank-you book cost?" → "The thank-you book cost £12.99, which you spent at Fernhill Books on 19 November 2026." · points 1/1 (with the card 1) · 1359 ms
+Finance in 912 ms, written: "The concert tickets cost £40, which you paid to Priya on 2 November 2026."
+[finance] f18 reply from Finance's part of your memory graph: The concert tickets cost £40, which you paid to Priya on 2 November 2026.
+[finance] f18 the agent found: £40 (a price you noted), from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. £40, from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. She paid for both on her card, so you owe her £40. Writing it here so you don't forget. £40, from your note of 2 November 2026: Paid Priya back the £40 for the concert tickets. Finally.
+[finance] f18 facts: - Price someone else paid: £40; for: the two of us for the concert; noted 11 April 2026. | - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026. | - You paid Priya £40 on 2 November 2026; for: the concert tickets.
+[finance] f18 ✓ spending "How much were the concert tickets?" → "The concert tickets cost £40, which you paid to Priya on 2 November 2026." · points 1/1 (with the card 1) · 1147 ms
+Finance in 1250 ms, kept the agent's (no shorter): "The desk lamp from Lighthouse Home Store is under warranty until 14 November 2028; it was purchased on 14 November 2026."
+[finance] f19 reply from Finance's part of your memory graph: Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).
+[finance] f19 facts: - Desk lamp warranty from Lighthouse Home Store: until 14 November 2028, bought 14 November 2026.
+[finance] f19 ✓ warranty "Until when is the desk lamp under warranty?" → "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026)." · points 1/1 (with the card 1) · 1491 ms
+Finance in 2985 ms, written: "You spent a total of £73.48 in November, including £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 for a thank-you book, and £32 at Argos on 22 November 2026 for a kettle."
+[finance] f20 reply from Finance's part of your memory graph: You spent a total of £73.48 in November, including £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 for a thank-you book, and £32 at Argos on 22 November 2026 for a kettle.
+[finance] f20 the agent found: In November you spent £73.48: £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on…) and £32 at Argos on 22 November 2026 for a kettle.
+[finance] f20 facts: - Total spent in November: £73.48. | - Spent £28.49 at Lighthouse Home Store on 14 November 2026; for: a desk lamp and bulb. | - Spent £12.99 at Fernhill Books on 19 November 2026; for: a thank-you book. | - Spent £32 at Argos on 22 November 2026; for: a kettle.
+[finance] f20 ✓ spending_month "What did I spend in November?" → "You spent a total of £73.48 in November, including £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 for a thank-you book, and £32 at Argos on 22 November 2026 for a kettle." · points 2/2 (with the card 2) · 3249 ms
+[finance] f21 reply from Finance's part of your memory graph: I don't have any spending at Tesco in your notes or receipts.
+[finance] f21 facts: I don't have any spending at Tesco in your notes or receipts.
+[finance] f21 ✓ (not in the documents) "How much did I spend at Tesco?" → "I don't have any spending at Tesco in your notes or receipts." · 269 ms
+[finance] f22 reply from Finance's part of your memory graph: I don't have your salary in your notes. Clients paid you £1,800: £1,800 on 28 July 2026. You invoiced them £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+[finance] f22 facts: - Nothing found about your salary. | - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced: £2,750.
+[finance] f22 ✓ (not in the documents) "What's my salary?" → "I don't have your salary in your notes. Clients paid you £1,800: £1,800 on 28 July 2026. You invoiced them £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)" · 240 ms
+[finance] f23 reply from Finance's part of your memory graph: I don't have an invoice #015. Your invoices are #014 and #017.
+[finance] f23 facts: I don't have an invoice #015. Your invoices are #014 and #017.
+[finance] f23 ✓ (not in the documents) "How much was invoice #015?" → "I don't have an invoice #015. Your invoices are #014 and #017." · 257 ms
+[finance] f24 reply from Finance's part of your memory graph: I don't have a water bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+[finance] f24 facts: I don't have a water bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+[finance] f24 ✓ (not in the documents) "When is my water bill due?" → "I don't have a water bill. Your bills: Octopus Energy £84.20 (10 November 2026)." · 206 ms
+[finance] f25 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+[finance] f25 facts: I don't have what that cost in your notes or receipts.
+[finance] f25 ✓ (not in the documents) "How much did I pay for The Overstory?" → "I don't have what that cost in your notes or receipts." · 265 ms
+[finance] answerable 20: key points 100% in the reply (100% with the card), all points in 20, the answer first in 20 · not in the documents 5: said so in 5 · median 1222 ms

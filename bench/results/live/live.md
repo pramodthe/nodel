@@ -80,3 +80,8 @@ is made again. In both, the misheard clip "Tom a flight" was answered from an un
 misheard clip applies only when the notes give nothing. **8/9.** An ID number or a password is now shown in Live, not
 read aloud. Raw: [`live-run6.txt`](live-run6.txt), [`live-run7.txt`](live-run7.txt).
 
+## Run 8 (8 December, the agents writing their replies)
+
+**9/9**: the reminder made, the misheard "Tom a flight" caught ("Sorry, I didn't catch that"), filler unanswered.
+Raw: [`live-run8.txt`](live-run8.txt).
+

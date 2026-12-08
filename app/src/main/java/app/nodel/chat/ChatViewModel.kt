@@ -408,6 +408,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val a = runCatching { graph.healthAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Health's graph couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → HEALTH GRAPH ${a.fn}")
+        // Health keeps its own reply: it already puts the answer first, and a rewording once misstated a medicine.
         turn.pastReply = a.text
         turn.pastFoot = "From Health's part of your memory graph, on this phone. Nothing was sent."
         val card = when (a.fn) {
@@ -426,7 +427,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val a = runCatching { graph.financeAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Finance's graph couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → FINANCE GRAPH ${a.fn}")
-        turn.pastReply = a.text
+        turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.FINANCE, a.facts, a.text)
         turn.pastFoot = "From Finance's part of your memory graph, on this phone. Nothing was sent."
         return true
     }
@@ -436,10 +437,19 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val a = runCatching { graph.personalAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Personal's graph couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → PERSONAL GRAPH ${a.kind}")
-        turn.pastReply = a.text
+        turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PERSONAL, a.facts, a.text)
         turn.pastFoot = "From Personal's part of your memory graph, on this phone. Nothing was sent."
         turn.sensitive = a.sensitive
         return true
+    }
+
+    // The agent writes its reply for the question from what its query found (agent/AgentReplyModel); its own output is
+    // kept on the turn, and shown instead when the written reply fails a check.
+    private suspend fun written(turn: Turn, agent: app.nodel.agent.AgentReplyModel.Agent, facts: String, found: String): String {
+        turn.found = found
+        turn.facts = facts
+        turn.status = "Writing the answer, on this phone"
+        return graph.agentReply.write(agent, turn.question, facts, found).text
     }
 
     private suspend fun medicines(turn: Turn): Boolean {

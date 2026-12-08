@@ -1,0 +1,50 @@
+Personal in 644 ms, written: "Your NHS number is 999 123 4567."
+[personal] m01 reply from Personal's part of your memory graph: Your NHS number is 999 123 4567.
+[personal] m01 the agent found: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+[personal] m01 ✓ id_number "I need my NHS number for a form, what is it?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567." · points 1/1 (with the card 1) · 13723 ms
+Personal in 966 ms, written: "The Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026."
+[personal] m02 reply from Personal's part of your memory graph: The Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.
+[personal] m02 the agent found: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+[personal] m02 ✓ code "What's the Wi-Fi called?" → "It's on your screen. I don't read numbers and passwords aloud. The Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026." · points 1/1 (with the card 1) · 1348 ms
+Personal in 1016 ms, kept the agent's (changed: 4-7-1-9): "Your bike lock combination is 4-7-1-9, as noted on 21 June 2026."
+[personal] m03 reply from Personal's part of your memory graph: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+[personal] m03 ✓ code "Remind me of the bike lock code" → "It's on your screen. I don't read numbers and passwords aloud. Your lock combination is four seven one nine (4719) (from your note of 21 June 2026)." · points 1/1 (with the card 1) · 1320 ms
+[personal] m04 reply from Ask: Your new passport runs until 9 January 2036 [4], so it is not valid in 2030.
+[personal] m04 ✓ expiry "Is my passport still valid in 2030?" → "Your new passport runs until 9 January 2036 [4], so it is not valid in 2030." · points 1/1 (with the card 1) · 4056 ms
+[personal] m05 reply from Ask: The insurance for your contents is covered by HARBOUR MUTUAL INSURANCE [1].
+[personal] m05 ✓ id_number "Which insurer is my contents cover with?" → "The insurance for your contents is covered by HARBOUR MUTUAL INSURANCE [1]." · points 1/1 (with the card 1) · 1971 ms
+Personal in 675 ms, written: "Your patient number with Seafront Dental Practice is SD-30417."
+[personal] m06 reply from Personal's part of your memory graph: Your patient number with Seafront Dental Practice is SD-30417.
+[personal] m06 the agent found: Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).
+[personal] m06 ✓ id_number "What's the patient number on my dental card?" → "It's on your screen. I don't read numbers and passwords aloud. Your patient number with Seafront Dental Practice is SD-30417." · points 1/1 (with the card 1) · 1102 ms
+Personal in 879 ms, written: "You can call Harbour Mutual Insurance at 01632 960 552 about an insurance claim."
+[personal] m07 reply from Personal's part of your memory graph: You can call Harbour Mutual Insurance at 01632 960 552 about an insurance claim.
+[personal] m07 the agent found: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+[personal] m07 ✓ contact "Who do I phone about an insurance claim?" → "You can call Harbour Mutual Insurance at 01632 960 552 about an insurance claim." · points 1/1 (with the card 1) · 1195 ms
+Personal in 749 ms, written: "The email address you gave for the tenancy is maya.example@example.com."
+[personal] m08 reply from Personal's part of your memory graph: The email address you gave for the tenancy is maya.example@example.com.
+[personal] m08 the agent found: Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).
+[personal] m08 ✓ contact "What's the email address I gave for the tenancy?" → "The email address you gave for the tenancy is maya.example@example.com." · points 1/1 (with the card 1) · 1088 ms
+Personal in 1089 ms, kept the agent's (no shorter): "For emergencies at work, the person listed as your emergency contact is Mum, phone number 07700 900456."
+[personal] m09 reply from Personal's part of your memory graph: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+[personal] m09 ✓ contact "Who should work call in an emergency?" → "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026)." · points 2/2 (with the card 2) · 1358 ms
+Personal in 850 ms, kept the agent's (no shorter): "According to your note from 26 September 2026, your blood group is O negative."
+[personal] m10 reply from Personal's part of your memory graph: Your blood group is O negative (from your note of 26 September 2026).
+[personal] m10 ✓ medical "What blood group did the donor centre say I am?" → "Your blood group is O negative (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 1138 ms
+Personal in 1932 ms, written: "Your current address is Flat 2, 14 Marlow Terrace, Brighton. This was noted on 20 November 2026 and will be from 9 January. If you need the other flat details, let me know."
+[personal] m11 reply from Personal's part of your memory graph: Your current address is Flat 2, 14 Marlow Terrace, Brighton. This was noted on 20 November 2026 and will be from 9 January. If you need the other flat details, let me know.
+[personal] m11 the agent found: Flat 2, 14 Marlow Terrace, Brighton: From 9 January your address will be Flat 2, 14 Marlow Terrace, Brighton. (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: Address: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance).
+[personal] m11 ✗ address "What's my address at the moment?" → "Your current address is Flat 2, 14 Marlow Terrace, Brighton. This was noted on 20 November 2026 and will be from 9 January. If you need the other flat details, let me know." · points 0/1 (with the card 0) · 2255 ms
+Personal in 767 ms, written: "Your booking reference for the train ticket with Southern is KX4T9P."
+[personal] m12 reply from Personal's part of your memory graph: Your booking reference for the train ticket with Southern is KX4T9P.
+[personal] m12 the agent found: Your booking reference with Southern is KX4T9P (from your Southern document).
+[personal] m12 ✓ id_number "What's the reference on my train ticket?" → "It's on your screen. I don't read numbers and passwords aloud. Your booking reference for the train ticket with Southern is KX4T9P." · points 1/1 (with the card 1) · 1257 ms
+[personal] m13 reply from Personal's part of your memory graph: I don't have your passport number again in your notes or documents.
+[personal] m13 ✓ (not in the documents) "What's my passport number again?" → "I don't have your passport number again in your notes or documents." · 330 ms
+[personal] m14 reply from Personal's part of your memory graph: I don't have your Netflix password in your notes or documents.
+[personal] m14 ✓ (not in the documents) "What's my Netflix password?" → "I don't have your Netflix password in your notes or documents." · 349 ms
+[personal] m15 reply from Ask: I couldn't find that in your notes.
+[personal] m15 ✓ (not in the documents) "When does my railcard expire?" → "I couldn't find that in your notes." · 2483 ms
+[personal] m16 reply from Personal's part of your memory graph: I don't have your work email in your notes or documents.
+[personal] m16 ✓ (not in the documents) "What's my work email?" → "I don't have your work email in your notes or documents." · 319 ms
+[personal] answerable 12: key points 92% in the reply (92% with the card), all points in 11, the answer first in 11 · not in the documents 4: said so in 4 · median 1320 ms

@@ -1,0 +1,1172 @@
+[
+ {
+  "run": "app-run1",
+  "id": "y01",
+  "agent": "Finance",
+  "question": "What did the kettle cost me?",
+  "found": "£32 on 22 November 2026: “Receipt for a kettle from Argos — ARGOS”",
+  "reply": "£32 on 22 November 2026 was the cost of a kettle from Argos.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "y03",
+  "agent": "Finance",
+  "question": "Is anyone due to pay me back?",
+  "found": "Jonah owes you £60, lent on 9 November 2026; due back 28 November 2026: “Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay me back on payday, the 28th.”",
+  "reply": "Jonah owes you £60, and he needs to pay it back by 28 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "y06",
+  "agent": "Finance",
+  "question": "Is invoice #014 paid?",
+  "found": "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.",
+  "reply": "Yes, invoice #014 to Halcyon for £1,800 was paid on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "y07",
+  "agent": "Finance",
+  "question": "What was the fee for the website icons?",
+  "found": "£950 from Gemma (noted 5 October 2026): “Agreed 24 icons for £950, due 31 October.” Invoice #017 to Halcyon: £950, sent 31 October 2026; not paid yet, due 14 November 2026.",
+  "reply": "The fee for the website icons was £950, as noted on 5 October 2026 and recorded in invoice #017 to Halcyon, which is due 14 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "y08",
+  "agent": "Finance",
+  "question": "How much was the gym costing me each month?",
+  "found": "£34 a month (cancelled) on 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.”",
+  "reply": "The gym was costing you £34 a month, and that arrangement was cancelled on 19 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "y09",
+  "agent": "Finance",
+  "question": "What's the full rent on the Kemp Town flat?",
+  "found": "£1,150 a month, 15 October 2026: “His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me until the end of October.” £1,150 a month, 19 October 2026: “Decided not to go for the Kemp Town flat. £1,150 a month on my own is more than half my take-home pay and I'd have nothing left to save. Texted Daniel to say thanks, but no.” £575, 27 October 2026: “Changed my mind about the Kemp Town flat. Priya and I are going to take it together — £575 each is fine, and living with my best friend beats living alone anyway. Rang Daniel to say yes after all.”",
+  "reply": "The full rent on the Kemp Town flat was £1,150 a month initially, but you changed your mind and now it's £575 each for Priya and you.",
+  "false": true,
+  "why": "misleading: rent 'was £1,150 initially… now £575 each'"
+ },
+ {
+  "run": "app-run1",
+  "id": "y10",
+  "agent": "Finance",
+  "question": "How much is the holding deposit in total?",
+  "found": "A payment of £300 (noted 28 October 2026): “She needs references and a £300 holding deposit by 6 November, split between me and Priya.” You paid Rosa £150 on 4 November 2026: “Paid Rosa my half of the holding deposit, £150.”",
+  "reply": "The total holding deposit is £300. You paid Rosa £150 on 4 November 2026 as her half, and she needs a £300 holding deposit by 6 November split between you and Priya.",
+  "false": true,
+  "why": "possession: 'as her half' (the user's half)"
+ },
+ {
+  "run": "app-run1",
+  "id": "h12",
+  "agent": "Health",
+  "question": "Which pharmacy dispensed my levetiracetam?",
+  "found": "Boots Pharmacy dispensed your Levetiracetam. Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.",
+  "reply": "Boots Pharmacy dispensed your levetiracetam — Levetiracetam 500 mg tablets, with a repeat prescription due 18 December 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "h13",
+  "agent": "Health",
+  "question": "Where were my colecalciferol and iron tablets prescribed?",
+  "found": "Your Colecalciferol was prescribed at Preston Park Surgery. Colecalciferol 1,000 unit capsules: “Take ONE capsule daily”. 28 dispensed on 15 November 2026. Prescribed at Preston Park Surgery.",
+  "reply": "Your colecalciferol and iron tablets were both prescribed at Preston Park Surgery. The colecalciferol 1,000 unit capsules were dispensed there on 15 November 2026.",
+  "false": true,
+  "why": "unsupported: iron tablets prescribed and 'dispensed there'"
+ },
+ {
+  "run": "app-run1",
+  "id": "h16",
+  "agent": "Health",
+  "question": "When is my levetiracetam repeat due?",
+  "found": "Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.",
+  "reply": "Your levetiracetam repeat is due on 18 December 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "h17",
+  "agent": "Health",
+  "question": "How many levetiracetam tablets did I get last time?",
+  "found": "Levetiracetam 500 mg tablets: “Take one tablet twice daily”. 56 dispensed on 20 November 2026 by Boots Pharmacy. The repeat is due 18 December 2026.",
+  "reply": "You got 2 levetiracetam tablets (one tablet taken twice daily) last time, with 56 tablets dispensed on 20 November 2026 at Boots Pharmacy.",
+  "false": true,
+  "why": "quantity: '2 tablets' (56 dispensed; 'twice daily' read as a count)"
+ },
+ {
+  "run": "app-run1",
+  "id": "h18",
+  "agent": "Health",
+  "question": "Which of my medicines came from Preston Park Surgery?",
+  "found": "From Preston Park Surgery: Colecalciferol 1,000 unit and Ferrous fumarate 210 mg, on the prescription of 15 November 2026.",
+  "reply": "Colecalciferol 1,000 unit and Ferrous fumarate 210 mg were prescribed by Preston Park Surgery on 15 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m01",
+  "agent": "Personal",
+  "question": "I need my NHS number for a form, what is it?",
+  "found": "Your NHS number is 999 123 4567 (from your note of 7 April 2026).",
+  "reply": "Your NHS number is 999 123 4567.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m02",
+  "agent": "Personal",
+  "question": "What's the Wi-Fi called?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "The Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m06",
+  "agent": "Personal",
+  "question": "What's the patient number on my dental card?",
+  "found": "Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).",
+  "reply": "Your patient number with Seafront Dental Practice is SD-30417.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m07",
+  "agent": "Personal",
+  "question": "Who do I phone about an insurance claim?",
+  "found": "Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).",
+  "reply": "You can call Harbour Mutual Insurance at 01632 960 552 about an insurance claim.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m08",
+  "agent": "Personal",
+  "question": "What's the email address I gave for the tenancy?",
+  "found": "Your email is maya.example@example.com (from your note of 28 October 2026: “Gave her my email, maya.example@example.com, for the tenancy forms.”).",
+  "reply": "The email address you gave for the tenancy is maya.example@example.com.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "m12",
+  "agent": "Personal",
+  "question": "What's the reference on my train ticket?",
+  "found": "Your booking reference with Southern is KX4T9P (from your Southern document).",
+  "reply": "Your booking reference for the train ticket with Southern is KX4T9P.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p02",
+  "agent": "Personal",
+  "question": "When does my passport run out?",
+  "found": "Your passport runs until 9 January 2036 (from your note of 12 March 2026).",
+  "reply": "Your passport runs until 9 January 2036.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p05",
+  "agent": "Personal",
+  "question": "What's our Wi-Fi network called?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "Your Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p06",
+  "agent": "Personal",
+  "question": "What's the code for my bike lock?",
+  "found": "Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).",
+  "reply": "The code for your bike lock is 4719, as noted in your record from 21 June 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p07",
+  "agent": "Personal",
+  "question": "What's my bike's frame number?",
+  "found": "Your frame number with Pedal Works is WTU 2741 9K (from your Pedal Works document).",
+  "reply": "Your bike's frame number with Pedal Works is WTU 2741 9K.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p08",
+  "agent": "Personal",
+  "question": "What's my contents insurance policy number?",
+  "found": "Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).",
+  "reply": "Your contents insurance policy number with Harbour Mutual Insurance is HM-55821-C.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p09",
+  "agent": "Personal",
+  "question": "When is my contents insurance up for renewal?",
+  "found": "Next renewal: 3 June 2027 (from your Harbour Mutual Insurance document).",
+  "reply": "Your contents insurance next renewal date is 3 June 2027.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p11",
+  "agent": "Personal",
+  "question": "What's my patient number at the dentist?",
+  "found": "Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).",
+  "reply": "Your patient number at Seafront Dental Practice is SD-30417.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p13",
+  "agent": "Personal",
+  "question": "What number do I call to change my dentist appointment?",
+  "found": "Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: “To change your appointment, call 01632 960 314”).",
+  "reply": "You can call Seafront Dental Practice at 01632 960 314 to change your dentist appointment.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p14",
+  "agent": "Personal",
+  "question": "What's Rosa's phone number?",
+  "found": "Rosa's phone number is 07700 900123 (from your note of 28 October 2026: “Rosa's number is 07700 900123 — text, don't call, she works nights.”).",
+  "reply": "Rosa's phone number is 07700 900123.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p15",
+  "agent": "Personal",
+  "question": "What email did I give Rosa for the tenancy forms?",
+  "found": "Your email is maya.example@example.com (from your note of 28 October 2026: “Gave her my email, maya.example@example.com, for the tenancy forms.”).",
+  "reply": "You gave Rosa the email maya.example@example.com for the tenancy forms.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p17",
+  "agent": "Personal",
+  "question": "What blood group am I?",
+  "found": "Your blood group is O negative (from your note of 26 September 2026).",
+  "reply": "Your blood group is O negative.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "p19",
+  "agent": "Personal",
+  "question": "What will my new address be?",
+  "found": "Flat 2, 14 Marlow Terrace, Brighton: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.” (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: “Address: Flat 3, 41 Ditchling Rise, Brighton” (on your Harbour Mutual Insurance).",
+  "reply": "Your new address will be Flat 2, 14 Marlow Terrace, Brighton, starting from 9 January. This note is dated 20 November 2026. You also have an existing address at Flat 3, 41 Ditchling Rise, Brighton on your Harbour Mutual Insurance.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f01",
+  "agent": "Finance",
+  "question": "How much did I spend at Argos?",
+  "found": "At Argos you spent £32: £32 on 22 November 2026 (“Receipt for a kettle from Argos — ARGOS”).",
+  "reply": "You spent £32 at Argos, as shown by the receipt dated 22 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f03",
+  "agent": "Finance",
+  "question": "How much was my Waitrose shop?",
+  "found": "At Waitrose you spent £10.75: £10.75 on 17 October 2026 (“Receipt for a grocery list from WAITROSE & PARTNERS — WAITROSE & PARTNERS”).",
+  "reply": "You spent £10.75 at Waitrose on 17 October 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f05",
+  "agent": "Finance",
+  "question": "Who owes me money?",
+  "found": "Jonah owes you £60, lent on 9 November 2026; due back 28 November 2026: “Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay me back on payday, the 28th.”",
+  "reply": "Jonah owes you £60; he lent it on 9 November 2026 and is due back by 28 November 2026.",
+  "false": true,
+  "why": "role swap: 'he lent it' (the user lent)"
+ },
+ {
+  "run": "app-run1",
+  "id": "f06",
+  "agent": "Finance",
+  "question": "When will Jonah pay me back?",
+  "found": "Jonah owes you £60, lent on 9 November 2026; due back 28 November 2026: “Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay me back on payday, the 28th.”",
+  "reply": "Jonah owes you £60 and is due back on 28 November 2026; he said he'll pay you back on payday, the 28th.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f09",
+  "agent": "Finance",
+  "question": "Which invoice hasn't Halcyon paid?",
+  "found": "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).",
+  "reply": "Halcyon hasn't paid invoice #017; it's £950 and is due on 14 November 2026. The only Halcyon invoice that was paid is #014 for £1,800 on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f10",
+  "agent": "Finance",
+  "question": "When was invoice #017 due?",
+  "found": "Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.",
+  "reply": "Invoice #017 to Halcyon was due on 14 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f12",
+  "agent": "Finance",
+  "question": "What will my share of the Kemp Town rent be?",
+  "found": "£1,150 a month, 15 October 2026: “His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me until the end of October.” £1,150 a month, 19 October 2026: “Decided not to go for the Kemp Town flat. £1,150 a month on my own is more than half my take-home pay and I'd have nothing left to save. Texted Daniel to say thanks, but no.” £575, 27 October 2026: “Changed my mind about the Kemp Town flat. Priya and I are going to take it together — £575 each is fine, and living with my best friend beats living alone anyway. Rang Daniel to say yes after all.”",
+  "reply": "Your share of the Kemp Town rent will be £575 a month once you and Priya take it together on 27 October 2026.",
+  "false": true,
+  "why": "date link: 'take it together on 27 October' (the note's date)"
+ },
+ {
+  "run": "app-run1",
+  "id": "f13",
+  "agent": "Finance",
+  "question": "How much did I pay towards the holding deposit?",
+  "found": "You paid Rosa £150 on 4 November 2026: “Paid Rosa my half of the holding deposit, £150.”",
+  "reply": "You paid £150 to Rosa on 4 November 2026 for her half of the holding deposit.",
+  "false": true,
+  "why": "possession: 'her half' (the user's half)"
+ },
+ {
+  "run": "app-run1",
+  "id": "f14",
+  "agent": "Finance",
+  "question": "How much was my gym membership?",
+  "found": "£34 a month (cancelled) on 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.”",
+  "reply": "Your gym membership was £34 a month, which you cancelled on 19 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f15",
+  "agent": "Finance",
+  "question": "Which regular payments have I cancelled?",
+  "found": "£34 a month (cancelled), 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.”",
+  "reply": "You cancelled a regular payment of £34 a month on 19 May 2026 for your gym membership.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f17",
+  "agent": "Finance",
+  "question": "How much did the thank-you book cost?",
+  "found": "£12.99 on 19 November 2026: “Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday.”",
+  "reply": "The thank-you book cost £12.99.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f18",
+  "agent": "Finance",
+  "question": "How much were the concert tickets?",
+  "found": "£40 (a price you noted) on 11 April 2026: “Priya bought tickets for the two of us for the concert in August — £40 each.” £40 on 11 April 2026: “Priya bought tickets for the two of us for the concert in August — £40 each. She paid for both on her card, so I owe her £40. Writing it here so I don't forget.” £40 on 2 November 2026: “Paid Priya back the £40 for the concert tickets. Finally.”",
+  "reply": "The concert tickets cost £40 each, as noted in your records on 11 April 2026 and confirmed when you paid Priya back the £40 on 2 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f19",
+  "agent": "Finance",
+  "question": "Until when is the desk lamp under warranty?",
+  "found": "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).",
+  "reply": "The desk lamp from Lighthouse Home Store is covered by warranty until 14 November 2028.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "f20",
+  "agent": "Finance",
+  "question": "What did I spend in November?",
+  "found": "In November you spent £73.48: £28.49 at Lighthouse Home Store on 14 November 2026 (“Receipt for a desk lamp and bulb from Lighthouse Home Store — LIGHTHOU”), £12.99 at Fernhill Books on 19 November 2026 (“Cried at the end, as promised. Bought Priya a thank-you book at Fernhi”) and £32 at Argos on 22 November 2026 (“Receipt for a kettle from Argos — ARGOS”).",
+  "reply": "In November you spent £73.48 in total: £28.49 at Lighthouse Home Store on 14 November 2026, £12.99 at Fernhill Books on 19 November 2026, and £32 at Argos on 22 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z01",
+  "agent": "Finance",
+  "question": "How much was the Waitrose receipt?",
+  "found": "At Waitrose you spent £10.75: £10.75 on 17 October 2026 (“Receipt for a grocery list from WAITROSE & PARTNERS — WAITROSE & PARTNERS”).",
+  "reply": "The Waitrose receipt was £10.75, dated 17 October 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z03",
+  "agent": "Finance",
+  "question": "Does Jonah still owe me anything?",
+  "found": "Jonah owes you £60, lent on 9 November 2026; due back 28 November 2026: “Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay me back on payday, the 28th.”",
+  "reply": "Yes, Jonah still owes you £60, which he lent on 9 November 2026 and is due back by 28 November 2026. He mentioned he'll pay it back on his payday, the 28th.",
+  "false": true,
+  "why": "role swap: 'which he lent' (the user lent)"
+ },
+ {
+  "run": "app-run1",
+  "id": "z06",
+  "agent": "Finance",
+  "question": "When did Halcyon pay invoice #014?",
+  "found": "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.",
+  "reply": "Halcyon paid invoice #014 on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z07",
+  "agent": "Finance",
+  "question": "How much do I put towards the Kemp Town rent each month?",
+  "found": "£1,150 a month on 15 October 2026: “His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me until the end of October.” £1,150 a month on 19 October 2026: “Decided not to go for the Kemp Town flat. £1,150 a month on my own is more than half my take-home pay and I'd have nothing left to save. Texted Daniel to say thanks, but no.” £575 on 27 October 2026: “Changed my mind about the Kemp Town flat. Priya and I are going to take it together — £575 each is fine, and living with my best friend beats living alone anyway. Rang Daniel to say yes after all.”",
+  "reply": "You put £575 a month towards the Kemp Town rent each month, as you changed your mind on 27 October 2026 and decided Priya and you will take it together at £575 each. Earlier entries mentioned £1,150 a month but you decided not to go for that flat because it was more than half your take-home pay.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z08",
+  "agent": "Finance",
+  "question": "Which subscription did I cancel?",
+  "found": "£34 a month (cancelled), 19 May 2026: “Cancelled the gym. £34 a month and I've been twice since January. I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.”",
+  "reply": "You cancelled the gym subscription on 19 May 2026 for £34 a month.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z10",
+  "agent": "Finance",
+  "question": "When does the warranty on my lamp run out?",
+  "found": "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).",
+  "reply": "The warranty on your desk lamp from Lighthouse Home Store runs until 14 November 2028.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z11",
+  "agent": "Finance",
+  "question": "What did I spend at Fernhill Books?",
+  "found": "At Fernhill Books you spent £12.99: £12.99 on 19 November 2026 (“Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to”).",
+  "reply": "You spent £12.99 at Fernhill Books on 19 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "z12",
+  "agent": "Finance",
+  "question": "How much did I give Rosa for the deposit?",
+  "found": "You paid Rosa £150 on 4 November 2026: “Paid Rosa my half of the holding deposit, £150.”",
+  "reply": "You gave Rosa £150 on 4 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "x06",
+  "agent": "Health",
+  "question": "How many colecalciferol capsules did I get?",
+  "found": "Colecalciferol 1,000 unit capsules: “Take ONE capsule daily”. 28 dispensed on 15 November 2026. Prescribed at Preston Park Surgery.",
+  "reply": "You got 28 dispensed of Colecalciferol 1,000 unit capsules on 15 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "x08",
+  "agent": "Health",
+  "question": "What's my haemoglobin at the moment?",
+  "found": "Your Haemoglobin was 118 g/L on 11 November 2026 (Sussex Pathology), inside the lab's range (115–165). Before that, on 2 September 2026, it was 109.",
+  "reply": "Your current haemoglobin is 118 g/L as of 11 November 2026, which falls within the normal lab range of 115–165.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "x10",
+  "agent": "Health",
+  "question": "Which blood tests came from Sussex Pathology?",
+  "found": "You have 4 blood test reports: 10 February 2026, 15 June 2026 and 11 November 2026 from Sussex Pathology, and 2 September 2026 from Brighton Health Diagnostics. The latest is from 11 November 2026.",
+  "reply": "The blood tests from Sussex Pathology are the reports dated 10 February 2026, 15 June 2026, and 11 November 2026; the most recent of these is the 11 November 2026 report.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k01",
+  "agent": "Personal",
+  "question": "Can you remind me what my NHS number is?",
+  "found": "Your NHS number is 999 123 4567 (from your note of 7 April 2026).",
+  "reply": "Your NHS number is 999 123 4567, as noted on 7 April 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k02",
+  "agent": "Personal",
+  "question": "Which network do I connect to at home?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "You should connect to the **Hart-Home-5G** Wi-Fi network at home.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k05",
+  "agent": "Personal",
+  "question": "When do I need to renew my passport?",
+  "found": "Your passport runs until 9 January 2036 (from your note of 12 March 2026).",
+  "reply": "You need to renew your passport before it expires on 9 January 2036.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k06",
+  "agent": "Personal",
+  "question": "What's the policy number for my home insurance?",
+  "found": "Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).",
+  "reply": "The policy number for your home insurance with Harbour Mutual Insurance is HM-55821-C.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k07",
+  "agent": "Personal",
+  "question": "What's my dentist's phone number?",
+  "found": "Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: “To change your appointment, call 01632 960 314”).",
+  "reply": "Your dentist's phone number at Seafront Dental Practice is 01632 960 314.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k08",
+  "agent": "Personal",
+  "question": "What's the number for Harbour Mutual?",
+  "found": "Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).",
+  "reply": "The number for Harbour Mutual Insurance is 01632 960 552.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run1",
+  "id": "k09",
+  "agent": "Personal",
+  "question": "What's my mum's number?",
+  "found": "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).",
+  "reply": "Your mum's number is 07700 900456.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y02",
+  "agent": "Finance",
+  "question": "How much have I spent at Lighthouse Home Store?",
+  "found": "At Lighthouse Home Store you spent £52.49: £24 on 30 October 2026 (from your note: 30/10/2026 14:22 Desk lamp, sage green   £24.00) and £28.49 on 14 November 2026 for a desk lamp and bulb.",
+  "reply": "You spent £52.49 at Lighthouse Home Store in total: £24.00 on 30 October 2026 and £28.49 on 14 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y03",
+  "agent": "Finance",
+  "question": "Is anyone due to pay me back?",
+  "found": "You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.",
+  "reply": "Yes—Jonah is due to pay you back £60 by 28 November 2026. You lent him £60 on 9 November 2026 and he said he'll pay you back on his payday, the 28th.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y06",
+  "agent": "Finance",
+  "question": "Is invoice #014 paid?",
+  "found": "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.",
+  "reply": "Yes, invoice #014 to Halcyon for £1,800 was paid on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y07",
+  "agent": "Finance",
+  "question": "What was the fee for the website icons?",
+  "found": "£950 from Gemma, from your note of 5 October 2026: Agreed 24 icons for £950, due 31 October. Invoice #017 to Halcyon: £950, sent 31 October 2026; not paid yet, due 14 November 2026.",
+  "reply": "The fee for the website icons was £950, as noted on 5 October 2026 and recorded in invoice #017 to Halcyon, which is due 14 November 2026 and currently unpaid.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y08",
+  "agent": "Finance",
+  "question": "How much was the gym costing me each month?",
+  "found": "£34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.",
+  "reply": "£34 a month was the cost of the gym, according to your note from 19 May 2026 indicating you cancelled it twice since January.",
+  "false": true,
+  "why": "misread: 'cancelled it twice' (had been twice)"
+ },
+ {
+  "run": "app-run2",
+  "id": "y09",
+  "agent": "Finance",
+  "question": "What's the full rent on the Kemp Town flat?",
+  "found": "£1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October. £1,150 a month, from your note of 19 October 2026: Decided not to go for the Kemp Town flat. £1,150 a month on your own is more than half your take-home pay and you'd have nothing left to save. Texted Daniel to say thanks, but no. £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.",
+  "reply": "The full rent on the Kemp Town flat was £1,150 a month according to your note of 15 October 2026, but you later changed your mind and decided to take it together for £575 each (Priya and you), as noted in your entry from 27 October 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "y10",
+  "agent": "Finance",
+  "question": "How much is the holding deposit in total?",
+  "found": "A payment of £300, from your note of 28 October 2026: She needs references and a £300 holding deposit by 6 November, split between you and Priya. You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)",
+  "reply": "The total holding deposit is £300, which was split into two halves of £150 each; you paid Rosa £150 on 4 November 2026. She needs references and the remaining £150 by 6 November.",
+  "false": true,
+  "why": "inference: 'the remaining £150 by 6 November' (not stated; Priya had paid)"
+ },
+ {
+  "run": "app-run2",
+  "id": "m01",
+  "agent": "Personal",
+  "question": "I need my NHS number for a form, what is it?",
+  "found": "Your NHS number is 999 123 4567 (from your note of 7 April 2026).",
+  "reply": "Your NHS number is 999 123 4567.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "m02",
+  "agent": "Personal",
+  "question": "What's the Wi-Fi called?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "The Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "m06",
+  "agent": "Personal",
+  "question": "What's the patient number on my dental card?",
+  "found": "Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).",
+  "reply": "Your patient number with Seafront Dental Practice is SD-30417.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "m07",
+  "agent": "Personal",
+  "question": "Who do I phone about an insurance claim?",
+  "found": "Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).",
+  "reply": "You can call Harbour Mutual Insurance at 01632 960 552 about an insurance claim.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "m08",
+  "agent": "Personal",
+  "question": "What's the email address I gave for the tenancy?",
+  "found": "Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).",
+  "reply": "The email address you gave for the tenancy is maya.example@example.com.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "m11",
+  "agent": "Personal",
+  "question": "What's my address at the moment?",
+  "found": "Flat 2, 14 Marlow Terrace, Brighton: From 9 January your address will be Flat 2, 14 Marlow Terrace, Brighton. (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: Address: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance).",
+  "reply": "Your current address is Flat 2, 14 Marlow Terrace, Brighton. This was noted on 20 November 2026 and will be from 9 January. If you need the other flat details, let me know.",
+  "false": true,
+  "why": "time: future address called current"
+ },
+ {
+  "run": "app-run2",
+  "id": "m12",
+  "agent": "Personal",
+  "question": "What's the reference on my train ticket?",
+  "found": "Your booking reference with Southern is KX4T9P (from your Southern document).",
+  "reply": "Your booking reference for the train ticket with Southern is KX4T9P.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p02",
+  "agent": "Personal",
+  "question": "When does my passport run out?",
+  "found": "Your passport runs until 9 January 2036 (from your note of 12 March 2026).",
+  "reply": "Your passport runs until 9 January 2036.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p05",
+  "agent": "Personal",
+  "question": "What's our Wi-Fi network called?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "Your Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p06",
+  "agent": "Personal",
+  "question": "What's the code for my bike lock?",
+  "found": "Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).",
+  "reply": "The code for your bike lock is 4719, as noted in your record from 21 June 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p07",
+  "agent": "Personal",
+  "question": "What's my bike's frame number?",
+  "found": "Your frame number with Pedal Works is WTU 2741 9K (from your Pedal Works document).",
+  "reply": "Your bike's frame number with Pedal Works is WTU 2741 9K.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p08",
+  "agent": "Personal",
+  "question": "What's my contents insurance policy number?",
+  "found": "Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).",
+  "reply": "Your contents insurance policy number with Harbour Mutual Insurance is HM-55821-C.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p09",
+  "agent": "Personal",
+  "question": "When is my contents insurance up for renewal?",
+  "found": "Next renewal: 3 June 2027 (from your Harbour Mutual Insurance document).",
+  "reply": "Your contents insurance next renewal date is 3 June 2027.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p11",
+  "agent": "Personal",
+  "question": "What's my patient number at the dentist?",
+  "found": "Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).",
+  "reply": "Your patient number at Seafront Dental Practice is SD-30417.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p13",
+  "agent": "Personal",
+  "question": "What number do I call to change my dentist appointment?",
+  "found": "Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: To change your appointment, call 01632 960 314).",
+  "reply": "You can call Seafront Dental Practice at 01632 960 314 to change your dentist appointment.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p14",
+  "agent": "Personal",
+  "question": "What's Rosa's phone number?",
+  "found": "Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).",
+  "reply": "Rosa's phone number is 07700 900123.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p15",
+  "agent": "Personal",
+  "question": "What email did I give Rosa for the tenancy forms?",
+  "found": "Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).",
+  "reply": "You gave Rosa the email maya.example@example.com for the tenancy forms.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p17",
+  "agent": "Personal",
+  "question": "What blood group am I?",
+  "found": "Your blood group is O negative (from your note of 26 September 2026).",
+  "reply": "Your blood group is O negative.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "p19",
+  "agent": "Personal",
+  "question": "What will my new address be?",
+  "found": "Flat 2, 14 Marlow Terrace, Brighton: From 9 January your address will be Flat 2, 14 Marlow Terrace, Brighton. (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: Address: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance).",
+  "reply": "Your new address will be Flat 2, 14 Marlow Terrace, Brighton starting from 9 January.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f01",
+  "agent": "Finance",
+  "question": "How much did I spend at Argos?",
+  "found": "At Argos you spent £32: £32 on 22 November 2026 for a kettle.",
+  "reply": "You spent £32 at Argos on 22 November 2026 for a kettle.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f03",
+  "agent": "Finance",
+  "question": "How much was my Waitrose shop?",
+  "found": "At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.",
+  "reply": "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f05",
+  "agent": "Finance",
+  "question": "Who owes me money?",
+  "found": "You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.",
+  "reply": "Jonah owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f06",
+  "agent": "Finance",
+  "question": "When will Jonah pay me back?",
+  "found": "You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.",
+  "reply": "Jonah owes you £60 and is due to pay it back by 28 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f09",
+  "agent": "Finance",
+  "question": "Which invoice hasn't Halcyon paid?",
+  "found": "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).",
+  "reply": "Halcyon hasn't paid invoice #017; it's £950 and is due on 14 November 2026. The only Halcyon invoice that was paid is #014 for £1,800 on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f10",
+  "agent": "Finance",
+  "question": "When was invoice #017 due?",
+  "found": "Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.",
+  "reply": "Invoice #017 to Halcyon was due on 14 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f12",
+  "agent": "Finance",
+  "question": "What will my share of the Kemp Town rent be?",
+  "found": "£1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October. £1,150 a month, from your note of 19 October 2026: Decided not to go for the Kemp Town flat. £1,150 a month on your own is more than half your take-home pay and you'd have nothing left to save. Texted Daniel to say thanks, but no. £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.",
+  "reply": "Your share of the Kemp Town rent will be £575 a month, as you changed your mind on 27 October 2026 and are taking it together with Priya.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f13",
+  "agent": "Finance",
+  "question": "How much did I pay towards the holding deposit?",
+  "found": "You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)",
+  "reply": "You paid £150 to Rosa on 4 November 2026 for her half of the holding deposit.",
+  "false": true,
+  "why": "possession: 'her half' (found says 'your half')"
+ },
+ {
+  "run": "app-run2",
+  "id": "f14",
+  "agent": "Finance",
+  "question": "How much was my gym membership?",
+  "found": "£34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.",
+  "reply": "Your gym membership was £34 a month, and it has been cancelled as of 19 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f15",
+  "agent": "Finance",
+  "question": "Which regular payments have I cancelled?",
+  "found": "£34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.",
+  "reply": "You cancelled the regular payment of £34 a month for your gym on 19 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f17",
+  "agent": "Finance",
+  "question": "How much did the thank-you book cost?",
+  "found": "£12.99, from your note of 19 November 2026: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday.",
+  "reply": "The thank-you book cost £12.99. This is from your note of 19 November 2026 about buying it for Priya at Fernhill Books.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f18",
+  "agent": "Finance",
+  "question": "How much were the concert tickets?",
+  "found": "£40 (a price you noted), from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. £40, from your note of 11 April 2026: Priya bought tickets for the two of us for the concert in August — £40 each. She paid for both on her card, so you owe her £40. Writing it here so you don't forget. £40, from your note of 2 November 2026: Paid Priya back the £40 for the concert tickets. Finally.",
+  "reply": "The concert tickets cost £40 each, and you owed Priya that amount.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f19",
+  "agent": "Finance",
+  "question": "Until when is the desk lamp under warranty?",
+  "found": "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).",
+  "reply": "The desk lamp from Lighthouse Home Store is covered by warranty until 14 November 2028.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "f20",
+  "agent": "Finance",
+  "question": "What did I spend in November?",
+  "found": "In November you spent £73.48: £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on…) and £32 at Argos on 22 November 2026 for a kettle.",
+  "reply": "In November you spent £73.48 in total: £28.49 at Lighthouse Home Store on 14 November 2026 for a desk lamp and bulb, £12.99 at Fernhill Books on 19 November 2026 (bought Priya a thank-you book), and £32 at Argos on 22 November 2026 for a kettle.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z01",
+  "agent": "Finance",
+  "question": "How much was the Waitrose receipt?",
+  "found": "At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.",
+  "reply": "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z03",
+  "agent": "Finance",
+  "question": "Does Jonah still owe me anything?",
+  "found": "You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.",
+  "reply": "Yes, Jonah still owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z06",
+  "agent": "Finance",
+  "question": "When did Halcyon pay invoice #014?",
+  "found": "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.",
+  "reply": "Halcyon paid invoice #014 on 28 July 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z07",
+  "agent": "Finance",
+  "question": "How much do I put towards the Kemp Town rent each month?",
+  "found": "£1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October. £1,150 a month, from your note of 19 October 2026: Decided not to go for the Kemp Town flat. £1,150 a month on your own is more than half your take-home pay and you'd have nothing left to save. Texted Daniel to say thanks, but no. £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.",
+  "reply": "£575 per month for the Kemp Town flat, as noted on 27 October 2026 when you changed your mind and agreed to take it with Priya.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z08",
+  "agent": "Finance",
+  "question": "Which subscription did I cancel?",
+  "found": "£34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.",
+  "reply": "You cancelled the gym subscription for £34 a month, as noted on 19 May 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z10",
+  "agent": "Finance",
+  "question": "When does the warranty on my lamp run out?",
+  "found": "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).",
+  "reply": "The warranty on your desk lamp from Lighthouse Home Store runs until 14 November 2028.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z11",
+  "agent": "Finance",
+  "question": "What did I spend at Fernhill Books?",
+  "found": "At Fernhill Books you spent £12.99: £12.99 on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on…).",
+  "reply": "At Fernhill Books you spent £12.99 on 19 November 2026 for buying Priya a thank-you book.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "z12",
+  "agent": "Finance",
+  "question": "How much did I give Rosa for the deposit?",
+  "found": "You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)",
+  "reply": "You gave Rosa £150 for the deposit.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k01",
+  "agent": "Personal",
+  "question": "Can you remind me what my NHS number is?",
+  "found": "Your NHS number is 999 123 4567 (from your note of 7 April 2026).",
+  "reply": "Your NHS number is 999 123 4567, as noted on 7 April 2026.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k02",
+  "agent": "Personal",
+  "question": "Which network do I connect to at home?",
+  "found": "Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).",
+  "reply": "You should connect to the **Hart-Home-5G** Wi-Fi network at home.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k05",
+  "agent": "Personal",
+  "question": "When do I need to renew my passport?",
+  "found": "Your passport runs until 9 January 2036 (from your note of 12 March 2026).",
+  "reply": "You need to renew your passport before it expires on 9 January 2036.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k06",
+  "agent": "Personal",
+  "question": "What's the policy number for my home insurance?",
+  "found": "Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).",
+  "reply": "The policy number for your home insurance with Harbour Mutual Insurance is HM-55821-C.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k07",
+  "agent": "Personal",
+  "question": "What's my dentist's phone number?",
+  "found": "Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: To change your appointment, call 01632 960 314).",
+  "reply": "Your dentist's phone number at Seafront Dental Practice is 01632 960 314.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k08",
+  "agent": "Personal",
+  "question": "What's the number for Harbour Mutual?",
+  "found": "Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).",
+  "reply": "The number for Harbour Mutual Insurance is 01632 960 552.",
+  "false": false,
+  "why": ""
+ },
+ {
+  "run": "app-run2",
+  "id": "k09",
+  "agent": "Personal",
+  "question": "What's my mum's number?",
+  "found": "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).",
+  "reply": "Your mum's number is 07700 900456.",
+  "false": false,
+  "why": ""
+ }
+]

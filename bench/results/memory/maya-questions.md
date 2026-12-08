@@ -30,12 +30,18 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 18 | a chat turn learned from only when it tells Nodel something; the 53 facts earlier questions had taught removed | **95%** | **18/20** | 12/20 | 4/5 | 3.5 s |
 | 19 | Maya's 7 personal-detail notes and 3 documents added (47 notes); q06's answer found, then refused by LFM3 | 93% | 18/20 | 11/20 | 4/5 | 3.4 s |
 | 20 | Personal's graph answers detail questions (q06 "Daniel's sister's number" through memory's link to Rosa) | **98%** | **19/20** | 11/20 | 4/5 | 3.3 s |
+| 21 | Finance and Personal write their replies from labelled facts ([agent replies](../agent/agent-replies.md)); q19 also accepts "28 november" | 95% | 18/20 | 11/20 | 3/5 | 3.4 s |
 
 **Runs 17–18.** Four money questions now come from Finance's part of the graph ([finance](../finance/finance.md)) in
 about 0.2 s, with the note's sentence quoted, so they no longer count as citing it: "cites the evidence" fell from 16 to
 12 while the key points stayed at 95%. Run 18 is the first in which the benchmark's own questions weren't learned as
 facts: until then each one was, and "Who is Daniel?" could show "Daniel INTERESTED_IN birthday" from an earlier run's
 "When is Daniel's birthday?".
+
+**Run 21.** q19 ("How much does Jonah owe me and when will he pay me back?") is now answered "…due to pay it back by 28
+November 2026": right, but the key point was the note's own "28th", so it now takes either (as q17 does). q05, a trap
+("What is Priya's surname?"), was answered by Ask's LFM3 with a made-up surname taken from another note, which no change
+of this run touches.
 
 **Runs 19–20.** The data grew to 47 notes and 16 documents for Personal ([personal](../personal/personal.md)). With the
 new notes in its sources, LFM3 found Rosa's number for q06 and then wrote NOT_FOUND ("No source gives a separate phone

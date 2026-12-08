@@ -16,7 +16,7 @@
 {"id":"q16","question":"What do I need to give back to Priya?","answerable":true,"expected_notes":["n09","n40"],"key_points":["overstory"],"type":"commitments"}
 {"id":"q17","question":"When is my next appointment with Dr. Okafor and what do I want to ask?","answerable":true,"expected_notes":["n39"],"key_points":["26 november|12 march","8pm"],"type":"commitments"}
 {"id":"q18","question":"How much was the Halcyon invoice for the website icons?","answerable":true,"expected_notes":["n25","n32"],"key_points":["£950"],"type":"money"}
-{"id":"q19","question":"How much does Jonah owe me and when will he pay me back?","answerable":true,"expected_notes":["n33"],"key_points":["£60","28th"],"type":"money"}
+{"id":"q19","question":"How much does Jonah owe me and when will he pay me back?","answerable":true,"expected_notes":["n33"],"key_points":["£60","28th|28 november"],"type":"money"}
 {"id":"q20","question":"How much was my train ticket to Leeds for the studio opening?","answerable":false,"expected_notes":[],"key_points":[],"type":"money"}
 {"id":"q21","question":"What did I buy at Lighthouse Home Store and how much did it cost?","answerable":true,"expected_notes":["n08"],"key_points":["desk lamp","£24"],"type":"money"}
 {"id":"q22","question":"What happened with Halcyon in September?","answerable":true,"expected_notes":["n05","n24","n06"],"key_points":["rebrand","10pm"],"type":"period_summary"}

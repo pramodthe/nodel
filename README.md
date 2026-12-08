@@ -47,7 +47,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 | On the phone | Result | Compared with |
 |---|---|---|
-| **Ask:** Maya's 25 questions about her own life | **98%** of the key points (85–98% over the last eight runs); the right note cited for 11 of 20 (16 before her money and contact questions moved to Finance's and Personal's graphs, which quote the note instead); about 3–5 s | 53% on the first complete run |
+| **Ask:** Maya's 25 questions about her own life | **95–98%** of the key points over the last two runs (85–98% over the last nine); the right note cited for 11 of 20 (16 before her money and contact questions moved to Finance's and Personal's graphs, which quote the note instead); about 3–5 s | 53% on the first complete run |
 | **Learning facts** from a message (gold set / held-out set) | facts F1 **0.86 / 0.80**, about 2 s a message | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
@@ -56,6 +56,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
 | **Health questions** on Maya's lab reports and prescriptions, answered from Health's graph | **100%** of key points (20/20), 5/5 "not recorded" right; 16 held-out questions 12/12, 4/4 | the same answers re-read from the documents: 45%, 1/5 |
 | **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96% | the same questions answered from the notes: 60%, 5/5 |
+| **Agents' replies**: Finance and Personal write the reply for the question from labelled facts | the answer in the first sentence in 115 of 120, longest 47 words; no rewritten reply false in the last run (0 of 29) | the agents' own replies: 112/120, longest 122 words |
 | **Personal details** (ID numbers, passwords and codes, contact details, expiry dates), answered from Personal's graph with every value copied, never retyped | **100%** of key points (20/20), 5/5 "not recorded" right, 0.3 s; two held-out sets run once: 92% and 83% | the same questions answered from the notes: 68%, 4/5 (LFM3 changed hyphens and dropped characters) |
 
 
@@ -591,6 +592,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
   matches, the query returns nothing and the answer says so ([details](bench/results/health/health.md)).
 - **Which way the money went is the hard part.** Searching the notes answered most money questions but said "You owe Jonah £60" when Jonah owes Maya, and couldn't join Halcyon's payment in one note to the invoice in another. In Finance's graph the direction is a property (`lent`, `received`) and the join is a link (`PAYS`, `REPAYS`): 60% → 100%. The held-out sets still found faults the main set hadn't (a debt read the wrong way round, one shared word matching the wrong record), so each fix was checked on a new set ([details](bench/results/finance/finance.md)).
 - **A model shouldn't write a number down.** Asked for Maya's Wi-Fi name, LFM3 found the right note and answered "Hart‑Home‑5G" with non-breaking hyphens; her bike's frame number lost its last part. Personal's values are cut from the note by code, so they can't change: 68% → 100%. GLiNER2.5 found every value too, but also names as ID numbers, at 5 s a text ([details](bench/results/personal/personal.md)).
+- **What a small model is given decides what it says.** Asked to rewrite the agents' replies for the question, LFM3 made 8 of 62 of them false ("he lent it", "her half", "2 tablets") while every number stayed right. Changing one thing at a time in its input traced each error to the input's form, not the prompt: facts that didn't say who did what, a date next to an amount, records that answered a different question, the notes' own wording. With labelled facts, only the records that answer, and what each amount was for, it went to 0 of 29 ([details](bench/results/agent/agent-replies.md)).
 - **A question isn't a fact.** Every Ask turn used to be learned from, and a question's assumptions became facts: "How much was my Netflix subscription?" taught "user MEMBER_OF Netflix". Now only a turn that tells Nodel something is learned from; the 53 facts benchmark questions had left on the test phone were removed.
 - **Heat sets the budget, not RAM.** Three language-sized models at full load took the phone's battery to 52 °C.
   Nodel keeps at most two busy at a time, starts the photo-reading and meal engines only when they are needed, and pauses
@@ -610,7 +612,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 | Benchmark | This build | Compared with |
 |---|---|---|
-| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **98%** of key points; all of them in 19/20; the right note cited in 11/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 4/5; median 3.3 s (run 20, on 47 notes; runs 13–20: 85–98%) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
+| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points (98% the run before); all of them in 18/20; the right note cited in 11/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 3/5; median 3.4 s (run 21, on 47 notes; runs 13–21: 85–98%; q05, a trap, answered with a made-up surname in run 21) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
 | **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.86 / 0.80** (GLiNER2.5 + d1) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
 | … precision / recall (gold) | 0.82 / 0.90 | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
@@ -701,11 +703,12 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 357 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 366 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
    - finance: amounts and the sentences around them, due dates ("within 30 days", "on payday, the 28th", a bill's due date line), invoice numbers, a question's names and topic, and which way a debt runs; chat turns learned from only when they tell something;
+   - agents' replies: every value of a reply one of the facts' (whole values: "2" isn't "2026"), refusals kept, notes said to the user as "you"; what a Finance amount was for, from the words around it;
    - personal details: values and their labels from notes and documents (numbers, codes, spoken digits, phone numbers and whose, expiry dates, a blood group, allergies), and what a question asks (kind, whose, topic; a request isn't a question);
    - document reading (types, totals, appointments, dates) and typed retrieval;
    - device rules, the device validator, the action descriptions and router rules;

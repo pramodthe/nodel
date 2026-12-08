@@ -23,6 +23,7 @@ nodes:
       what: {type: STRING, must_exist: true, description: 'The words it came from, e.g. "Bought Priya a thank-you book at Fernhill Books, £12.99".'}
       price_only: {type: BOOLEAN, description: 'True for a price someone else paid ("tickets… £40 each").'}
       source: {type: INTEGER, must_exist: true, description: 'The note or document it was read from.'}
+      purpose: {type: STRING, description: 'What it was for, in the note''s own words, e.g. "the concert tickets".'}
   bill:
     labels:
       identifier: Bill

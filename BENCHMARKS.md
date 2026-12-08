@@ -12,10 +12,11 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
 
 | Ability | First measured | Now | Report |
 |---|---|---|---|
-| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **98%** (85–98% over the last eight runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **95–98%** (85–98% over the last nine runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | **Health questions** on her lab reports and prescriptions | 45%, 1 of 5 "not recorded" right | **100%, 5 of 5**; held out: 12/12, 4 of 4 | [health](bench/results/health/health.md) |
 | **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96% | [finance](bench/results/finance/finance.md) |
 | **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83% | [personal](bench/results/personal/personal.md) |
+| **Agents' replies**: the answer in the first sentence / rewritten replies that state something false | 112/120 / 8 of 62 | **115/120 / 0 of 29** (longest reply 122 → 47 words) | [agent replies](bench/results/agent/agent-replies.md) |
 | **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.86 / 0.80**, 2.0 s | [extraction](bench/extraction/summary.md) |
 | Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
 | Learning Maya's 40 notes | 596 s | **217–295 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
@@ -24,7 +25,7 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
 | Phone actions as Nodel runs them (rules first) | 54/54 (Qwen) | **54/54**; held out 17–18/18 | [agent](bench/results/agent/b14.md) |
 | **Reading documents** (words wrong) | 11% (ML Kit) | **0%** (LFM3-Omni), 50/50 amounts and dates kept | [voice](bench/results/voice/voice.md) |
 | **Sorting a photo** (meal, document, other) | 22/24 (ML Kit, meal or not) | **24/24**, 0.7–1.0 s (d1) | [vision/photo-sort](bench/results/vision/photo-sort.md) |
-| **Live mode** (spoken requests, answered and spoken back) | 3/5 | **8–9/9** with filler and misheard words (a misheard fragment answered from a note in the last 2 runs) | [live](bench/results/live/live.md) |
+| **Live mode** (spoken requests, answered and spoken back) | 3/5 | **9/9** with filler and misheard words (8/9 in two runs: a misheard fragment answered from a note) | [live](bench/results/live/live.md) |
 | "Who is Priya?" said aloud in Live | 32–37 s | **14 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | Maya's document questions (bill, ticket, labs, medicines) | 6/8 | **8/8** | [documents/maya-docs](bench/results/documents/maya-docs.md) |
 | Voice notes (words wrong that matter) | — | **6%**, under 1 s for 5 s of speech | [voice](bench/results/voice/voice.md) |
@@ -115,6 +116,16 @@ or document, found by rules on the value's shape and its label, linked to who is
 which record answers. The held-out sets caught a missing synonym ("internet" for Wi-Fi), a question Finance took ("gym
 membership number"), and d1's "none of these" deciding at even odds when a record matched only some words.
 
+### Agents write their replies, from labelled facts
+
+Finance and Personal now write each reply for the question (LFM3, the answer first), from what their query found. Run
+on the agents' own replies, that made 8 of 62 rewritten replies false ("he lent it", "her half", "2 tablets"). Each
+error was traced by changing one thing at a time in LFM3's input: the cause was the form of what the agent handed over,
+not the prompt. Facts are now labelled lines that say who did what, only the records that answer the question, and
+what each amount was for (by rule from the note); every value in a reply must be one of the facts'. False rewrites went
+8 → 4 → 2 (both agent bugs, fixed) → 0 of 29. Health keeps its own replies; d1, tried as a check, couldn't see the
+errors.
+
 ### Deciding instead of writing
 
 d1, a decision model, gives each option a probability in one pass, so it can't invent an option. It routed 37 of 39
@@ -146,6 +157,10 @@ of the time.
 - **d1's "none of these" on partial matches.** Asked whether one of the records that share some of a question's words
   answers it, d1 was close to even odds both ways (0.52 for none on a right record, a personal email given for "my work
   email"); Personal now asks it only when no record's own words hold the whole question.
+- **d1 as a check on a reply.** Asked whether a reply says only what the facts say, it rated nearly everything faithful
+  and scored the role swaps ("he lent it") among the lowest.
+- **LFM3 naming what an amount was for.** It restated the amount every time (0 of 19), and held to the note's words by
+  a grammar picked the wrong ones (about 5 of 19); rules on the words around the amount do it.
 - **Learning from every chat turn.** Questions were learned from too, and their assumptions became facts: "How much was
   my Netflix subscription?" taught "user MEMBER_OF Netflix". All 53 facts on the test phone that only chat messages
   stated came from benchmark questions. Now only a turn that tells Nodel something is learned from.

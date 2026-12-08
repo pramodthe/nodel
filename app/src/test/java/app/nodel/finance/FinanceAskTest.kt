@@ -45,4 +45,10 @@ class FinanceAskTest {
         assertTrue(FinanceAsk.MONEY.containsMatchIn("which regular payments have i cancelled?"))
         assertTrue(!FinanceAsk.MONEY.containsMatchIn("what's my tsh?"))
     }
+
+    @Test fun aShareSaysEachOrWhoseHalf() {
+        assertTrue(FinanceAsk.SHARED.containsMatchIn("priya and i are going to take it together — £575 each is fine"))
+        assertTrue(FinanceAsk.SHARED.containsMatchIn("paid rosa my half of the holding deposit, £150."))
+        assertTrue(!FinanceAsk.SHARED.containsMatchIn("£1,150 a month on my own is more than half my take-home pay"))
+    }
 }

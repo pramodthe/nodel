@@ -21,15 +21,21 @@ import java.util.Locale
 class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, private val graph: FinanceGraph) {
     enum class Fn { SPENT_AT, SPENT_IN, COST_OF, BILL, OWED_TO_ME, OWED_BY_ME, INCOME, INVOICE, REGULAR, PAYMENT, SAVINGS, WARRANTY }
 
-    /** An answer, and the function that made it. */
-    data class Answer(val text: String, val fn: Fn)
+    /**
+     * An answer.
+     *
+     * @property text The agent's own reply, shown when the reply written from [facts] fails a check.
+     * @property facts What it found, one labelled fact a line, for the reply to be written from (agent/AgentReplyModel):
+     *   who did what, amounts, dates and what each was for, without the notes' own sentences, which a model misread.
+     */
+    data class Answer(val text: String, val fn: Fn, val facts: String = text)
 
     /** What a question names: a person or organization in the graph, an unknown place ("at Tesco"), a month, an invoice number, and its topic words. */
     internal data class Args(val who: String?, val placeAsked: String?, val month: Int?, val invoice: String?, val topic: List<String>)
 
     internal data class Rec(val kind: String, val amount: Double, val on: LocalDate, val due: LocalDate?, val what: String, val who: String?,
                             val invoice: String?, val lent: Boolean?, val received: Boolean?, val repayment: Boolean?, val cancelled: Boolean?,
-                            val per: String?, val priceOnly: Boolean?, val settledOn: LocalDate?)
+                            val per: String?, val priceOnly: Boolean?, val settledOn: LocalDate?, val purpose: String? = null)
 
     private data class Warranty(val product: String, val purchased: LocalDate?, val until: LocalDate?, val shop: String?)
 
@@ -66,12 +72,12 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
             OPTIONAL MATCH (s:Payment)-[:REPAYS|PAYS]->(r)
             RETURN labels(r)[0] AS kind, r.amount AS amount, toString(r.on) AS on, toString(r.due) AS due, r.what AS what, e.name AS who,
                    r.invoice AS invoice, r.lent AS lent, r.received AS received, r.repayment AS repayment, r.cancelled AS cancelled,
-                   r.per AS per, r.price_only AS price, toString(s.on) AS settled
+                   r.per AS per, r.price_only AS price, toString(s.on) AS settled, r.purpose AS purpose
         """.trimIndent(), emptyMap()).mapNotNull { r ->
             Rec(r["kind"] as? String ?: return@mapNotNull null, (r["amount"] as? Number)?.toDouble() ?: return@mapNotNull null,
                 d(r["on"]) ?: return@mapNotNull null, d(r["due"]), r["what"] as? String ?: "", (r["who"] as? String)?.let(::shown), r["invoice"] as? String,
                 r["lent"] as? Boolean, r["received"] as? Boolean, r["repayment"] as? Boolean, r["cancelled"] as? Boolean, r["per"] as? String,
-                r["price"] as? Boolean, d(r["settled"]))
+                r["price"] as? Boolean, d(r["settled"]), r["purpose"] as? String)
         }.sortedBy { it.on }
         val warranties = db.runRaw("MATCH (w:Warranty) OPTIONAL MATCH (w)-[:SOLD_BY]->(e:Entity) " +
             "RETURN w.product AS product, toString(w.purchased) AS purchased, toString(w.until) AS until, e.name AS shop", emptyMap())
@@ -129,26 +135,34 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
                 val at = spending.filter { it.priceOnly != true && (it.who == place || place.lowercase() in it.what.lowercase()) }
                 val name = at.firstNotNullOfOrNull { it.who } ?: place.replaceFirstChar { it.uppercase() }
                 if (at.isEmpty()) Answer("I don't have any spending at $name in your notes or receipts.", fn)
-                else Answer("At $name you spent £${money(at.sumOf { it.amount })}: ${and(at.map { "£${money(it.amount)} on ${date(it.on)} (“${it.what.take(90)}”)" })}.", fn)
+                else Answer("At $name you spent £${money(at.sumOf { it.amount })}: ${and(at.map { "£${money(it.amount)} on ${date(it.on)}${about(it)}" })}.", fn,
+                    lines(listOf("Total spent at $name: £${money(at.sumOf { it.amount })}.") + at.map { "Spent £${money(it.amount)} at $name on ${date(it.on)}${forWhat(it)}." }))
             }
             Fn.SPENT_IN -> {
                 val m = a.month ?: return Answer("Which month do you mean?", fn)
                 val inMonth = spending.filter { it.priceOnly != true && it.on.monthValue == m && it.on.year == latestYear(recs, m) }
                 if (inMonth.isEmpty()) Answer("I don't have any spending in ${month(m)}.", fn)
                 else Answer("In ${month(m)} you spent £${money(inMonth.sumOf { it.amount })}: " +
-                    "${and(inMonth.map { "£${money(it.amount)} ${place(it)}on ${date(it.on)} (“${it.what.take(70)}”)" })}.", fn)
+                    "${and(inMonth.map { "£${money(it.amount)} ${place(it)}on ${date(it.on)}${about(it)}" })}.", fn,
+                    lines(listOf("Total spent in ${month(m)}: £${money(inMonth.sumOf { it.amount })}.") +
+                        inMonth.map { "Spent £${money(it.amount)} ${place(it)}on ${date(it.on)}${forWhat(it)}." }))
             }
             Fn.COST_OF -> {
-                val hit = topical(recs.filter { it.kind != "Income" && it.received != true }).takeIf { a.topic.isNotEmpty() }.orEmpty()
+                val about = topical(recs.filter { it.kind != "Income" && it.received != true }).takeIf { a.topic.isNotEmpty() }.orEmpty()
+                // "How much do I put towards the rent each month?" asks for a share: the records that say "each" or "my half".
+                val shares = about.filter { SHARED.containsMatchIn(own(it).lowercase()) }
+                val hit = if (SHARE.containsMatchIn(q) && shares.isNotEmpty()) shares else about
                 if (hit.isEmpty()) Answer("I don't have what that cost in your notes or receipts.", fn)
-                else Answer(hit.joinToString(" ") { "£${money(it.amount)}${it.per?.let { p -> " a $p" }.orEmpty()}${if (it.priceOnly == true) " (a price you noted)" else ""}${if (it.cancelled == true && it.kind == "Regular") " (cancelled)" else ""} on ${date(it.on)}: “${it.what}”" }, fn)
+                else Answer(hit.joinToString(" ") { "£${money(it.amount)}${it.per?.let { p -> " a $p" }.orEmpty()}${if (it.priceOnly == true) " (a price you noted)" else ""}${if (it.cancelled == true && it.kind == "Regular") " (cancelled)" else ""}, from your note of ${date(it.on)}: ${toYou(it.what)}" }, fn,
+                    lines(hit.flatMap { if (it in shares && hit === shares) listOf(shareFact(it)) else fact(it) }))
             }
             Fn.BILL -> {
                 val bills = recs.filter { it.kind == "Bill" }
                 val hit = if (a.topic.isEmpty()) bills else bills.filter { b -> a.topic.any { it in b.what.lowercase() || it in (b.who ?: "").lowercase() } }
                 when {
                     hit.isNotEmpty() -> Answer(hit.joinToString(" ") { "Your ${it.who ?: "bill"} bill of ${date(it.on)} came to £${money(it.amount)}" +
-                        (it.due?.let { d -> ", due ${date(d)}" }.orEmpty()) + "." }, fn)
+                        (it.due?.let { d -> ", due ${date(d)}" }.orEmpty()) + "." }, fn,
+                        lines(hit.map { "${it.who ?: "A"} bill: £${money(it.amount)}, dated ${date(it.on)}${it.due?.let { d -> ", due ${date(d)}" }.orEmpty()}." }))
                     bills.isEmpty() -> Answer("I don't have any bills in your documents.", fn)
                     else -> Answer("I don't have a ${a.topic.joinToString(" ")} bill. Your bills: ${and(bills.map { "${it.who ?: "a bill"} £${money(it.amount)} (${date(it.on)})" })}.", fn)
                 }
@@ -160,11 +174,13 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
                 val mine = loans.filter { it.lent == toMe && (!toMe || a.who != null || it.settledOn == null) }
                 val other = loans.filter { it.lent == !toMe }
                 when {
-                    mine.isNotEmpty() -> Answer(mine.joinToString(" ") { loan(it) }, fn)
+                    mine.isNotEmpty() -> Answer(mine.joinToString(" ") { loan(it) }, fn, lines(mine.flatMap { loanFacts(it) }))
                     // Nothing that way round, but a debt with that person the other way ("Did I lend Priya money?" when
                     // the user owed Priya): say so, and give that one.
-                    a.who != null && other.isNotEmpty() -> Answer((if (toMe) "I don't have you lending ${a.who} money. " else "I don't have you owing ${a.who} money. ") +
-                        other.joinToString(" ") { loan(it) }, fn)
+                    a.who != null && other.isNotEmpty() -> {
+                        val none = if (toMe) "I don't have you lending ${a.who} money." else "I don't have you owing ${a.who} money."
+                        Answer("$none " + other.joinToString(" ") { loan(it) }, fn, lines(listOf("Nothing found: " + none.removePrefix("I don't have ").removeSuffix(".") + ".") + other.flatMap { loanFacts(it) }))
+                    }
                     toMe -> Answer("I don't have anyone owing you money${a.who?.let { " (from $it)" }.orEmpty()}.", fn)
                     else -> Answer("I don't have any money you owe${a.who?.let { " $it" }.orEmpty()}.", fn)
                 }
@@ -181,63 +197,83 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
                 if (about.isNotEmpty()) return Answer(about.joinToString(" ") { r ->
                     when {
                         r.kind == "Payment" -> "${r.who ?: "A client"} paid you £${money(r.amount)} on ${date(r.on)}."
-                        r.invoice != null -> "Invoice #${r.invoice}${r.who?.let { " to $it" }.orEmpty()}: £${money(r.amount)}, sent ${date(r.on)}" +
-                            (r.settledOn?.let { "; paid on ${date(it)}." } ?: ("; not paid yet" + (r.due?.let { d -> ", due ${date(d)}" }.orEmpty()) + "."))
-                        else -> "£${money(r.amount)}${r.who?.let { " from $it" }.orEmpty()} (noted ${date(r.on)}): “${own(r)}”"
+                        r.invoice != null -> invoiceText(r)
+                        else -> "£${money(r.amount)}${r.who?.let { " from $it" }.orEmpty()}, from your note of ${date(r.on)}: ${toYou(own(r))}"
                     }
-                }, fn)
+                }, fn, lines(about.flatMap { fact(it) }))
+                val facts = buildList {
+                    if (a.topic.isNotEmpty()) add("Nothing found about income for ${a.topic.joinToString(" ")}.")
+                    if (salary) add("Nothing found about your salary.")
+                    received.forEach { add("${it.who ?: "A client"} paid you £${money(it.amount)} on ${date(it.on)}.") }
+                    invoices.forEach { addAll(fact(it)) }
+                    if (invoices.isNotEmpty()) add("Total invoiced${client?.let { " to $it" }.orEmpty()}: £${money(invoices.sumOf { it.amount })}.")
+                }
                 buildString {
                     if (a.topic.isNotEmpty()) append("I don't have income for “${a.topic.joinToString(" ")}” in your notes. What I have: ")
                     if (salary) append("I don't have your salary in your notes. ")
                     if (received.isNotEmpty()) append("${client ?: "Clients"} paid you £${money(received.sumOf { it.amount })}: ${and(received.map { "£${money(it.amount)} on ${date(it.on)}" })}. ")
                     if (invoices.isNotEmpty()) append("You invoiced ${client ?: "them"} £${money(invoices.sumOf { it.amount })} in total: " +
                         and(invoices.map { i -> "#${i.invoice} £${money(i.amount)} (" + (i.settledOn?.let { "paid ${date(it)}" } ?: "unpaid" + (i.due?.let { d -> ", due ${date(d)}" }.orEmpty())) + ")" }) + ".")
-                }.trim().let { Answer(it, fn) }
+                }.trim().let { Answer(it, fn, lines(facts)) }
             }
             Fn.INVOICE -> {
                 val num = a.invoice ?: return Answer("Which invoice number do you mean?", fn)
                 val all = recs.filter { it.kind == "Income" && it.invoice != null }
                 val i = all.firstOrNull { it.invoice == num }
                     ?: return Answer("I don't have an invoice #$num. Your invoices are ${and(all.map { "#${it.invoice}" })}.", fn)
-                Answer("Invoice #$num${i.who?.let { " to $it" }.orEmpty()}: £${money(i.amount)}, sent ${date(i.on)}" +
-                    (i.due?.let { ", due ${date(it)}" }.orEmpty()) + (i.settledOn?.let { "; paid on ${date(it)}." } ?: "; not paid yet."), fn)
+                Answer(invoiceText(i), fn, lines(fact(i)))
             }
             Fn.REGULAR -> {
                 val cancelledOnly = Regex("\\bcancel").containsMatchIn(q)
                 val regular = recs.filter { it.kind == "Regular" && (!cancelledOnly || it.cancelled == true) }
-                // A topic ("the Kemp Town rent") also brings what else the notes say about it: a share, a deposit.
-                val about = if (a.topic.isEmpty()) regular else topical(recs.filter { it.kind == "Regular" || it.kind == "Payment" || it.kind == "Spending" })
-                val shown = if (cancelledOnly) regular else about.ifEmpty { regular }
+                // Only the records that answer: a share ("my share of the rent") is a record that says "each" or "half";
+                // the rent itself is a regular payment, not the share.
+                val related = topical(recs.filter { it.kind == "Regular" || it.kind == "Payment" || it.kind == "Spending" })
+                val shares = related.filter { SHARED.containsMatchIn(own(it).lowercase()) }
+                val shown = when {
+                    cancelledOnly -> regular
+                    SHARE.containsMatchIn(q) && shares.isNotEmpty() -> shares
+                    a.topic.isNotEmpty() -> related.filter { it.kind == "Regular" }.ifEmpty { related }.ifEmpty { regular }
+                    else -> regular
+                }.distinctBy { listOf(it.kind, it.amount, it.per, it.cancelled) }
                 if (shown.isEmpty()) Answer(if (cancelledOnly) "I don't have any regular payments you cancelled." else "I don't have any regular payments in your notes.", fn)
                 else Answer(shown.joinToString(" ") { r ->
-                    "£${money(r.amount)}${r.per?.let { " a $it" }.orEmpty()}${if (r.cancelled == true && r.kind == "Regular") " (cancelled)" else ""}, ${date(r.on)}: “${r.what}”"
-                }, fn)
+                    "£${money(r.amount)}${r.per?.let { " a $it" }.orEmpty()}${if (r.cancelled == true && r.kind == "Regular") " (cancelled)" else ""}, from your note of ${date(r.on)}: ${toYou(r.what)}"
+                }, fn, lines(shown.flatMap { if (it in shares) listOf(shareFact(it)) else fact(it) }))
             }
             Fn.PAYMENT -> {
                 // Paying back a debt is a debt's answer (owed by me), not a payment's.
                 val out = recs.filter { it.kind == "Payment" && it.received == false && it.repayment != true }
-                // To the person named first ("give Rosa"), then about the topic, then all of them; "How much have I paid…"
-                // keeps only those the notes say were made, when there are some.
+                // To the person named first ("give Rosa"), then about the topic, then all of them.
                 val found = out.filter { a.who != null && it.who == a.who }.ifEmpty { topical(out) }.ifEmpty { out }
                 val made = found.filter { MADE.containsMatchIn(own(it).lowercase()) }
-                val payments = if (Regex("\\b(?:paid|pay|gave|give|sent)\\b").containsMatchIn(q) && made.isNotEmpty()) made else found
+                // Only the records that answer: "How much did I pay…" what was paid; "How much is the deposit in total?"
+                // what was asked for ("She needs a £300 holding deposit"), not what was paid towards it.
+                val payments = when {
+                    PAID_ASKED.containsMatchIn(q) && made.isNotEmpty() -> made
+                    TOTAL_ASKED.containsMatchIn(q) && (found - made.toSet()).isNotEmpty() -> found - made.toSet()
+                    else -> found
+                }
                 if (payments.isEmpty()) Answer("I don't have that payment in your notes.", fn)
                 // "Paid Rosa my half…" was made; "She needs a £300 holding deposit by 6 November" is only asked for.
                 else Answer(payments.joinToString(" ") { p ->
-                    if (MADE.containsMatchIn(own(p).lowercase())) "You paid ${p.who ?: "someone"} £${money(p.amount)} on ${date(p.on)}: “${own(p)}”"
-                    else "A payment of £${money(p.amount)}${p.due?.let { ", due ${date(it)}" }.orEmpty()} (noted ${date(p.on)}): “${own(p)}”"
-                }, fn)
+                    if (MADE.containsMatchIn(own(p).lowercase())) "You paid ${p.who ?: "someone"} £${money(p.amount)} on ${date(p.on)} (your note: ${toYou(own(p))})"
+                    else "A payment of £${money(p.amount)}${p.due?.let { ", due ${date(it)}" }.orEmpty()}, from your note of ${date(p.on)}: ${toYou(own(p))}"
+                }, fn, lines(payments.flatMap { fact(it) }))
             }
             Fn.SAVINGS -> {
                 val saved = recs.filter { it.kind == "Saving" }
                 if (saved.isEmpty()) Answer("I don't have any savings in your notes.", fn)
-                else Answer("You put ${and(saved.map { "£${money(it.amount)} into savings on ${date(it.on)}" })}.", fn)
+                else Answer("You put ${and(saved.map { "£${money(it.amount)} into savings on ${date(it.on)}" })}.", fn,
+                    lines(saved.map { "Put into savings: £${money(it.amount)} on ${date(it.on)}." }))
             }
             Fn.WARRANTY -> {
                 val hit = if (a.topic.isEmpty()) warranties else warranties.filter { w -> a.topic.any { it in w.product.lowercase() } }.ifEmpty { warranties }
                 if (hit.isEmpty()) Answer("I don't have a warranty in your documents.", fn)
                 else Answer(hit.joinToString(" ") { w -> "Your ${w.product} warranty${w.shop?.let { " from $it" }.orEmpty()}" +
-                    (w.until?.let { " runs until ${date(it)}" } ?: " doesn't say until when") + (w.purchased?.let { " (bought ${date(it)})" }.orEmpty()) + "." }, fn)
+                    (w.until?.let { " runs until ${date(it)}" } ?: " doesn't say until when") + (w.purchased?.let { " (bought ${date(it)})" }.orEmpty()) + "." }, fn,
+                    lines(hit.map { w -> "${w.product} warranty${w.shop?.let { " from $it" }.orEmpty()}: " +
+                        (w.until?.let { "until ${date(it)}" } ?: "no end date") + (w.purchased?.let { ", bought ${date(it)}" }.orEmpty()) + "." }))
             }
         }
     }
@@ -252,6 +288,12 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
             "bills?|rent|deposit|savings?|saved|subscriptions?|membership|warranty|guarantee|salary|income|earn\\w*|money|fees?)\\b|£")
         private val ID_ASKED = Regex("\\b(?:membership|account|policy|reference|card|customer|member|sort) (?:number|no\\.?|code)\\b|\\b(?:pin|password|passcode)\\b")
         private val HOW_MUCH = Regex("\\bhow much\\b")
+        // A share of something: "£575 each", "my half of the deposit", "split between…"; not "more than half my take-home pay".
+        internal val SHARED = Regex("\\b(?:each|split|share)\\b|\\b(?:my|your|her|his|our) half\\b|\\bhalf (?:of|each)\\b")
+        private val SHARE = Regex("\\b(?:share|my part|my half|each|towards|split)\\b")
+        // What a payment question asks: what was paid, or what is asked for in total.
+        private val PAID_ASKED = Regex("\\b(?:paid|pay|gave|give|sent)\\b")
+        private val TOTAL_ASKED = Regex("\\b(?:total|in all|need|needs|needed|how much is)\\b")
         private val MADE = Regex("\\b(?:paid|sent|gave|transferred)\\b")
         // Words for each kind of money question: d1 is offered a function only when the question has words for it.
         private val OWING = Regex("\\b(?:owe|owes|owed|owing|lent|lend|borrow\\w*|debt|settle\\w*)\\b|\\bpa(?:y|id|ying) (?:\\w+ ){1,2}back\\b")
@@ -294,12 +336,57 @@ class FinanceAsk(private val memory: NodelMemory, private val decider: Decider, 
         }
 
         // One debt, either way round, with when it was paid back.
-        private fun loan(l: Rec): String = when {
-            l.lent == true && l.settledOn != null -> "${l.who ?: "Someone"} borrowed £${money(l.amount)} on ${date(l.on)} and paid you back on ${date(l.settledOn)}."
-            l.lent == true -> "${l.who ?: "Someone"} owes you £${money(l.amount)}, lent on ${date(l.on)}" + (l.due?.let { "; due back ${date(it)}" }.orEmpty()) + ": “${l.what}”"
-            else -> "You owed ${l.who ?: "someone"} £${money(l.amount)} (${date(l.on)})" +
-            (l.settledOn?.let { " and paid it back on ${date(it)}." } ?: ", and you haven't paid it back yet.")
+        private fun shareFact(r: Rec): String = "Your share: £${money(r.amount)}${r.per?.let { " a $it" }.orEmpty()}${forWhat(r)}; noted ${date(r.on)}."
+
+        private fun lines(facts: List<String>): String = facts.joinToString("\n") { "- $it" }
+
+        // What a record was for, from the note's own words when the graph was built (MoneyText.purpose).
+        private fun forWhat(r: Rec): String = r.purpose?.let { "; for: ${toYou(it)}" }.orEmpty()
+
+        private fun invoiceText(i: Rec): String = "Invoice #${i.invoice}${i.who?.let { " to $it" }.orEmpty()}: £${money(i.amount)}, sent ${date(i.on)}" +
+            (i.due?.let { ", due ${date(it)}" }.orEmpty()) + (i.settledOn?.let { "; paid on ${date(it)}." } ?: "; not paid yet.")
+
+        // One record as labelled facts: what kind of money it is, who did what, when, and what it was for.
+        private fun fact(r: Rec): List<String> = when {
+            r.kind == "Loan" -> loanFacts(r)
+            r.kind == "Income" && r.invoice != null -> listOf("Invoice #${r.invoice}${r.who?.let { " to $it" }.orEmpty()}: £${money(r.amount)}, sent ${date(r.on)}" +
+                (r.due?.let { ", due ${date(it)}" }.orEmpty()) + (r.settledOn?.let { ", paid on ${date(it)}" } ?: ", not paid yet") + "${forWhat(r)}.")
+            r.kind == "Income" -> listOf("Fee agreed${r.who?.let { " with $it" }.orEmpty()}: £${money(r.amount)}${forWhat(r)}; noted ${date(r.on)}.")
+            r.kind == "Payment" && r.received == true -> listOf("${r.who ?: "Someone"} paid you £${money(r.amount)} on ${date(r.on)}.")
+            r.kind == "Payment" && MADE.containsMatchIn(own(r).lowercase()) -> listOf("You paid ${r.who ?: "someone"} £${money(r.amount)} on ${date(r.on)}${forWhat(r)}.")
+            r.kind == "Payment" -> listOf("Amount asked for: £${money(r.amount)}${r.due?.let { ", due ${date(it)}" }.orEmpty()}${forWhat(r)}; noted ${date(r.on)}.")
+            r.kind == "Regular" -> listOf("Regular payment: £${money(r.amount)}${r.per?.let { " a $it" }.orEmpty()}${if (r.cancelled == true) ", cancelled" else ""}${forWhat(r)}; noted ${date(r.on)}.")
+            r.kind == "Saving" -> listOf("Put into savings: £${money(r.amount)} on ${date(r.on)}.")
+            r.priceOnly == true -> listOf("Price someone else paid: £${money(r.amount)}${forWhat(r)}; noted ${date(r.on)}.")
+            else -> listOf("Spent £${money(r.amount)}${r.who?.let { " at $it" }.orEmpty()} on ${date(r.on)}${forWhat(r)}.")
         }
+
+        // A debt as facts, who did what said plainly: "lent on 9 November" alone let a model write "he lent it".
+        private fun loanFacts(l: Rec): List<String> {
+            val who = l.who ?: "someone"
+            return if (l.lent == true) listOfNotNull("You lent $who £${money(l.amount)} on ${date(l.on)}${forWhat(l)}.",
+                l.settledOn?.let { "$who paid you back on ${date(it)}." } ?: "$who owes you £${money(l.amount)}${l.due?.let { ", due back by ${date(it)}" }.orEmpty()}.")
+            else listOfNotNull("You owed $who £${money(l.amount)} from ${date(l.on)}${forWhat(l)}.",
+                l.settledOn?.let { "You paid $who back on ${date(it)}." } ?: "You haven't paid $who back yet.")
+        }
+
+        // Who did what, said plainly: "lent on 9 November" alone let a model write "he lent it".
+        private fun loan(l: Rec): String {
+            val who = l.who ?: "someone"
+            return when {
+                l.lent == true && l.settledOn != null -> "You lent $who £${money(l.amount)} on ${date(l.on)}, and $who paid you back on ${date(l.settledOn)}."
+                l.lent == true -> "You lent $who £${money(l.amount)} on ${date(l.on)}, so $who owes you £${money(l.amount)}" +
+                    (l.due?.let { "; $who is due to pay you back by ${date(it)}" }.orEmpty()) + ". Your note: ${toYou(l.what)}"
+                l.settledOn != null -> "You owed $who £${money(l.amount)} from ${date(l.on)}, and you paid $who back on ${date(l.settledOn)}."
+                else -> "You owe $who £${money(l.amount)} since ${date(l.on)}, and you haven't paid it back yet."
+            }
+        }
+
+        private fun toYou(s: String) = app.nodel.agent.AgentReplyModel.toYou(s)
+
+        // What a spending was for: a receipt's item ("for a kettle"), or the note's words.
+        private fun about(r: Rec): String = if (r.what.startsWith("Receipt for ")) " for " + r.what.removePrefix("Receipt for ").substringBefore(" from ").substringBefore(" — ")
+            else " (from your note: ${toYou(if (r.what.length <= 120) r.what else r.what.take(120).substringBeforeLast(' ') + "…")})"
 
         // "LIGHTHOUSE HOME STORE", as a receipt prints it, shown as "Lighthouse Home Store".
         private fun shown(name: String): String = if (name.length > 3 && name == name.uppercase() && name.any(Char::isLetter))

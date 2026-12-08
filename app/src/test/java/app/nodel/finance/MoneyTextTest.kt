@@ -46,4 +46,31 @@ class MoneyTextTest {
         assertEquals(2, MoneyText.warrantyYears("LIGHTHOUSE HOME STORE\n2-YEAR WARRANTY\nProduct: Desk lamp"))
         assertNull(MoneyText.warrantyYears("Keep this card with your proof of purchase."))
     }
+
+    private fun purposes(text: String) = MoneyText.amounts(text).map { MoneyText.purpose(it) }
+
+    @Test fun whatAnAmountWasForInMayasNotes() {
+        assertEquals(listOf("the concert tickets"), purposes("Paid Priya back the £40 for the concert tickets. Finally."))
+        assertEquals(listOf("his train back to Leeds"), purposes("Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked."))
+        assertEquals(listOf("holding deposit"), purposes("She needs references and a £300 holding deposit by 6 November, split between me and Priya."))
+        assertEquals(listOf("into savings"), purposes("Cleared the credit card and put the last £400 into savings."))
+        assertEquals(listOf("a thank-you book"), purposes("Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday."))
+        assertEquals(listOf("my half of the holding deposit"), purposes("Paid Rosa my half of the holding deposit, £150. Priya paid hers yesterday."))
+        assertEquals(listOf("the gym"), purposes("Cancelled the gym. £34 a month and I've been twice since January."))
+        assertEquals(listOf("the brand guidelines"), purposes("Sent Halcyon invoice #014 for the brand guidelines — £1,800, payment within 30 days."))
+        assertEquals(listOf("The Kemp Town flat"), purposes("The Kemp Town flat is £1,150 a month, available from 9 January."))
+        assertEquals(listOf("fixed fee"), purposes("£1,800 fixed fee, delivery end of June."))
+        assertEquals(listOf("24 icons"), purposes("Agreed 24 icons for £950, due 31 October."))
+        assertEquals(listOf<String?>(null), purposes("Halcyon paid the £1,800!"))
+        assertEquals(listOf<String?>(null), purposes("£1,150 a month on my own is more than half my take-home pay and I'd have nothing left."))
+        assertEquals(listOf<String?>(null), purposes("Priya and I are going to take it together — £575 each is fine."))
+    }
+
+    @Test fun whatAnAmountWasForInOtherWords() {
+        assertEquals(listOf("a new kettle"), purposes("Spent £45 on a new kettle at Argos."))
+        assertEquals(listOf("fixing the boiler"), purposes("Paid the plumber £120 for fixing the boiler."))
+        assertEquals(listOf("Spotify"), purposes("£9.99 a month for Spotify, cancelled it today."))
+        assertEquals(listOf("Rent"), purposes("Rent is £800 a month."))
+        assertEquals(listOf("the cinema"), purposes("Owe Sam £20 for the cinema."))
+    }
 }

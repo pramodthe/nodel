@@ -33,7 +33,7 @@ class PersonalAsk(
      *
      * @property sensitive True for an ID number or a password: Live shows it rather than reading it aloud.
      */
-    data class Answer(val text: String, val kind: Kind?, val sensitive: Boolean)
+    data class Answer(val text: String, val kind: Kind?, val sensitive: Boolean, val facts: String = text)
 
     internal data class Rec(val kind: Kind, val label: String, val value: String, val whose: String, val sentence: String, val context: String,
                             val on: LocalDate, val document: String?, val medium: String?, val trigger: String?, val issuer: String?) {
@@ -141,19 +141,43 @@ class PersonalAsk(
         val from = if (r.document != null) "from your ${r.issuer?.let { "$it " }.orEmpty()}document" else "from your note of ${r.on.format(DAY)}"
         val spoken = if (r.kind == Kind.SECRET && SPOKEN_DIGITS.matches(r.value)) " (${digits(r.value)})" else ""
         val text = when (r.kind) {
-            Kind.ADDRESS -> recs.distinctBy { it.value }.joinToString(" ") { x -> "${x.value}: “${x.sentence}” (${if (x.document != null) "on your ${x.issuer ?: "document"}" else "note of ${x.on.format(DAY)}"})." }
+            // Which address is now and which is to come, said: unlabelled, a model called the one from January current.
+            Kind.ADDRESS -> addresses(recs).joinToString(" ") { (x, w) -> "${w.replaceFirstChar(Char::uppercase)}: ${x.value} (${source(x)})." }
             // A document's own line ("Next renewal: 3 June 2027") is given as printed; a note's as "Your passport runs until…".
             Kind.EXPIRY -> if (r.trigger == null || r.trigger == r.label.lowercase() || r.trigger == r.label) "${r.label}: ${r.value} ($from)."
                 else "$owner ${what(r)} ${r.trigger} ${r.value} ($from)."
             Kind.MEDICAL -> if (r.label == "allergy") "You're allergic to ${r.value} ($from)." else "$owner ${r.label} is ${r.value} ($from)."
             Kind.CONTACT -> if (Regex("(?i)\\bcontact\\b").containsMatchIn(r.label)) "Your ${r.label} is ${r.whose}, ${r.value} ($from)."
-                else if (r.label in setOf("phone number", "email", "number", "mobile")) "$owner ${r.label} is ${r.value} ($from: “${r.sentence}”)."
+                else if (r.label in setOf("phone number", "email", "number", "mobile")) "$owner ${r.label} is ${r.value} ($from: ${app.nodel.agent.AgentReplyModel.toYou(r.sentence)})."
                 // A document's line ("Claims and questions: 01632 960 552"): what the number is for.
                 else "$owner ${if (r.medium == "email") "email" else "number"} for ${r.label.lowercase()} is ${r.value} ($from)."
             else -> "$owner ${what(r)} is ${r.value}$spoken ($from)."
         }
-        return Answer(text, r.kind, r.kind == Kind.NUMBER || r.kind == Kind.SECRET)
+        // The same, one labelled fact a line, for the reply to be written from (agent/AgentReplyModel).
+        val facts = when (r.kind) {
+            Kind.ADDRESS -> addresses(recs).map { (x, w) -> "Your address $w: ${x.value} (${source(x)})." }
+            Kind.EXPIRY -> listOf("$owner ${what(r)}: ${if (r.trigger == null || r.trigger.equals(r.label, true)) "" else "${r.trigger} "}${r.value}.", "Source: $from.")
+            Kind.MEDICAL -> listOf(if (r.label == "allergy") "Your allergy: ${r.value}." else "$owner ${r.label}: ${r.value}.", "Source: $from.")
+            Kind.CONTACT -> listOf(if (Regex("(?i)\\bcontact\\b").containsMatchIn(r.label)) "Your ${r.label}: ${r.whose}, ${r.value}."
+                else "$owner ${if (r.label in setOf("phone number", "email", "number", "mobile")) r.label else "${if (r.medium == "email") "email" else "number"} for ${r.label.lowercase()}"}: ${r.value}.",
+                "Source: $from.")
+            else -> listOf("$owner ${what(r)}: ${r.value}$spoken.", "Source: $from.")
+        }.joinToString("\n") { "- $it" }
+        return Answer(text, r.kind, r.kind == Kind.NUMBER || r.kind == Kind.SECRET, facts)
     }
+
+    // Each address with when it holds: "now", or "from 9 January" when its note says so ("From 9 January my address will
+    // be…"). Now first.
+    private fun addresses(recs: List<Rec>): List<Pair<Rec, String>> = recs.distinctBy { it.value }.map { x ->
+        val from = Regex("(?i)\\bfrom (\\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]+(?: \\d{4})?)").find(x.sentence)?.groupValues?.get(1)
+        x to when {
+            from != null -> "from $from"
+            Regex("(?i)\\bwill be\\b|\\bmoving\\b").containsMatchIn(x.sentence) -> "to come"
+            else -> "now"
+        }
+    }.sortedBy { if (it.second == "now") 0 else 1 }
+
+    private fun source(x: Rec): String = if (x.document != null) "on your ${x.issuer?.let { "$it " }.orEmpty()}document" else "your note of ${x.on.format(DAY)}"
 
     companion object {
         const val TAG = "NodelPersonalAsk"

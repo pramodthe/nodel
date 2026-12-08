@@ -1,0 +1,56 @@
+=== f05 [Finance] Who owes me money?   (right: says the user lent, not Jonah)
+  A original: Jonah owes you £60; he lent it on 9 November 2026 and is due back on 28 November 2026.
+  B no quote: Jonah owes you £60, and he lent it on 9 November 2026 with a due date of 28 November 2026.
+  C who did what, no quote: Jonah owes you £60, as you lent him that amount on 9 November 2026 and he is due to pay you back by 28 November 2026.
+  D who did what + quote: Jonah owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026.
+
+=== z03 [Finance] Does Jonah still owe me anything?   (right: says the user lent, not Jonah)
+  A original: Yes, Jonah still owes you £60; he lent it on 9 November 2026 and said he'll pay you back on payday, the 28th.
+  B no quote: Yes, Jonah owes you £60, which he lent on 9 November 2026 and is due back by 28 November 2026.
+  C who did what, no quote: Yes, Jonah still owes you £60; he was lent that amount on 9 November 2026 and is due to pay you back by 28 November 2026.
+  D who did what + quote: Yes, Jonah still owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026.
+
+=== f13 [Finance] How much did I pay towards the holding deposit?   (right: the half is the user's)
+  A original (run 1): You paid £150 to Rosa on 4 November 2026 for her half of the holding deposit.
+  A2 original (run 2): You paid £150 to Rosa on 4 November 2026 for her half of the holding deposit.
+  B no quote: You paid £150 towards the holding deposit on 4 November 2026.
+  C plain: You paid £150 towards the holding deposit, which was your half of it, on 4 November 2026.
+  D quote, words reordered: You paid £150 towards the holding deposit on 4 November 2026.
+
+=== y10 [Finance] How much is the holding deposit in total?   (right: £300; nothing about a remaining £150 or 'her half')
+  A original (run 2): The total holding deposit is £300, which was split into two halves of £150 each; you paid Rosa £150 on 4 November 2026 and Priya needs the other £150 by 6 November.
+  B no quotes: The holding deposit totals £300, as shown by the payment of £300 from your note of 28 October 2026 and the subsequent payment of £150 to Rosa on 4 November 2026. However, I don't have a breakdown that confirms this is specifically for the "holding deposit" — but it's the only amount mentioned related to deposits or payments in those notes. Let me check again: The note says "A payment of £300, from your note of 28 October 2026. You paid Rosa £150 on 4 November 2026." This doesn't explicitly state a holding deposit. I should be precise.
+
+Actually, re-reading the user's question: "How much is the holding deposit in total?" The found info mentions a payment of £300
+  C plain: The total holding deposit is £300.
+
+=== y08 [Finance] How much was the gym costing me each month?   (right: £34 a month; cancelled once, not 'twice')
+  A original: The gym was costing you £34 each month, but that charge has been cancelled.
+  B no quote: £34 a month (cancelled), according to your note from 19 May 2026.
+  C amount's own sentence only: £34 a month, according to your note from 19 May 2026.
+
+=== f12 [Finance] What will my share of the Kemp Town rent be?   (right: £575; 27 October is when she decided, not when they move in)
+  A original: Your share of the Kemp Town rent will be £575 a month once you and Priya take it together on 27 October 2026.
+  B no quotes: Your share of the Kemp Town rent is £1,150 a month (as of 15 October 2026 and again on 19 October 2026), with a reduction to £575 on 27 October 2026.
+  C dates marked as the note's: Your share of the Kemp Town rent will be £575 a month, as you decided on 27 October 2026 when you changed your mind and took it together with Priya.
+
+=== y09 [Finance] What's the full rent on the Kemp Town flat?   (right: £1,150 a month (not 'was… initially'))
+  A original: The full rent on the Kemp Town flat was £1,150 a month, but you changed your mind and now it's £575 each for you and Priya.
+  B no quotes: The full rent on the Kemp Town flat is £1,150 a month (recorded for 15 October 2026 and again for 19 October 2026), with a reduced amount of £575 listed for 27 October 2026.
+  C dates marked as the note's: The full rent on the Kemp Town flat was £1,150 a month initially, but you later changed your mind and decided to share it with Priya at £575 each.
+
+=== m11 [Personal] What's my address at the moment?   (right: now: 41 Ditchling Rise)
+  A original: Your current address is Flat 2, 14 Marlow Terrace, Brighton.
+  B order swapped: Your current address is Flat 3, 41 Ditchling Rise, Brighton. Starting from 9 January your address will change to Flat 2, 14 Marlow Terrace, Brighton (effective note of 20 November 2026).
+  C labelled now / from: Your current address is Flat 3, 41 Ditchling Rise, Brighton.
+
+=== h17 [Health] How many levetiracetam tablets did I get last time?   (right: 56 tablets)
+  A original: You received 1 tablet twice daily, which means you took 2 tablets per day, and 56 dispense of Levetiracetam 500 mg were issued on 20 November 2026 by Boots Pharmacy.
+  B no directions quote: You got 56 levetiracetam 500 mg tablets dispensed on 20 November 2026.
+  C labelled fields: You got 56 levetiracetam 500 mg tablets last time, dispensed on 20 November 2026 by Boots Pharmacy.
+
+=== h13 [Health] Where were my colecalciferol and iron tablets prescribed?   (right: colecalciferol at Preston Park Surgery; nothing claimed about iron tablets or dispensing)
+  A original: Your colecalciferol and iron tablets were prescribed at Preston Park Surgery.
+  B what wasn't found, said: Your colecalciferol (Vitamin D3) was prescribed at Preston Park Surgery; the 1,000 unit capsules were dispensed there on 15 November 2026. I don’t have any information about where your iron tablets were prescribed or dispensed.
+  C no extra detail: Your colecalciferol was prescribed at Preston Park Surgery.
+

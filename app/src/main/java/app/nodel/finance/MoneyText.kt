@@ -67,6 +67,56 @@ object MoneyText {
         return null
     }
 
+    /**
+     * What [amount] was for, in the note's own words, or null: "the concert tickets" for "Paid Priya back the £40 for the
+     * concert tickets", "holding deposit" for "a £300 holding deposit", "a thank-you book" for "Bought Priya a thank-you
+     * book at Fernhill Books, £12.99", "the gym" for "£34 a month…" after "Cancelled the gym.". Rules on the words around
+     * the amount: LFM3 asked the same picked the wrong words for most of Maya's amounts, even held to the note's words.
+     */
+    fun purpose(amount: Amount): String? {
+        val s = amount.sentence
+        val at = s.indexOf(amount.written).takeIf { it >= 0 } ?: return null
+        val pre = s.substring(0, at)
+        val after = s.substring(at + amount.written.length).replace(PERIOD_WORDS, "").replace(PERIOD_WORDS, "")
+        // "£40 for the concert tickets", "£60 last Tuesday for his train back to Leeds", "£45 on a new kettle" (but not "£1,150 a
+        // month on my own is more than half my pay").
+        Regex("^[^,.;—–]{0,25}?\\b(?:for|on(?=\\s+(?:a|an|the|some)\\b))\\s+(.+)", RegexOption.IGNORE_CASE).find(after)?.let { m -> clip(m.groupValues[1])?.let { return it } }
+        // "a £300 holding deposit", "£1,800 fixed fee", "£400 into savings".
+        Regex("^\\s*((?:into\\s+)?[a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*){0,3})").find(after)?.let { m ->
+            if (!Regex("^\\s*(?:is|was|are|and|or|a|an|the|to|on|in|by|from|due|payment|each|it|i|me|you|he|she|they|we|so)\\b").containsMatchIn(m.groupValues[1]))
+                clip(m.groupValues[1], 4)?.let { return it }
+        }
+        // "for the brand guidelines — £1,800", "tickets for the concert in August — £40 each".
+        Regex("\\bfor\\s+([^—–,.;£]+?)\\s*[—–,]\\s*$", RegexOption.IGNORE_CASE).find(pre)?.let { m -> clip(m.groupValues[1])?.let { return it } }
+        val clause = pre.split(Regex("\\s[—–]\\s|[.;:!?]\\s")).last().trim()
+        // "Bought Priya a thank-you book at Fernhill Books, £12.99", "Paid Rosa my half of the holding deposit, £150".
+        VERB.find(clause)?.let { m ->
+            val rest = clause.substring(m.range.last + 1).replace(Regex("^[A-Z][a-z]+\\s+(?=[a-z])"), "")
+            clip(rest.split(Regex("\\s(?:at|from|for)(?:\\s|$)")).first())?.let { return it }
+        }
+        // A receipt line: "Desk lamp, sage green   £24.00".
+        if (clause.isNotEmpty() && clause == pre.trim() && clause.split(Regex("\\s+")).size <= 6 && after.isBlank() &&
+            !Regex("(?i)\\b(?:is|was|are|total|paid|agreed|sent)\\b").containsMatchIn(clause)) return clip(clause.replace(",", ""), 5)
+        // "The Kemp Town flat is £1,150", "Rent is £800".
+        Regex("([A-Z][\\w' -]{2,40}?)\\s+(?:is|was|costs?)\\s*$").find(clause)?.let { m -> clip(m.groupValues[1])?.let { return it } }
+        // The sentence before, a short act without an amount: "Cancelled the gym." for "£34 a month and I've been twice".
+        amount.before?.trim()?.takeIf { it.split(Regex("\\s+")).size <= 6 && '£' !in it }?.let { b ->
+            VERB.find(b)?.let { m -> return clip(b.substring(m.range.last + 1)) }
+        }
+        return null
+    }
+
+    // At most [most] words, up to the first stop: punctuation, or a word that starts a date, a place or a new clause.
+    private fun clip(text: String, most: Int = 7): String? {
+        val t = text.trim(' ', ',', ';', ':', '—', '–')
+        val cut = Regex("\\s*(?:[,;—–.!?]|\\bby\\b|\\bon\\b|\\bdue\\b|\\bwithin\\b|\\bfrom\\b|\\bin\\b|\\band\\b|\\bat\\b|\\bto give\\b|\\bwhile\\b|$)")
+            .find(t)?.range?.first ?: t.length
+        return t.substring(0, cut).split(Regex("\\s+")).filter { it.isNotEmpty() }.take(most).joinToString(" ").trim(' ', '\'', '"').ifEmpty { null }
+    }
+
+    private val PERIOD_WORDS = Regex("^\\s*(?:each|a month|a week|a year|per month|per week|per year|monthly|weekly|last \\w+|this \\w+|yesterday|today)\\b\\s*", RegexOption.IGNORE_CASE)
+    private val VERB = Regex("^(?:Bought|Paid|Sent|Lent|Gave|Ordered|Booked|Renewed|Agreed|Signed up for|Cancelled|Canceled|Got|Picked up|Owe|Spent)\\b\\s+", RegexOption.IGNORE_CASE)
+
     /** How many years a warranty runs, from "2-YEAR WARRANTY" or "a 3 year guarantee"; null if it doesn't say. */
     fun warrantyYears(text: String): Int? =
         Regex("(?i)\\b(\\d{1,2})[- ]?year\\b|\\b(one|two|three|five)[- ]year\\b").find(text)?.let { m ->

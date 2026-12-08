@@ -1,0 +1,40 @@
+[personal] k01 reply from Personal's part of your memory graph: Your NHS number is 999 123 4567, as noted on 7 April 2026.
+[personal] k01 the agent found: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+[personal] k01 ✓ id_number "Can you remind me what my NHS number is?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567, as noted on 7 April 2026." · points 1/1 (with the card 1) · 12961 ms
+[personal] k02 reply from Personal's part of your memory graph: You should connect to the **Hart-Home-5G** Wi-Fi network at home.
+[personal] k02 the agent found: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+[personal] k02 ✓ code "Which network do I connect to at home?" → "It's on your screen. I don't read numbers and passwords aloud. You should connect to the **Hart-Home-5G** Wi-Fi network at home." · points 1/1 (with the card 1) · 1236 ms
+[personal] k03 reply from Personal's part of your memory graph: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+[personal] k03 ✓ code "What's the password for the internet?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026)." · points 1/1 (with the card 1) · 1451 ms
+[personal] k04 reply from Personal's part of your memory graph: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+[personal] k04 ✓ code "How do I unlock my bike?" → "It's on your screen. I don't read numbers and passwords aloud. Your lock combination is four seven one nine (4719) (from your note of 21 June 2026)." · points 1/1 (with the card 1) · 1550 ms
+[personal] k05 reply from Personal's part of your memory graph: You need to renew your passport before it expires on 9 January 2036.
+[personal] k05 the agent found: Your passport runs until 9 January 2036 (from your note of 12 March 2026).
+[personal] k05 ✓ expiry "When do I need to renew my passport?" → "You need to renew your passport before it expires on 9 January 2036." · points 1/1 (with the card 1) · 1096 ms
+[personal] k06 reply from Personal's part of your memory graph: The policy number for your home insurance with Harbour Mutual Insurance is HM-55821-C.
+[personal] k06 the agent found: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+[personal] k06 ✓ id_number "What's the policy number for my home insurance?" → "It's on your screen. I don't read numbers and passwords aloud. The policy number for your home insurance with Harbour Mutual Insurance is HM-55821-C." · points 1/1 (with the card 1) · 1372 ms
+[personal] k07 reply from Personal's part of your memory graph: Your dentist's phone number at Seafront Dental Practice is 01632 960 314.
+[personal] k07 the agent found: Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: “To change your appointment, call 01632 960 314”).
+[personal] k07 ✓ contact "What's my dentist's phone number?" → "Your dentist's phone number at Seafront Dental Practice is 01632 960 314." · points 1/1 (with the card 1) · 1256 ms
+[personal] k08 reply from Personal's part of your memory graph: The number for Harbour Mutual Insurance is 01632 960 552.
+[personal] k08 the agent found: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+[personal] k08 ✓ contact "What's the number for Harbour Mutual?" → "The number for Harbour Mutual Insurance is 01632 960 552." · points 1/1 (with the card 1) · 1107 ms
+[personal] k09 reply from Personal's part of your memory graph: Your mum's number is 07700 900456.
+[personal] k09 the agent found: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+[personal] k09 ✓ contact "What's my mum's number?" → "Your mum's number is 07700 900456." · points 1/1 (with the card 1) · 877 ms
+[personal] k10 reply from Personal's part of your memory graph: You're allergic to penicillin (from your note of 14 August 2026).
+[personal] k10 ✓ medical "Do I have any allergies?" → "You're allergic to penicillin (from your note of 14 August 2026)." · points 1/1 (with the card 1) · 1196 ms
+[personal] k11 reply from Personal's part of your memory graph: Your blood group is O negative (from your note of 26 September 2026).
+[personal] k11 ✓ medical "What's my blood type?" → "Your blood group is O negative (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 1160 ms
+[personal] k12 reply from Ask: From source [6] you will move to Flat 2, 14 Marlow Terrace, Brighton starting on 9 January. [6] You are also planning to tell the surgery, bank and Harbour Mutual about this new address.
+[personal] k12 ✓ address "Where will I be living from January?" → "From source [6] you will move to Flat 2, 14 Marlow Terrace, Brighton starting on 9 January. [6] You are also planning to tell the surgery, bank and Harbour Mutual about this new address." · points 1/1 (with the card 1) · 4791 ms
+[personal] k13 reply from Personal's part of your memory graph: I don't have your bank account number in your notes or documents.
+[personal] k13 ✓ (not in the documents) "What's my bank account number?" → "I don't have your bank account number in your notes or documents." · 379 ms
+[personal] k14 reply from Personal's part of your memory graph: I don't have the PIN for your debit card in your notes or documents.
+[personal] k14 ✓ (not in the documents) "What's the PIN for my debit card?" → "I don't have the PIN for your debit card in your notes or documents." · 314 ms
+[personal] k15 reply from Personal's part of your memory graph: I don't have your gym membership number in your notes or documents.
+[personal] k15 ✓ (not in the documents) "What's my gym membership number?" → "I don't have your gym membership number in your notes or documents." · 345 ms
+[personal] k16 reply from Ask: I couldn't find that in your notes.
+[personal] k16 ✓ (not in the documents) "When does my driving licence expire?" → "I couldn't find that in your notes." · 1292 ms
+[personal] answerable 12: key points 100% in the reply (100% with the card), all points in 12, the answer first in 12 · not in the documents 4: said so in 4 · median 1236 ms

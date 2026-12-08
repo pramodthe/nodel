@@ -66,6 +66,10 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     /** A saved turn's one-line record of what can't come back live (a phone command, a health answer…). */
     var pastReply: String? = null
     var pastFoot: String? = null
+    /** What a graph agent's query found, before the agent wrote its reply for the question (agent/AgentReplyModel). */
+    var found: String? = null
+    /** The same as labelled facts, one a line: what the agent's reply is written from. */
+    var facts: String? = null
     /** An ID number or a password in the reply: Live puts it on the screen instead of reading it aloud. */
     var sensitive = false
     /** Summarise / rewrite / translate / proofread a text (a pinned note, Nodel's last result, or text after a colon). */

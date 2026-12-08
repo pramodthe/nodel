@@ -46,12 +46,16 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
         if (tag == "finance") log("[$tag] Finance's graph: ${g.financeGraph.sync() ?: "couldn't be built"}")
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g).also { it.clear() } }
         log("[$tag] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")
-        var points = 0.0; var allPoints = 0; var cardPoints = 0.0; var refused = 0; val times = mutableListOf<Long>()
+        var firstSentence = 0; var points = 0.0; var allPoints = 0; var cardPoints = 0.0; var refused = 0; val times = mutableListOf<Long>()
         for (q in questions) {
             val t = SystemClock.elapsedRealtime()
             val turn = ask(chat, q.question)
             val ms = SystemClock.elapsedRealtime() - t; times += ms
             val text = turn?.let { listOfNotNull(LiveReplies.spoken(it), it.pastReply).distinct().joinToString(" ") }.orEmpty().replace('’', '\'')
+            // The whole reply and where it came from, on a line of its own (the scored line cuts it at 300 characters).
+            log("  [$tag] ${q.id} reply from ${turn?.pastFoot?.substringBefore(',')?.removePrefix("From ") ?: "Ask"}: ${turn?.pastReply ?: text}")
+            turn?.found?.takeIf { it != turn.pastReply }?.let { log("  [$tag] ${q.id} the agent found: $it") }
+            turn?.facts?.let { log("  [$tag] ${q.id} facts: ${it.replace("\n", " | ")}") }
             val said = text.lowercase().replace(SPACES, "")
             val shown = said + turn?.screen?.messages?.toString().orEmpty().lowercase().replace(SPACES, "")
             if (q.answerable) {
@@ -63,6 +67,9 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
                 points += found.size.toDouble() / q.key_points.size
                 cardPoints += inside(shown).size.toDouble() / q.key_points.size
                 if (found.size == q.key_points.size) allPoints++
+                // The answer first: every key point in the reply's first sentence.
+                val first = (turn?.pastReply ?: text).replace('’', '\'').split(Regex("(?<=[.!?])\\s+(?=[A-Z“\"])")).first().lowercase().replace(SPACES, "")
+                if (wrong == null && q.key_points.all { kp -> kp.lowercase().split('|').any { it.replace(SPACES, "") in first } }) firstSentence++
                 val mark = if (wrong != null) "✗ says \"$wrong\"" else if (found.size == q.key_points.size) "✓" else if (found.isNotEmpty()) "~" else "✗"
                 log("  [$tag] ${q.id} $mark ${q.type} \"${q.question}\" → \"${text.take(300)}\" · points ${found.size}/${q.key_points.size} " +
                     "(with the card ${inside(shown).size}) · $ms ms")
@@ -73,7 +80,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
             }
         }
         val answerable = questions.count { it.answerable }
-        log("[$tag] answerable $answerable: key points %.0f%% in the reply (%.0f%% with the card), all points in $allPoints · not in the documents ${questions.size - answerable}: said so in $refused · median ${times.sorted()[times.size / 2]} ms"
+        log("[$tag] answerable $answerable: key points %.0f%% in the reply (%.0f%% with the card), all points in $allPoints, the answer first in $firstSentence · not in the documents ${questions.size - answerable}: said so in $refused · median ${times.sorted()[times.size / 2]} ms"
             .format(100 * points / answerable, 100 * cardPoints / answerable))
         log("[$tag] done")
     }

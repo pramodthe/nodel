@@ -1,0 +1,53 @@
+Finance in 940 ms, written: "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list."
+[finance] z01 reply from Finance's part of your memory graph: You spent £10.75 at Waitrose on 17 October 2026 for a grocery list.
+[finance] z01 the agent found: At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.
+[finance] z01 ✓ spending "How much was the Waitrose receipt?" → "You spent £10.75 at Waitrose on 17 October 2026 for a grocery list." · points 1/1 (with the card 1) · 6535 ms
+Finance in 1191 ms, kept the agent's (no shorter): "Your Octopus Energy bill from 10 November 2026 was £84.20 and it's due on 1 December 2026."
+[finance] z02 reply from Finance's part of your memory graph: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+[finance] z02 ✓ bill "What's the total on my Octopus bill and when is it due?" → "Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026." · points 2/2 (with the card 2) · 1433 ms
+Finance in 1564 ms, written: "Yes, Jonah still owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026."
+[finance] z03 reply from Finance's part of your memory graph: Yes, Jonah still owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026.
+[finance] z03 the agent found: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+[finance] z03 ✓ owed_to_me "Does Jonah still owe me anything?" → "Yes, Jonah still owes you £60; you lent him that amount on 9 November 2026 and he is due to pay it back by 28 November 2026." · points 2/2 (with the card 2) · 1819 ms
+Finance in 1304 ms, kept the agent's (no shorter): "You don’t owe Priya anymore—you paid her back on 2 November 2026 after owing her £40 since 11 April 2026."
+[finance] z04 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+[finance] z04 ✓ owed_by_me "Do I still owe Priya for the concert?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 2/2 (with the card 2) · 1620 ms
+Finance in 2821 ms, kept the agent's (no shorter): "Halcyon still owes you £950 on invoice #017, which is due 14 November 2026. They paid £1,800 under invoice #014 on 28 July 2026, but the total invoice was £2,750. So Halcyon has to pay you an additional £950 by 14 November 2026."
+[finance] z05 reply from Finance's part of your memory graph: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+[finance] z05 ✓ income "How much is Halcyon still to pay me?" → "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · points 1/1 (with the card 1) · 3015 ms
+Finance in 667 ms, written: "Halcyon paid invoice #014 on 28 July 2026."
+[finance] z06 reply from Finance's part of your memory graph: Halcyon paid invoice #014 on 28 July 2026.
+[finance] z06 the agent found: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+[finance] z06 ✓ income "When did Halcyon pay invoice #014?" → "Halcyon paid invoice #014 on 28 July 2026." · points 1/1 (with the card 1) · 937 ms
+Finance in 3386 ms, written: "£575 per month for the Kemp Town flat, as noted on 27 October 2026 when you changed your mind and agreed to take it with Priya."
+[finance] z07 reply from Finance's part of your memory graph: £575 per month for the Kemp Town flat, as noted on 27 October 2026 when you changed your mind and agreed to take it with Priya.
+[finance] z07 the agent found: £1,150 a month, from your note of 15 October 2026: His sister is called Rosa. The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October. £1,150 a month, from your note of 19 October 2026: Decided not to go for the Kemp Town flat. £1,150 a month on your own is more than half your take-home pay and you'd have nothing left to save. Texted Daniel to say thanks, but no. £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.
+[finance] z07 ✓ regular "How much do I put towards the Kemp Town rent each month?" → "£575 per month for the Kemp Town flat, as noted on 27 October 2026 when you changed your mind and agreed to take it with Priya." · points 1/1 (with the card 1) · 3710 ms
+Finance in 924 ms, written: "You cancelled the gym subscription for £34 a month, as noted on 19 May 2026."
+[finance] z08 reply from Finance's part of your memory graph: You cancelled the gym subscription for £34 a month, as noted on 19 May 2026.
+[finance] z08 the agent found: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.
+[finance] z08 ✓ regular "Which subscription did I cancel?" → "You cancelled the gym subscription for £34 a month, as noted on 19 May 2026." · points 2/2 (with the card 2) · 1177 ms
+Finance in 637 ms, kept the agent's (no shorter): "On 28 July 2026 you put £400 into savings."
+[finance] z09 reply from Finance's part of your memory graph: You put £400 into savings on 28 July 2026.
+[finance] z09 ✓ savings "How much went into my savings in July?" → "You put £400 into savings on 28 July 2026." · points 1/1 (with the card 1) · 1028 ms
+Finance in 879 ms, written: "The warranty on your desk lamp from Lighthouse Home Store runs until 14 November 2028."
+[finance] z10 reply from Finance's part of your memory graph: The warranty on your desk lamp from Lighthouse Home Store runs until 14 November 2028.
+[finance] z10 the agent found: Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).
+[finance] z10 ✓ warranty "When does the warranty on my lamp run out?" → "The warranty on your desk lamp from Lighthouse Home Store runs until 14 November 2028." · points 1/1 (with the card 1) · 1129 ms
+Finance in 1147 ms, written: "At Fernhill Books you spent £12.99 on 19 November 2026 for buying Priya a thank-you book."
+[finance] z11 reply from Finance's part of your memory graph: At Fernhill Books you spent £12.99 on 19 November 2026 for buying Priya a thank-you book.
+[finance] z11 the agent found: At Fernhill Books you spent £12.99: £12.99 on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on…).
+[finance] z11 ✓ spending "What did I spend at Fernhill Books?" → "At Fernhill Books you spent £12.99 on 19 November 2026 for buying Priya a thank-you book." · points 1/1 (with the card 1) · 1451 ms
+Finance in 468 ms, written: "You gave Rosa £150 for the deposit."
+[finance] z12 reply from Finance's part of your memory graph: You gave Rosa £150 for the deposit.
+[finance] z12 the agent found: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+[finance] z12 ✓ payment "How much did I give Rosa for the deposit?" → "You gave Rosa £150 for the deposit." · points 1/1 (with the card 1) · 736 ms
+[finance] z13 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+[finance] z13 ✓ (not in the documents) "How much was my train to London?" → "I don't have what that cost in your notes or receipts." · 200 ms
+[finance] z14 reply from Finance's part of your memory graph: I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+[finance] z14 ✓ (not in the documents) "What do I pay for broadband?" → "I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026)." · 266 ms
+[finance] z15 reply from Finance's part of your memory graph: I don't have any money you owe Rosa.
+[finance] z15 ✓ (not in the documents) "How much did Rosa lend me?" → "I don't have any money you owe Rosa." · 265 ms
+[finance] z16 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+[finance] z16 ✓ (not in the documents) "How much was my Netflix subscription?" → "I don't have what that cost in your notes or receipts." · 223 ms
+[finance] answerable 12: key points 100% in the reply (100% with the card), all points in 12, the answer first in 11 · not in the documents 4: said so in 4 · median 1177 ms

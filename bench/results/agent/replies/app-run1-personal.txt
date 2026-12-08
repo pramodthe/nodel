@@ -1,0 +1,63 @@
+[personal] p01 reply from Personal's part of your memory graph: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+[personal] p01 ✓ id_number "What's my NHS number?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567 (from your note of 7 April 2026)." · points 1/1 (with the card 1) · 12801 ms
+[personal] p02 reply from Personal's part of your memory graph: Your passport runs until 9 January 2036.
+[personal] p02 the agent found: Your passport runs until 9 January 2036 (from your note of 12 March 2026).
+[personal] p02 ✓ expiry "When does my passport run out?" → "Your passport runs until 9 January 2036." · points 1/1 (with the card 1) · 826 ms
+[personal] p03 reply from Ask: Your passport runs until 9 January 2036 and is in the blue folder in the desk drawer, with your birth certificate [2].
+[personal] p03 ✓ where "Where's my passport?" → "Your passport runs until 9 January 2036 and is in the blue folder in the desk drawer, with your birth certificate [2]." · points 2/2 (with the card 2) · 2396 ms
+[personal] p04 reply from Personal's part of your memory graph: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+[personal] p04 ✓ code "What's the Wi-Fi password?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026)." · points 1/1 (with the card 1) · 1286 ms
+[personal] p05 reply from Personal's part of your memory graph: Your Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026.
+[personal] p05 the agent found: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+[personal] p05 ✓ code "What's our Wi-Fi network called?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi network is named Hart-Home-5G, as noted on 2 May 2026." · points 1/1 (with the card 1) · 1257 ms
+[personal] p06 reply from Personal's part of your memory graph: The code for your bike lock is 4719, as noted in your record from 21 June 2026.
+[personal] p06 the agent found: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+[personal] p06 ✓ code "What's the code for my bike lock?" → "It's on your screen. I don't read numbers and passwords aloud. The code for your bike lock is 4719, as noted in your record from 21 June 2026." · points 1/1 (with the card 1) · 1309 ms
+[personal] p07 reply from Personal's part of your memory graph: Your bike's frame number with Pedal Works is WTU 2741 9K.
+[personal] p07 the agent found: Your frame number with Pedal Works is WTU 2741 9K (from your Pedal Works document).
+[personal] p07 ✓ id_number "What's my bike's frame number?" → "It's on your screen. I don't read numbers and passwords aloud. Your bike's frame number with Pedal Works is WTU 2741 9K." · points 1/1 (with the card 1) · 1156 ms
+[personal] p08 reply from Personal's part of your memory graph: Your contents insurance policy number with Harbour Mutual Insurance is HM-55821-C.
+[personal] p08 the agent found: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+[personal] p08 ✓ id_number "What's my contents insurance policy number?" → "It's on your screen. I don't read numbers and passwords aloud. Your contents insurance policy number with Harbour Mutual Insurance is HM-55821-C." · points 1/1 (with the card 1) · 1109 ms
+[personal] p09 reply from Personal's part of your memory graph: Your contents insurance next renewal date is 3 June 2027.
+[personal] p09 the agent found: Next renewal: 3 June 2027 (from your Harbour Mutual Insurance document).
+[personal] p09 ✓ expiry "When is my contents insurance up for renewal?" → "Your contents insurance next renewal date is 3 June 2027." · points 1/1 (with the card 1) · 914 ms
+[personal] p10 reply from Ask: [1] "Mrs Okoye at number 39 has the spare key, in case I lock myself out again." [1] You have Mrs Okoye's spare key [1].
+[personal] p10 ✓ where "Who has my spare key?" → "[1] "Mrs Okoye at number 39 has the spare key, in case I lock myself out again." [1] You have Mrs Okoye's spare key [1]." · points 2/2 (with the card 2) · 2681 ms
+[personal] p11 reply from Personal's part of your memory graph: Your patient number at Seafront Dental Practice is SD-30417.
+[personal] p11 the agent found: Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).
+[personal] p11 ✓ id_number "What's my patient number at the dentist?" → "It's on your screen. I don't read numbers and passwords aloud. Your patient number at Seafront Dental Practice is SD-30417." · points 1/1 (with the card 1) · 1077 ms
+[personal] p12 reply from the medical document on this phone. Nothing was sent.: Your Seafront Dental Practice medical document is for Tuesday 19 January at 10:40.
+[personal] p12 ✓ appointment "When's my next check-up at the dentist?" → "Your Seafront Dental Practice medical document is for Tuesday 19 January at 10:40." · points 2/2 (with the card 2) · 270 ms
+[personal] p13 reply from Personal's part of your memory graph: You can call Seafront Dental Practice at 01632 960 314 to change your dentist appointment.
+[personal] p13 the agent found: Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: “To change your appointment, call 01632 960 314”).
+[personal] p13 ✓ contact "What number do I call to change my dentist appointment?" → "You can call Seafront Dental Practice at 01632 960 314 to change your dentist appointment." · points 1/1 (with the card 1) · 1261 ms
+[personal] p14 reply from Personal's part of your memory graph: Rosa's phone number is 07700 900123.
+[personal] p14 the agent found: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: “Rosa's number is 07700 900123 — text, don't call, she works nights.”).
+[personal] p14 ✓ contact "What's Rosa's phone number?" → "Rosa's phone number is 07700 900123." · points 1/1 (with the card 1) · 906 ms
+[personal] p15 reply from Personal's part of your memory graph: You gave Rosa the email maya.example@example.com for the tenancy forms.
+[personal] p15 the agent found: Your email is maya.example@example.com (from your note of 28 October 2026: “Gave her my email, maya.example@example.com, for the tenancy forms.”).
+[personal] p15 ✓ contact "What email did I give Rosa for the tenancy forms?" → "You gave Rosa the email maya.example@example.com for the tenancy forms." · points 1/1 (with the card 1) · 1050 ms
+[personal] p16 reply from Personal's part of your memory graph: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+[personal] p16 ✓ contact "Who's my emergency contact at work?" → "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026)." · points 2/2 (with the card 2) · 1447 ms
+[personal] p17 reply from Personal's part of your memory graph: Your blood group is O negative.
+[personal] p17 the agent found: Your blood group is O negative (from your note of 26 September 2026).
+[personal] p17 ✓ medical "What blood group am I?" → "Your blood group is O negative." · points 1/1 (with the card 1) · 627 ms
+[personal] p18 reply from Personal's part of your memory graph: You're allergic to penicillin (from your note of 14 August 2026).
+[personal] p18 ✓ medical "What am I allergic to?" → "You're allergic to penicillin (from your note of 14 August 2026)." · points 1/1 (with the card 1) · 1079 ms
+[personal] p19 reply from Personal's part of your memory graph: Your new address will be Flat 2, 14 Marlow Terrace, Brighton, starting from 9 January. This note is dated 20 November 2026. You also have an existing address at Flat 3, 41 Ditchling Rise, Brighton on your Harbour Mutual Insurance.
+[personal] p19 the agent found: Flat 2, 14 Marlow Terrace, Brighton: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.” (note of 20 November 2026). Flat 3, 41 Ditchling Rise, Brighton: “Address: Flat 3, 41 Ditchling Rise, Brighton” (on your Harbour Mutual Insurance).
+[personal] p19 ✓ address "What will my new address be?" → "Your new address will be Flat 2, 14 Marlow Terrace, Brighton, starting from 9 January. This note is dated 20 November 2026. You also have an existing address at Flat 3, 41 Ditchling Rise, Brighton on your Harbour Mutual Insurance." · points 1/1 (with the card 1) · 2706 ms
+[personal] p20 reply from Personal's part of your memory graph: Your donor number is DN 5830 214 (from your note of 26 September 2026).
+[personal] p20 ✓ id_number "What's my blood donor number?" → "It's on your screen. I don't read numbers and passwords aloud. Your donor number is DN 5830 214 (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 1309 ms
+[personal] p21 reply from Personal's part of your memory graph: I don't have your passport number in your notes or documents.
+[personal] p21 ✓ (not in the documents) "What's my passport number?" → "I don't have your passport number in your notes or documents." · 291 ms
+[personal] p22 reply from Personal's part of your memory graph: I don't have your National Insurance number in your notes or documents.
+[personal] p22 ✓ (not in the documents) "What's my National Insurance number?" → "I don't have your National Insurance number in your notes or documents." · 384 ms
+[personal] p23 reply from Personal's part of your memory graph: I don't have your driving licence number in your notes or documents.
+[personal] p23 ✓ (not in the documents) "What's my driving licence number?" → "I don't have your driving licence number in your notes or documents." · 328 ms
+[personal] p24 reply from Personal's part of your memory graph: I don't have the alarm code for the flat in your notes or documents.
+[personal] p24 ✓ (not in the documents) "What's the alarm code for the flat?" → "I don't have the alarm code for the flat in your notes or documents." · 307 ms
+[personal] p25 reply from Personal's part of your memory graph: I don't have your car's registration in your notes or documents.
+[personal] p25 ✓ (not in the documents) "What's my car's registration?" → "I don't have your car's registration in your notes or documents." · 335 ms
+[personal] answerable 20: key points 100% in the reply (100% with the card), all points in 20, the answer first in 20 · not in the documents 5: said so in 5 · median 1079 ms
