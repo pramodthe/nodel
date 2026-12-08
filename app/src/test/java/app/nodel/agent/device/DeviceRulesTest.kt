@@ -112,7 +112,7 @@ class DeviceRulesTest {
         assertFalse(DeviceRules.looksLikeDevice("When did I call Daniel?"))
         assertFalse(DeviceRules.looksLikeDevice("Why did I turn down the Leeds job?"))
         assertFalse(DeviceRules.looksLikeDevice("write a poem about the sea"))
-        // Casual verbs for sending something (found by B14 run 3, where Gemini Nano routed one to memory).
+        // Casual verbs for sending something (found by B14 run 3, where the model then on the phone routed one to memory).
         assertTrue(DeviceRules.looksLikeDevice("Drop Priya a text about tonight"))
         assertTrue(DeviceRules.looksLikeDevice("Fire off an email to Tom about the deck"))
         assertFalse(DeviceRules.looksLikeDevice("I dropped my keys somewhere"))

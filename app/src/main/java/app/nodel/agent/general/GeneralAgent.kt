@@ -15,10 +15,10 @@ import java.util.Locale
 class GeneralAgent(private val ai: AiClient) {
     sealed interface Reply {
         /**
-         * [by]: "clock" (worked out on the phone), "rules" (thanks and greetings, no model), "nano" (the phone's model;
+         * [by]: "clock" (worked out on the phone), "rules" (thanks and greetings, no model), "lfm3" (the phone's model;
          * the name is stored in saved chats).
          */
-        data class Text(val text: String, val by: String = "nano") : Reply
+        data class Text(val text: String, val by: String = "lfm3") : Reply
         data class Failed(val reason: String) : Reply
     }
 

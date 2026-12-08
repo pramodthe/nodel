@@ -92,7 +92,7 @@ object MemoryDebug {
      * @param gold The gold file, a JSON list of `{"name": "...", "messages": ["...", ...]}`.
      * @param out Where the results go, as `{"<setup>": [{gold, facts, ended, preferences, entities, seconds, errors}]}`,
      *     the format the library's `evals/extractors.py` scores.
-     * @param setup The name of this run in the results, e.g. "nodel-nano".
+     * @param setup The name of this run in the results, e.g. "nodel-phone".
      * @param model Makes a fresh adapter for each conversation, with enough patience to wait out a busy model,
      *     e.g. `{ NodelChatModel(AiMemoryModels(ai), patience = 6) }`.
      */

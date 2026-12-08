@@ -123,7 +123,7 @@ enum class DeviceTool(val id: String, val tier: Tier, val description: String, v
 enum class Engine(val label: String) {
     RULES("Understood instantly on this phone"),
     D1("Understood on this phone: d1 chose it, LFM3 filled it in"),
-    NANO("Understood on this phone by LFM3"),
+    LFM3("Understood on this phone by LFM3"),
 }
 
 /** A proposed call, before validation. Argument values are strings exactly as the model or rule produced them. */

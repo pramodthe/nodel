@@ -40,7 +40,7 @@ class RouteMemory(private val memory: NodelMemory, private val context: android.
     /**
      * Records that the user corrected the route of [message]: [wrong] marked "down", [right] marked "up".
      *
-     * @param wrongBy Who chose [wrong]: "rules", "d1", "nano" or "default".
+     * @param wrongBy Who chose [wrong]: "rules", "d1", "lfm3" or "default".
      * @param wrongConfidence d1's probability for [wrong], when d1 chose it.
      * @return The trace of [right]; null if memory couldn't be written.
      */

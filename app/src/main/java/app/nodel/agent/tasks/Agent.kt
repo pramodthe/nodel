@@ -69,7 +69,7 @@ class Agent(
 
     suspend fun plan(request: String, now: LocalDateTime = LocalDateTime.now()): AgentOutcome {
         val r = try { ai.agentCall(request) } catch (e: AiException) {
-            // Nano can refuse harmless requests (ErrorCode 11 "policy check" on "I've paid Priya back…", B4 a07).
+            // A model can refuse a harmless request (the earlier on-device model did, on "I've paid Priya back…", B4 a07).
             // Simple completions have a deterministic on-device fallback; it goes through the same validation + preview.
             ruleBased(request)?.let { return validate(it, now, "ON_DEVICE") }
             return AgentOutcome.Failed("on-device model ${e.failure.name.lowercase().replace('_', ' ')}")
@@ -91,7 +91,7 @@ class Agent(
         return when (tool) {
             Tool.ADD_ACTION -> {
                 val proposed = s(c.text) ?: return AgentOutcome.Clarify("What should the reminder say?")
-                // Nano sometimes switches writing system mid-phrase ("blood测试"): keep the user's own words instead.
+                // A model can switch writing system mid-phrase ("blood测试"): keep the user's own words instead.
                 val text = if (request != null && TextChecks.foreignScript(proposed, request))
                     request.trim().replace(Regex("^(?i)(?:please\\s+)?(?:remind me to|add a to-?do to|add a to-?do:?|to-?do:?|note to self:?)\\s+"), "").trimEnd('.', '!')
                         .replaceFirstChar { it.uppercase() }

@@ -12,8 +12,8 @@ import app.nodel.core.time.WorldClock
 enum class Intent { DEVICE, NODEL_ACTION, MEMORY, GENERAL, HEALTH, SAVE }
 
 /**
- * The router's deterministic part: decides most turns without a model call (Nano has a burst limit, and every call
- * saved is ~1 s). Returns null when only a model can tell.
+ * The router's deterministic part: decides most turns without a model call (every call saved is time, and the phone's
+ * models are busy learning). Returns null when only a model can tell.
  */
 object RouterRules {
     // "Hey Nodel, …", "OK Nodel: …", "Nodel, …": the app's name used as a wake word at the start of a message.
@@ -231,7 +231,7 @@ class Router(
     /**
      * Where a message goes, and why.
      *
-     * @param by Who chose: "precedent", "rules", "d1", "nano" (LFM3) or "default".
+     * @param by Who chose: "precedent", "rules", "d1", "lfm3" or "default".
      * @param asked For memory: answer it as a question, even if it reads as something to keep.
      * @param confidence d1's probability for its choice.
      * @param like With "precedent": the earlier message the user corrected, e.g. "what was that ramen place".
@@ -287,6 +287,6 @@ class Router(
             "device" -> Intent.DEVICE; "general" -> Intent.GENERAL; "health" -> Intent.HEALTH
             "save" -> if (RouterRules.isNote(text)) Intent.SAVE else Intent.MEMORY; else -> Intent.MEMORY
         }
-        return Decision(intent, if (withD1) "d1" else "nano", confidence = confidence)
+        return Decision(intent, if (withD1) "d1" else "lfm3", confidence = confidence)
     }
 }

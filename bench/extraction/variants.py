@@ -3,9 +3,9 @@ the request body for llama-server's /v1/chat/completions."""
 from pathlib import Path
 
 TRACE = Path(__file__).parent / "trace"
-SYSTEM = (TRACE / "nodel_nano_trace.jsonl.system.txt").read_text()
-INSTRUCTIONS = (TRACE / "nodel_nano_trace.jsonl.instructions.txt").read_text()
-GRAMMAR = (TRACE / "nodel_nano_trace.jsonl.gbnf").read_text()
+SYSTEM = (TRACE / "nodel_phone_trace.jsonl.system.txt").read_text()
+INSTRUCTIONS = (TRACE / "nodel_phone_trace.jsonl.instructions.txt").read_text()
+GRAMMAR = (TRACE / "nodel_phone_trace.jsonl.gbnf").read_text()
 
 
 def body(user: str, grammar: str = GRAMMAR, system: str = SYSTEM, max_tokens: int = 1500) -> dict:

@@ -144,5 +144,5 @@ class SourceEvidenceTest {
         assertTrue("Anna's hobby is not the user's", prefs.isEmpty())
     }
 
-    /** Stands in for Gemini Nano and cloud Gemini, and records what each was given. */
+    /** Stands in for the phone's models, and records what each was given. */
 }

@@ -48,7 +48,7 @@ class DeviceAgent(
         }
         Log.i("NodelDevice", "phone model \"$request\" → ${r.value} (${r.latencyMs} ms)")
         r.value.clarification?.takeIf { it.isNotBlank() && !it.equals("null", true) && DeviceTool.of(r.value.tool) == null }
-            ?.let { return Understanding.Clarify(it, Engine.NANO) }
+            ?.let { return Understanding.Clarify(it, Engine.LFM3) }
         val call = toCall(r.value, request) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
         return DeviceValidator.validate(call, now)
     }
@@ -121,7 +121,7 @@ class DeviceAgent(
 
     companion object {
         /** Maps the phone's model's flat structured output onto the registry's parameters. */
-        internal fun toCall(d: DeviceIntent, request: String, engine: Engine = Engine.NANO): DeviceCall? {
+        internal fun toCall(d: DeviceIntent, request: String, engine: Engine = Engine.LFM3): DeviceCall? {
             val tool = DeviceTool.of(d.tool) ?: return null
             val a = when (tool) {
                 DeviceTool.SET_TIMER -> mapOf("duration" to (d.duration ?: d.time), "label" to d.title)

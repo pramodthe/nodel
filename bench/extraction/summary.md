@@ -13,7 +13,7 @@ from relate-memory's own `score()` (`evals/extractors.py`).
 | **LFM3-1.7B + d1 (`LfmExtraction`)** | gold | **0.79** | 0.76 / 0.83 | 4/6 | 1/7 | 3/4 | 4.5 |
 | **LFM3-1.7B + d1 (`LfmExtraction`)** | held-out | **0.80** | 0.81 / 0.79 | 4/5 | 1/6 | 3/3 | 3.9 |
 
-The two LFM3 + d1 rows ran inside Nodel (`--es memory_gold nano`), with the Kotlin code. `results/` holds each run's output.
+The two LFM3 + d1 rows ran inside Nodel (`--es memory_gold phone`), with the Kotlin code. `results/` holds each run's output.
 
 ## What was tried, on the gold set (from a laptop, against the same llama.cpp build on the phone)
 
@@ -52,7 +52,7 @@ phone; GLiNER ran in Python (`gliner2` 2.2.0, CPU) behind `gliner_server.py`. To
 | LFM3 lists the entities, d1 decides (`lfm_specific`, today's) | held-out | 0.70 (0.76) | 0.63 / 0.79 | 4/5 | 0/6 | 0.88 | 7.6 |
 | **GLiNER2.5 base lists them, d1 decides** (`gliner_specific`) | held-out | **0.80** (0.91) | 0.81 / 0.79 | **5/5** | 0/6 | **0.97** | **1.4** |
 
-**In the app, on the phone** (`--es memory_gold nano`, gliner-rs in `libnodel_gliner.so` on four CPU cores, d1 and
+**In the app, on the phone** (`--es memory_gold phone`, gliner-rs in `libnodel_gliner.so` on four CPU cores, d1 and
 LFM3 on the NPU), against the earlier phone runs of today's pipeline:
 
 | Setup (phone) | Set | Facts F1 (lenient) | Precision / recall | Ended | Traps | Preferences | Entities F1 | s per message |

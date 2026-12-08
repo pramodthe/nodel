@@ -204,7 +204,7 @@ adb shell am start -n app.nodel/.MainActivity --es spike plans           # 28 pl
 adb shell am start -n app.nodel/.MainActivity --es spike actions         # 24 questions on what Maya asked Nodel to do (also actions-heldout)
 adb shell am start -n app.nodel/.MainActivity --es spike route-chain     # which agent answers 244 labelled messages (also two-agent, notes, notes-heldout2)
 adb shell am start -n app.nodel/.MainActivity --es spike b14             # phone actions; also router, b16, maya-docs, voice, live, photo-sort, routes
-adb shell am start -n app.nodel/.MainActivity --es memory_gold nano      # fact learning, relate-memory's gold set
+adb shell am start -n app.nodel/.MainActivity --es memory_gold phone      # fact learning, relate-memory's gold set
 ```
 
 Results go to logcat under the tag `Nodel` (debug builds only). See [`README.md`](README.md#benchmarks-reference-device-synthetic-data)

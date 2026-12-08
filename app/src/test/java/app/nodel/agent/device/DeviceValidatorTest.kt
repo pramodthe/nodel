@@ -8,7 +8,7 @@ import org.junit.Test
 
 class DeviceValidatorTest {
     private val now = LocalDateTime.of(2026, 11, 22, 18, 0)   // Sunday, 6 pm
-    private fun v(tool: DeviceTool, vararg a: Pair<String, String>, engine: Engine = Engine.NANO) =
+    private fun v(tool: DeviceTool, vararg a: Pair<String, String>, engine: Engine = Engine.LFM3) =
         DeviceValidator.validate(DeviceCall(tool, a.toMap(), engine), now)
     private fun plan(u: Understanding) = (u as Understanding.Ready).plan
 

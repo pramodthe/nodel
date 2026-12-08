@@ -746,7 +746,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    | `adb shell am start -n app.nodel/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
    | `adb shell am start -n app.nodel/.MainActivity --es spike memory` | Debug builds: loads Maya's notes, learns them and asks her 25 questions through Ask |
    | `adb shell am start -n app.nodel/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos); the agents: `health`, `finance`, `personal`, `plans` (each with `-heldout` sets), `route-chain`, `two-agent`, `notes` |
-   | `adb shell am start -n app.nodel/.MainActivity --es memory_gold nano` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
+   | `adb shell am start -n app.nodel/.MainActivity --es memory_gold phone` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
    | `adb shell am start -n app.nodel/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
 
    Results go to logcat under the tag `Nodel`. Run them one at a time with the phone cool: the long ones (`memory`, `b14`) keep the NPU busy for minutes.

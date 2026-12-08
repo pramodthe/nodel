@@ -29,7 +29,7 @@ words each side, the name itself not counting ("pedal works" is no job). Jobs ne
 Neurologist" is never the user's job). A family word owned by someone else ("his sister Rosa") isn't the user's
 family. A fact whose other end the message doesn't write isn't supported by it. Every other type is as d1 said.
 
-| Set (phone, `--es memory_gold nano`) | Facts F1 | Precision / recall | Ended | Traps |
+| Set (phone, `--es memory_gold phone`) | Facts F1 | Precision / recall | Ended | Traps |
 |---|---|---|---|---|
 | Gold, before | 0.86 | 0.82 / 0.90 | 4/6 | 1/7 |
 | **Gold, with the rule** | **0.89** | 0.87 / 0.90 | 5/6 | **0/7** |

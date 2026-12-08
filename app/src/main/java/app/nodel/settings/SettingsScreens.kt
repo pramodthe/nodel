@@ -107,8 +107,8 @@ object Onboarding {
 fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var nano by remember { mutableStateOf("checking…") }
-    var nanoProgress by remember { mutableFloatStateOf(-1f) }
+    var llmStatus by remember { mutableStateOf("checking…") }
+    var modelsProgress by remember { mutableFloatStateOf(-1f) }
     var embedder by remember { mutableStateOf(if (graph.embedder.isAvailable()) "ready" else "not downloaded") }
     var embedProgress by remember { mutableFloatStateOf(-1f) }
     var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
@@ -117,31 +117,31 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
     var visionProgress by remember { mutableFloatStateOf(-1f) }
     var visionFailed by remember { mutableStateOf(false) }
     var demo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { nano = graph.ai.modelStatus() }
+    LaunchedEffect(Unit) { llmStatus = graph.ai.modelStatus() }
 
     val t = LocalTokens.current
     // Understanding needs all three: LFM3 writes, d1 decides (fact learning scored 0.22 with LFM3 alone, 0.79 with d1),
     // and LFM3-Omni reads photos and documents and hears voice.
-    val nanoReady = nano == "READY" && d1Ok && omniOk
+    val modelsReady = llmStatus == "READY" && d1Ok && omniOk
     val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
     // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, and LFM3-Omni (1.5 GB), downloaded
     // once and together; a download resumes if it is interrupted.
-    val nanoSpecs = listOf(app.nodel.core.ai.ModelInstaller.llm(graph.ai.local), app.nodel.core.ai.ModelInstaller.d1(graph.ai.decider),
+    val modelSpecs = listOf(app.nodel.core.ai.ModelInstaller.llm(graph.ai.local), app.nodel.core.ai.ModelInstaller.d1(graph.ai.decider),
         app.nodel.core.ai.ModelInstaller.d1Image(graph.ai.decider)) + app.nodel.core.ai.ModelInstaller.omni(graph.ai.omni)
-    val nanoLeftGb = nanoSpecs.filterNot(app.nodel.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
+    val modelsLeftGb = modelSpecs.filterNot(app.nodel.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
     // How many of the three models are still to download (d1 and LFM3-Omni are two files each, one model each).
-    val modelsLeft = listOf(nanoSpecs.take(1), nanoSpecs.drop(1).take(2), nanoSpecs.drop(3))
+    val modelsLeft = listOf(modelSpecs.take(1), modelSpecs.drop(1).take(2), modelSpecs.drop(3))
         .count { files -> files.any { !app.nodel.core.ai.ModelInstaller.installed(it) } }
-    fun getNano() = scope.launch {
-        nanoProgress = 0f
-        runCatching { app.nodel.core.ai.ModelInstaller.installAll(nanoSpecs) { nanoProgress = it } }
-            .onFailure { nano = "download failed"; android.util.Log.w("NodelModels", "model download failed", it) }
-        nanoProgress = -1f
+    fun getModels() = scope.launch {
+        modelsProgress = 0f
+        runCatching { app.nodel.core.ai.ModelInstaller.installAll(modelSpecs) { modelsProgress = it } }
+            .onFailure { llmStatus = "download failed"; android.util.Log.w("NodelModels", "model download failed", it) }
+        modelsProgress = -1f
         d1Ok = graph.ai.decider.isInstalled()
         omniOk = graph.ai.omni.isInstalled()
         app.nodel.pipeline.OcrWorker.kick(ctx)   // photos and documents kept before Omni arrived
         runCatching { graph.ai.warmUp() }
-        if (nano != "download failed") nano = graph.ai.modelStatus()
+        if (llmStatus != "download failed") llmStatus = graph.ai.modelStatus()
     }
     // Optional: the meal-photo model (LFM3-VL-2B, 2 GB); without it a meal is estimated from words.
     fun getVision() = scope.launch {
@@ -166,9 +166,9 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
                 SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes, photos and voice on this phone", when {
-                    nanoReady -> "Ready"; nanoProgress in 0f..0.999f -> "Downloading… ${(nanoProgress * 100).toInt()}%"; nano == "checking…" -> "Checking…"
-                    nano == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (%s)".format(nanoLeftGb, listOf("one model", "two models", "three models")[(modelsLeft - 1).coerceIn(0, 2)])
-                }, nanoReady, nanoProgress, if (nanoReady || nanoProgress in 0f..0.999f) null else ("Get it" to { getNano() }))
+                    modelsReady -> "Ready"; modelsProgress in 0f..0.999f -> "Downloading… ${(modelsProgress * 100).toInt()}%"; llmStatus == "checking…" -> "Checking…"
+                    llmStatus == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (%s)".format(modelsLeftGb, listOf("one model", "two models", "three models")[(modelsLeft - 1).coerceIn(0, 2)])
+                }, modelsReady, modelsProgress, if (modelsReady || modelsProgress in 0f..0.999f) null else ("Get it" to { getModels() }))
                 Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
                 SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
                     searchReady -> "Ready"; embedProgress in 0f..0.999f -> "Downloading… ${(embedProgress * 100).toInt()}%"; embedder.startsWith("failed") -> "Didn't download. Try again."
@@ -226,10 +226,10 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     val t = LocalTokens.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var nano by remember { mutableStateOf("checking…") }
+    var llmStatus by remember { mutableStateOf("checking…") }
     val drainer by graph.drainer.status.collectAsState()
     var confirm by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName() }
+    LaunchedEffect(Unit) { llmStatus = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName() }
     var showExport by remember { mutableStateOf(false) }
     var showName by remember { mutableStateOf(false) }
     var yourName by remember { mutableStateOf(app.nodel.memory.MemoryPrefs.yourName(ctx)) }
@@ -380,27 +380,27 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         // memory and the model lab), so the page stays about the user.
         Text("How Nodel works", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {
-            val nanoOk = nano.startsWith("READY")
+            val llmOk = llmStatus.startsWith("READY")
             // The model's status ("READY, LFM3-1.7B (NPU)") in plain words; the raw value stays in the model lab.
-            val nanoShown = when {
+            val llmShown = when {
                 llmProgress in 0f..0.999f -> "downloading ${(llmProgress * 100).toInt()}%"
-                nanoOk -> "Ready"
-                nano.startsWith("checking") -> "Checking…"
+                llmOk -> "Ready"
+                llmStatus.startsWith("checking") -> "Checking…"
                 else -> "Not downloaded yet"
             }
             YouRow(Icons.Outlined.Memory, t.violet, "The AI on this phone",
-                if (showModels) "What each model does, and whether it's ready" else if (nanoOk) "LFM3 is ready. Tap for every model and tool." else "LFM3: ${nanoShown.lowercase()}",
+                if (showModels) "What each model does, and whether it's ready" else if (llmOk) "LFM3 is ready. Tap for every model and tool." else "LFM3: ${llmShown.lowercase()}",
                 { showModels = !showModels }, last = !showModels)
             if (showModels) {
-                YouStatus("LFM3-1.7B", "Understands your notes, questions and requests, on the NPU", nanoShown, nanoOk)
-                if (!nanoOk && llmProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-1.7B",
+                YouStatus("LFM3-1.7B", "Understands your notes, questions and requests, on the NPU", llmShown, llmOk)
+                if (!llmOk && llmProgress !in 0f..0.999f) YouRow(Icons.Outlined.Download, t.link, "Download LFM3-1.7B",
                     "1.8 GB, once (Wi-Fi recommended). Nodel understands your notes with it.", {
                         scope.launch {
                             llmProgress = 0f
                             runCatching { app.nodel.core.ai.ModelInstaller.install(app.nodel.core.ai.ModelInstaller.llm(graph.ai.local)) { llmProgress = it } }
                                 .onFailure { android.util.Log.w("NodelModels", "model download failed", it) }
                             llmProgress = -1f
-                            nano = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName()
+                            llmStatus = graph.ai.modelStatus() + ", " + graph.ai.onDeviceModelName()
                         }
                     })
                 val embedOk = graph.embedder.isAvailable()

@@ -94,7 +94,7 @@ class NewPhoneToolsTest {
         assertEquals("Volume up", plan("turn it up").summary)
         assertEquals(Tier.T1, plan("cancel my dentist appointment on Friday").tier)
         assertEquals(Tier.T0, plan("battery level").tier)
-        assertTrue(DeviceValidator.validate(DeviceCall(DeviceTool.RINGER_MODE, mapOf("mode" to "loudly"), Engine.NANO), now) is Understanding.Clarify)
+        assertTrue(DeviceValidator.validate(DeviceCall(DeviceTool.RINGER_MODE, mapOf("mode" to "loudly"), Engine.LFM3), now) is Understanding.Clarify)
     }
 
     @Test fun theRouterSendsThemToThePhone() {

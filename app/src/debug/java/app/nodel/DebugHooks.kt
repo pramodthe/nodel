@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
  * - `--el trash_note <id>` / `--el purge_trashed <id>`: move a note to the trash, then delete it for good.
  * - `--es memory_add "<text>"`, `--ez memory_dump true [--es memory_ask "<question>"]`, `--ez memory_forget true`,
  *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`.
- * - `--es memory_gold nano`: the extraction gold set, on the phone's model.
+ * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]).
  * - `--ez graph_export true`: writes the memory graph page and its data to the app's external files folder.
@@ -199,8 +199,8 @@ object DebugHooks {
             val add = intent.getStringExtra("memory_add"); val dump = intent.getBooleanExtra("memory_dump", false)
             val question = intent.getStringExtra("memory_ask"); val forget = intent.getBooleanExtra("memory_forget", false)
             listOf("memory_add", "memory_dump", "memory_ask", "memory_forget").forEach(intent::removeExtra)
-            // --es memory_gold nano: the extraction gold set (gold.json in the app's external files folder) through the
-            // phone's model; the results go to nodel_nano_results.json, every prompt and raw answer to nodel_nano_trace.jsonl.
+            // --es memory_gold phone: the extraction gold set (gold.json in the app's external files folder) through the
+            // phone's model; the results go to nodel_phone_results.json, every prompt and raw answer to nodel_phone_trace.jsonl.
             intent.getStringExtra("memory_gold")?.let { how ->
                 intent.removeExtra("memory_gold")
                 activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // the gold set takes a while

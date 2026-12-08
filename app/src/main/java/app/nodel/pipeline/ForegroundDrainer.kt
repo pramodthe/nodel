@@ -133,7 +133,7 @@ class ForegroundDrainer(
         val pages = if (isDoc) runCatching { app.nodel.capture.PdfPages.count(file) }.getOrDefault(1) else 1
         val bmp = if (isDoc) app.nodel.capture.PdfPages.render(file, 0, 1024) else OcrWorker.loadBitmap(file, maxSide = 1024)
         val guess = app.nodel.pipeline.DocReader.guess(note.text)
-        // Nano can refuse a harmless document (ErrorCode 11): the rules still give a type, a date and any appointment.
+        // The model can refuse or fail on a harmless document: the rules still give a type, a date and any appointment.
         val r = try { ai.docFields(note.text, bmp).value } catch (e: app.nodel.core.ai.AiException) {
             if (e.failure == AiFailure.POLICY || e.failure == AiFailure.OTHER) null else throw e
         }
@@ -153,7 +153,7 @@ class ForegroundDrainer(
                 ?.let { append(" — ").append(it.joinToString(", ")) }
             append('.')
         }
-        Log.i(TAG, "note ${note.id} ${note.kind}: type=$type (rules ${guess.type}/${guess.score}${if (guess.confident) "!" else ""}, nano ${r?.type}) " +
+        Log.i(TAG, "note ${note.id} ${note.kind}: type=$type (rules ${guess.type}/${guess.score}${if (guess.confident) "!" else ""}, model ${r?.type}) " +
             "date=$docDate appt=${appt?.at} title=\"$title\"")
         queue.done(job)
         photoNoteChanged(note.id, note.text.trimEnd() + "\n\n" + line)
@@ -177,8 +177,8 @@ class ForegroundDrainer(
                 }
                 val backoff = (2_000L shl (job.attempts - 1).coerceIn(0, 5)).coerceAtMost(60_000)
                 if (failure == AiFailure.POLICY && job.attempts >= MAX_ATTEMPTS) {
-                    // A photo or document Nano won't extract facts from (it can refuse medical wording) is still kept, typed and
-                    // findable: mark it organised, not failed — retrying a policy refusal doesn't change it.
+                    // A photo or document the model won't extract facts from (a refusal comes back the same every time) is still
+                    // kept, typed and findable: mark it organised, not failed.
                     if (note.kind in setOf(Note.Kind.PHOTO, Note.Kind.DOCUMENT) && db.docs().get(note.id) != null) {
                         queue.fail(job, msg); db.notes().setStatus(note.id, Note.Status.PROCESSED)
                         queue.enqueueEmbed(note.id, note.text, embedModelId())

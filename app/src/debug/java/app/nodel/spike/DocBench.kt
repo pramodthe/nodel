@@ -143,7 +143,7 @@ class DocBench(private val context: Context, private val log: (String) -> Unit) 
         val refused = ids.entries.filter { (_, id) -> g.db.jobs().forNote(id).any { it.kind == app.nodel.core.data.Job.Kind.EXTRACT && it.lastError?.contains("POLICY") == true } }.map { it.key }
         line("pipeline: ${(System.currentTimeMillis() - t0) / 1000} s until every document was organised" +
             (typedBy?.let { " · all typed ${(it - t0).coerceAtLeast(0) / 1000} s after starting" } ?: "") +
-            (if (refused.isNotEmpty()) " · Nano declined fact extraction at least once for: ${refused.joinToString()}" else ""))
+            (if (refused.isNotEmpty()) " · the model declined fact extraction at least once for: ${refused.joinToString()}" else ""))
 
         // 3. Types and appointments.
         var typeOk = 0; var apptOk = 0; val apptWanted = docs.count { it.appt != null }
@@ -165,7 +165,7 @@ class DocBench(private val context: Context, private val log: (String) -> Unit) 
         for (c in cases) {
             val route = g.router.route(c.q)
             if (route.intent == Intent.MEMORY) { if (c.heldOut) hRouted++ else routed++ }
-            if (route.by == "nano") delay(1500)
+            if (route.by == "lfm3") delay(1500)
             val o = g.ask.ask(c.q)
             val got = (o as? AskOutcome.Documents)?.docs?.map { byId[it.noteId] ?: "other:${it.noteId}" }.orEmpty()
             val r1 = got.firstOrNull() == c.expect; val r3 = c.expect in got.take(3)

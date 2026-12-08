@@ -15,9 +15,9 @@ from types import SimpleNamespace
 HERE = Path(__file__).parent
 TRACE = HERE / "trace"
 URL = "http://127.0.0.1:9935/v1/chat/completions"
-SYSTEM = (TRACE / "nodel_nano_trace.jsonl.system.txt").read_text()
-INSTRUCTIONS = (TRACE / "nodel_nano_trace.jsonl.instructions.txt").read_text()
-GRAMMAR = (TRACE / "nodel_nano_trace.jsonl.gbnf").read_text()
+SYSTEM = (TRACE / "nodel_phone_trace.jsonl.system.txt").read_text()
+INSTRUCTIONS = (TRACE / "nodel_phone_trace.jsonl.instructions.txt").read_text()
+GRAMMAR = (TRACE / "nodel_phone_trace.jsonl.gbnf").read_text()
 
 sys.path.insert(0, sys.argv[1])
 sys.path.insert(0, str(HERE))

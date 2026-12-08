@@ -124,5 +124,5 @@ object TextTask {
         .lines().filterNot { Regex("^\\s*\\[[^\\]]{2,30}]\\s*$").matches(it) }.joinToString("\n").trim()
 
     /** Longer than the phone's model handles well in one go. */
-    const val NANO_MAX_CHARS = 4_000
+    const val MODEL_MAX_CHARS = 4_000
 }
