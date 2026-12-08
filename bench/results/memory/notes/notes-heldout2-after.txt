@@ -1,0 +1,51 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796712667946
+I Nodel   : [notes] 15 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x01 reply from Ask: You took your Keppra at 11 am (instead of the usual 8) on the morning after the seizure [9].
+I Nodel   :   [notes] x01 ✓ notes "What time did I take my Keppra the morning after the seizure?" → "You took your Keppra at 11 am (instead of the usual 8) on the morning after the seizure [9]." · points 1/1 (with the card 1) · 14690 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x02 reply from Ask: “Long walk on the Downs with Priya.” [4]
+I Nodel   :   [notes] x02 ✓ notes "Who did I go walking on the Downs with?" → "“Long walk on the Downs with Priya.” [4]" · points 1/1 (with the card 1) · 1553 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x03 reply from Ask: You felt good to be outside; no headache all day [3].
+I Nodel   :   [notes] x03 ✓ notes "How did I feel after the walk on the Downs?" → "You felt good to be outside; no headache all day [3]." · points 1/1 (with the card 1) · 3447 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x04 reply from Ask: “Set two alarms now, 8:30pm and 8:50pm.” [2]
+I Nodel   :   [notes] x04 ✓ notes "What alarms did I set so I don't miss my evening Keppra?" → "“Set two alarms now, 8:30pm and 8:50pm.” [2]" · points 2/2 (with the card 2) · 802 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x05 reply from Ask: You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1]. This also led to feeling lighter already [2].
+I Nodel   :   [notes] x05 ✓ notes "Why did I miss my evening Keppra in September?" → "You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1]. This also led to feeling lighter already [2]." · points 1/1 (with the card 1) · 2942 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x06 reply from Ask: After the brand guidelines, Gemma wanted the logo and packaging by mid-October for the same money as before [2]. She also asked about website icons and invoice #017 for £950 due 31 October [1][4]. Halcyon still hasn't paid invoice #017 which was due on the 14th; she apologized and said accounts will pay it on Friday [5]. Gemma is described as very organised in contract [8] and her tea range team loved the colour palette [7]. You asked what else Gemma wanted after the brand guidelines. She also insisted on website icons, specifically 24 icons for £950 due 31 October [1][4], and she mentioned wanting the logo and packaging by mid-October for the same money as the guidelines you said you'd think about it but were exhausted [2].
+I Nodel   :   [notes] x06 ✓ notes "What else did Gemma want after the brand guidelines?" → "After the brand guidelines, Gemma wanted the logo and packaging by mid-October for the same money as before [2]. She also asked about website icons and invoice #017 for £950 due 31 October [1][4]. Halcyon still hasn't paid invoice #017 which was due on the 14th; she apologized and said accounts will" · points 1/1 (with the card 1) · 10168 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x07 reply from Ask: “Gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines you said you'd think about it but honestly you're exhausted priya says just say no” [2]
+I Nodel   :   [notes] x07 ✓ notes "What did Priya think I should do about the rebrand?" → "“Gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines you said you'd think about it but honestly you're exhausted priya says just say no” [2]" · points 1/1 (with the card 1) · 799 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x08 reply from Ask: You bought Priya a thank-you book at Fernhill Books for *The Overstory* [1], and later needed to return her copy because it had been on your shelf since August [2]. She lent you her copy of *The Overstory* and asked you to finish it before her book club in October, saying it was enormous [3].
+I Nodel   :   [notes] x08 ✗ notes "How did I find The Overstory in the end?" → "You bought Priya a thank-you book at Fernhill Books for *The Overstory* [1], and later needed to return her copy because it had been on your shelf since August [2]. She lent you her copy of *The Overstory* and asked you to finish it before her book club in October, saying it was enormous [3]." · points 0/1 (with the card 0) · 7276 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x09 reply from Ask: You need to return her copy of *The Overstory* because it's been on your shelf since August [2][6]. You also bought a thank‑you book for her and later had to give it back after lending you hers before her book club in October, saying she asked you to finish it [1].
+I Nodel   :   [notes] x09 ✗ notes "When am I giving Priya her book back?" → "You need to return her copy of *The Overstory* because it's been on your shelf since August [2][6]. You also bought a thank‑you book for her and later had to give it back after lending you hers before her book club in October, saying she asked you to finish it [1]." · points 0/1 (with the card 0) · 4080 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x10 reply from Ask: I don't have any note about Mum's sixtieth lunch in your log—please add that detail so I can help. For today, you've logged no meals or steps yet; aim for a light snack and at least 4,000 steps to stay on track toward 8,000.
+I Nodel   :   [notes] x10 ✗ notes "Where is Mum's sixtieth lunch?" → "I don't have any note about Mum's sixtieth lunch in your log—please add that detail so I can help. For today, you've logged no meals or steps yet; aim for a light snack and at least 4,000 steps to stay on track toward 8,000." · points 0/1 (with the card 0) · 3615 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x11 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+I Nodel   :   [notes] x11 facts: I don't have what that cost in your notes or receipts.
+I Nodel   :   [notes] x11 ✗ notes "How much have I been sleeping, according to my sleep log?" → "I don't have what that cost in your notes or receipts." · points 0/1 (with the card 0) · 235 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x12 reply from Ask: You missed your evening Keppra last night because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [2]. Two late doses also occurred when you took them “late” on Halcyon nights or in a rough morning where you woke up on the bathroom floor around 7 am and lost most of yesterday evening [4].
+I Nodel   :   [notes] x12 ✓ notes "Why were two of my doses late?" → "You missed your evening Keppra last night because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [2]. Two late doses also occurred when you took them “late” on Halcyon nights or in a rough morning where you woke up on the bathroom floor around 7 am and lost m" · points 1/1 (with the card 1) · 4726 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x13 reply from Ask: According to source [1], "Tom says the Leeds studio opening is confirmed for the 25th" [1].
+I Nodel   :   [notes] x13 ✓ notes "When is the Leeds studio opening?" → "According to source [1], "Tom says the Leeds studio opening is confirmed for the 25th" [1]." · points 1/1 (with the card 1) · 2240 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x14 reply from Ask: You texted Daniel to say thanks but no [2]. You also said you would call him Thursday and he'd ask her about the rent [6][7].
+I Nodel   :   [notes] x14 ✓ notes "What did I tell Daniel after deciding against the flat?" → "You texted Daniel to say thanks but no [2]. You also said you would call him Thursday and he'd ask her about the rent [6][7]." · points 1/1 (with the card 1) · 4601 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x15 reply from Ask: “Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]
+I Nodel   :   [notes] x15 ✓ notes "Who was at Daniel's gig with me?" → "“Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]" · points 1/1 (with the card 1) · 1018 ms
+I Nodel   : [notes] answerable 15: key points 73% in the reply (73% with the card), all points in 11, the answer first in 11 · not in the documents 0: said so in 0 · median 3447 ms
+I Nodel   : [notes] done

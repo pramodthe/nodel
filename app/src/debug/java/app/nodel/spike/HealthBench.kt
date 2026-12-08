@@ -31,7 +31,8 @@ import kotlinx.serialization.json.Json
 /**
  * @param set Which question set: "health", "health_heldout", "finance", "finance_heldout", "finance_heldout2",
  *   "personal", "personal_heldout", "personal_heldout2", "two_agent" (questions that need two agents) or "route_heldout"
- *   (the router's held-out set: its messages with key points) (`testdata/maya/`).
+ *   (the router's held-out set: its messages with key points) or "notes" (questions the notes answer; every prompt Ask
+ *   gives LFM3 is saved to the external files folder as `notes-prompts.jsonl`) (`testdata/maya/`).
  */
 class HealthBench(private val context: Context, private val log: (String) -> Unit, private val set: String = "health") {
     private val tag = set.substringBefore('_')
@@ -47,6 +48,16 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
         // Finance's graph is built from the notes by d1; build it now, in front, so the questions meet all of it.
         if (tag == "personal" || tag == "two" || tag == "route") log("[$tag] Personal's graph: ${g.personalGraph.sync() ?: "couldn't be built"}")
         if (tag == "finance" || tag == "two" || tag == "route") log("[$tag] Finance's graph: ${g.financeGraph.sync() ?: "couldn't be built"}")
+        // The notes set: every prompt Ask gives LFM3 (its numbered sources) and the raw answer, to study on a laptop.
+        val prompts = if (tag == "notes") java.io.File(context.getExternalFilesDir(null), "notes-prompts.jsonl").also { it.writeText("") } else null
+        prompts?.let { f ->
+            AskEngine.recorder = { q, p, a ->
+                f.appendText(kotlinx.serialization.json.buildJsonObject {
+                    put("question", kotlinx.serialization.json.JsonPrimitive(q)); put("prompt", kotlinx.serialization.json.JsonPrimitive(p))
+                    put("answer", kotlinx.serialization.json.JsonPrimitive(a))
+                }.toString() + "\n")
+            }
+        }
         val chat = withContext(Dispatchers.Main) { ChatViewModel(g).also { it.clear() } }
         log("[$tag] ${questions.size} questions · ${g.labs.all().size} lab reports, ${g.medicines.current().size} medicines on the phone")
         var firstSentence = 0; var points = 0.0; var allPoints = 0; var cardPoints = 0.0; var refused = 0; val times = mutableListOf<Long>()
@@ -85,6 +96,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
         val answerable = questions.count { it.answerable }
         log("[$tag] answerable $answerable: key points %.0f%% in the reply (%.0f%% with the card), all points in $allPoints, the answer first in $firstSentence · not in the documents ${questions.size - answerable}: said so in $refused · median ${times.sorted()[times.size / 2]} ms"
             .format(100 * points / answerable, 100 * cardPoints / answerable))
+        AskEngine.recorder = null
         log("[$tag] done")
     }
 

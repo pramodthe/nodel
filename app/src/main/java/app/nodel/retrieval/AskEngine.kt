@@ -98,6 +98,18 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
             return AskOutcome.Found(citations.distinctBy { it.result.noteId }.take(5), t)
         }
 
+        // The user's own sentence, when d1 is sure one answers: a quote can't turn round who did what, as LFM3's
+        // rewording did in about half its answers on Maya's notes (bench/results/memory/notes-answers.md).
+        t0 = System.currentTimeMillis()
+        quote(question, citations)?.let { (n, text) ->
+            t["quote"] = System.currentTimeMillis() - t0
+            if (givesReason(question, text)) {
+                Log.i(TAG, "quoted [$n]: $text")
+                return AskOutcome.Answer(text, app.nodel.core.ai.Source.ON_DEVICE, citations, setOf(n), t,
+                    Verifier.check(text, citations.associate { c -> c.n to c.line }))
+            }
+        }
+
         val sources = citations.joinToString("\n") { it.line }
         val prompt = AskPrompts.answer(today.toString(), question, sources,
             context = buildString {
@@ -121,6 +133,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
             try { ai.answer(prompt) } catch (e2: AiException) { return AskOutcome.Failed(e2.failure.name.lowercase().replace('_', ' '), citations, t) }
         }
         t["answer"] = System.currentTimeMillis() - t0
+        recorder?.invoke(question, prompt, r.value)
 
         val raw = r.value.trim().let { withoutStrayNotFound(it) ?: it }
         // A reply that found nothing is shown as "not found" and is not saved, so it can't be repeated later as if it
@@ -165,6 +178,23 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
     }
 
     /** Numbers the sources for the prompt: best first, at most two pieces per note, as many as fit in [budgetChars]. */
+    // The sentence of [citations] that answers [question], when d1 is sure: its source number and the sentence, quoted
+    // and said to the user ("you"). Null without d1, when no sentence shares a word with the question, or when d1 isn't
+    // sure (below [QUOTE_SURE]) or says none does.
+    private suspend fun quote(question: String, citations: List<Citation>): Pair<Int, String>? {
+        if (!ai.decider.isInstalled()) return null
+        val offered = candidates(question, citations.map { it.n to it.result.chunk.text })
+        if (offered.isEmpty()) return null
+        val options = offered.withIndex().associate { (i, c) -> "s$i" to c.second.take(300) } + ("none" to "None of these sentences answers the question.")
+        val p = try { ai.decider.choose("Question: $question", QUOTE_QUESTION, options) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "d1 couldn't choose a sentence", e); return null }
+        val best = p.maxByOrNull { it.value } ?: return null
+        Log.i(TAG, "quote: ${best.key} %.2f of ${offered.size}".format(best.value))
+        if (best.key == "none" || best.value < QUOTE_SURE) return null
+        val (n, sentence) = offered[best.key.drop(1).toInt()]
+        return n to "“${app.nodel.agent.AgentReplyModel.toYou(sentence.trim()).replaceFirstChar(Char::uppercaseChar)}” [$n]"
+    }
+
     fun assemble(results: List<RankedResult>, budgetChars: Int = 5_000, startAt: Int = 1): List<Citation> {
         val perNote = HashMap<Long, Int>()
         val out = mutableListOf<Citation>(); var used = 0
@@ -180,6 +210,46 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
     }
 
     companion object {
+        /**
+         * Called with each question, the prompt LFM3 was given (the numbered sources included) and its raw answer, for
+         * benchmarks that study the answers (`--es spike notes`); null in the app.
+         */
+        @Volatile var recorder: ((question: String, prompt: String, answer: String) -> Unit)? = null
+
+        // d1's probability above which its sentence is quoted. Chosen on 33 questions about Maya's notes: at 0.7 or
+        // more, the sentence held the answer in 10 of 11.
+        private const val QUOTE_SURE = 0.7
+        private const val QUOTE_QUESTION = "Which sentence from the user's notes answers the question?"
+        private val QUOTE_STOP = setOf("the", "and", "you", "your", "what", "when", "where", "who", "whom", "which", "how", "why", "did",
+            "does", "for", "with", "about", "this", "that", "there", "have", "has", "had", "will", "would", "can", "could", "should", "been",
+            "from", "was", "were", "are", "its", "into", "after", "before", "then", "than", "she", "her", "his", "him", "they", "them")
+
+        /**
+         * The sentences of [sources] that share a word with [question], most shared words first, at most [most]: each
+         * with its source number. A sentence that leans on the one before ("He asked me to come up…") comes with it.
+         *
+         * @param sources Each source's number and text, e.g. (1, "Tom says the opening is confirmed. He asked me…").
+         */
+        internal fun candidates(question: String, sources: List<Pair<Int, String>>, most: Int = 12): List<Pair<Int, String>> {
+            val asked = stems(question)
+            val all = sources.flatMap { (n, text) ->
+                val ss = sentences(text)
+                ss.mapIndexed { i, s -> n to (if (i > 0 && LEANS.containsMatchIn(s)) ss[i - 1] + " " + s else s) }
+            }
+            return all.map { it to (stems(it.second) intersect asked).size }.filter { it.second > 0 }
+                .sortedByDescending { it.second }.take(most).map { it.first }
+        }
+
+        // A note's sentences: not after a title or an initial ("Dr. Okafor"); a voice note without stops is one sentence.
+        internal fun sentences(text: String): List<String> =
+            text.trim().split(Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z])\\.)(?<=[.!?])\\s+|\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
+
+        private val LEANS = Regex("^(?:he|she|they|it|his|her|their)\\b", RegexOption.IGNORE_CASE)
+
+        // The words that say what a sentence is about, with a word's ending off ("cancelled" and "cancel" are one).
+        private fun stems(text: String): Set<String> = Regex("[a-z0-9']+").findAll(text.lowercase().replace('’', '\'')).map { it.value.trim('\'') }
+            .filter { it.length > 2 && it !in QUOTE_STOP }.map { it.removeSuffix("'s").replace(Regex("(?:ing|led|ed|es|s)$"), "") }.toSet()
+
         /**
          * Removes what a small model adds after its answer: a sentence quoting a source ("[5] states \"Rosa's number
          * is…\"", "Source [2] says…") and a trailing run of bare citations ("… split with Priya [8]. [1] [4] [5]").

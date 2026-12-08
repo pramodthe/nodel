@@ -80,4 +80,15 @@ class AgentDeclinedTest {
         assertEquals("Rosa's number is 07700 900123 [5].", AskEngine.tidy("[5] states that Rosa's number is 07700 900123."))
         assertEquals("Rosa's number is 07700 900123 [5].", AskEngine.tidy("Rosa's number is 07700 900123 [5]. [3] mentions her flat."))
     }
+
+    @Test fun theSentencesOfferedForAQuote() {
+        val notes = listOf(1 to "Tom says the Leeds studio opening is confirmed for the 25th. He asked me to come up for the day and present it with Jonah.",
+            2 to "Cancelled the gym. £34 a month and I've been twice since January.", 3 to "Neurologist appointment with Dr. Okafor. She increased the dose.")
+        val c = AskEngine.candidates("Who asked me to come up to Leeds for the opening?", notes)
+        // "He asked me…" comes with the sentence before it, which says who "he" is.
+        assertTrue(c.any { it.second == "Tom says the Leeds studio opening is confirmed for the 25th. He asked me to come up for the day and present it with Jonah." })
+        assertEquals(listOf(2 to "Cancelled the gym."), AskEngine.candidates("Why did I cancel my gym membership?", notes).take(1))
+        assertEquals(listOf("Neurologist appointment with Dr. Okafor.", "She increased the dose."), AskEngine.sentences(notes[2].second))
+        assertTrue(AskEngine.candidates("What is the capital of Peru?", notes).isEmpty())
+    }
 }

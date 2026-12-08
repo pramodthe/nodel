@@ -1,0 +1,192 @@
+=== What is Priya's surname?
+  phone: Priya's full name includes the surname "Rosa" as mentioned in [1] and [2], but her first name is Priya; however, source [3] states "His sister has a flat in Kemp Town..." referring to Daniel's sister, not Priya. Wait, need to find Priya's surname.  Looking at 
+  A: [3] mentions "His sister has a flat in Kemp Town..." and refers to "He" as Daniel, while also noting "Rosa" elsewhere; [8] gives Rosa's number but not her last name. However, source [1] says "she shared with sam... she asked if I'd think again about the kemp t
+  B: Priya's full name includes her first name and is referred to as "Rosa" by Daniel, who says he'll tell Rosa tonight [2]. The sources mention a "Kemp Town flat" and "Rosa" in connection with Priya moving out of the shared flat she had with Sam [1], but do not st
+  C: [3] mentions "His sister has a flat in Kemp Town..." and refers to him as Daniel, while [2] says "Rang Daniel" (likely a typo for Rang Daniel) and "Priya and you are going to take it together". Source [8] also states Rosa needs references and mentions "you and
+  D: Priya's full name includes the surname Rosa, as her number is given and she is referred to as "Rosa" in several notes [8][6]. However, source [3] states "His sister has a flat in Kemp Town..." indicating Priya's sister is named Rosa, not that Priya herself is 
+  E: Priya's full name includes her first name and last name; source [3] mentions "His sister has a flat in Kemp Town" referring to Daniel, and source [2] says "Rang Daniel" and "He laughed and said he'd tell Rosa tonight," but none explicitly state Priya's surname
+
+=== Why did I turn down the Leeds job?
+  phone: You turned down the Leeds job because Tom wanted an answer by Friday and you gave reasons: the trip back to see Mum would be four hours, all your friends were there, and you’d have to find a new neurologist [11][12].
+  A: You turned down the Leeds job because you felt the trip back to see your mum would take four hours, all your friends were already there, and you’d have to find a new neurologist [11][12]. You also mentioned feeling sick about it and needed to talk to your mum 
+  B: You turned down the Kemp Town flat because £1,150 a month was more than half your take‑home pay and you’d have nothing left to save [3]. You also decided not to go for it after seeing the look on Saturday 14th at 11 am [4].  [3][4]
+  C: You turned down the Leeds job because Tom wanted an answer by Friday and you felt reasons such as the four‑hour trip back to see your mum, all friends being there, and having to find a new neurologist; you also said it relieved you when you sent the email [11]
+  D: You turned down the Leeds job because you felt it would take four hours to get back to see your mum, all your friends were already there, and you’d have to find a new neurologist [11][12].   [11][12]
+  E: You turned down the Leeds job because you decided not to go for the Kemp Town flat and found that £1,150 a month would leave you nothing left to save [3]. You also texted Daniel to say thanks but said no [4].  [3][4]
+
+=== Why did I first decide against the Kemp Town flat?
+  phone: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said no [1].  [1]
+  A: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said no [1].  [1]
+  B: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said no [1].  [1]
+  C: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said no [1].  [1]
+  D: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said no [1].  [1]
+  E: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. You also texted Daniel about it but he said thanks without agreeing [1].  [1]
+
+=== What is Dr. Okafor's first name?
+  phone: Dr. Okafor's first name is A. [3][4][5][6][7][8][10]  [3] mentions "Dr A. Okafor" and [4]-[6] list "Dr A. Okafor". [8] also refers to Dr. Okafor.
+  A: You can find that Dr. Okafor’s first name is A. [3][8]  [3] mentions "Dr A. Okafor" and [8] refers to "Dr. Okafor."
+  B: Dr. Okafor's first name is A. [3]
+  C: <think>We need to answer the question: "What is Dr. Okafor's first name?" We have sources. Let's scan.  Source [1]: mentions "Dr. Okafor". It says "Went through the sleep log for Dr. Okafor." So first name is Okafor? Actually full name includes "Dr. Okafor". T
+  D: You asked about Dr. Okafor’s first name. In source [3] and others, the letter mentions “Dr A. Okafor” and source [8] refers to “Dr. Okafor,” so his first name is A. [3][8]  [3][8]
+  E: Dr. Okafor's first name is A. [3]
+
+=== Did I end up taking the Kemp Town flat, and with whom?
+  phone: Yes, you changed your mind about the Kemp Town flat [3][4]. You decided to take it together with Priya, splitting the cost at £575 each [3][4].  [3][4]
+  A: You initially considered the Kemp Town flat but decided not to go for it because £1,150 a month was too much [2]. Later you changed your mind and took it together with Priya, paying £575 each and asked Daniel to say yes after all [3][4].  [3] [4]
+  B: You ended up taking the Kemp Town flat together with Priya [3][4]. Rang Daniel to say yes after all, and he mentioned Rosa [3].  [3] [4]
+  C: You initially considered the Kemp Town flat but decided not to go for it because £1,150 a month was too much [2]. Later you changed your mind and are going to take it together with Priya, splitting the cost at £575 each [3][4].  [3] [4]
+  D: You initially considered but decided not to go for the Kemp Town flat because £1,150 a month was too much [2]. Later you changed your mind and said Priya and you would take it together, paying £575 each, and Rang Daniel to say yes after all [3][4].  [3] [4]
+  E: You ended up taking the Kemp Town flat together with Priya [3][4]. Priya is moving out of the shared flat she had with Sam in January and needs somewhere to live [4], and you decided to split it at £575 each [3].  [3][4]
+
+=== Why did I cancel my gym membership?
+  phone: You cancelled the gym because it costs £34 a month and you've been twice since January; you said you'll walk to work along the seafront instead — forty minutes, and you actually enjoy it [8].
+  A: You cancelled the gym because it costs £34 a month and you've been doing it twice since January; you said you'll walk to work along the seafront instead [8]. You also mentioned enjoying that walk [8].  [8]
+  B: You decided not to go for the Kemp Town flat because £1,150 a month was more than half your take‑home pay and you wanted to split the cost with Priya at £575 each [2][3]. This is about the flat, not a gym membership; no source mentions canceling a gym membersh
+  C: You cancelled the gym because it costs £34 a month and you've been attending twice since January; you decided to walk to work along the seafront instead [8]. You also mentioned enjoying the walk and that it's forty minutes [8].  [8]
+  D: You cancelled the gym because it costs £34 a month and you've been doing it twice since January; you said you'll walk to work along the seafront instead [8]. You also mentioned enjoying that walk [8].  [8]
+  E: You decided not to go for the Kemp Town flat because £1,150 a month was more than half your take‑home pay and you’d have nothing left to save [2]. You later changed your mind and took it with Priya, splitting the cost at £575 each [3][4].  [2][3]
+
+=== What do I need to do for Mum's 60th?
+  phone: You need to send money to Aunt Carol by the thirtieth and get invitations done this week [1][3]. You also promised Mum you'd visit on the 29th [2]. Aunt Carol, your younger sister, wants to throw Mum a surprise lunch for her 60th at her house in Hove; you said
+  A: You need to send money to Aunt Carol by the thirtieth and get invitations done this week for Mum's sixtieth lunch on Sunday the thirteenth of December at her house in Hove, where everyone is chipping in fifty pounds for a spa weekend [1][3]. You also said you 
+  B: You need to send money to Aunt Carol by the thirtieth and get invitations done this week for Mum's sixtieth lunch on Sunday the thirteenth of December at her house in Hove, as Aunt Carol rang about it [1][3]. You also promised to visit Mum on the 29th [2].  [1
+  C: You need to send money to Aunt Carol by the thirtieth to get invitations done this week for Mum's sixtieth lunch on Sunday the thirteenth of December at her house in Hove, and everyone is chipping in fifty pounds for a spa weekend [1]. Aunt Carol is Mum's youn
+  D: You need to send money to Aunt Carol by the thirtieth and get invitations done this week for Mum’s sixtieth lunch on Sunday the thirteenth of December at her house in Hove, where everyone is chipping in fifty pounds for a spa weekend [1][3]. You also said you 
+  E: You need to send money to Aunt Carol by the thirtieth so she can get invitations done and arrange a spa weekend for Mum’s sixtieth [1]. Aunt Carol, Mum’s younger sister, wants to throw Mum a surprise lunch at her house in Hove, and you said you’d design the in
+
+=== When is the Leeds deck due and what is it for?
+  phone: The Leeds deck is due by Monday (Tom asked for it) [1][2]. It is to be sent so that partners can see how the brand will roll out, as Tom confirmed the opening is on the 25th and he was asked to come up for the day to present it with Jonah [2][3].  [1] "Tom ask
+  A: You need to send the Leeds deck by Monday (2026-11-17) as you promised Tom, and it’s for a presentation about how the brand will roll out [2][3]. It was requested on 10 November and you said you’d send it Sunday night [1].  [1] [2]
+  B: You need to send Aunt Carol the money by the thirtieth [3][4]. The deck is for Tom’s Leeds studio opening on the 25th, as he asked you to come up for the day and present it with Jonah [2].  [1] [2] [3]
+  C: You need to send the Leeds deck by Monday (you promised Sunday night) [1][2]. It’s for Tom’s opening — he asked you to come up for the day and present it with Jonah, and partners want a deck on how the brand will roll out [2][3].  [1] mentions you promised Mum
+  D: You need to send the Leeds deck by Monday (2026-11-17) as you promised Tom, and it’s for a presentation with Jonah about how the brand will roll out [2][3]. The partners want a deck on the brand’s rollout, and you were asked to come up for the day to present i
+  E: You need to send Tom the Leeds deck by Monday (you promised Sunday night) [1], and it’s for a studio opening on the 25th — partners want a deck showing how the brand will roll out, which you were asked to present with Jonah [2]. It is also part of a day trip y
+
+=== When is Daniel's birthday?
+  phone: NOT_FOUND
+  A: [7] mentions Octopus Energy invoice due date 1 December 2026 but not Daniel's birthday. [8] says Daniel has a flat coming up in January but no birthday. No source states Daniel's birthday.  NOT_FOUND
+  B: [1] There is no mention of Daniel's birthday in any source. NOT_FOUND
+  C: [7] mentions Octopus Energy invoice due date but not Daniel's birthday. [8] says his sister has a flat in Kemp Town coming up in January, but no birthday. No source states Daniel's birthday.  NOT_FOUND
+  D: [7] mentions Octopus Energy invoice due date 1 December 2026 but not Daniel's birthday. [8] says Daniel has a flat coming up in January but no birthday. No source states Daniel's birthday.  NOT_FOUND
+  E: [1] [2][3][4] I don’t have any information about Daniel’s birthday.
+
+=== What do I need to give back to Priya?
+  phone: You need to return her copy of *The Overstory* and pay Priya back the £40 for the concert tickets [1][2]. You also owe Rosa a half of the holding deposit, £150, which you paid earlier [3][6].
+  A: You need to return her copy of *The Overstory* and pay her back the £40 for the concert tickets [1][2]. You also need to give Rosa a holding deposit split between you and Priya, including references and a £300 deposit by 6 November [3][6].  [3] [6]
+  B: You need to return her copy of *The Overstory* [1][2]. You also paid Priya £40 for concert tickets [1] and bought her a thank‑you book at Fernhill Books for £12.99 [2]. Additionally, you paid Rosa half of the holding deposit (£150) and Priya paid hers yesterda
+  C: You need to return her copy of *The Overstory* and pay her back the £40 for concert tickets [1][2]. You also need to give Rosa a holding deposit split between you and Priya, including £300 and her number 07700 900123 [3][6].  [3] [4] [5] [6]
+  D: You need to return her copy of *The Overstory* and pay her back the £40 for the concert tickets [1][2]. You also need to give Rosa a holding deposit split between you and Priya, including references and a £300 deposit by 6 November [3][6].  [3] [6]
+  E: You need to return her copy of *The Overstory* [1][2]. You also paid Priya £40 for concert tickets [1] and bought her a thank‑you book at Fernhill Books for £12.99 [2]. Additionally, you paid Rosa half of the holding deposit (£150) [3].  [1][2][3]
+
+=== When is my next appointment with Dr. Okafor and what do I want to ask?
+  phone: Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2]. You asked whether the evening dose can move to 8 pm with dinner, if the six‑month driving period starts in June, and other questions about your November visit [1][4].  You also want to kno
+  A: You need to attend your next review on 12 March 2027 at 10:30 with Dr A. Okafor [2]. You asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [1][4].  [2] [1][4]
+  B: You need to attend your annual review on 18 November 2026, but the letter asks questions such as whether the evening dose can move to 8 pm with dinner and if six months for driving counts from June [2]. Your next appointment with Dr. Okafor is on 12 March 2027
+  C: You need to attend your next review on 12 March 2027 at 10:30 with Dr A. Okafor [2]. You asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [1][4].  [2][1][4]
+  D: You need to attend your next review on 12 March 2027 at 10:30 with Dr A. Okafor, and you asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [2][4]. You also want to ask about moving the evening dose a
+  E: You need to attend your annual review on 18 November 2026, but the letter asks questions such as whether the evening dose can move to 8 pm with dinner and if six months for driving counts from June [2]. Your next appointment with Dr. Okafor is on 12 March 2027
+
+=== What happened with Halcyon in September?
+  phone: In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project [1], and later told them you can't take on extra rebrand work [3]. You also missed your evening Keppra call and woke up at 1am after sleeping on the sofa [2].  [1][
+  A: You said yes again to another 'small change' at 10pm, and you told Halcyon you can't take on the extra rebrand work [1][3]. The project keeps expanding, which made you feel drained [1].  [1] Third week of feeling completely drained. The Halcyon freelance proje
+  B: You said yes again to another 'small change' at 10pm, and you told Halcyon you can't take on the extra rebrand work [1][3]. The project keeps expanding, which made you feel drained [1].  [1] Third week of feeling completely drained. The Halcyon freelance proje
+  C: You said yes again to another 'small change' at 10pm, and Halcyon sent it on the third week of feeling drained [1]. You told Halcyon you can't take on extra rebrand work, which made you feel lighter after sleeping eight hours for the first time in weeks [3]. O
+  D: You said yes again to another 'small change' at 10pm, and you told Halcyon you can't take on extra rebrand work [1][3]. The project keeps expanding, which made you feel drained [1].  [1] [3]
+  E: You said yes again to another 'small change' at 10pm, and Halcyon sent it on the third week of feeling drained [1]. You told Halcyon you can't take on extra rebrand work, which made you feel lighter after sleeping eight hours for the first time in weeks [3]. O
+
+=== What happened with the Kemp Town flat in October?
+  phone: In October you initially called Daniel about the flat and learned his sister is Rosa, who has a Kemp Town flat available from January at £1,150 a month [1]. You decided not to go for it because £1,150 was more than half your take‑home pay [2]. Later you talked
+  A: You initially called Daniel about the Kemp Town flat and learned his sister is Rosa; you decided not to go for it because £1,150 a month was too much [2]. Later, Priya and you changed your mind and agreed to take the flat together at £575 each, and Rang Daniel
+  B: You called Daniel about the flat, learned his sister is Rosa, and saw it available from 9 January for £1,150 a month until the end of October [1]. You decided not to go because £1,150 alone was more than half your take‑home pay and you said thanks but no [2]. 
+  C: You initially called Daniel about the flat and was told his sister is Rosa; he said to call her Thursday about rent [1]. You decided not to go for it because £1,150 a month would take more than half your take-home pay [2]. Later you changed your mind, Priya an
+  D: You initially called Daniel about the flat and learned his sister is Rosa; you decided not to take it because £1,150 was too much [1][2]. Later, Priya and you changed your mind and agreed to split the Kemp Town flat at £575 each, with Rang Daniel to say yes af
+  E: You decided not to go for the Kemp Town flat because £1,150 a month is more than half your take-home pay [2]. His sister Rosa has a flat there available from 9 January and you were supposed to hold it until the end of October [1]. He mentioned calling her on T
+
+=== Why did Priya want me to finish The Overstory?
+  phone: You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9]. This was also part of her move out and need for somewhere to live after sharing a flat with Sam since January [1
+  A: You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise to finish it [9]. This was also related to her breakup with Sam, which you told her not to tell anyone yet [11].  [9][11]
+  B: You bought a thank‑you book for Priya at Fernhill Books as part of finishing *The Overstory* [2].   She asked you to think again about the Kemp Town flat because she is moving out and needs somewhere to live [1][3][4].
+  C: You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9]. This request came up again when discussing her breakup with Sam and your need not to tell anyone yet [11].  [9][
+  D: You asked about why Priya wanted you to finish *The Overstory*; source [9] says she lent you her copy and made you promise to finish it before her book club in October. [9]  [9]
+  E: You bought a thank‑you book for Priya at Fernhill Books as part of finishing *The Overstory* [2].   She asked you to think again about the Kemp Town flat because she is moving out and needs somewhere to live [1][4].
+
+=== Why did Priya and Sam break up?
+  phone: NOT_FOUND
+  A: I don’t have any source that states why Priya and Sam broke up.  NOT_FOUND
+  B: I don’t have any information about why Priya and Sam broke up in the sources.  NOT_FOUND
+  C: I don’t have any source that mentions why Priya and Sam broke up.  NOT_FOUND
+  D: I don’t have any source that mentions why Priya and Sam broke up.  NOT_FOUND
+  E: I don’t have any information about why Priya and Sam broke up in the sources.  NOT_FOUND
+
+=== What did Tom offer me in March?
+  phone: Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team [2]. He also said he was keeping you on the Leeds launch work from here instead of an odd day trip [1].  [2][3]
+  A: Tom offered to lead the design team at Northlight's new Leeds studio and mentioned a relocation package and pay rise [2]. You decided to turn down the Leeds relocation after considering reasons like the long trip back to see your mum, friends being nearby, and
+  B: Tom offered to lead the design team at Northlight's new Leeds studio and mentioned a relocation package and pay rise [2]. You decided to turn down the Leeds relocation after considering reasons like the long trip back to see your mum, friends being nearby, and
+  C: Tom offered you a relocation package and a proper pay rise to lead the design team at Northlight's new Leeds studio [2]. In March, he also said you would keep working on the Leeds launch work from there [1].  [1][2]
+  D: Tom offered to lead the design team at Northlight's new Leeds studio and gave a relocation package with a pay rise [2]. You decided to turn down the Leeds relocation after considering reasons like the long trip back to see Mum, friends being nearby, and needin
+  E: Tom offered you a relocation package and a proper pay rise to lead the design team at Northlight's new Leeds studio [2]. In March, he also said you would keep working on the Leeds launch work from there [1].  [1][2]
+
+=== What did Dr Okafor say about driving?
+  phone: Dr. Okafor said you must not drive until you have been seizure-free for six months [5]. She also asked if the evening dose could move to 8 pm with dinner and whether the six‑month period for driving starts in June [1][5].  [1][5]
+  A: You were told by Dr. Okafor that you must not drive until you have been seizure-free for six months [5]. She also asked whether the six months for driving counts from June [1].  [1][5]
+  B: You asked what Dr. Okafor said about driving; source [1] mentions whether "the six months for driving count from June" but does not state his opinion on driving itself, and source [3] notes seizures have been well controlled since March without commenting on d
+  C: You were told not to drive until you have been seizure-free for six months [5]. Dr. Okafor also asked whether the evening dose could move to 8 pm with dinner and if the six‑month period for driving starts in June [1].  [1][5]
+  D: You were told by Dr. Okafor that you must not drive until you have been seizure-free for six months [5]. She also asked whether the six-month period for driving starts from June [1].  [1][5]
+  E: You asked about Dr. Okafor's comments on driving; source [1] asks whether the six months for driving count from June, and source [3] notes that your seizures have been well controlled since March but does not mention driving specifically. [4] also says you are
+
+=== Why do I walk to work now?
+  phone: You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8]. You also said you are still not allowed to drive until you have been seizure‑free for six months [5][1].
+  A: You are walking to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8]. You also mentioned earlier that you are still not allowed to drive until you have been seizure‑free for six months [5][1].
+  B: You walk to work because you are not allowed to drive until you have been seizure‑free for six months, and you asked Dr Okafor whether the evening dose could move to 8 pm with dinner and if the six‑month period starts in June [1][2]. Also, you mentioned being 
+  C: You are walking to work along the seafront because you cancelled the gym and will instead walk there, enjoying it [8]. You also cannot drive until you have been seizure‑free for six months [5][1].  [5][1][8]
+  D: You are walking to work along the seafront because you cancelled the gym and prefer to walk instead, enjoying it [8]. You also mentioned earlier that you are still not allowed to drive until you have been seizure‑free for six months [5][1].
+  E: You walk to work because you are not allowed to drive until you have been seizure‑free for six months, and Dr Okafor asked about moving the evening dose and whether the driving period starts in June [1][2]. Also, you said no to a day trip by train while still 
+
+=== Where is my birth certificate?
+  phone: You put your birth certificate in the blue folder in the desk drawer [4].
+  A: <think>We need to answer the question: "Where is my birth certificate?" We must use only facts stated in the sources. Look through sources.  Search source [4]: "Passport renewal finally came through — the new one runs until 9 January 2036. Put it in the blue f
+  B: You put your birth certificate in the blue folder in the desk drawer [4].
+  C: <think>We need to answer the question: "Where is my birth certificate?" We must use only facts stated in the sources. Look through sources.  Search source [4]: "Passport renewal finally came through — the new one runs until 9 January 2036. Put it in the blue f
+  D: <think>We need to answer the question: "Where is my birth certificate?" We must use only facts stated in the sources. Look through sources.  Search source [4]: "Passport renewal finally came through — the new one runs until 9 January 2036. Put it in the blue f
+  E: You can find your birth certificate in the blue folder in the desk drawer [4].
+
+=== How did the Halcyon rebrand thing end?
+  phone: You told Halcyon you can't take on extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks [1]. Gemma said she would pay invoice #017 on Friday once she apologized and chased her politely [3][4]. You sent all 24 website icons
+  A: You told Halcyon you can't take on the extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks [1]. Gemma said she would pay invoice #017 on Friday and agreed to 24 icons for £950 due 31 October, which you were able to do [4]
+  B: You told Halcyon you can't take on the extra rebrand work and felt lighter after sleeping eight hours for the first time in weeks [1]. Gemma apologized and said accounts will pay invoice #017 on Friday, though Halcyon still wanted just the icons (24 icons for 
+  C: You told Halcyon you can't take on the extra rebrand work, but they still wanted website icons and logo by mid‑October for £950 [4][5]. Gemma apologized after you turned down the rebrand and said accounts would pay invoice #017 on Friday, though Halcyon had no
+  D: You told Halcyon you can't take on the extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks [1]. Gemma apologized for not paying invoice #017 and said accounts would pay it on Friday [3], and later sent all 24 website icon
+  E: You told Gemma that they wanted only the website icons and agreed to 24 icons for £950 by 31 October after she came back following your turn down the rebrand [4]. Halcyon still hasn't paid invoice #017, which was due on the 14th; Gemma apologized and said acco
+
+=== If I get locked out, who has my spare key?
+  phone: [2] states that Mrs Okoye at number 39 has the spare key in case you lock yourself out again [2].
+  A: [2]
+  B: You have Mrs Okoye at number 39 with the spare key [2].
+  C: If you lock yourself out, Mrs Okoye at number 39 has the spare key [2]. Rosa's number is also listed for contacting her, but the spare key holder is specified as Mrs Okoye [2].  [2]
+  D: [2] states that Mrs Okoye at number 39 has the spare key in case you lock yourself out again. [8] also mentions Rosa needs references and a £300 holding deposit but does not say she has your spare key.  NOT_FOUND
+  E: You have Mrs Okoye at number 39 with the spare key [2].
+
+=== What did I promise Tom?
+  phone: You promised Tom to send the Leeds deck by Monday and also said you'd visit Mum on the 29th [1]. You also asked him to come up for the day and present it with Jonah, and later told him he wanted an answer about whether he was keeping you on the Leeds launch wo
+  A: You promised Tom that you would send the Leeds deck by Sunday night and also told him you would visit on the 29th [1]. You also asked Tom to come up for the day at the studio opening and present it with Jonah, and said yes to a day trip because you are not all
+  B: You promised Tom that you would send him the Leeds deck by Sunday night [1]. You also told Mum you would visit on the 29th [1].  [1]
+  C: You promised Tom that you would send the Leeds deck by Sunday night and also told him to visit on the 29th [1]. You also asked Tom to come up for the day at the studio opening and present it with Jonah, and mentioned a day trip since you are not allowed to dri
+  D: You promised Tom to send the Leeds deck by Sunday night and also said you would visit on the 29th [1]. You also told him to come up for the day and present it with Jonah, and that you said yes to a day trip because you are not allowed to drive [2].  [1][2]
+  E: You promised Tom that you would send him the Leeds deck by Monday, and also told Mum you'd visit on the 29th [1]. In another note, he asked you to come up for the day and present a deck with Jonah, and you said yes to a day trip because you're not allowed to d
+
+=== When can I look round the flat?
+  phone: You said "Proper look round the flat on Saturday 14th at 11" [6]. Also earlier you mentioned "Priya paid hers yesterday. Proper look round the flat on Saturday 14th at 11." [2] — but source [6] gives the date and time: Saturday 14th at 11.  [6][2]
+  A: You looked round the flat on Saturday 14th at 11 [2][6].   Also, you called Daniel to come up for the day and present it with Jonah [3].
+  B: You can look round the flat on Saturday 14th at 11 [2].
+  C: You can look round the flat on Saturday 14th at 11 [2][6].
+  D: You can look round the flat on Saturday 14th at 11 [2][6].
+  E: You can look round the flat on Saturday 14th at 11 [2].
+
+=== When am I visiting Mum?
+  phone: You promised to visit Mum on the 29th [5][6]. Also, you said earlier you’d visit Mum on the 29th and that you need to tell her about the flat changes [5][6].  [5][6]
+  A: You promised to visit Mum on the 29th [5]. You also said you would send Tom the Leeds deck by Monday and that you’d be offline until tomorrow after a rough morning [10][11].  [5] [10] [11]
+  B: You said you would visit Mum on the 29th [1]. Also, a note mentions Mum's sixtieth lunch is Sunday the thirteenth of December at her place in Hove [3].  [3]
+  C: You promised to visit Mum on the 29th [5]. Also, a note says you said you'd visit Mum on the 29th [5] and earlier you mentioned you'd visit her on the 29th [5]; source 9 mentions not having told Mum yet about the surprise lunch but confirms Aunt Carol wants to
+  D: You promised to visit Mum on the 29th [5].   Also, you said you’d be offline until tomorrow after a rough morning [10].    [5][10]
+  E: You said you would visit Mum on the 29th [1]. Also, a note mentions Mum's sixtieth lunch is Sunday the thirteenth of December at her place in Hove [3].  [3]
+

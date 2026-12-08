@@ -1,0 +1,76 @@
+✓ q05 What is Priya's surname?
+    none 0.91: NOT_FOUND
+✗ q08 Why did I turn down the Leeds job?
+    s5 0.39: “Weird to think this is the job you said no to in March.” [6] (your note of 2026-11-13)
+✗ q09 Why did I first decide against the Kemp Town flat?
+    s3 0.43: “Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said l
+✓ q10 What is Dr. Okafor's first name?
+    none 0.80: NOT_FOUND
+✗ q11 Did I end up taking the Kemp Town flat, and with whom?
+    none 0.24: NOT_FOUND
+✗ q12 Why did I cancel my gym membership?
+    none 0.95: NOT_FOUND
+✓ q13 What do I need to do for Mum's 60th?
+    s0 0.80: “Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1] (yo
+✗ q14 When is the Leeds deck due and what is it for?
+    s1 0.55: “Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out.” [2] (your note of 2026-11-13)
+✓ q15 When is Daniel's birthday?
+    none 0.98: NOT_FOUND
+✗ q16 What do I need to give back to Priya?
+    s1 0.50: “Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday.” [2] (your note of 2026-11-19)
+✗ q17 When is my next appointment with Dr. Okafor and what do I want to ask?
+    s6 0.28: NOT_FOUND
+✗ q22 What happened with Halcyon in September?
+    s0 0.51: “The Halcyon freelance project keeps expanding — they sent another 'small change' at 10pm.” [1] (your note of 2026-09-14)
+✗ q23 What happened with the Kemp Town flat in October?
+    none 0.36: NOT_FOUND
+✓ q24 Why did Priya want me to finish The Overstory?
+    s2 0.84: “She lent you her copy of The Overstory and made you promise to finish it before her book club in October. It's enormous.” [9] (your note of 2026-08-09)
+✗ q25 Why did Priya and Sam break up?
+    s0 0.49: “Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said l
+✗ v17 What did Tom offer me in March?
+    none 0.61: NOT_FOUND
+✓ v19 What did Dr Okafor say about driving?
+    s8 0.88: “Next appointment in November. She also said no driving until you've been seizure-free for six months.” [5] (your note of 2026-08-21)
+✗ v20 Why do I walk to work now?
+    none 0.31: NOT_FOUND
+✓ v21 Where is my birth certificate?
+    s0 0.55: “Put it in the blue folder in the desk drawer, with your birth certificate.” [4] (your note of 2026-03-12)
+✗ v23 How did the Halcyon rebrand thing end?
+    none 0.31: NOT_FOUND
+✓ w09 If I get locked out, who has my spare key?
+    s0 0.97: “Mrs Okoye at number 39 has the spare key, in case you lock yourself out again.” [2] (your note of 2026-05-02)
+✓ w28 What did I promise Tom?
+    s0 0.45: “Tom asked for the Leeds deck by Monday — you promised you'd send it Sunday night.” [1] (your note of 2026-11-17)
+✓ n1 When can I look round the flat?
+    s0 0.88: “Proper look round the flat on Saturday 14th at 11.” [2] (your note of 2026-11-04)
+✓ n2 When am I visiting Mum?
+    s0 0.70: “Also promised Mum you'd visit on the 29th.” [5] (your note of 2026-11-17)
+✓ u01 Who asked me to come up to Leeds for the opening?
+    s0 0.71: “Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out. He asked you to come up for the day and present it with Jonah.” [1] (your note of 2026-11-13)
+✗ u02 What did Daniel say when I rang to say yes to the flat?
+    none 0.40: NOT_FOUND
+✓ u03 What did Mum say when I told her about Leeds?
+    s0 0.90: “Rang mum about leeds she went quiet for ages then said do whatever makes you happy love but you could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway you told tom you'd give him an answer next week”
+✓ u04 What did Gemma ask for after I turned down the rebrand?
+    s1 0.39: “Gemma came back after you turned down the rebrand. They still want the website icons, just the icons.” [1] (your note of 2026-10-05)
+✗ u05 What did Tom do after my seizure?
+    s9 0.32: “Messaged Tom that you'd be offline until tomorrow.” [8] (your note of 2026-06-03)
+✓ u06 Who covered the Leeds launch call when I was off?
+    s0 0.92: “Told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you.” [5] (your note of 2026-06-05)
+✗ u07 Why was I so drained in September?
+    none 0.80: NOT_FOUND
+✓ u08 How did I feel after saying no to the rebrand?
+    s6 0.48: “Scary but you feel lighter already.” [2] (your note of 2026-09-29)
+✓ u09 What happened at Daniel's gig?
+    s0 0.85: “Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1] (your note of 2026-11-21)
+✗ u10 What did Priya ask me at drinks after work?
+    none 0.31: NOT_FOUND
+✓ u11 What did Priya make me promise about her book?
+    s3 0.56: “She lent you her copy of The Overstory and made you promise to finish it before her book club in October. It's enormous.” [10] (your note of 2026-08-09)
+✓ u12 Who is moving to Leeds instead of me?
+    s8 0.59: “Jonah from the studio is moving up there in your place, and honestly he's thrilled.” [5] (your note of 2026-03-26)
+✗ u15 What happened with Sam at the station?
+    s0 0.83: “Ran into Sam at the station.” [3] (your note of 2026-07-14)
+
+answerable: all key points in 16/33; not in the notes: said so in 3/4

@@ -1,0 +1,40 @@
+{"id": "q01", "question": "Who is Daniel?", "answerable": true, "expected_notes": ["n07"], "key_points": ["sound engineer", "priya"], "type": "people"}
+{"id": "q02", "question": "Who is Gemma?", "answerable": true, "expected_notes": ["n16"], "key_points": ["halcyon"], "type": "people"}
+{"id": "q03", "question": "Who is Aunt Carol?", "answerable": true, "expected_notes": ["n15"], "key_points": ["sister"], "type": "people"}
+{"id": "q04", "question": "Who is Sam?", "answerable": true, "expected_notes": ["n03"], "key_points": ["priya"], "type": "people"}
+{"id": "q05", "question": "What is Priya's surname?", "answerable": false, "expected_notes": [], "key_points": [], "type": "people"}
+{"id": "q06", "question": "What's the phone number for Daniel's sister?", "answerable": true, "expected_notes": ["n26", "n30"], "key_points": ["07700 900123"], "type": "people"}
+{"id": "q07", "question": "How much have I paid towards the deposit on the flat owned by Daniel's sister?", "answerable": true, "expected_notes": ["n26", "n31"], "key_points": ["\u00a3150"], "type": "money"}
+{"id": "q08", "question": "Why did I turn down the Leeds job?", "answerable": true, "expected_notes": ["n01"], "key_points": ["friends", "neurologist"], "type": "recall_decision"}
+{"id": "q09", "question": "Why did I first decide against the Kemp Town flat?", "answerable": true, "expected_notes": ["n27"], "key_points": ["\u00a31,150"], "type": "recall_decision"}
+{"id": "q10", "question": "What is Dr. Okafor's first name?", "answerable": false, "expected_notes": [], "key_points": [], "type": "people"}
+{"id": "q11", "question": "Did I end up taking the Kemp Town flat, and with whom?", "answerable": true, "expected_notes": ["n27", "n29"], "key_points": ["priya", "\u00a3575"], "type": "recall_decision"}
+{"id": "q12", "question": "Why did I cancel my gym membership?", "answerable": true, "expected_notes": ["n17"], "key_points": ["\u00a334", "twice"], "type": "recall_decision"}
+{"id": "q13", "question": "What do I need to do for Mum's 60th?", "answerable": true, "expected_notes": ["n15", "n34"], "key_points": ["invitations", "carol"], "type": "commitments"}
+{"id": "q14", "question": "When is the Leeds deck due and what is it for?", "answerable": true, "expected_notes": ["n10", "n36"], "key_points": ["monday", "25th"], "type": "commitments"}
+{"id": "q15", "question": "When is Daniel's birthday?", "answerable": false, "expected_notes": [], "key_points": [], "type": "people"}
+{"id": "q16", "question": "What do I need to give back to Priya?", "answerable": true, "expected_notes": ["n09", "n40"], "key_points": ["overstory"], "type": "commitments"}
+{"id": "q17", "question": "When is my next appointment with Dr. Okafor and what do I want to ask?", "answerable": true, "expected_notes": ["n39"], "key_points": ["26 november|12 march", "8pm"], "type": "commitments"}
+{"id": "q18", "question": "How much was the Halcyon invoice for the website icons?", "answerable": true, "expected_notes": ["n25", "n32"], "key_points": ["\u00a3950"], "type": "money"}
+{"id": "q19", "question": "How much does Jonah owe me and when will he pay me back?", "answerable": true, "expected_notes": ["n33"], "key_points": ["\u00a360", "28th|28 november"], "type": "money"}
+{"id": "q20", "question": "How much was my train ticket to Leeds for the studio opening?", "answerable": false, "expected_notes": [], "key_points": [], "type": "money"}
+{"id": "q21", "question": "What did I buy at Lighthouse Home Store and how much did it cost?", "answerable": true, "expected_notes": ["n08"], "key_points": ["desk lamp", "\u00a324"], "type": "money"}
+{"id": "q22", "question": "What happened with Halcyon in September?", "answerable": true, "expected_notes": ["n05", "n24", "n06"], "key_points": ["rebrand", "10pm"], "type": "period_summary"}
+{"id": "q23", "question": "What happened with the Kemp Town flat in October?", "answerable": true, "expected_notes": ["n26", "n27", "n29"], "key_points": ["\u00a31,150", "\u00a3575"], "type": "period_summary"}
+{"id": "q24", "question": "Why did Priya want me to finish The Overstory?", "answerable": true, "expected_notes": ["n22"], "key_points": ["book club"], "type": "recall_fact"}
+{"id": "q25", "question": "Why did Priya and Sam break up?", "answerable": false, "expected_notes": [], "key_points": [], "type": "recall_fact"}
+{"id": "v17", "question": "What did Tom offer me in March?", "answerable": true, "key_points": ["leeds"], "type": "notes"}
+{"id": "v18", "question": "Who is Rosa?", "answerable": true, "key_points": ["daniel"], "type": "notes"}
+{"id": "v19", "question": "What did Dr Okafor say about driving?", "answerable": true, "key_points": ["six months"], "type": "notes"}
+{"id": "v20", "question": "Why do I walk to work now?", "answerable": true, "key_points": ["gym"], "type": "notes"}
+{"id": "v21", "question": "Where is my birth certificate?", "answerable": true, "key_points": ["blue folder"], "type": "notes"}
+{"id": "v23", "question": "How did the Halcyon rebrand thing end?", "answerable": true, "key_points": ["icons"], "type": "notes"}
+{"id": "w09", "question": "If I get locked out, who has my spare key?", "answerable": true, "key_points": ["okoye"], "type": "notes"}
+{"id": "w15", "question": "Who is Dr Okafor?", "answerable": true, "key_points": ["neurolog"], "type": "notes"}
+{"id": "w16", "question": "Who's Mrs Okoye?", "answerable": true, "key_points": ["spare key|39"], "type": "notes"}
+{"id": "w17", "question": "Who is Tom?", "answerable": true, "key_points": ["leeds|northlight"], "type": "notes"}
+{"id": "w28", "question": "What did I promise Tom?", "answerable": true, "key_points": ["deck"], "type": "notes"}
+{"id": "w29", "question": "When is Mum's 60th lunch?", "answerable": true, "key_points": ["13"], "type": "notes"}
+{"id": "n1", "question": "When can I look round the flat?", "answerable": true, "key_points": ["14|saturday"], "type": "part"}
+{"id": "n2", "question": "When am I visiting Mum?", "answerable": true, "key_points": ["29"], "type": "part"}
+{"id": "n3", "question": "What did Priya lend me?", "answerable": true, "key_points": ["overstory"], "type": "part"}

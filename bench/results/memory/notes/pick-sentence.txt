@@ -1,0 +1,81 @@
+q09 Why did I first decide against the Kemp Town flat?
+   first: ✓ You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to sa
+   d1 #0 0.90: ✓ You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to sa
+q11 Did I end up taking the Kemp Town flat, and with whom?
+   first: ✗ Yes, you changed your mind about the Kemp Town flat [3][4].
+   d1 #1 0.95: ✓ You decided to take it together with Priya, splitting the cost at £575 each [3][4].
+q13 What do I need to do for Mum's 60th?
+   first: ✓ You need to send money to Aunt Carol by the thirtieth and get invitations done this week [1][3].
+   d1 #2 0.64: ✓ Aunt Carol, your younger sister, wants to throw Mum a surprise lunch for her 60th at her house in Hove; you said you'd design the invitations.
+q14 When is the Leeds deck due and what is it for?
+   first: ✗ The Leeds deck is due by Monday (Tom asked for it) [1][2].
+   d1 #1 0.61: ✗ It is to be sent so that partners can see how the brand will roll out, as Tom confirmed the opening is on the 25th and he was asked to come up for the
+q16 What do I need to give back to Priya?
+   first: ✓ You need to return her copy of *The Overstory* and pay Priya back the £40 for the concert tickets [1][2].
+   d1 #0 0.93: ✓ You need to return her copy of *The Overstory* and pay Priya back the £40 for the concert tickets [1][2].
+q17 When is my next appointment with Dr. Okafor and what do I want to ask?
+   first: ✗ Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2].
+   d1 #0 0.73: ✗ Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2].
+q22 What happened with Halcyon in September?
+   first: ✓ In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project [1], and later told them you can't take on extra rebra
+   d1 #0 0.99: ✓ In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project [1], and later told them you can't take on extra rebra
+q23 What happened with the Kemp Town flat in October?
+   first: ✗ In October you initially called Daniel about the flat and learned his sister is Rosa, who has a Kemp Town flat available from January at £1,150 a mont
+   d1 #3 0.72: ✗ On 27 October you changed your mind, agreed Priya and you would take the flat together at £575 each, and told Rang Daniel to say yes after all—he laug
+q24 Why did Priya want me to finish The Overstory?
+   first: ✓ You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9].
+   d1 #0 0.96: ✓ You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9].
+v17 What did Tom offer me in March?
+   first: ✓ Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team [2].
+   d1 #0 0.91: ✓ Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team [2].
+v19 What did Dr Okafor say about driving?
+   first: ✓ Dr. Okafor said you must not drive until you have been seizure-free for six months [5].
+   d1 #0 0.95: ✓ Dr. Okafor said you must not drive until you have been seizure-free for six months [5].
+v20 Why do I walk to work now?
+   first: ✓ You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8].
+   d1 #0 0.56: ✓ You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8].
+v23 How did the Halcyon rebrand thing end?
+   first: ✗ You told Halcyon you can't take on extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks [1].
+   d1 #2 0.57: ✓ You sent all 24 website icons and invoice #017 for £950, due 31 October, and later confirmed Halcyon paid it fully, clearing the credit card in full f
+w28 What did I promise Tom?
+   first: ✓ You promised Tom to send the Leeds deck by Monday and also said you'd visit Mum on the 29th [1].
+   d1 #0 0.88: ✓ You promised Tom to send the Leeds deck by Monday and also said you'd visit Mum on the 29th [1].
+w29 When is Mum's 60th lunch?
+   first: ✗ You promised Tom to send the Leeds deck by Monday and also said you'd visit Mum on the 29th, plus asked him to come up for the day and present it with
+   d1 #1 0.70: ✗ I don't have a note about Mum's 60th lunch—check your log or tell me what she ate so I can help.
+n1 When can I look round the flat?
+   first: ✓ You said "Proper look round the flat on Saturday 14th at 11" [6].
+   d1 #2 0.55: ✓ Proper look round the flat on Saturday 14th at 11. [2]
+n2 When am I visiting Mum?
+   first: ✓ You promised to visit Mum on the 29th [5][6].
+   d1 #0 0.74: ✓ You promised to visit Mum on the 29th [5][6].
+u01 Who asked me to come up to Leeds for the opening?
+   first: ✓ Tom asked you to come up for the day and present it with Jonah at the Leeds studio opening [1].
+   d1 #0 0.99: ✓ Tom asked you to come up for the day and present it with Jonah at the Leeds studio opening [1].
+u02 What did Daniel say when I rang to say yes to the flat?
+   first: ✗ You said you would take the Kemp Town flat with Priya, and Rang Daniel told you he'd say yes after all [1].
+   d1 #0 0.61: ✗ You said you would take the Kemp Town flat with Priya, and Rang Daniel told you he'd say yes after all [1].
+u03 What did Mum say when I told her about Leeds?
+   first: ✓ When you told Mum about Leeds, she went quiet for ages and then said "do whatever makes you happy love" but you could tell she was upset.
+   d1 #0 0.97: ✓ When you told Mum about Leeds, she went quiet for ages and then said "do whatever makes you happy love" but you could tell she was upset.
+u04 What did Gemma ask for after I turned down the rebrand?
+   first: ✗ [1] "Gemma came back after I turned down the rebrand.
+   d1 #1 0.64: ✓ They still want the website icons, just the icons.
+u06 Who covered the Leeds launch call when I was off?
+   first: ✓ You said Jonah covered the Leeds launch call for you while you were away [5].
+   d1 #0 0.98: ✓ You said Jonah covered the Leeds launch call for you while you were away [5].
+u08 How did I feel after saying no to the rebrand?
+   first: ✓ You felt lighter already after telling Halcyon you can't take on the extra rebrand work [2].
+   d1 #0 0.96: ✓ You felt lighter already after telling Halcyon you can't take on the extra rebrand work [2].
+u09 What happened at Daniel's gig?
+   first: ✓ At your gig, Daniel performed sound for a folk band at the old boathouse; you danced like idiots and Priya was there too [1].
+   d1 #2 0.56: ✓ You: At Daniel's gig last night, he did sound for a folk band at the old boathouse, and you danced like idiots on your first night in months while che
+u10 What did Priya ask me at drinks after work?
+   first: ✓ At drinks with Priya after work she asked if you'd think again about the Kemp Town flat [1].
+   d1 #0 0.54: ✓ At drinks with Priya after work she asked if you'd think again about the Kemp Town flat [1].
+u11 What did Priya make me promise about her book?
+   first: ✓ You promised to finish The Overstory before her book club in October, and she lent you her copy [10][11][9].
+   d1 #0 0.79: ✓ You promised to finish The Overstory before her book club in October, and she lent you her copy [10][11][9].
+u12 Who is moving to Leeds instead of me?
+   first: ✓ Jonah from the studio is moving up to Leeds in your place [5][8].
+   d1 #0 0.49: ✓ Jonah from the studio is moving up to Leeds in your place [5][8].
