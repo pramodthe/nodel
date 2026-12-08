@@ -90,5 +90,8 @@ The assistant sees only what is in the file, and the file never changes.
 
 - The memory is only as good as what was learned from your notes on the phone, by a small model: some facts are
   wrong or oddly worded, and each one's quote lets you check.
-- An "Everything" export holds your notes in full: treat the file like the notes themselves.
-- Tested with Relate 1.3.0 on macOS against files exported by Nodel (relate-memory 0.2.0, Relate 1.4.0 on the phone).
+- An "Everything" export holds your notes in full: treat the file like the notes themselves. It also carries every
+  note's vectors, and making it takes about 20 minutes on the phone for Maya's 63 notes ("Memories only": seconds).
+- Nodel's memory is written by Relate 1.6.0 (since 9 December 2026), and older versions can't open it ("unsupported
+  snapshot version 9"): use `relate` 1.6.0 or newer (`relate --version`; `relate upgrade` updates it). Tested with
+  Relate 1.6.0 on macOS against the phone's memory (relate-memory 0.2.0, Relate 1.6.0 on the phone).

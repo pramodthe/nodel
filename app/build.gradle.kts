@@ -74,7 +74,7 @@ kotlin {
 }
 
 // relateMemory.coreVersion in local.properties: use that version of relate-memory's core (from relateMemory.coreRepo,
-// see settings.gradle.kts) under the pinned Android package, to test a change to the core on a phone.
+// see settings.gradle.kts), to test a change to the core on a phone.
 val relateMemoryCoreVersion: String? = rootProject.file("local.properties").takeIf { it.exists() }?.readLines()
     ?.firstOrNull { it.trim().startsWith("relateMemory.coreVersion=") }?.substringAfter('=')?.trim()
 if (relateMemoryCoreVersion != null) configurations.all {
@@ -107,9 +107,13 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.4.1")
     implementation("androidx.camera:camera-view:1.4.1")
 
-    // Memory: relate-memory on an embedded Relate graph file, with its own agent.
-    // A pinned package from relate-memory's own Maven folder (see settings.gradle.kts to build it from source).
-    implementation("io.github.pramodthe:relate-memory-android:0.2.0")
+    // Memory: relate-memory on an embedded Relate graph file, with its own agent. relate-memory's core is pure Kotlin
+    // and leaves Relate's client to the app; Relate's own Android package (its Java client and the engine for
+    // arm64-v8a, from Maven Central) supplies it. Until 1.6.0, relate-memory-android bundled a build of Relate 1.4.0
+    // made with cargo-ndk; Relate's package is built the same way. Relate 1.6.0 upgrades a 1.4.0 memory file when it
+    // opens it, and 1.4.0 can't read it after: going back needs a backup of files/memory.rl.
+    implementation("io.github.pramodthe:relate-memory-core:0.2.0")
+    implementation("ai.relatedb:relate-android:1.6.0")
 
     // Persistence and background work
     implementation("androidx.room:room-runtime:2.8.5")

@@ -5,9 +5,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-// To try a change to relate-memory's core alone (pure Kotlin, so the prebuilt Android package and its engine stay),
-// publish the core into a folder and set relateMemory.coreRepo=<that folder> and relateMemory.coreVersion=<its version>
-// in local.properties (see app/build.gradle.kts). Unset, the pinned packages below are used as they are.
+// To try a change to relate-memory's core (pure Kotlin; Relate itself comes from Maven Central), publish the core into
+// a folder and set relateMemory.coreRepo=<that folder> and relateMemory.coreVersion=<its version> in local.properties
+// (see app/build.gradle.kts). Unset, the pinned packages below are used as they are.
 val relateMemoryCoreRepo: String? = file("local.properties").takeIf { it.exists() }?.readLines()
     ?.firstOrNull { it.trim().startsWith("relateMemory.coreRepo=") }?.substringAfter('=')?.trim()
 dependencyResolutionManagement {
@@ -27,16 +27,15 @@ dependencyResolutionManagement {
 rootProject.name = "Nodel"
 include(":app")
 
-// relate-memory comes as pinned packages (app/build.gradle.kts). To try a change to the library itself, build it from
-// its repo instead: set relateMemory.dir=<the repo's kotlin folder> in local.properties (its Android module needs
-// Relate built first: run kotlin/scripts/build-relate-android.sh there once).
+// relate-memory comes as a pinned package (app/build.gradle.kts). To try a change to the library itself, build its
+// core from its repo instead: set relateMemory.dir=<the repo's kotlin folder> in local.properties.
 val relateMemoryDir: String? = file("local.properties").takeIf { it.exists() }?.readLines()
     ?.firstOrNull { it.trim().startsWith("relateMemory.dir=") }?.substringAfter('=')?.trim()
 if (relateMemoryDir != null) {
     check(file(relateMemoryDir).resolve("settings.gradle.kts").exists()) { "relate-memory not found at ${file(relateMemoryDir)}" }
     includeBuild(relateMemoryDir) {
         dependencySubstitution {
-            substitute(module("io.github.pramodthe:relate-memory-android")).using(project(":android"))
+            substitute(module("io.github.pramodthe:relate-memory-core")).using(project(":core"))
         }
     }
 }

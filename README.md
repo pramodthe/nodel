@@ -693,11 +693,10 @@ scripts/build-gliner-android.sh                                # optional: the G
 ./gradlew :app:installDebug
 ```
 
-Nodel's memory library, relate-memory, comes as pinned packages from its own repository's Maven folder, so the build above needs nothing else. To build against a local checkout of the library instead:
+Nodel's memory library, relate-memory, comes as a pinned package from its own repository's Maven folder, and the graph database under it, Relate, as Relate's own Android package from Maven Central (`ai.relatedb:relate-android`), so the build above needs nothing else. To build against a local checkout of the library instead:
 
 ```bash
 git clone https://github.com/pramodthe/relate-memory ../relate-memory
-(cd ../relate-memory/kotlin && scripts/build-relate-android.sh)   # once, about 10 minutes: NDK r30, rustup and cargo-ndk
 echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
 ```
 
@@ -816,7 +815,7 @@ testdata/maya/           the synthetic golden set
 - Libraries:
   - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), release b13024's Snapdragon Android build, which runs the models on the NPU; fetched by `scripts/fetch-llama-android.sh`, not in git;
   - [gliner-rs](https://github.com/apiplant/gliner-rs) (Apache 2.0, on Hugging Face's candle), which runs GLiNER2.5; built into `libnodel_gliner.so` by `scripts/build-gliner-android.sh`, not in git. The model, [GLiNER2.5 base](https://huggingface.co/fastino/gliner2.5-base-v1) by Fastino (Apache 2.0), is downloaded at runtime, never bundled;
-  - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on Relate 1.4.0, an embedded graph database, built from source for Android (see relate-memory's `kotlin/scripts/build-relate-android.sh`);
+  - [relate-memory](https://github.com/pramodthe/relate-memory) (the author's own agent-memory library) on [Relate](https://github.com/relatedb/relate) 1.6.0 (Apache 2.0), an embedded graph database, from its official Android package `ai.relatedb:relate-android`: Neo4j built it from the recipe and loader change the author gave in [relatedb/relate#957](https://github.com/relatedb/relate/issues/957), and it replaced the author's own build of Relate 1.4.0 in December 2026;
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
   - kotlinx.serialization.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
