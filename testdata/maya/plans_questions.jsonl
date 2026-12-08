@@ -1,0 +1,28 @@
+{"id": "pl01", "question": "What did I promise Tom?", "answerable": true, "key_points": ["deck", "sunday"], "type": "plans"}
+{"id": "pl02", "question": "What have I promised Mum?", "answerable": true, "key_points": ["29"], "type": "plans"}
+{"id": "pl03", "question": "When is the Leeds studio opening?", "answerable": true, "key_points": ["25"], "type": "plans"}
+{"id": "pl04", "question": "When is Mum's 60th lunch?", "answerable": true, "key_points": ["13 december|13th of december|thirteenth"], "type": "plans"}
+{"id": "pl05", "question": "Where is Mum's 60th lunch?", "answerable": true, "key_points": ["hove"], "type": "plans"}
+{"id": "pl06", "question": "When am I looking round the flat?", "answerable": true, "key_points": ["14", "11"], "type": "plans"}
+{"id": "pl07", "question": "When is my appointment with Dr Okafor?", "answerable": true, "key_points": ["26 november|12 march"], "type": "plans"}
+{"id": "pl08", "question": "When is my next dentist appointment?", "answerable": true, "key_points": ["19 january"], "type": "plans"}
+{"id": "pl09", "question": "What do I need to send Carol and by when?", "answerable": true, "key_points": ["50|fifty", "30"], "type": "plans"}
+{"id": "pl10", "question": "What did I promise Priya?", "answerable": true, "key_points": ["overstory|book club|not to tell"], "type": "plans"}
+{"id": "pl11", "question": "When is Halcyon's accounts team paying invoice #017?", "answerable": true, "key_points": ["friday"], "type": "plans"}
+{"id": "pl12", "question": "What did I agree to do for the Leeds opening?", "answerable": true, "key_points": ["present|deck", "jonah"], "type": "plans"}
+{"id": "pl13", "question": "What do I need to do before the 30th?", "answerable": true, "key_points": ["carol|money"], "type": "plans"}
+{"id": "pl14", "question": "What's happening on the 25th?", "answerable": true, "key_points": ["leeds"], "type": "plans"}
+{"id": "pl15", "question": "Who am I presenting the deck with?", "answerable": true, "key_points": ["jonah"], "type": "plans"}
+{"id": "pl16", "question": "When did I say I'd send the Leeds deck?", "answerable": true, "key_points": ["sunday"], "type": "plans"}
+{"id": "pl17", "question": "What did I say I'd do for Mum's 60th?", "answerable": true, "key_points": ["invitations"], "type": "plans"}
+{"id": "pl18", "question": "Who do I need to tell about my new address?", "answerable": true, "key_points": ["surgery", "bank", "harbour mutual"], "type": "plans"}
+{"id": "pl19", "question": "When am I giving Priya her thank-you book?", "answerable": true, "key_points": ["saturday"], "type": "plans"}
+{"id": "pl20", "question": "When is Priya moving out of her flat?", "answerable": true, "key_points": ["january"], "type": "plans"}
+{"id": "pl21", "question": "What's coming up in December?", "answerable": true, "key_points": ["13"], "type": "plans"}
+{"id": "pl22", "question": "Did I keep my promise to Priya about Sam?", "answerable": true, "key_points": ["keeping|kept"], "type": "plans"}
+{"id": "pl23", "question": "When did I tell Tom I'd answer about Leeds?", "answerable": true, "key_points": ["next week"], "type": "plans"}
+{"id": "pl24", "question": "What time is my train to Leeds?", "answerable": false, "key_points": [], "type": "plans"}
+{"id": "pl25", "question": "When is Priya's birthday?", "answerable": false, "key_points": [], "type": "plans"}
+{"id": "pl26", "question": "What did I promise Rosa?", "answerable": false, "key_points": [], "type": "plans"}
+{"id": "pl27", "question": "When is Tom's leaving do?", "answerable": false, "key_points": [], "type": "plans"}
+{"id": "pl28", "question": "When is my next haircut?", "answerable": false, "key_points": [], "type": "plans"}

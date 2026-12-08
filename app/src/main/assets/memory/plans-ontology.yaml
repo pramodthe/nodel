@@ -1,0 +1,77 @@
+# Nodel's plans agent: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# What the user's notes and documents say is coming up and who promised what: a plan (a lunch, a viewing, an
+# appointment, an opening) with its day and time, a promise (who made it, to whom, by when), and a deadline the user
+# has. The day is read by code from the note's words against the note's date (PlanText); d1 only says what each
+# sentence is. Relate enforces this file: a plan without its day, or a promise without who made it, is refused.
+# Each record is also joined to the note or document it was read from, (record)-[:FROM_SOURCE]->(Source), memory's own
+# node for that note: by code after each rebuild (memory/SourceLinks), not a rule of this file.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: plans
+name: Plans
+description: What the user has coming up, the promises the user made and was made, and the user's deadlines.
+nodes:
+  plan:
+    labels:
+      identifier: Plan
+    description: Something happening on a day that the user goes to or takes part in, e.g. a lunch, a viewing, an appointment.
+    properties:
+      what: {type: STRING, must_exist: true, description: 'What it is, in the note''s words, e.g. "the lunch", "look round the flat".'}
+      on: {type: DATE, must_exist: true, description: 'Its day.'}
+      at: {type: STRING, description: 'Its time of day, e.g. "11:00", when the note gives one.'}
+      month: {type: BOOLEAN, description: 'True when only the month is known ("in January"): on is its first day.'}
+      said: {type: STRING, must_exist: true, description: 'The words that gave the day, e.g. "Saturday 14th at 11".'}
+      sentence: {type: STRING, must_exist: true, description: 'The sentence it is in.'}
+      written: {type: DATE, must_exist: true, description: 'The note''s or document''s date.'}
+      source: {type: INTEGER, must_exist: true, description: 'The note or document it was read from.'}
+      context: {type: STRING, description: 'The document''s title and sender, when it came from one.'}
+  promise:
+    labels:
+      identifier: Promise
+    description: Something someone said they would do, the user (by "me") or another person (by their name).
+    properties:
+      what: {type: STRING, must_exist: true, description: 'What was promised, e.g. "send the Leeds deck".'}
+      by: {type: STRING, must_exist: true, description: '"me" for the user, otherwise the name written, e.g. "Jonah".'}
+      to: {type: STRING, description: 'Who it was promised to, when the note says, e.g. "Tom", "Mum".'}
+      due: {type: DATE, description: 'When it is due, when the note says.'}
+      said: {type: STRING, description: 'The words that gave the day.'}
+      sentence: {type: STRING, must_exist: true}
+      written: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      context: {type: STRING, description: 'The document''s title and sender, when it came from one.'}
+  deadline:
+    labels:
+      identifier: Deadline
+    description: Something the user needs to do by a day, not promised to anyone, e.g. "send Carol the money by the thirtieth".
+    properties:
+      what: {type: STRING, must_exist: true}
+      due: {type: DATE, must_exist: true}
+      said: {type: STRING, must_exist: true}
+      sentence: {type: STRING, must_exist: true}
+      written: {type: DATE, must_exist: true}
+      source: {type: INTEGER, must_exist: true}
+      context: {type: STRING, description: 'The document''s title and sender, when it came from one.'}
+relationships:
+  with:
+    type: WITH_PERSON
+    from: {node: plan}
+    to: {label: Entity}
+    description: A person or organization the plan is with or at, as memory knows them.
+  promised-to:
+    type: PROMISED_TO
+    from: {node: promise}
+    to: {label: Entity}
+    description: Who the promise was made to.
+  promised-by:
+    type: PROMISED_BY
+    from: {node: promise}
+    to: {label: Entity}
+    description: Who made the promise, when it isn't the user.
+  for-whom:
+    type: FOR_PERSON
+    from: {node: deadline}
+    to: {label: Entity}
+    description: The person the deadline is about, e.g. Carol for "send Carol the money".

@@ -58,6 +58,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96% | the same questions answered from the notes: 60%, 5/5 |
 | **Agents' replies**: Finance and Personal write the reply for the question from labelled facts | the answer in the first sentence in 115 of 120, longest 47 words; no rewritten reply false in the last run (0 of 29) | the agents' own replies: 112/120, longest 122 words |
 | **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): split by a rule, each part answered by its agent, one reply written from both | both agents for **12 of 15**, **90%** of key points, nothing false; on 45 held-out messages, routing 34 → 36 of 40 and both agents 0 → 5 of 5, key points 72% → 78%; after fixing what that run found inside Finance and Personal, 30 more held out: 63% → **94%** | the first agent whose words match answered alone: 0 of 15 |
+| **Plans and promises** (when, what's on, who promised whom), answered from Plans' graph | **89%** of key points on 23 questions (67% from the notes), "What did I promise Tom?" no longer given Mum's visit; held out, run once: 71% → 71% | the notes: 67% |
 | **Personal details** (ID numbers, passwords and codes, contact details, expiry dates), answered from Personal's graph with every value copied, never retyped | **100%** of key points (20/20), 5/5 "not recorded" right, 0.3 s; two held-out sets run once: 92% and 83% | the same questions answered from the notes: 68%, 4/5 (LFM3 changed hyphens and dropped characters) |
 
 
@@ -705,12 +706,13 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 377 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 393 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
    - finance: amounts and the sentences around them (also said in words: "fifty pounds"), due dates ("within 30 days", "on payday, the 28th", a bill's due date line), invoice numbers, a question's names and topic, and which way a debt runs; chat turns learned from only when they tell something;
    - agents' replies: every value of a reply one of the facts' (whole values: "2" isn't "2026"), refusals kept, notes said to the user as "you"; what a Finance amount was for, from the words around it;
+   - plans: days read against a note's own date ("Saturday 14th at 11", "the thirteenth of december", "by the thirtieth", "this week" on a Sunday), what a promise is and to whom ("I promised I'd send it" → "send the Leeds deck", "told tom"), and a voice note's "sixtieth" as "60th";
    - routing: a message that asks two things split into its two questions (he/she given the person the first part names), and a question told from a request or a statement;
    - personal details: values and their labels from notes and documents (numbers, codes, spoken digits, phone numbers and whose, expiry dates, a blood group, allergies), and what a question asks (kind, whose, topic; a request isn't a question);
    - document reading (types, totals, appointments, dates) and typed retrieval;

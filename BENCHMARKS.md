@@ -16,6 +16,7 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
 | **Health questions** on her lab reports and prescriptions | 45%, 1 of 5 "not recorded" right | **100%, 5 of 5**; held out: 12/12, 4 of 4 | [health](bench/results/health/health.md) |
 | **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96% | [finance](bench/results/finance/finance.md) |
 | **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83% | [personal](bench/results/personal/personal.md) |
+| **Plans and promises**: when, what's on, who promised what, from Plans' graph | 67% (from the notes) | **89%**; held out, run once: 71% → 71% | [plans](bench/results/plans/plans.md) |
 | **Agents' replies**: the answer in the first sentence / rewritten replies that state something false | 112/120 / 8 of 62 | **115/120 / 0 of 29** (longest reply 122 → 47 words) | [agent replies](bench/results/agent/agent-replies.md) |
 | **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 90%**, nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
 | **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **216/229; held out 36/40** | [router](bench/results/agent/router.md) |

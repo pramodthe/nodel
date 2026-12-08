@@ -47,6 +47,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
             .filter { tag != "route" || it.answerable }
         // Finance's graph is built from the notes by d1; build it now, in front, so the questions meet all of it.
         if (tag == "personal" || tag == "two" || tag == "route") log("[$tag] Personal's graph: ${g.personalGraph.sync() ?: "couldn't be built"}")
+        if (tag == "plans") log("[$tag] Plans' graph: ${g.plansGraph.sync() ?: "couldn't be built"}")
         if (tag == "finance" || tag == "two" || tag == "route") log("[$tag] Finance's graph: ${g.financeGraph.sync() ?: "couldn't be built"}")
         // The notes set: every prompt Ask gives LFM3 (its numbered sources) and the raw answer, to study on a laptop.
         val prompts = if (tag == "notes") java.io.File(context.getExternalFilesDir(null), "notes-prompts.jsonl").also { it.writeText("") } else null

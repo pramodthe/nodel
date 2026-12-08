@@ -1,0 +1,39 @@
+I Nodel   : [plans] 16 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   :   [plans] ph01 reply from Ask: “Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]
+I Nodel   :   [plans] ph01 ✓ plans "What's the date of Mum's lunch?" → "“Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]" · points 1/1 (with the card 1) · 14088 ms
+I Nodel   :   [plans] ph02 reply from Ask: Aunt Carol (Mum's younger sister) is hosting Mum's 60th lunch at her house in Hove [3]. The lunch is on Sunday the thirteenth of December, with everyone chipping in fifty pounds for a spa weekend [1].
+I Nodel   :   [plans] ph02 ✓ plans "Who's hosting Mum's 60th?" → "Aunt Carol (Mum's younger sister) is hosting Mum's 60th lunch at her house in Hove [3]. The lunch is on Sunday the thirteenth of December, with everyone chipping in fifty pounds for a spa weekend [1]." · points 1/1 (with the card 1) · 3690 ms
+I NodelReply: Finance in 1861 ms, kept the agent's (no shorter): "You don’t owe Tom anything by Monday; the only debt mentioned is to Priya, for which you already paid back £40 on 2 November 2026. I have no record of an amount owed to Tom."
+I Nodel   :   [plans] ph03 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+I Nodel   :   [plans] ph03 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+I Nodel   :   [plans] ph03 ✗ plans "What do I owe Tom by Monday?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 0/1 (with the card 0) · 2078 ms
+I Nodel   :   [plans] ph04 reply from Ask: Coming up:
+I Nodel   :   [plans] ph04 ✗ plans "When's my clinic appointment in November?" → "Coming up:
+I Nodel   :   [plans] ph05 reply from Ask: “Proper look round the flat on Saturday 14th at 11.” [4]
+I Nodel   :   [plans] ph05 ✓ plans "What time is the flat viewing?" → "“Proper look round the flat on Saturday 14th at 11.” [4]" · points 1/1 (with the card 1) · 1720 ms
+I Nodel   :   [plans] ph06 reply from Ask: “The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October.” [2]
+I Nodel   :   [plans] ph06 ✓ plans "Until when did Rosa say she'd hold the flat?" → "“The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for you until the end of October.” [2]" · points 1/1 (with the card 1) · 789 ms
+I Nodel   :   [plans] ph07 reply from Ask: “Agreed 24 icons for £950, due 31 October.” [3]
+I Nodel   :   [plans] ph07 ✓ plans "When were the website icons due?" → "“Agreed 24 icons for £950, due 31 October.” [3]" · points 1/1 (with the card 1) · 960 ms
+I Nodel   :   [plans] ph08 reply from Ask: “Also promised Mum you'd visit on the 29th.” [1]
+I Nodel   :   [plans] ph08 ✓ plans "What's planned for the 29th?" → "“Also promised Mum you'd visit on the 29th.” [1]" · points 1/1 (with the card 1) · 929 ms
+I Nodel   :   [plans] ph09 reply from the medical document on this phone. Nothing was sent.: Your Seafront Dental Practice medical document is for Tuesday 19 January at 10:40.
+I Nodel   :   [plans] ph09 ✓ plans "What time is my dental check-up?" → "Your Seafront Dental Practice medical document is for Tuesday 19 January at 10:40." · points 1/1 (with the card 1) · 267 ms
+I Nodel   :   [plans] ph10 reply from Ask: You need to send carol the money by the thirtieth so the lunch is sunday the thirteenth of december at hers in hove [1]. You also said you would design the invitations for Mum's sixtieth [4].
+I Nodel   :   [plans] ph10 ✓ plans "What did Aunt Carol ask me to do?" → "You need to send carol the money by the thirtieth so the lunch is sunday the thirteenth of december at hers in hove [1]. You also said you would design the invitations for Mum's sixtieth [4]." · points 1/1 (with the card 1) · 3097 ms
+I NodelReply: Finance in 1748 ms, kept the agent's (no shorter): "Gemma said Halcyon would pay in invoice #014, which was sent on 26 June 2026 and is due 26 July 2026, with payment recorded on 28 July 2026."
+I Nodel   :   [plans] ph11 reply from Finance's part of your memory graph: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+I Nodel   :   [plans] ph11 facts: - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines.
+I Nodel   :   [plans] ph11 ✗ plans "When did Gemma say Halcyon would pay?" → "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026." · points 0/1 (with the card 0) · 2059 ms
+I Nodel   :   [plans] ph12 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [plans] ph12 ✗ plans "What am I doing on the 13th of December?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 3123 ms
+I Nodel   :   [plans] ph13 reply from Ask: “Sunday lunch at Pri's. She lent you her copy of The Overstory and made you promise to finish it before her book club in October.” [7]
+I Nodel   :   [plans] ph13 ✓ plans "When do I need to finish The Overstory by?" → "“Sunday lunch at Pri's. She lent you her copy of The Overstory and made you promise to finish it before her book club in October.” [7]" · points 1/1 (with the card 1) · 692 ms
+I Nodel   :   [plans] ph14 reply from Ask: “Also promised Mum you'd visit on the 29th.” [1]
+I Nodel   :   [plans] ph14 ✓ plans "Did I promise anyone a visit?" → "“Also promised Mum you'd visit on the 29th.” [1]" · points 2/2 (with the card 2) · 700 ms
+I Nodel   :   [plans] ph15 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [plans] ph15 ✓ (not in the documents) "What time does the Leeds opening start?" → "I couldn't find that in your notes." · 3693 ms
+I Nodel   :   [plans] ph16 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [plans] ph16 ✓ (not in the documents) "When is Daniel's next gig?" → "I couldn't find that in your notes." · 11111 ms
+I Nodel   : [plans] answerable 14: key points 71% in the reply (71% with the card), all points in 10, the answer first in 9 · not in the documents 2: said so in 2 · median 2059 ms
+I Nodel   : [plans] done

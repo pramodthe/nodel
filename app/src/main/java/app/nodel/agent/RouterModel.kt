@@ -57,8 +57,10 @@ object RouterPrompts {
         "personal" to "Personal agent: the user's personal details: ID numbers (NHS number, policy numbers), passport and other expiry " +
             "dates, passwords, Wi-Fi, lock codes, phone numbers and emails of people and companies, addresses, blood group, allergies, " +
             "emergency contact.",
+        "plans" to "Plans agent: the user's plans and appointments, the promises they made or were made, and their deadlines: when " +
+            "something is, what is on a day, who promised what.",
         "notes" to "Notes agent: the rest of the user's own life from their notes: people they know and who they are, what happened, " +
-            "what they decided and why, plans, promises, where they put things; and anything the user tells Nodel to remember.",
+            "what they decided and why, where they put things; and anything the user tells Nodel to remember.",
         "tasks" to "Tasks agent: the user asks Nodel to add a reminder or a to-do, or asks what is on their to-do list.",
         "phone" to "Phone agent: the user wants the phone to do something now: alarm, timer, flashlight, brightness, call, text, maps " +
             "and directions, music, volume, camera, settings.",
@@ -68,7 +70,7 @@ object RouterPrompts {
     )
 
     /** The agents that answer from the user's own records and notes. */
-    val MEMORY_AGENTS = setOf("health", "finance", "personal", "notes")
+    val MEMORY_AGENTS = setOf("health", "finance", "personal", "plans", "notes")
 
     /** d1's question for [AGENTS]. */
     const val AGENT_QUESTION = "Which agent should answer this message?"

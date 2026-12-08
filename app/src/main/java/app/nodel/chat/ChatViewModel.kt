@@ -170,7 +170,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 // Health, Finance and Personal answer only what may be about the user's own records (d1 checks a message
                 // that names no one and isn't in the first person: "Is it rude to text after 10pm?" isn't Personal's).
                 val records = forced == null && graph.router.mayBeAboutUser(turn.question)
-                val handled = forced == null && (records && (twoParts(turn, pin) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn)) ||
+                val handled = forced == null && (records && (twoParts(turn, pin) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -463,13 +463,15 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             runCatching { graph.healthAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "health", it.text) }
                 ?: runCatching { graph.financeAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "finance", it.text, it.facts) }
                 ?: runCatching { graph.personalAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "personal", it.text, it.facts, it.sensitive) }
+                ?: runCatching { graph.plansAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "plans", it.text, it.facts) }
                 ?: PartAnswer(part, "notes").takeIf { graph.router.route(part).intent == Intent.MEMORY }
                 ?: return false
         }
         if (answers[0].by == answers[1].by) return false
         Log.i(ROUTER, "\"${turn.question}\" → TWO PARTS ${answers.joinToString(" + ") { "${it.by.uppercase()} \"${it.question}\"" }}")
         turn.status = "Writing the answer, on this phone"
-        val agentOf = mapOf("finance" to app.nodel.agent.AgentReplyModel.Agent.FINANCE, "personal" to app.nodel.agent.AgentReplyModel.Agent.PERSONAL)
+        val agentOf = mapOf("finance" to app.nodel.agent.AgentReplyModel.Agent.FINANCE, "personal" to app.nodel.agent.AgentReplyModel.Agent.PERSONAL,
+            "plans" to app.nodel.agent.AgentReplyModel.Agent.PLANS)
         val written = answers.filter { it.by in agentOf }
         val records = answers.filter { it.by != "notes" }
         val both = if (written.size == 2) graph.agentReply.writeTwo(turn.question,
@@ -507,6 +509,16 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.pastFoot = "From ${records.joinToString(" and ") { "${it.by.replaceFirstChar(Char::uppercase)}'s" }} part${if (records.size > 1) "s" else ""} " +
             "of your memory graph${if (notes != null) " and your notes" else ""}, on this phone. Nothing was sent."
         notes?.let { n -> turn.outcome = n.outcome; n.screen?.let { turn.screen = it } }
+        return true
+    }
+
+    // Plans and promises from Plans' part of the memory graph (plans/PlansAsk): when something is, who promised what.
+    private suspend fun plansRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.plansAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Plans' graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → PLANS GRAPH ${a.fn}")
+        turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PLANS, a.facts, a.text)
+        turn.pastFoot = "From Plans' part of your memory graph, on this phone. Nothing was sent."
         return true
     }
 

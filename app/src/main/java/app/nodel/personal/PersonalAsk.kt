@@ -86,6 +86,8 @@ class PersonalAsk(
         // my NHS number for a form, what is it?").
         val q = afterLeadIn(whole)
         val a = asked(q, known) ?: return null
+        // "Who do I need to tell about my new address?" asks for people, not the address; "Who do I phone…" asks for a contact.
+        if (q.trimStart().lowercase().startsWith("who") && Kind.CONTACT !in a.kinds) return null
         val links = if (a.names.isEmpty()) emptyList() else runCatching { linked(q) }.getOrDefault(emptyList())
         val names = (a.names + links).distinct()
         // "Daniel's sister": once memory has said who that is (Rosa), "sister" no longer narrows the records.

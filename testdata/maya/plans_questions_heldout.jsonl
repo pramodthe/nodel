@@ -1,0 +1,16 @@
+{"id": "ph01", "question": "What's the date of Mum's lunch?", "answerable": true, "key_points": ["13 december|13th of december|thirteenth"], "type": "plans"}
+{"id": "ph02", "question": "Who's hosting Mum's 60th?", "answerable": true, "key_points": ["carol"], "type": "plans"}
+{"id": "ph03", "question": "What do I owe Tom by Monday?", "answerable": true, "key_points": ["deck"], "type": "plans"}
+{"id": "ph04", "question": "When's my clinic appointment in November?", "answerable": true, "key_points": ["26 november", "2:40"], "type": "plans"}
+{"id": "ph05", "question": "What time is the flat viewing?", "answerable": true, "key_points": ["11"], "type": "plans"}
+{"id": "ph06", "question": "Until when did Rosa say she'd hold the flat?", "answerable": true, "key_points": ["end of october"], "type": "plans"}
+{"id": "ph07", "question": "When were the website icons due?", "answerable": true, "key_points": ["31 october"], "type": "plans"}
+{"id": "ph08", "question": "What's planned for the 29th?", "answerable": true, "key_points": ["mum|visit"], "type": "plans"}
+{"id": "ph09", "question": "What time is my dental check-up?", "answerable": true, "key_points": ["10:40"], "type": "plans"}
+{"id": "ph10", "question": "What did Aunt Carol ask me to do?", "answerable": true, "key_points": ["invitations|money"], "type": "plans"}
+{"id": "ph11", "question": "When did Gemma say Halcyon would pay?", "answerable": true, "key_points": ["friday"], "type": "plans"}
+{"id": "ph12", "question": "What am I doing on the 13th of December?", "answerable": true, "key_points": ["mum|lunch"], "type": "plans"}
+{"id": "ph13", "question": "When do I need to finish The Overstory by?", "answerable": true, "key_points": ["book club|october"], "type": "plans"}
+{"id": "ph14", "question": "Did I promise anyone a visit?", "answerable": true, "key_points": ["mum", "29"], "type": "plans"}
+{"id": "ph15", "question": "What time does the Leeds opening start?", "answerable": false, "key_points": [], "type": "plans"}
+{"id": "ph16", "question": "When is Daniel's next gig?", "answerable": false, "key_points": [], "type": "plans"}

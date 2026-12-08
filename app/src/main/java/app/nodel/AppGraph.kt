@@ -146,6 +146,10 @@ class AppGraph private constructor(val context: Context) {
     val personalGraph = app.nodel.personal.PersonalGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Personal's questions answered from that graph; "Daniel's sister" is found through memory's links. */
     val personalAsk = app.nodel.personal.PersonalAsk(memory, ai.decider, personalGraph) { q -> noteMemory.linkedPeople(q) }
+    /** Plans' part of the memory graph (plans, promises, deadlines), from the notes and documents. */
+    val plansGraph = app.nodel.plans.PlansGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    /** Plans' questions answered from that graph: when, what's on, who promised what, what to do. */
+    val plansAsk = app.nodel.plans.PlansAsk(memory, ai.decider, plansGraph)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -175,6 +179,16 @@ class AppGraph private constructor(val context: Context) {
                 // A sync that couldn't read every amount changed nothing: try again a minute later, a few times.
                 var tries = 0
                 while (financeGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+            }
+        }
+        // Plans' graph follows every note and document: a plan or a promise needs no £.
+        @OptIn(kotlinx.coroutines.FlowPreview::class)
+        scope.launch {
+            kotlinx.coroutines.flow.combine(db.notes().timeline(), db.docs().observeDocuments()) { notes, docs ->
+                notes.map { it.id to it.text.hashCode() } to docs.map { it.noteId to it.text.hashCode() }
+            }.distinctUntilChanged().debounce(10_000).collect {
+                var tries = 0
+                while (plansGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
             }
         }
         scope.launch {

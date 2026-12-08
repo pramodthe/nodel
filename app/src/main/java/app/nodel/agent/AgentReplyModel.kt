@@ -23,6 +23,7 @@ class AgentReplyModel(private val llm: LocalLlm) {
     enum class Agent(val label: String, val about: String) {
         FINANCE("Finance", "the user's money: spending, bills, income, invoices, loans, regular payments and savings"),
         PERSONAL("Personal", "the user's personal details: ID numbers, passwords and codes, contact details, addresses, expiry dates"),
+        PLANS("Plans", "the user's plans, appointments, promises and deadlines, from their notes"),
     }
 
     /**
