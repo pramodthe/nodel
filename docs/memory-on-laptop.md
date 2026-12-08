@@ -90,6 +90,9 @@ The assistant sees only what is in the file, and the file never changes.
 
 - The memory is only as good as what was learned from your notes on the phone, by a small model: some facts are
   wrong or oddly worded, and each one's quote lets you check.
+- What is in the file is what you chose in the export sheet: memory's people, places and facts, and each agent's part you
+  left switched on (Health, Money, Plans; Personal details, with passwords, codes and ID numbers, only if you switched
+  it on). The file's `Export` node lists the parts in it (`parts`) and those left out (`left_out`).
 - An "Everything" export holds your notes in full: treat the file like the notes themselves. It also carries every
   note's vectors, and making it takes about 20 minutes on the phone for Maya's 63 notes ("Memories only": seconds).
 - Nodel's memory is written by Relate 1.6.0 (since 9 December 2026), and older versions can't open it ("unsupported

@@ -45,16 +45,44 @@ object MemoryExport {
      * @return The export, ready for [shareIntent].
      * @throws IllegalStateException If the memory stayed busy (learning) for two minutes.
      */
-    suspend fun export(context: Context, memory: NodelMemory, withNoteText: Boolean, model: String): Result = withContext(Dispatchers.IO) {
+    /**
+     * The agents' parts of memory, which an export can leave out: each agent keeps its records under its own labels in
+     * the same graph, so a part is left out with its labels, and the relationships to it. Personal details are left
+     * out unless the user includes them: a "memories only" export once carried the Wi-Fi password and the NHS number.
+     *
+     * @property byDefault Whether it is in an export until the user says otherwise.
+     */
+    enum class Part(val title: String, val about: String, val labels: Set<String>, val byDefault: Boolean) {
+        HEALTH("Health", "Medicines, prescriptions and lab results", setOf("Medicine", "Prescription", "LabReport", "LabResult"), true),
+        MONEY("Money", "Spending, bills, income, loans and savings",
+            setOf("Spending", "Bill", "Income", "Payment", "Loan", "Regular", "Saving", "Warranty"), true),
+        PLANS("Plans", "Plans, promises and deadlines", setOf("Plan", "Promise", "Deadline"), true),
+        PERSONAL("Personal details", "ID numbers, passwords and codes, contact details, addresses",
+            setOf("Identifier", "Secret", "ContactPoint", "Address", "Expiry", "MedicalDetail"), false),
+    }
+
+    /** The parts in an export unless the user chooses: all but [Part.PERSONAL]. */
+    val DEFAULT_PARTS: Set<Part> = Part.entries.filter { it.byDefault }.toSet()
+
+    /**
+     * Writes the export.
+     *
+     * @param parts The agents' parts to include; memory's own people, places and facts are always in.
+     */
+    suspend fun export(context: Context, memory: NodelMemory, withNoteText: Boolean, model: String,
+                       parts: Set<Part> = DEFAULT_PARTS): Result = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, EXPORT_DIR).apply { deleteRecursively(); mkdirs() }
         val out = File(dir, "nodel-memory-${LocalDate.now()}.rl")
         val raw = File(dir, "live-copy.rl")
         memory.withFileClosed { live -> live.copyTo(raw, overwrite = true) }
 
-        val db = try { cleanCopy(raw, out, withNoteText) } finally { raw.delete() }
+        val leftOut = (Part.entries - parts).flatMap { it.labels }
+        val db = try { cleanCopy(raw, out, withNoteText, leftOut) } finally { raw.delete() }
         val counts = try {
-            db.run("MERGE (x:Export {key: 'export'}) SET x.app = 'Nodel', x.exported_at = \$at, x.model = \$model, x.note_text = \$text",
-                mapOf("at" to OffsetDateTime.now().toString(), "model" to model, "text" to withNoteText))
+            db.run("MERGE (x:Export {key: 'export'}) SET x.app = 'Nodel', x.exported_at = \$at, x.model = \$model, x.note_text = \$text, " +
+                "x.parts = \$parts, x.left_out = \$out",
+                mapOf("at" to OffsetDateTime.now().toString(), "model" to model, "text" to withNoteText,
+                    "parts" to parts.map { it.title }, "out" to (Part.entries - parts).map { it.title }))
             linkedMapOf(
                 "facts" to count(db, "MATCH (f:Fact) RETURN count(f) AS n"),
                 "people, places and things" to count(db, "MATCH (e:Entity) RETURN count(e) AS n"),
@@ -109,7 +137,7 @@ object MemoryExport {
      *
      * @return The new database, still open (the caller closes it).
      */
-    private fun cleanCopy(from: File, to: File, withNoteText: Boolean): Database {
+    private fun cleanCopy(from: File, to: File, withNoteText: Boolean, leftOut: List<String>): Database {
         val src = Database(from.absolutePath)
         val dst = Database(to.absolutePath)
         try {
@@ -119,7 +147,9 @@ object MemoryExport {
             // "Memories only" leaves out the notes' chunks and text, and their vectors (99% of what a node holds): they
             // aren't read at all. Nodes are read and written a page at a time, so "Everything" (190 MB of vectors for
             // Maya's notes) doesn't sit in memory at once: read whole, it took 3.5 GB and five minutes on the phone.
-            val where = if (withNoteText) "" else "WHERE NOT x:${name(CHUNK)}"
+            // A part left out isn't read: its labels, and the relationships to it.
+            val out = (leftOut + if (withNoteText) emptyList() else listOf(CHUNK)).joinToString(", ") { "'" + it.replace("'", "") + "'" }
+            val where = if (out.isEmpty()) "" else "WHERE NOT any(l IN labels(x) WHERE l IN [$out])"
             val keys = if (withNoteText) "keys(x)" else "[k IN keys(x) WHERE NOT (" +
                 NOTE_TEXT.entries.joinToString(" OR ") { (label, ks) -> "(x:${name(label)} AND k IN [${ks.joinToString { "'$it'" }}])" } + ")]"
             var read = 0
@@ -141,7 +171,7 @@ object MemoryExport {
             }
             step("$read nodes copied")
 
-            val relWhere = if (withNoteText) "" else "WHERE NOT a:${name(CHUNK)} AND NOT b:${name(CHUNK)}"
+            val relWhere = if (out.isEmpty()) "" else "WHERE NOT any(l IN labels(a) + labels(b) WHERE l IN [$out])"
             val rels = src.run("MATCH (a)-[x]->(b) $relWhere RETURN elementId(a) AS a, elementId(b) AS b, type(x) AS type, ${props("keys(x)")} AS props")
             val byType = LinkedHashMap<String, MutableList<Map<String, Any?>>>()
             for (r in rels) {

@@ -5,21 +5,21 @@ nothing sent anywhere. Each number below links to a report with its method, its 
 
 In early December Nodel ran a 4B model (Qwen3.5-4B) through a vendor SDK, with Google's on-device models for text
 recognition, image labels and speech. It now runs five small Liquid AI models inside the app (llama.cpp on the NPU),
-plus GLiNER2.5 base for names, and keeps the user's health records, money and personal details (ID numbers, codes,
-contact details) as typed parts of its memory graph, checked by Relate. The tables compare the first measurement of each ability with the latest.
+plus GLiNER2.5 base for names, and keeps the user's health records, money, personal details (ID numbers, codes,
+contact details), and plans and promises as typed parts of its memory graph, checked by Relate. The tables compare the first measurement of each ability with the latest.
 
 ## At a glance
 
 | Ability | First measured | Now | Report |
 |---|---|---|---|
-| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **95–98%** (85–98% over the last nine runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
+| **Ask: Maya's 25 questions** about her life (key points in the answer) | 53% | **95%** (85–98% over the last nine runs) | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | **Health questions** on her lab reports and prescriptions | 45%, 1 of 5 "not recorded" right | **100%, 5 of 5**; held out: 12/12, 4 of 4 | [health](bench/results/health/health.md) |
-| **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96% | [finance](bench/results/finance/finance.md) |
-| **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83% | [personal](bench/results/personal/personal.md) |
+| **Finance questions**: spending, bills, income, debts both ways, savings | 60%, 5 of 5 | **100%, 5 of 5**; two held-out sets, run once: 83% and 96%, now 100% on all three | [finance](bench/results/finance/finance.md) |
+| **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83%, now 100% on all three | [personal](bench/results/personal/personal.md) |
 | **Plans and promises**: when, what's on, who promised what, from Plans' graph | 67% (from the notes) | **89%**; held out, run once: 71% → 71% | [plans](bench/results/plans/plans.md) |
 | **Agents' replies**: the answer in the first sentence / rewritten replies that state something false | 112/120 / 8 of 62 | **115/120 / 0 of 29** (longest reply 122 → 47 words) | [agent replies](bench/results/agent/agent-replies.md) |
-| **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 90%**, nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
-| **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **216/229; held out 36/40** | [router](bench/results/agent/router.md) |
+| **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 93%** (all points in 13 of 15), nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
+| **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **214/229; held out 36/40** | [router](bench/results/agent/router.md) |
 | **Mixed questions held out** (30, run once before and after fixing what the first held-out run found) | 63% of key points | **94%** | [router](bench/results/agent/router.md) |
 | **Learning facts** from a message (F1, relate-memory's gold set / held-out set) | 0.52 / not run (Qwen3.5-4B, 12.7 s) | **0.90 / 0.89**, 2.0 s (0.86 / 0.80 before cue words) | [extraction](bench/extraction/summary.md), [fact-cues](bench/results/memory/fact-cues.md) |
 | Names found in a message (entities F1) | 0.89 (LFM3) | **0.97** (GLiNER2.5) | [extraction](bench/extraction/summary.md) |
@@ -48,7 +48,7 @@ contact details) as typed parts of its memory graph, checked by Relate. The tabl
   their known type. A question the data doesn't answer is right only when Nodel says it doesn't know.
 - **Held-out sets** were written before their first run and, where stated, run once with no change to the code:
   extraction (28 messages), phone actions (37 and 20 requests), health (16 questions), finance (16 and 16 questions),
-  personal details (16 and 16 questions).
+  personal details (16 and 16 questions), plans (16 questions), routing (45 messages) and mixed questions (30).
 
 ## What changed, and what each change bought
 
@@ -73,7 +73,8 @@ be wrong, so the answer's words come from the user's own notes and must cite the
 | Qwen3.5-4B, one call | 0.52 / — | 12.7 |
 | LFM3-1.7B, one call | 0.22 / — | 5.7 |
 | LFM3 names the things, code lists the possible facts, d1 says yes or no | 0.79 / 0.80 | 4.5 |
-| **GLiNER2.5 marks the names**, the rest as above | **0.86 / 0.80** | **2.0** |
+| GLiNER2.5 marks the names, the rest as above | 0.86 / 0.80 | 2.0 |
+| **A yes counts only with a cue word near the fact** (`memory/FactCues`) | **0.90 / 0.89** | **2.0** |
 
 ### Health: a typed part of the graph
 
@@ -118,7 +119,8 @@ missing its last part, her NHS number given for her National Insurance number. I
 `Identifier`, `Secret`, `ContactPoint`, `Address`, `Expiry` or `MedicalDetail` node holding the exact words of the note
 or document, found by rules on the value's shape and its label, linked to who issued it or whose it is; d1 only chooses
 which record answers. The held-out sets caught a missing synonym ("internet" for Wi-Fi), a question Finance took ("gym
-membership number"), and d1's "none of these" deciding at even odds when a record matched only some words.
+membership number"), and d1's "none of these" deciding at even odds when a record matched only some words. After
+fixing what they found, all three sets score 100%, so those are no longer held-out numbers.
 
 ### Agents write their replies, from labelled facts
 
@@ -197,6 +199,8 @@ adb shell am start -n app.nodel/.MainActivity --es spike health          # 25 he
 adb shell am start -n app.nodel/.MainActivity --es spike health-heldout  # 16 held-out health questions
 adb shell am start -n app.nodel/.MainActivity --es spike finance         # 25 finance questions (also finance-heldout, finance-heldout2)
 adb shell am start -n app.nodel/.MainActivity --es spike personal        # 25 personal-detail questions (also personal-heldout, personal-heldout2)
+adb shell am start -n app.nodel/.MainActivity --es spike plans           # 28 plans questions (also plans-heldout)
+adb shell am start -n app.nodel/.MainActivity --es spike route-chain     # which agent answers 244 labelled messages (also two-agent, notes, notes-heldout2)
 adb shell am start -n app.nodel/.MainActivity --es spike b14             # phone actions; also router, b16, maya-docs, voice, live, photo-sort, routes
 adb shell am start -n app.nodel/.MainActivity --es memory_gold nano      # fact learning, relate-memory's gold set
 ```

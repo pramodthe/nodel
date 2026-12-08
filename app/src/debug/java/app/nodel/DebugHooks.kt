@@ -45,7 +45,10 @@ object DebugHooks {
         intent.getStringExtra("memory_export")?.let { how ->
             intent.removeExtra("memory_export")
             graph.scope.launch {
-                runCatching { app.nodel.memory.MemoryExport.export(activity, graph.memory, how == "all", graph.ai.onDeviceModelName()) }
+                // --es parts HEALTH,MONEY,PLANS,PERSONAL: the agents' parts to include (default: all but PERSONAL).
+                val parts = intent.getStringExtra("parts")?.split(',')?.mapNotNull { n -> app.nodel.memory.MemoryExport.Part.entries.firstOrNull { it.name == n.trim() } }?.toSet()
+                    ?: app.nodel.memory.MemoryExport.DEFAULT_PARTS
+                runCatching { app.nodel.memory.MemoryExport.export(activity, graph.memory, how == "all", graph.ai.onDeviceModelName(), parts) }
                     .onSuccess { r ->
                         val dir = activity.getExternalFilesDir(null) ?: return@onSuccess
                         r.file.copyTo(java.io.File(dir, r.file.name), overwrite = true)

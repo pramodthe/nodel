@@ -25,6 +25,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -522,9 +525,11 @@ private fun ExportSheet(graph: AppGraph, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<String?>(null) }
+    // Which agents' parts go in the file: each is its own block of the graph; personal details stay out unless chosen.
+    var parts by remember { mutableStateOf(app.nodel.memory.MemoryExport.DEFAULT_PARTS) }
     fun export(withText: Boolean) = scope.launch {
         busy = true
-        runCatching { app.nodel.memory.MemoryExport.export(ctx, graph.memory, withText, graph.ai.onDeviceModelName()) }
+        runCatching { app.nodel.memory.MemoryExport.export(ctx, graph.memory, withText, graph.ai.onDeviceModelName(), parts) }
             .onSuccess { r ->
                 done = "${r.file.name} · ${r.bytes / 1024} KB · " + r.counts.entries.joinToString(", ") { "${it.value} ${it.key}" }
                 ctx.startActivity(app.nodel.memory.MemoryExport.shareIntent(ctx, r.file))
@@ -540,10 +545,26 @@ private fun ExportSheet(graph: AppGraph, onDone: () -> Unit) {
                 "(Files, Drive, Quick Share, email). Nodel uploads nothing. On a laptop, the relate tool opens it, and " +
                 "its read-only MCP server lets an assistant read it without changing it.",
                 style = MaterialTheme.typography.bodyMedium, color = t.muted)
+            Text("What goes in", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+            Text("People, places and the facts between them always do. Each agent's part is its own block: leave out what isn't to be shared.",
+                style = MaterialTheme.typography.bodySmall, color = t.muted)
+            Column {
+                for (part in app.nodel.memory.MemoryExport.Part.entries) {
+                    val icon = when (part) {
+                        app.nodel.memory.MemoryExport.Part.HEALTH -> Icons.Outlined.Favorite
+                        app.nodel.memory.MemoryExport.Part.MONEY -> Icons.Outlined.Payments
+                        app.nodel.memory.MemoryExport.Part.PLANS -> Icons.Outlined.CalendarMonth
+                        app.nodel.memory.MemoryExport.Part.PERSONAL -> Icons.Outlined.Key
+                    }
+                    YouSwitch(icon, if (part == app.nodel.memory.MemoryExport.Part.PERSONAL) t.amber else t.link, part.title,
+                        part.about + if (part == app.nodel.memory.MemoryExport.Part.PERSONAL) ". Anyone who gets the file can read them." else "",
+                        part in parts) { on -> parts = if (on) parts + part else parts - part }
+                }
+            }
             if (busy) Text("Copying your memory…", style = MaterialTheme.typography.bodyMedium, color = t.link)
             done?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted) }
             YouRow(Icons.Outlined.Lock, t.ok, "Memories only (recommended)",
-                "People, places, facts, preferences and each fact's short quote. Not your notes' full text.", { if (!busy) export(false) })
+                "The parts above, and each fact's short quote. Not your notes' full text.", { if (!busy) export(false) })
             YouRow(Icons.Outlined.Description, t.amber, "Everything, with your notes' text",
                 "Also every note in full. Anyone who gets the file can read them.", { if (!busy) export(true) }, last = true)
         }

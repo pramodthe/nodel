@@ -22,7 +22,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 - **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
 - **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With GLiNER2.5 naming the things, code listing every fact the ontology allows between them, d1 answering yes or no to each, and a yes counting only with a word for it near the fact ("works", "my sister"), it scores **0.90** (0.89 on a held-out set) in about 2 s a message: higher than the 4B model this replaced (0.52 at 12.7 s). [What we learned](#what-we-learned-about-small-models-on-a-phone).
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
-- **Your memory is one file you own.** **You → Export my memory** hands it to the share sheet as one Relate `.rl` file; on a laptop, the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
+- **Your memory is one file you own, made of blocks you choose to share.** Some of what you keep must never leave with the rest: a Wi-Fi password, a door code, an NHS number. In Nodel's Relate graph, memory's people, places and facts and each agent's records (Health, Money, Plans, Personal details) are separate blocks, each with its own ontology, so **You → Export my memory** lets you pick which blocks go into the file: personal details stay out unless you put them in. The file then works like a flash drive for your memory: one Relate `.rl` file you hand to the share sheet; on a laptop the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
 
 **Keep things, then ask.** Home opens on what Nodel is for; adding and asking happen in **Ask** (the mascot button), where you type, speak or snap, and Nodel works out what you meant. Tell it something ("Mum's birthday is 3 March") and it keeps it. Ask ("When is Mum's birthday?") and it answers. Tell the phone to do something and it does it. A photo is sorted on the phone first (d1 looks at it): a meal goes to the health log, while a receipt or a letter is read by LFM3-Omni and filed. Ask is also on the launcher, in Quick Settings, and behind the phone's assist gesture.
 
@@ -30,7 +30,7 @@ Nodel then brings things back to you. **Nodel suggests** what's due, what a lett
 
 Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only. *You → What check-ins did* lists what's coming up and every time it woke.
 
-Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions.
+Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions; and four agents answer from their own part of the graph: health records, money, personal details, and plans and promises.
 
 It also keeps a **private health log**: snap a meal or describe it and Nodel estimates its calories and nutrition on the phone; steps and active calories come from Health Connect; your profile, goals and history stay on the phone.
 
@@ -47,7 +47,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 | On the phone | Result | Compared with |
 |---|---|---|
-| **Ask:** Maya's 25 questions about her own life | **95–98%** of the key points over the last two runs (85–98% over the last nine); the right note cited for 11 of 20 (16 before her money and contact questions moved to Finance's and Personal's graphs, which quote the note instead); about 3–5 s | 53% on the first complete run |
+| **Ask:** Maya's 25 questions about her own life | **95%** of the key points (85–98% over the last nine runs), all of them in 18/20; the right note cited for 10 of 20 (16 before her money and contact questions moved to Finance's and Personal's graphs, which quote the note instead); about 3–5 s | 53% on the first complete run |
 | **Learning facts** from a message (gold set / held-out set) | facts F1 **0.90 / 0.89**, about 2 s a message (0.86 / 0.80 before cue words: a letterhead was the user's employer) | a 4B model doing it alone: 0.52, 12.7 s |
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
@@ -55,11 +55,11 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Voice** notes | about **6%** of words wrong; under 1 s for 5 s of speech | |
 | **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
 | **Health questions** on Maya's lab reports and prescriptions, answered from Health's graph | **100%** of key points (20/20), 5/5 "not recorded" right; 16 held-out questions 12/12, 4/4 | the same answers re-read from the documents: 45%, 1/5 |
-| **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96% | the same questions answered from the notes: 60%, 5/5 |
+| **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96%, now 100% on all three | the same questions answered from the notes: 60%, 5/5 |
 | **Agents' replies**: Finance and Personal write the reply for the question from labelled facts | the answer in the first sentence in 115 of 120, longest 47 words; no rewritten reply false in the last run (0 of 29) | the agents' own replies: 112/120, longest 122 words |
-| **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): split by a rule, each part answered by its agent, one reply written from both | both agents for **12 of 15**, **90%** of key points, nothing false; on 45 held-out messages, routing 34 → 36 of 40 and both agents 0 → 5 of 5, key points 72% → 78%; after fixing what that run found inside Finance and Personal, 30 more held out: 63% → **94%** | the first agent whose words match answered alone: 0 of 15 |
+| **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): split by a rule, each part answered by its agent, one reply written from both | both agents for **12 of 15**, **93%** of key points (all of them in 13 of 15), nothing false; on 45 held-out messages, routing 34 → 36 of 40 and both agents 0 → 5 of 5, key points 72% → 78%; after fixing what that run found inside Finance and Personal, 30 more held out: 63% → **94%** | the first agent whose words match answered alone: 0 of 15 |
 | **Plans and promises** (when, what's on, who promised whom), answered from Plans' graph | **89%** of key points on 23 questions (67% from the notes), "What did I promise Tom?" no longer given Mum's visit; held out, run once: 71% → 71% | the notes: 67% |
-| **Personal details** (ID numbers, passwords and codes, contact details, expiry dates), answered from Personal's graph with every value copied, never retyped | **100%** of key points (20/20), 5/5 "not recorded" right, 0.3 s; two held-out sets run once: 92% and 83% | the same questions answered from the notes: 68%, 4/5 (LFM3 changed hyphens and dropped characters) |
+| **Personal details** (ID numbers, passwords and codes, contact details, expiry dates), answered from Personal's graph with every value copied, never retyped | **100%** of key points (20/20), 5/5 "not recorded" right, 0.3 s; two held-out sets run once: 92% and 83%, now 100% on all three | the same questions answered from the notes: 68%, 4/5 (LFM3 changed hyphens and dropped characters) |
 
 
 ---
@@ -68,7 +68,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 - [Why](#why)
 - [A tour of the app](#a-tour-of-the-app)
-- [Talking to Nodel: five agents, one assistant](#talking-to-nodel-five-agents-one-assistant)
+- [Talking to Nodel: nine agents, one assistant](#talking-to-nodel-nine-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
 - [Cards: the component catalog](#cards-the-component-catalog)
 - [Architecture](#architecture): the big picture, one question end to end, the context graph, how a message becomes facts, running on a phone
@@ -123,7 +123,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 - Opens on a pastel hero with the animated mascot: "What should we remember today?", plus suggestion chips built from your own memory (people, to-dos, money, plans).
 - **You** type, tap the mic and speak (LFM3-Omni writes down what you said when you stop, about a second later; nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
 - **Live mode** (tap Nodel's visor, in the middle of Ask's header): talk to Nodel hands-free. The visor is Nodel's face in Ask: its eyes blink, look around, follow your finger, look down while you type and squint while Nodel thinks; tapped, it grows into a wide visor over the conversation. It listens until you pause, LFM3-Omni writes down what you said, Nodel answers through the same agents as Ask (memory, phone actions, health…), and LFM3-Omni says the reply out loud in its own voice; then it listens again. The visor expands in place into the camera preview when camera access is allowed. Ask about what it sees ("what is this?", "read this"): LFM3-Omni answers from the camera's picture. Everything you say also appears in Ask, where anything that needs a tap (a confirmation, a meal to log) waits. In Live, a tap on the visor stops Nodel's reply or mutes it; **End** or Back returns to typing. Background noise with no words in it is ignored, and so are words that only fill a pause ("yes", "so", "um") unless Nodel has just asked something; a few words it most likely misheard get "Sorry, I didn't catch that". A first version: you can't talk over Nodel to stop it (tap **Stop** to interrupt a reply), it speaks English only, replies are a few sentences, and running three models at once warms the phone.
-- **Each message goes to the right agent** (see [below](#talking-to-nodel-five-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions.
+- **Each message goes to the right agent** (see [below](#talking-to-nodel-nine-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions; health records, money, personal details, and plans and promises each have an agent that answers from its own part of the graph.
 - **Nodel** answers on the left in white cards:
   1. a **cited reply**, where every `[n]` opens the exact note; a health, lab-report or medicine question also gets a card (see the [catalog](#cards-the-component-catalog));
   2. **Looked at**: the notes it used. A meta line says where the answer was made ("Answered on this phone").
@@ -132,7 +132,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 
 <br clear="right">
 
-### Talking to Nodel: five agents, one assistant
+### Talking to Nodel: nine agents, one assistant
 
 
 Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. When it routes a message wrong and you correct it (**Search my notes**, **I was asking**), the router remembers: the correction is kept in memory's graph, and a close rewording of that message goes where you said ([how](bench/results/agent/route-memory.md)). A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
@@ -150,6 +150,12 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 | **Memory** | Questions about your own life | "Why did I turn down the Leeds job?" | The memory graph (relate-memory) + LFM3 |
 | **Health** | Your food, calories, weight, steps and exercise | "I had two slices of pizza for lunch", "How many calories today?", "What should I have for dinner?" | Rules + your health log; LFM3 for open questions; meal photos read by LFM3-VL ([below](#health-meals-movement-and-goals)) |
 | **General** | Everything else | "What time is it in San Francisco?" (the phone's clock), "Translate good morning into Spanish" | The **clock** answers times and dates anywhere, with no model. Everything else: LFM3. It never sees your notes, and it has no web search, so it says when a question needs live data. |
+| **Health records** | Lab results, prescriptions and medicines from your documents | "What was my ferritin in June?", "Which pharmacy dispensed my levetiracetam?" | Health's own part of the graph (`health-ontology.yaml`); d1 chooses one of eight queries |
+| **Finance** | Spending, bills, income and invoices, money owed both ways, regular payments, savings | "Does Jonah still owe me?", "Which invoice hasn't Halcyon paid?" | Finance's part of the graph; d1 chooses among twelve queries; LFM3 writes the reply from labelled facts, its values checked |
+| **Personal** | ID numbers, passwords and codes, contact details, addresses, expiry dates | "What's the Wi-Fi password?", "When does my passport expire?" | Personal's part of the graph: values copied from your words, never retyped; in Live an ID or password is shown, not spoken |
+| **Plans** | Plans, who promised what to whom, deadlines | "What did I promise Tom?", "What's on in December?" | Plans' part of the graph: days read by rule against the note's date, d1 says what each is |
+
+The four graph agents answer before the notes search. A message that asks two things ("What's Rosa's number, and how much did I pay her?") is split by a rule, each part goes to its agent, and LFM3 writes one reply from both.
 
 **What the device agent can do: 40 phone tools.**
 - **Instant:** flashlight on/off and brighter or dimmer, timer, show alarms, snooze, read the calendar for a day, find free time, battery level, vibrate.
@@ -338,6 +344,7 @@ The Memory screen opens on **Graph**: relate-memory's own memory graph viewer, s
 
 
 - A privacy summary with the mascot.
+- **Export my memory**: one Relate file, made of the blocks you choose. Memory's people, places and facts always go in; Health, Money and Plans are switches, on; **Personal details** (ID numbers, passwords and codes, contact details, addresses) are a switch, off. "Memories only" leaves out your notes' text and their vectors; "Everything" puts them in.
 - **Your name**: your notes rarely say it, but your letters do. Given your name, Nodel folds every person memory learned under it ("Ms Maya Hart" on a policy, with or without a title) into you, and later documents addressed to you are yours. Maya's demo fills in "Maya Hart". Only the whole name counts; someone with exactly your name would be counted as you too.
 - **What left this phone**: the privacy ledger (below), **To-dos and activity** (reminders Nodel set and every action, with undo), and the **Memory graph**.
 - **The AI on this phone**: the status of each model (LFM3-1.7B, d1-2B, LFM2.5-Embedding, LFM3-Omni-2B, LFM3-VL-2B) with a download button for any that is missing, and of the pipeline.
@@ -398,6 +405,8 @@ flowchart TB
     RT -->|find a document| DOC["Document finder<br/>typed fields + hybrid search"]
     RT -->|phone action| DEV["Device agent<br/>rules · d1 chooses · LFM3 fills in<br/>validator · tiers · undo"]
     RT -->|health| HL["Health agent<br/>code + LFM3 · meal photos: LFM3-VL"]
+    RT -->|records · money · personal · plans| GA["Graph agents<br/>Health records · Finance · Personal · Plans<br/>their own ontology · d1 chooses a query"]
+    GA <--> CG
     RT -->|general| GEN["General agent<br/>clock · LFM3"]
     CG <--> MA
     MA -.->|nothing found| NOTES["Notes search<br/>answers with citations"]
@@ -435,22 +444,23 @@ sequenceDiagram
 
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
-a person card. On Maya's 25 test questions, Ask gets 95% of the key points in its latest run (85–95% over the last six;
-18 of 20 fully), cites the right note for 16 of 20, and answers in 4–5 s on the phone (`bench/results/memory/maya-questions.md`). A "Who is" card opens with
+a person card. On Maya's 25 test questions, Ask gets 95% of the key points in its latest run (85–98% over the last nine runs;
+18 of 20 fully), cites the right note for 10 of 20, and answers in 4–5 s on the phone (`bench/results/memory/maya-questions.md`). Each sentence of an answer must name only people and things its cited notes write: "Priya's surname is Maya [8]" cited a note whose only "maya" was in an email address, and is now left out (`Verifier.unnamed`). A "Who is" card opens with
 one sentence from the notes that name the person ("Aunt Carol is Mum's younger sister."), above the graph's facts.
 
 ### The context graph: every note is a source
 
-Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0, the author's open-source memory library, on an embedded Relate graph file (`memory.rl`, Cypher), built for Android arm64.
+Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0, the author's open-source memory library, on [Relate](https://github.com/relatedb/relate) 1.6.0, an embedded graph database (`memory.rl`, Cypher), from Neo4j's official Android package (`ai.relatedb:relate-android`). Relate 1.6.0 upgraded the 1.4.0 memory file it was given, one way; a laptop's `relate` tool must be 1.6.0 or newer to open it.
 
 - **Sources.** Every note and document is a *source* (`addSource`): searchable at once, then learned one part at a time (`learnSource`). Calendar events and starred contacts are sources too, each behind a switch in Settings (off by default). A `Connector` interface (`memory/sources/`) adds more; Gmail is the interface only so far.
 - **Facts quote their words.** The models propose entities, facts and preferences; the library keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact words. Each fact links to the source it came from.
 - **Memory follows your notes.** Editing a note forgets what its old text taught and learns the new text; a fact it had ended becomes current again. Deleting a note forgets only its facts (what something else also said stays). A source with an author (an email from Anna) never changes *your* facts or preferences. These behaviours are checked on the phone by `SourceEvidenceTest`.
 - **Where learning runs.** On the phone, while Nodel is open and in a background job that shows a "learning your notes" notification while it works. A new capture is sorted first (its type, title and dates), and learning waits for it, so a document is filed within seconds.
-- **Export.** `memory/MemoryExport.kt` closes the memory file for a moment, copies it, and writes a fresh Relate file with only what is live (Relate leaves deleted data in a file's free space, so a plain copy could carry deleted notes); "memories only" leaves out the notes' full text and the vectors made from it, keeping each fact's quote. Opening it on a laptop and over MCP: [`docs/memory-on-laptop.md`](docs/memory-on-laptop.md).
-- **Health has its own part of the graph.** Medicines, prescriptions and lab results from the user's documents are typed nodes (`Medicine`, `Prescription`, `LabReport`, `LabResult`) under Health's own ontology ([`assets/memory/health-ontology.yaml`](app/src/main/assets/memory/health-ontology.yaml), in the Neo4j Ontology Graph Spec format), linked to the organizations memory already knows: on Maya's documents, Levetiracetam 500 mg `DISPENSED_BY` Boots Pharmacy, three reports `FROM_LAB` Sussex Pathology, and TSH 3.9 → 5.1 → 6.8 mIU/L in one Cypher query. **Relate enforces the ontology:** a medicine without a name, a result that isn't a number, or a `PRESCRIBES` that doesn't end at a medicine is refused. Relate's `db.ontology.apply` replaces a database's whole graph type, which on the memory file dropped relate-memory's own 8 uniqueness rules; so Relate translates the ontology in an empty scratch file, and the resulting graph type is *added* to the memory file (`ALTER CURRENT GRAPH TYPE ADD`): memory's 8 rules kept, Health's 31 added. The nodes are rebuilt from the documents whenever they change, by the same parsers as the Health screen (`health/HealthGraph`). **Health answers from it** (`health/HealthAsk`): d1 picks one of eight fixed graph functions (a result at a time, a result over time, what was out of range, the reports, one medicine, what came from a place…), code fills its arguments from the graph's own names and writes the answer from the rows, and when nothing matches it says so ("I don't have a Potassium result from November"). On a health question set written from Maya's documents, 45% of key points became 100%, and 1 of 5 traps became 5 of 5 ([details](bench/results/health/health.md)). Health was the first agent with its own ontology; Finance and Personal are the second and third (below); the others still share memory's.
+- **Export.** `memory/MemoryExport.kt` closes the memory file for a moment, copies it, and writes a fresh Relate file with only what is live (Relate leaves deleted data in a file's free space, so a plain copy could carry deleted notes); the user chooses its blocks (memory's people, places and facts always; Health, Money and Plans on; Personal details off unless switched on); "memories only" leaves out the notes' full text and the vectors made from it, keeping each fact's quote (about 15 s on the phone), "everything" puts them in (about 20 minutes: 190 MB of vectors). Opening it on a laptop and over MCP: [`docs/memory-on-laptop.md`](docs/memory-on-laptop.md).
+- **Health has its own part of the graph.** Medicines, prescriptions and lab results from the user's documents are typed nodes (`Medicine`, `Prescription`, `LabReport`, `LabResult`) under Health's own ontology ([`assets/memory/health-ontology.yaml`](app/src/main/assets/memory/health-ontology.yaml), in the Neo4j Ontology Graph Spec format), linked to the organizations memory already knows: on Maya's documents, Levetiracetam 500 mg `DISPENSED_BY` Boots Pharmacy, three reports `FROM_LAB` Sussex Pathology, and TSH 3.9 → 5.1 → 6.8 mIU/L in one Cypher query. **Relate enforces the ontology:** a medicine without a name, a result that isn't a number, or a `PRESCRIBES` that doesn't end at a medicine is refused. Relate's `db.ontology.apply` replaces a database's whole graph type, which on the memory file dropped relate-memory's own 8 uniqueness rules; so Relate translates the ontology in an empty scratch file, and the resulting graph type is *added* to the memory file (`ALTER CURRENT GRAPH TYPE ADD`): memory's 8 rules kept, Health's 31 added. The nodes are rebuilt from the documents whenever they change, by the same parsers as the Health screen (`health/HealthGraph`). **Health answers from it** (`health/HealthAsk`): d1 picks one of eight fixed graph functions (a result at a time, a result over time, what was out of range, the reports, one medicine, what came from a place…), code fills its arguments from the graph's own names and writes the answer from the rows, and when nothing matches it says so ("I don't have a Potassium result from November"). On a health question set written from Maya's documents, 45% of key points became 100%, and 1 of 5 traps became 5 of 5 ([details](bench/results/health/health.md)). Health was the first agent with its own ontology; Finance, Personal and Plans are the second, third and fourth (below).
 - **Finance has its own part of the graph too.** Every amount in a note is found by rule with its sentence, and d1 says what it is (bought, a price someone else paid, regular, income, received, lent, owed, paid back, paid out, saved); code reads who it is with (a name memory knows, from the amount's own sentence first), when it is due, an invoice's number, "a month", "cancelled". Receipts, bills and warranty cards come from the documents' fields. They become `Spending`, `Bill`, `Income`, `Payment`, `Loan`, `Regular`, `Saving` and `Warranty` nodes under Finance's ontology ([`assets/memory/finance-ontology.yaml`](app/src/main/assets/memory/finance-ontology.yaml), 90 rules, added like Health's), linked to the shops, clients and people memory knows, and Cypher settles them: Maya's £40 back to Priya `REPAYS` her debt, Halcyon's £1,800 `PAYS` invoice #014, so invoice #017 shows as unpaid. **Finance answers from it** (`finance/FinanceAsk`): d1 chooses one of twelve functions among those the question has words for ("pay me back" can only mean money owed to the user), code fills it in and quotes the note's own sentence. On 25 questions written before any finance code, 60% of key points became 100%; two held-out sets, each run once, scored 83% and 96%, and what they caught was fixed ([details](bench/results/finance/finance.md)).
 - **Personal details are copied, never written.** ID and reference numbers, passwords and codes, phone numbers and emails, addresses, expiry dates, blood group and allergies are found by rules on the value's shape and the label written next to it ("My NHS number is 999 123 4567", "Policy number: HM-55821-C", "changed the lock combination to four seven one nine", "Mum, on 07700 900456"), and kept as the exact words of the note or document: `Identifier`, `Secret`, `ContactPoint`, `Address`, `Expiry` and `MedicalDetail` nodes under Personal's ontology ([`assets/memory/personal-ontology.yaml`](app/src/main/assets/memory/personal-ontology.yaml)), linked to who issued them or whose they are. **Personal answers from it** (`personal/PersonalAsk`): the question's words say the kind of detail, whose ("Daniel's sister" is Rosa, through memory's links) and about what; d1 chooses only when several records fit. A detail that isn't recorded is refused, and in Live an ID number or password is shown, not read aloud. On 25 questions, 68% of key points became 100%; LFM3 had answered from the right notes but changed the values (non-breaking hyphens in a Wi-Fi name, a frame number missing its end). Two held-out sets run once: 92% and 83% ([details](bench/results/personal/personal.md)).
+- **Plans has its own part of the graph too.** Each sentence with a day ("Saturday 14th at 11", "sunday the thirteenth of december", "by the thirtieth") or promise words is found by rule and its day read against the note's own date; d1 says what it is (a plan, the user's promise, someone's promise to the user, a deadline); rules decide who promised whom ("he asked me to…" is a promise to whoever asked). `Plan`, `Promise` (by, to) and `Deadline` nodes under [`plans-ontology.yaml`](app/src/main/assets/memory/plans-ontology.yaml), linked to people and places and to the note (`plans/PlansGraph`, `plans/PlansAsk`). 23 questions: 67% from the notes → **89%**; held out, run once: 71% → 71% ([plans](bench/results/plans/plans.md)).
 - **The graph screen** is relate-memory's own viewer (`graphData` + `graphPage`) in a WebView with network loads blocked, restyled to Nodel's look from outside the library (`GraphSkin`). `AgentLayer` adds the agents' 98 records (lab results are counted on their report, not drawn) and the notes they came from to the viewer's data, and teaches the page their kinds by exact text changes; `AgentLayerTest` fails if a new version of the library moves one.
 
 ### How a message becomes facts
@@ -466,7 +476,7 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 
 For 23 fact types, d1's yes counts only with a cue word near the fact's other end, in its sentence or document line (`memory/FactCues`): on Maya's documents d1 had made every letterhead the user's employer, her lab results things she owns, and "Messaged Tom" (in a note that said "Mum" elsewhere) the user Tom's parent. With the rule, gold 0.86 → 0.90 and held-out 0.80 → 0.89, no gold trap left; the 173 such facts already in Maya's memory were removed after reading each ([fact-cues](bench/results/memory/fact-cues.md)).
 
-Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). On the phone, GLiNER2.5 + d1 scores facts F1 0.86 on relate-memory's gold set and 0.80 on a held-out set, in 1.5–2 s a message; LFM3 + d1 scored 0.79 and 0.80 in 4–4.5 s. The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
+Without d1 on the phone, one LFM3 call extracts everything, as before (much worse). On the phone, GLiNER2.5 + d1 with cue words scores facts F1 0.90 on relate-memory's gold set and 0.89 on a held-out set (0.86 and 0.80 without them), in 1.5–2 s a message; LFM3 + d1 scored 0.79 and 0.80 in 4–4.5 s. The sets, every variant tried and how to rerun them are in [`bench/extraction`](bench/extraction/summary.md); the whole flow is in [`docs/extraction-pipeline.md`](docs/extraction-pipeline.md).
 
 ### Running on a phone
 
@@ -504,7 +514,7 @@ without it, LFM3 lists the names as before.
 
 No Google model is left: d1, with its image part (200 MB, downloaded with it), tells a meal photo from a document or anything else in one pass of about 0.7 s; on 24 test photos it sorted all 24, where ML Kit's image labels, which it replaced, got 22 (`bench/results/vision/photo-sort.md`). LFM3-Omni also looked at meal photos, at 4-bit and at 8-bit, but its calories were far off (a sushi platter at 120 kcal) and it took a receipt for breakfast, so meals stay with LFM3-VL.
 
-**Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79, and 0.86 with GLiNER2.5 naming the things) and faster (4.5 s, and 2.0 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
+**Why not one bigger model?** The phone had a 4B model before (Qwen3.5-4B, 2.6 GB): it scored 0.52 facts F1 at 12.7 s a message, and routing or choosing a phone action meant generating text. A decision model answers those questions in one pass, with a probability per option, in about a tenth of a second; the small writer only writes what needs writing. Measured on the same phone, the pair learns facts better (0.79; 0.86 with GLiNER2.5 naming the things; 0.90 with cue words) and faster (4.5 s, and 2.0 s), and routes 37 of 39 test messages right (LFM3 alone: 32).
 
 ### How each task is routed
 
@@ -512,7 +522,8 @@ No Google model is left: d1, with its image part (200 MB, downloaded with it), t
 
 | Task | Rules first? | Model |
 |---|---|---|
-| Route a message (device, memory, health, save, general) | yes | d1 (LFM3 without d1) |
+| Route a message (device, memory, health, save, general; the graph agents for health records, money, personal details and plans) | yes | rules, then d1 (LFM3 without d1) |
+| Split a message that asks two things ("What's Rosa's number, and how much did I pay her?") | no | a rule; each part to its agent, one reply written by LFM3 |
 | Learn a note, document or chat message | | GLiNER2.5 marks the names (LFM3 without it), d1 decides the facts |
 | Answer from the notes | month names, "why" needs a reason | LFM3, from the notes found by meaning, by words and by memory's links |
 | Answer an amount or a time from a document ("How much was the energy bill?") | yes | none: the document's own fields |
@@ -566,7 +577,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 - **Let the graph find the way, and the notes give the words.** A fact a small model learned can be wrong: the graph
   once held "you are Rosa's parent". So Ask doesn't answer from the graph's facts. It uses the graph's links to widen
   the search ("Daniel's sister" also searches Rosa), then LFM3 answers from the notes themselves and must cite them.
-  Ask now gets 95% of the key points on Maya's 25 questions (85–95% over its last six runs); the runs that took it there from 53% are in
+  Ask now gets 95% of the key points on Maya's 25 questions (85–98% over its last nine runs); the runs that took it there from 53% are in
   [the report](bench/results/memory/maya-questions.md).
 - **At 1.7B, the prompt's wording matters more than more context.** Replayed on the same sources, rewording the
   answer prompt ("answer first; connect only what a source connects") took key points from 37% to 60%. Cutting the
@@ -606,7 +617,7 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
 
 ## Benchmarks (reference device, synthetic data)
 
-Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–7 December 2026. The summary of what improved, run by run, is [BENCHMARKS.md](BENCHMARKS.md).
+Measured on this build, with every model on the phone: a realme GT 7 Pro (Snapdragon 8 Elite), 6–9 December 2026. The summary of what improved, run by run, is [BENCHMARKS.md](BENCHMARKS.md).
 
 **How they were run.** Each benchmark is a debug-build hook that drives the app's own code, as a tap or a spoken
 request would (`--es spike <name>`, listed under [Setup](#setup)). They ran one at a time, at a battery temperature
@@ -618,7 +629,8 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 | Benchmark | This build | Compared with |
 |---|---|---|
-| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points (98% the run before); all of them in 18/20; the right note cited in 11/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 3/5; median 3.4 s (run 21, on 47 notes; runs 13–21: 85–98%; q05, a trap, answered with a made-up surname in run 21) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
+| **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points (98% the run before); all of them in 18/20; the right note cited in 10/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 5/5 (q05, "What is Priya's surname?", was answered with a made-up surname until a sentence naming someone its notes don't write was left out); median 3.3 s (9 December, on Relate 1.6.0; runs 13 onwards: 85–98%) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
+| **Notes questions** (`notes`, `notes-heldout2`): asked of the notes search, scored by key points | **94%** of key points (35 answerable; "not in your notes" right in 5/5) / **87%** (15 newest) | |
 | **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.90 / 0.89** (GLiNER2.5 + d1 + cue words; 0.86 / 0.80 without them) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
 | … precision / recall (gold) | 0.90 / 0.90 (0.82 / 0.90 without cue words) | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
@@ -632,6 +644,8 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | Benchmark | This build | Compared with |
 |---|---|---|
 | **Router** (`router`): 39 messages with a known right agent, the model step alone | d1 **37/39**, about 0.1 s | LFM3 32/39, about 0.35 s |
+| **Which agent answers** (`route-chain`): 244 labelled messages (229 for one agent, 15 for two) | **214/229**; both agents chosen for 12/15 | 213/229, 0/15 before the two-part rule |
+| **Two-agent questions** (`two-agent`): both parts answered, one reply | **93%** of key points, all of them in 13/15, nothing false | the first agent alone: 0/15 |
 | **B14 phone actions** (`b14`) as Nodel runs them, rules first: 54 requests / 18 held out / non-device messages sent to the device agent | **54/54** / 17–18/18 / 0/28 | Qwen3.5-4B: 54/54 (alone: 17 of the first 18) |
 | B14's 54 requests, models only (no rules) | d1 + LFM3 **48–51/54** over three runs, never a wrong action (it asks instead) | LFM3 alone: 45–47/54 |
 | Phone actions, models only, two sets of new requests written for this build: 37 / 20 | d1 + LFM3 **35–36/37** / **20/20** (first runs: 27/37, 17/20) | LFM3 alone: 30–31/37 / 14/20 |
@@ -649,6 +663,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | **Health questions** (`health`, 25 on Maya's health documents: values, a value at a date, trends, out of range, which lab or pharmacy, medicines; 5 not recorded) / held out (`health-heldout`, 16, run once) | **100%** of key points in the reply, 5/5 "not recorded" / **12/12**, 4/4; median 0.5 s | the same questions answered by re-reading the documents: 45% (85% counting the card), 1/5 |
 | **Finance questions** (`finance`, 25 on Maya's notes and documents: spending, bills, income and invoices, money owed both ways, regular payments, savings, a warranty; 5 not recorded) / two held-out sets (`finance-heldout`, `finance-heldout2`, 16 each, each run once) | **100%** of key points in the reply, 5/5 "not recorded" right, median 0.6 s / run once: **83%**, 2/4 and **96%**, 3/4; after the fixes they showed: 100%, 4/4 both | the same questions answered from the notes: 60%, 5/5, median 2.7 s |
 | **Personal details** (`personal`, 25 on Maya's notes and documents: ID and reference numbers, passwords and codes, contact details, expiry dates, an address, blood group and allergy; 5 not recorded) / two held-out sets (`personal-heldout`, `personal-heldout2`, 16 each, each run once) | **100%** of key points, 5/5 "not recorded" right, median 0.3 s / run once: **92%**, 3/4 and **83%**, 3/4; after the fixes they showed: 100%, 4/4 both | the same questions answered from the notes: 68%, 4/5, median 1.7 s |
+| **Plans questions** (`plans`, 28 on Maya's notes: when, what's on a day, who promised what, to-dos; 5 not in the notes) / held out (`plans-heldout`, 16, run once) | **89%** of key points (23 answerable) / 71% | the same answered from the notes: 67% / 71% |
 | **Maya's 16 documents** (`maya-docs`): types / lab results / medicines / questions | **16/16** / 50/50 results from 4 reports, each high, low or in range as printed / 3/3 / **8/8** | first run: 6/8 questions |
 | **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page | ML Kit: 11%, mostly prices out of order / 50/50 |
 | **Voice** (`voice`, 9 clips: 5 sentences by macOS voices, a recorded 14 s note, a 43 s note, 2 of room noise): real mistakes / time for a 5 s clip | LFM3-Omni **6%** of words / 0.8 s; the 43 s note in 6.6 s; no words from the noise | |
@@ -658,7 +673,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 
 **Read these honestly:**
 - The data is synthetic and small, and most fixes were made while looking at the same sets. They are general mechanisms (a rule, a grammar, a description, a prompt), not per-case answers, but treat the numbers as optimistic.
-- Maya's 25 questions were run sixteen times, each change made after reading the misses, and one question's key points were changed (q17: either date, since her clinic letter gives a later appointment than her note). Runs differ by about one question (5 points). The questions were written before her documents, so one expects a note's appointment where her clinic letter now gives a later one. The one "not in your notes" miss left is arguable: "Dr Okafor's first name is A." (the letter says "Dr A Okafor").
+- Maya's 25 questions were run more than twenty times, each change made after reading the misses, and one question's key points were changed (q17: either date, since her clinic letter gives a later appointment than her note). Runs differ by about one question (5 points). The questions were written before her documents, so one expects a note's appointment where her clinic letter now gives a later one. The one "not in your notes" miss left is arguable: "Dr Okafor's first name is A." (the letter says "Dr A Okafor").
 - The memory held-out set was written before any run on it; one rule ("a specific fact wins over a vague one") then came from its errors, so 0.80 is after that change (its first run scored 0.74). With GLiNER2.5, d1's preference question was reworded on the gold set's messages, so the held-out set's 3/3 is the fair check. The held-out set's remaining misses are mostly name forms ("Dr Patel" for "Dr. Patel"; 0.87 when those count).
 - For phone actions, neither new set is untouched any more. The first (37 requests) was written before any change; its misses were used to reword the action descriptions and change how fields are filled. The second (20) was written after that, before its first run, which scored 17/20 with d1 + LFM3; its three misses were closed choices ("all the way up", silent, do not disturb off), one reason d1 now makes those choices. Over the same changes, B14's own 54 requests went from 46/54 (4 wrong actions) to 48–49/54 (none).
 - Known misses: d1 reads only the new message, so "My friend Ingrid works there" loses its fact when "there" was in an earlier message; a role word can become a thing of its own ("Dr Patel OWNS GP"); the router sends "what was the name of that ramen place" to general questions, and its rules send "how long do I boil an egg" to memory; Daniel's card doesn't say he is Priya's friend.
@@ -708,7 +723,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 408 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 412 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;
@@ -727,7 +742,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    | `adb shell am start -n app.nodel/.MainActivity --es ask "'Who is Priya?'"` | Opens the assistant and asks |
    | `adb shell am start -n app.nodel/.MainActivity --es screen ledger` | Opens a screen (`ask`, `notes`, `memory`, `settings`, `ledger`, `actions`…) |
    | `adb shell am start -n app.nodel/.MainActivity --es spike memory` | Debug builds: loads Maya's notes, learns them and asks her 25 questions through Ask |
-   | `adb shell am start -n app.nodel/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos) |
+   | `adb shell am start -n app.nodel/.MainActivity --es spike b14` | Debug builds: phone actions; also `router`, `b16` and `maya-docs` (documents), `voice`, `live`, `live-camera`, `photo-sort`, `vision` (meal photos); the agents: `health`, `finance`, `personal`, `plans` (each with `-heldout` sets), `route-chain`, `two-agent`, `notes` |
    | `adb shell am start -n app.nodel/.MainActivity --es memory_gold nano` | Debug builds: relate-memory's fact-learning gold set (`gold.json` in the app's external files folder) on the phone's models |
    | `adb shell am start -n app.nodel/.MainActivity --es spike hello` | Loads LFM3 and asks it for one word |
 
@@ -751,13 +766,13 @@ app/src/main/java/app/nodel/         packaged by feature; core/ knows no feature
   core/privacy/          NameSpotter (names in text), HealthWords
   core/time/             DateResolver, WorldClock
   core/ui/               Theme (tokens), Pages, Components, Highlight
-  agent/                 Router (+ RouterModel: rules, then d1; RouteMemory: corrected routes), Reminders
+  agent/                 Router (+ RouterModel: rules, then d1; RouteMemory: corrected routes), Reminders, Parts (a message that asks two things), AgentReplyModel (the agents' replies)
   agent/tasks/           the Nodel-action agent: notes and to-dos (allowlist, dates, audit, undo)
   agent/general/         GeneralAgent: the clock and LFM3
   agent/device/          phone actions: DeviceTools (registry, tiers), DeviceRules, DeviceModel (d1's descriptions, LFM3's
                          fields), DeviceValidator, DeviceExecutor, DeviceAgent
   agent/loop/            check-ins: the always-on loop and its rule-based follow-ups
-  memory/                relate-memory: the one memory file, LfmExtraction (GLiNER2.5 or LFM3, then d1), WhoIs and
+  memory/                relate-memory: the one memory file, LfmExtraction (GLiNER2.5 or LFM3, then d1), FactCues (a word near the fact), YourName, WhoIs and
                          WhoIsModel (people cards), NodelChatModel, MemoryAgent, KnownNames, Cypher queries, export
   memory/sources/        the context graph's sources: Connector, SourceSync (save, forget, learn a part at a time),
                          notes and documents, calendar and starred contacts (Settings switches), the learning job
@@ -768,6 +783,10 @@ app/src/main/java/app/nodel/         packaged by feature; core/ knows no feature
   pipeline/              ProcessingQueue (durable), foreground drainer, OCR and embedding workers, Chunker, DocReader
   capture/               the widget, the tile, the share target, voice, the capture sheet, photo sorting
   notes/                 the notes list, a note's page, documents, photos
+  finance/               Finance's part of the graph: MoneyText (amounts and what for), FinanceGraph, FinanceAsk
+  personal/              Personal's part of the graph: PersonalText (values by rule), PersonalGraph, PersonalAsk
+  plans/                 Plans' part of the graph: PlanText (days against the note's date), PlanWords, PlansGraph, PlansAsk
+  live/                  Live mode: LiveSession (listening), LiveReplies (spoken lines), the visor
   health/                Health (meals, weight, answers), HealthMath (targets, energy), FoodCheck (estimate checks),
                          HealthRules, HealthContext (the log for the phone's model), lab-report and prescription parsers;
                          ui/ (the Health screen, the meal card, the health answer card)
@@ -792,18 +811,19 @@ testdata/maya/           the synthetic golden set
 
 | Area | State |
 |---|---|
-| **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–7 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
+| **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–9 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
 | Ask over your notes, people cards | Working on the reference device: 95% of the key points on Maya's 25 questions (85–95% over the last six runs), with citations; a "Who is" card opens with a sentence from the notes |
 | Live mode (voice, and the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks |
-| Capture, durable pipeline, memory learning (LFM3 + d1), memory graph, suggestions from documents | Working on the reference device |
+| Capture, durable pipeline, memory learning (GLiNER2.5 or LFM3, then d1, with cue words), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
 | Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
 | Health: profile and goals, meals from a photo (LFM3-VL) or words (LFM3), Health Connect + step counter, weight, health agent, lab reports, prescriptions | Working on the reference device |
 | Finance: spending, bills, income and invoices, money owed both ways, regular payments, savings, warranties, from the notes and documents into Finance's part of the graph | Working on the reference device, in Ask (no screen of its own yet); pounds only |
 | Personal details: ID numbers, passwords and codes, contact details, addresses, expiry dates, blood group and allergies, copied into Personal's part of the graph | Working on the reference device, in Ask and Live (shown, not read aloud); UK phone numbers; a detail must be written with its label |
+| Plans and promises: plans with their day and time, who promised what to whom, deadlines, from the notes and documents into Plans' part of the graph | Working on the reference device, in Ask (no screen of its own yet) |
 | UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
-| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health's medicines, prescriptions and lab results are typed nodes under Health's own ontology, enforced by Relate |
-| Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, "memories only" or with the notes' text; opened with the `relate` CLI and served read-only over MCP on a Mac |
+| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
+| Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, made of the blocks you choose (Personal details off by default); "memories only" about 15 s, "everything" about 20 minutes (190 MB of vectors); opened with `relate` 1.6.0 or newer and served read-only over MCP on a Mac |
 | Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7) |
 | Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model; ML Kit's text recognition and image labels and Android's speech recognizer (replaced by LFM3-Omni and d1) |
 | Not done | Tests on real camera shots of paper and real speech in noise (the benchmarks use clean pictures and mostly synthetic voices); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
