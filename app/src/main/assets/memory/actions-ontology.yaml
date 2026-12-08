@@ -1,0 +1,48 @@
+# Nodel's actions agent: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# What the user asked Nodel to do on the phone (from the Activity log: a call or a text Nodel opened for them, an alarm
+# or a calendar event it set, directions, music), and the phone tools Nodel has. Nodel opens calls, texts and emails
+# for the user to send, so an action says what Nodel did, never that a call or a message happened. Relate enforces this
+# file: an action without its day or its tool is refused.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: actions
+name: Actions
+description: What the user asked Nodel to do on the phone, and the tools Nodel has to do it.
+nodes:
+  action:
+    labels:
+      identifier: Action
+    description: One thing the user asked Nodel to do on the phone, from the Activity log.
+    properties:
+      tool: {type: STRING, must_exist: true, description: 'The tool used, e.g. "send_message".'}
+      summary: {type: STRING, must_exist: true, description: 'What it was, as the Activity log shows it, e.g. "Text message · Daniel: Thanks, but no".'}
+      on: {type: DATE, must_exist: true, description: 'The day it was asked.'}
+      time: {type: STRING, must_exist: true, description: 'The time of day it was asked, e.g. "18:05".'}
+      state: {type: STRING, must_exist: true, description: 'done (Nodel did it), opened (Nodel opened an app for the user to finish), undone.'}
+      person: {type: STRING, description: 'Who it was with, as asked, e.g. "Daniel", "Mum".'}
+      content: {type: STRING, description: 'What was written or set: a message, an email subject, an alarm time, an event title, a place.'}
+      label: {type: STRING, description: 'What it was for, when said, e.g. "Leeds train".'}
+      audit: {type: INTEGER, must_exist: true, description: 'Its entry in the Activity log.'}
+  tool:
+    labels:
+      identifier: Tool
+    description: A phone tool Nodel has, e.g. a call, a text, an alarm.
+    properties:
+      id: {type: STRING, must_exist: true, description: 'Its id, e.g. "set_alarm".'}
+      name: {type: STRING, must_exist: true, description: 'Its name, e.g. "Alarm".'}
+      about: {type: STRING, must_exist: true, description: 'What it does.'}
+      tier: {type: STRING, must_exist: true, description: 'T0 runs at once, T1 needs one tap, T2 opens the app for the user to send.'}
+relationships:
+  used:
+    type: USED
+    from: {node: action}
+    to: {node: tool}
+    description: The tool the action used.
+  involves:
+    type: INVOLVES
+    from: {node: action}
+    to: {label: Entity}
+    description: The person the action involved, as memory knows them. (Not WITH_PERSON, which is Plans' own type.)

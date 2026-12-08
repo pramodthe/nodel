@@ -182,6 +182,8 @@ interface AuditDao {
     @Query("SELECT * FROM AuditLog WHERE id = :id") suspend fun get(id: Long): AuditLog?
     @Query("UPDATE AuditLog SET state = :state WHERE id = :id") suspend fun setState(id: Long, state: String)
     @Query("SELECT * FROM AuditLog ORDER BY at DESC") fun observe(): Flow<List<AuditLog>>
+    @Query("SELECT * FROM AuditLog ORDER BY at") suspend fun all(): List<AuditLog>
+    @Query("SELECT plan_id FROM AuditLog") suspend fun planIds(): List<String>
 }
 
 @Dao

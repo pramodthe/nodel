@@ -1,0 +1,63 @@
+I Nodel   : [actions] Maya's demo actions added to the Activity log: 22
+I Nodel   : [actions] 24 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   :   [actions] a01 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a01 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a01 ✗ actions "When did I last ask you to call Mum?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 17739 ms
+I Nodel   :   [actions] a02 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a02 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a02 ✗ actions "How many times have I asked you to call Mum?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 2091 ms
+I Nodel   :   [actions] a03 reply from Personal's part of your memory graph: I don't have the flat in your notes or documents.
+I Nodel   :   [actions] a03 facts: I don't have the flat in your notes or documents.
+I Nodel   :   [actions] a03 ✗ actions "What did I text Daniel about the flat?" → "I don't have the flat in your notes or documents." · points 0/1 (with the card 0) · 428 ms
+I Nodel   :   [actions] a04 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [actions] a04 ✗ actions "When did I set an alarm for the Leeds train?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 12725 ms
+I Nodel   :   [actions] a05 reply from Ask: “Set two alarms now, 8:30pm and 8:50pm.” [4]
+I Nodel   :   [actions] a05 ✗ actions "What time was my alarm for the Leeds train?" → "“Set two alarms now, 8:30pm and 8:50pm.” [4]" · points 0/1 (with the card 0) · 713 ms
+I Nodel   :   [actions] a06 reply from Ask: You texted Daniel about the flat [1][5]. You also texted Rosa about her tenancy forms [9][11].
+I Nodel   :   [actions] a06 ~ actions "Who have I texted through you?" → "You texted Daniel about the flat [1][5]. You also texted Rosa about her tenancy forms [9][11]." · points 2/6 (with the card 2) · 1997 ms
+I Nodel   :   [actions] a07 reply from Personal's part of your memory graph: I don't have the Leeds deck in your notes or documents.
+I Nodel   :   [actions] a07 facts: I don't have the Leeds deck in your notes or documents.
+I Nodel   :   [actions] a07 ✗ actions "Did I email Tom the Leeds deck?" → "I don't have the Leeds deck in your notes or documents." · points 0/1 (with the card 0) · 286 ms
+I Nodel   :   [actions] a08 reply from Ask: You saved Rosa's number on 2026-10-28 [1].
+I Nodel   :   [actions] a08 ✗ actions "When did I save Rosa's number?" → "You saved Rosa's number on 2026-10-28 [1]." · points 0/1 (with the card 0) · 1561 ms
+I Nodel   :   [actions] a09 reply from Ask: “Letter from Dr. Okafor's clinic: Your November appointment is on 26 November at 2:40pm.” [1]
+I Nodel   :   [actions] a09 ✗ actions "What did you add to my calendar in November?" → "“Letter from Dr. Okafor's clinic: Your November appointment is on 26 November at 2:40pm.” [1]" · points 0/1 (with the card 0) · 538 ms
+I Nodel   :   [actions] a10 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [actions] a10 ✗ actions "Where did I ask for directions on the 27th?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 11057 ms
+I Nodel   :   [actions] a11 reply from Ask: “Blood test: Friday 4 December 2026 at 9:15” [1]
+I Nodel   :   [actions] a11 ✗ actions "What did I ask you to do on 4 December?" → "“Blood test: Friday 4 December 2026 at 9:15” [1]" · points 0/1 (with the card 0) · 2778 ms
+I Nodel   :   [actions] a12 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a12 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a12 ✗ actions "What did I text Aunt Carol?" → "I don't have that in your notes or documents." · points 0/2 (with the card 0) · 296 ms
+I Nodel   :   [actions] a13 reply from Personal's part of your memory graph: I don't have the money in your notes or documents.
+I Nodel   :   [actions] a13 facts: I don't have the money in your notes or documents.
+I Nodel   :   [actions] a13 ✗ actions "Did I text Jonah about the money?" → "I don't have the money in your notes or documents." · points 0/1 (with the card 0) · 374 ms
+I Nodel   :   [actions] a14 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a14 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a14 ✗ actions "When did I last ask you to text Priya?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 296 ms
+I Nodel   :   [actions] a15 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a15 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a15 ✗ actions "What did I email Gemma?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 258 ms
+I Nodel   :   [actions] a16 reply from Ask: “Set two alarms now, 8:30pm and 8:50pm.” [2]
+I Nodel   :   [actions] a16 ✗ actions "What alarms have I asked you to set?" → "“Set two alarms now, 8:30pm and 8:50pm.” [2]" · points 0/2 (with the card 0) · 676 ms
+I Nodel   :   [actions] a17 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [actions] a17 ✗ actions "Which calendar event did I ask you to delete?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 1753 ms
+I Nodel   :   [actions] a18 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [actions] a18 ✗ actions "Did I delete the dentist appointment?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 3454 ms
+I Nodel   :   [actions] a19 reply from Ask: You asked about buying a thank-you book at Fernhill Books on Saturday, which was mentioned in source [1] where you bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday [1].
+I Nodel   :   [actions] a19 ✗ actions "When did I ask for directions to Fernhill Books?" → "You asked about buying a thank-you book at Fernhill Books on Saturday, which was mentioned in source [1] where you bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on Saturday [1]." · points 0/1 (with the card 0) · 3820 ms
+I Nodel   :   [actions] a20 reply from Ask: You asked Jonah to present the Leeds deck and to come up for the day [2]. You also asked Tom to send you the Leeds deck by Monday, which you promised on Sunday night [1], and later said he asked you to come up for the day and present it with Jonah [2].
+I Nodel   :   [actions] a20 ✗ actions "What did I ask you to play?" → "You asked Jonah to present the Leeds deck and to come up for the day [2]. You also asked Tom to send you the Leeds deck by Monday, which you promised on Sunday night [1], and later said he asked you to come up for the day and present it with Jonah [2]." · points 0/1 (with the card 0) · 3394 ms
+I Nodel   :   [actions] a21 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a21 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a21 ✓ (not in the documents) "When did I last ask you to call Priya?" → "I don't have that in your notes or documents." · 315 ms
+I Nodel   :   [actions] a22 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a22 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a22 ✓ (not in the documents) "Did I text Sam?" → "I don't have that in your notes or documents." · 278 ms
+I Nodel   :   [actions] a23 reply from Ask: You set two alarms at 8:30 pm and 8:50 pm [2].
+I Nodel   :   [actions] a23 ✗ (not in the documents) "What alarm did I set for the dentist?" → "You set two alarms at 8:30 pm and 8:50 pm [2]." · 1801 ms
+I Nodel   :   [actions] a24 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] a24 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] a24 ✓ (not in the documents) "When did I email Daniel?" → "I don't have that in your notes or documents." · 278 ms
+I Nodel   : [actions] answerable 20: key points 2% in the reply (2% with the card), all points in 0, the answer first in 0 · not in the documents 4: said so in 3 · median 1561 ms
+I Nodel   : [actions] done

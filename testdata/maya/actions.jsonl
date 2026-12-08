@@ -1,10 +1,22 @@
-{"id":"a01","request":"Remind me to call Daniel Thursday at 6","tool":"add_action","text_has":["call","daniel"],"due":"2026-11-26T18:00","person":"Daniel"}
-{"id":"a02","request":"Remind me to send Carol the money for Mum's lunch by Friday","tool":"add_action","text_has":["carol","money"],"due":"2026-11-27T09:00"}
-{"id":"a03","request":"Add a to-do to book the flat inventory check","tool":"add_action","text_has":["inventory"],"due":null}
-{"id":"a04","request":"Remind me tomorrow at 8am to take the Keppra refill to the pharmacy","tool":"add_action","text_has":["keppra"],"due":"2026-11-23T08:00"}
-{"id":"a05","request":"Make a note that the boiler was serviced today","tool":"create_note","text_has":["boiler"]}
-{"id":"a06","request":"Note that Priya's book club moved to December","tool":"create_note","text_has":["book club","december"]}
-{"id":"a07","request":"I've paid Priya back for the concert","tool":"complete_action","target_action":"Pay Priya back £40 for the concert"}
-{"id":"a08","request":"Mark the Leeds deck as done","tool":"complete_action","target_action":"Finish the Leeds deck for Tom"}
-{"id":"a09","request":"Move the Leeds deck to Monday at 10","tool":"set_due_date","target_action":"Finish the Leeds deck for Tom","due":"2026-11-23T10:00"}
-{"id":"a10","request":"Remind me on the 29th to visit Mum","tool":"add_action","text_has":["visit","mum"],"due":"2026-11-29T09:00"}
+{"at": "2026-03-08T20:10", "said": "Call Mum", "tool": "call", "args": {"person": "Mum"}, "preview": "Call · Mum", "state": "completed"}
+{"at": "2026-03-09T08:45", "said": "Text Tom I'll give you an answer next week", "tool": "send_message", "args": {"person": "Tom", "message": "I'll give you an answer next week"}, "preview": "Text message · Tom: I'll give you an answer next week", "state": "completed"}
+{"at": "2026-04-11T19:30", "said": "Text Priya thanks for the tickets, I'll pay you back", "tool": "send_message", "args": {"person": "Priya", "message": "Thanks for the tickets, I'll pay you back"}, "preview": "Text message · Priya: Thanks for the tickets, I'll pay you back", "state": "completed"}
+{"at": "2026-05-19T21:00", "said": "Set an alarm for 6:30 tomorrow to walk to work", "tool": "set_alarm", "args": {"time": "6:30 tomorrow", "label": "walk to work"}, "preview": "Alarm · 6:30 tomorrow · walk to work", "state": "done"}
+{"at": "2026-06-26T17:20", "said": "Email Gemma the invoice for the brand guidelines", "tool": "send_email", "args": {"to": "Gemma", "subject": "Invoice #014: brand guidelines"}, "preview": "Email · Gemma: Invoice #014: brand guidelines", "state": "completed"}
+{"at": "2026-10-19T18:05", "said": "Text Daniel thanks, but no to the flat", "tool": "send_message", "args": {"person": "Daniel", "message": "Thanks, but no to the Kemp Town flat"}, "preview": "Text message · Daniel: Thanks, but no to the Kemp Town flat", "state": "completed"}
+{"at": "2026-10-26T18:40", "said": "Call Daniel", "tool": "call", "args": {"person": "Daniel"}, "preview": "Call · Daniel", "state": "completed"}
+{"at": "2026-10-28T12:15", "said": "Save Rosa's number, 07700 900123", "tool": "create_contact", "args": {"name": "Rosa", "phone": "07700 900123"}, "preview": "New contact · Rosa · 07700 900123", "state": "completed"}
+{"at": "2026-11-05T09:00", "said": "Text Rosa the holding deposit is paid", "tool": "send_message", "args": {"person": "Rosa", "message": "The holding deposit is paid"}, "preview": "Text message · Rosa: The holding deposit is paid", "state": "completed"}
+{"at": "2026-11-08T18:00", "said": "Text Aunt Carol I'll send the fifty pounds by the thirtieth", "tool": "send_message", "args": {"person": "Aunt Carol", "message": "I'll send the £50 by the 30th"}, "preview": "Text message · Aunt Carol: I'll send the £50 by the 30th", "state": "completed"}
+{"at": "2026-11-10T21:00", "said": "Text Jonah no rush on the sixty, payday is fine", "tool": "send_message", "args": {"person": "Jonah", "message": "No rush on the £60, payday is fine"}, "preview": "Text message · Jonah: No rush on the £60, payday is fine", "state": "completed"}
+{"at": "2026-11-13T20:30", "said": "Add the Leeds studio opening on the 25th to my calendar", "tool": "create_calendar_event", "args": {"title": "Leeds studio opening", "datetime": "25 November", "place": "Leeds"}, "preview": "Calendar · Leeds studio opening · 25 November · Leeds", "state": "done"}
+{"at": "2026-11-19T16:10", "said": "Directions to Fernhill Books", "tool": "get_directions", "args": {"destination": "Fernhill Books", "mode": "walking"}, "preview": "Directions · Fernhill Books · walking", "state": "completed"}
+{"at": "2026-11-22T22:30", "said": "Email Tom the Leeds deck", "tool": "send_email", "args": {"to": "Tom", "subject": "Leeds deck"}, "preview": "Email · Tom: Leeds deck", "state": "completed"}
+{"at": "2026-11-26T21:30", "said": "Set an alarm for 6:30 tomorrow for the Leeds train", "tool": "set_alarm", "args": {"time": "6:30 tomorrow", "label": "Leeds train"}, "preview": "Alarm · 6:30 tomorrow · Leeds train", "state": "done"}
+{"at": "2026-11-27T07:40", "said": "Directions to Brighton station", "tool": "get_directions", "args": {"destination": "Brighton station", "mode": "walking"}, "preview": "Directions · Brighton station · walking", "state": "completed"}
+{"at": "2026-11-29T10:00", "said": "Call Mum", "tool": "call", "args": {"person": "Mum"}, "preview": "Call · Mum", "state": "completed"}
+{"at": "2026-11-30T09:15", "said": "Text Aunt Carol the money's sent", "tool": "send_message", "args": {"person": "Aunt Carol", "message": "The money's sent"}, "preview": "Text message · Aunt Carol: The money's sent", "state": "completed"}
+{"at": "2026-12-01T19:20", "said": "Delete the dentist appointment", "tool": "delete_calendar_event", "args": {"title": "Dentist"}, "preview": "Delete event · Dentist", "state": "undone"}
+{"at": "2026-12-03T08:50", "said": "Set a timer for 10 minutes for the eggs", "tool": "set_timer", "args": {"duration": "10 minutes", "label": "eggs"}, "preview": "Timer · 10 minutes · eggs", "state": "done"}
+{"at": "2026-12-04T08:30", "said": "Directions to the Royal Sussex County Hospital", "tool": "get_directions", "args": {"destination": "Royal Sussex County Hospital", "mode": "transit"}, "preview": "Directions · Royal Sussex County Hospital · transit", "state": "completed"}
+{"at": "2026-12-05T19:00", "said": "Play some lo-fi music", "tool": "play_music", "args": {"query": "lo-fi"}, "preview": "Music · lo-fi", "state": "completed"}

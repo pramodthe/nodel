@@ -152,6 +152,9 @@ class AppGraph private constructor(val context: Context) {
     val plansGraph = app.nodel.plans.PlansGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Plans' questions answered from that graph: when, what's on, who promised what, what to do. */
     val plansAsk = app.nodel.plans.PlansAsk(memory, ai.decider, plansGraph)
+    /** Actions' part of the graph: what the user asked Nodel to do on the phone, from the Activity log. */
+    val actionsGraph = app.nodel.actions.ActionsGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    val actionsAsk = app.nodel.actions.ActionsAsk(memory, actionsGraph)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -181,6 +184,14 @@ class AppGraph private constructor(val context: Context) {
                 // A sync that couldn't read every amount changed nothing: try again a minute later, a few times.
                 var tries = 0
                 while (financeGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+            }
+        }
+        // Actions' graph follows the Activity log.
+        @OptIn(kotlinx.coroutines.FlowPreview::class)
+        scope.launch {
+            db.audit().observe().map { log -> log.map { it.id to it.state } }.distinctUntilChanged().debounce(5_000).collect {
+                var tries = 0
+                while (actionsGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
             }
         }
         // Plans' graph follows every note and document: a plan or a promise needs no £.

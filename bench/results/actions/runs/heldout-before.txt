@@ -1,0 +1,36 @@
+I Nodel   : [actions] Maya's demo actions added to the Activity log: 0
+I Nodel   : [actions] 14 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   :   [actions] b01 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] b01 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] b01 ✗ actions "When did I ring Mum about Leeds?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 17827 ms
+I Nodel   :   [actions] b02 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] b02 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] b02 ✗ actions "What did I text Tom in March?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 2242 ms
+I Nodel   :   [actions] b03 reply from Ask: You called Daniel about the flat in October [2]. You also rang Rosa's number, but you texted her instead of calling [3]. In October you changed your mind about the Kemp Town flat and told Rang to say yes after all [4].
+I Nodel   :   [actions] b03 ✓ actions "Who did I phone in October?" → "You called Daniel about the flat in October [2]. You also rang Rosa's number, but you texted her instead of calling [3]. In October you changed your mind about the Kemp Town flat and told Rang to say yes after all [4]." · points 1/1 (with the card 1) · 7863 ms
+I Nodel   :   [actions] b04 reply from Ask: You danced at the old boathouse while listening to sound for a folk band [1]. You also mentioned Priya dancing there first night in months you didn't check your email once, and that she seems lovely [1].
+I Nodel   :   [actions] b04 ✗ actions "What music did I put on?" → "You danced at the old boathouse while listening to sound for a folk band [1]. You also mentioned Priya dancing there first night in months you didn't check your email once, and that she seems lovely [1]." · points 0/1 (with the card 0) · 4395 ms
+I Nodel   :   [actions] b05 reply from Ask: You set two alarms now, 8:30pm and 8:50pm [4].
+I Nodel   :   [actions] b05 ✗ actions "What did I set before walking to work?" → "You set two alarms now, 8:30pm and 8:50pm [4]." · points 0/1 (with the card 0) · 4172 ms
+I Nodel   :   [actions] b06 reply from Ask: You paid Rosa your half of the holding deposit, £150 [3][4]. You also gave her your email (maya.example@example.com) for tenancy forms and she sent you the tenancy agreement [4][6].
+I Nodel   :   [actions] b06 ✓ actions "What did I send Rosa?" → "You paid Rosa your half of the holding deposit, £150 [3][4]. You also gave her your email (maya.example@example.com) for tenancy forms and she sent you the tenancy agreement [4][6]." · points 1/1 (with the card 1) · 3276 ms
+I Nodel   :   [actions] b07 reply from Ask: You set the Leeds studio opening for the 25th [1]. This is confirmed by Tom saying the opening is on the 25th and you asked to come up for it [1].
+I Nodel   :   [actions] b07 ✗ actions "When did I put the Leeds opening in my calendar?" → "You set the Leeds studio opening for the 25th [1]. This is confirmed by Tom saying the opening is on the 25th and you asked to come up for it [1]." · points 0/1 (with the card 0) · 2563 ms
+I Nodel   :   [actions] b08 reply from Ask: You asked about attending your annual review with Dr A. Okafor at Fernhill Neurology Clinic Royal Sussex County Hospital, and that your seizures have been well controlled since March [1]. You also need to attend a blood test on Friday 4 December 2026 at 9:15 in Outpatients, Level 2, Barry Building, and continue levetiracetam (Keppra) 500 mg twice daily [1].
+I Nodel   :   [actions] b08 ~ actions "What did I ask you about the hospital?" → "You asked about attending your annual review with Dr A. Okafor at Fernhill Neurology Clinic Royal Sussex County Hospital, and that your seizures have been well controlled since March [1]. You also need to attend a blood test on Friday 4 December 2026 at 9:15 in Outpatients, Level 2, Barry Building, " · points 1/2 (with the card 1) · 5014 ms
+I Nodel   :   [actions] b09 reply from Ask: Opened your alarms
+I Nodel   :   [actions] b09 ✗ actions "How long was the timer for the eggs?" → "Opened your alarms" · points 0/1 (with the card 0) · 914 ms
+I Nodel   :   [actions] b10 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [actions] b10 ✗ actions "Did I message Priya about the concert tickets?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 22162 ms
+I Nodel   :   [actions] b11 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] b11 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] b11 ✗ actions "What did I email in June?" → "I don't have that in your notes or documents." · points 0/2 (with the card 0) · 67249 ms
+I Nodel   :   [actions] b12 reply from Personal's part of your memory graph: I don't have that in your notes or documents.
+I Nodel   :   [actions] b12 facts: I don't have that in your notes or documents.
+I Nodel   :   [actions] b12 ✗ actions "Whose number did I ask you to save?" → "I don't have that in your notes or documents." · points 0/1 (with the card 0) · 67460 ms
+I Nodel   :   [actions] b13 reply from Ask: Yes, in source [1] you asked me to come up for the day and present it with Jonah [1]. Also, in source [5], Tom told you to take the rest of the week and Jonah covered the Leeds launch call for you [5].
+I Nodel   :   [actions] b13 ✗ (not in the documents) "Did I ask you to call Jonah?" → "Yes, in source [1] you asked me to come up for the day and present it with Jonah [1]. Also, in source [5], Tom told you to take the rest of the week and Jonah covered the Leeds launch call for you [5]" · 83304 ms
+I Nodel   :   [actions] b14 reply from Ask: Coming up:
+I Nodel   :   [actions] b14 ✗ (not in the documents) "When did I set an alarm for the dentist?" → "Coming up:
+I Nodel   : [actions] answerable 12: key points 21% in the reply (21% with the card), all points in 2, the answer first in 2 · not in the documents 2: said so in 0 · median 7863 ms
+I Nodel   : [actions] done

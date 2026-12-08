@@ -1,0 +1,24 @@
+{"id": "a01", "question": "When did I last ask you to call Mum?", "answerable": true, "key_points": ["29 november"], "type": "actions"}
+{"id": "a02", "question": "How many times have I asked you to call Mum?", "answerable": true, "key_points": ["twice|2|two"], "type": "actions"}
+{"id": "a03", "question": "What did I text Daniel about the flat?", "answerable": true, "key_points": ["thanks, but no|thanks but no"], "type": "actions"}
+{"id": "a04", "question": "When did I set an alarm for the Leeds train?", "answerable": true, "key_points": ["26 november"], "type": "actions"}
+{"id": "a05", "question": "What time was my alarm for the Leeds train?", "answerable": true, "key_points": ["6:30"], "type": "actions"}
+{"id": "a06", "question": "Who have I texted through you?", "answerable": true, "key_points": ["tom", "priya", "daniel", "rosa", "jonah", "aunt carol|carol"], "type": "actions"}
+{"id": "a07", "question": "Did I email Tom the Leeds deck?", "answerable": true, "key_points": ["22 november"], "type": "actions"}
+{"id": "a08", "question": "When did I save Rosa's number?", "answerable": true, "key_points": ["28 october"], "type": "actions"}
+{"id": "a09", "question": "What did you add to my calendar in November?", "answerable": true, "key_points": ["leeds studio opening"], "type": "actions"}
+{"id": "a10", "question": "Where did I ask for directions on the 27th?", "answerable": true, "key_points": ["brighton station"], "type": "actions"}
+{"id": "a11", "question": "What did I ask you to do on 4 December?", "answerable": true, "key_points": ["royal sussex county hospital"], "type": "actions"}
+{"id": "a12", "question": "What did I text Aunt Carol?", "answerable": true, "key_points": ["£50|fifty", "sent"], "type": "actions"}
+{"id": "a13", "question": "Did I text Jonah about the money?", "answerable": true, "key_points": ["payday"], "type": "actions"}
+{"id": "a14", "question": "When did I last ask you to text Priya?", "answerable": true, "key_points": ["11 april"], "type": "actions"}
+{"id": "a15", "question": "What did I email Gemma?", "answerable": true, "key_points": ["#014|invoice"], "type": "actions"}
+{"id": "a16", "question": "What alarms have I asked you to set?", "answerable": true, "key_points": ["walk to work", "leeds train"], "type": "actions"}
+{"id": "a17", "question": "Which calendar event did I ask you to delete?", "answerable": true, "key_points": ["dentist"], "type": "actions"}
+{"id": "a18", "question": "Did I delete the dentist appointment?", "answerable": true, "key_points": ["put back|undid|undone|restored|undo"], "type": "actions"}
+{"id": "a19", "question": "When did I ask for directions to Fernhill Books?", "answerable": true, "key_points": ["19 november"], "type": "actions"}
+{"id": "a20", "question": "What did I ask you to play?", "answerable": true, "key_points": ["lo-fi"], "type": "actions"}
+{"id": "a21", "question": "When did I last ask you to call Priya?", "answerable": false, "key_points": [], "type": "actions"}
+{"id": "a22", "question": "Did I text Sam?", "answerable": false, "key_points": [], "type": "actions"}
+{"id": "a23", "question": "What alarm did I set for the dentist?", "answerable": false, "key_points": [], "type": "actions"}
+{"id": "a24", "question": "When did I email Daniel?", "answerable": false, "key_points": [], "type": "actions"}

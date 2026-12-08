@@ -24,6 +24,7 @@ class AgentReplyModel(private val llm: LocalLlm) {
         FINANCE("Finance", "the user's money: spending, bills, income, invoices, loans, regular payments and savings"),
         PERSONAL("Personal", "the user's personal details: ID numbers, passwords and codes, contact details, addresses, expiry dates"),
         PLANS("Plans", "the user's plans, appointments, promises and deadlines, from their notes"),
+        ACTIONS("Actions", "what the user asked you to do on their phone (alarms, calendar events, directions, music, and calls, texts and emails you only opened for them to finish: you can't see their messages or contacts, and don't know if anything was sent or saved)"),
     }
 
     /**

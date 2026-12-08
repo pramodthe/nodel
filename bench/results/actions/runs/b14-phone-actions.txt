@@ -1,0 +1,15 @@
+I Nodel   : [pipeline] exact tool+args 54/54 (100%) · wrong tool 0 · wrong args 0 · asked 0 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 2 ms
+I Nodel   :   [lfm3-only] WRONG TOOL ring_phone (NANO): Ring Daniel
+I Nodel   :   [lfm3-only] CLARIFY "Who should the email go to?" (NANO): Send an email to gemma@example.com with the subject invoice 17
+I Nodel   :   [lfm3-only] CLARIFY "Where do you want to go?" (NANO): Directions to the Lanes on foot
+I Nodel   :   [lfm3-only] CLARIFY "Where do you want to go?" (NANO): Take me home
+I Nodel   :   [lfm3-only] WRONG TOOL play_music (NANO): Skip this song
+I Nodel   :   [lfm3-only] CLARIFY "What should I play?" (NANO): Play music
+I Nodel   :   [lfm3-only] CLARIFY "What should I search for?" (NANO): Open Spotify
+I Nodel   : [lfm3-only] exact tool+args 47/54 (87%) · wrong tool 2 · wrong args 0 · asked 5 · not understood 0 · understand p50 1609 ms p90 2961 ms
+I Nodel   :   [d1+lfm3] CLARIFY "Who should the email go to?" (D1): Send an email to gemma@example.com with the subject invoice 17
+I Nodel   :   [d1+lfm3] CLARIFY "Where do you want to go?" (D1): Take me home
+I Nodel   :   [d1+lfm3] CLARIFY "What should I play?" (D1): Play music
+I Nodel   : [d1+lfm3] exact tool+args 51/54 (94%) · wrong tool 0 · wrong args 0 · asked 3 · not understood 0 · understand p50 1762 ms p90 3195 ms
+I Nodel   :   [held-out] CLARIFY "Who should the email go to?" (D1): Shoot Jonah an email about the invoice
+I Nodel   : [held-out] exact tool+args 17/18 (94%) · wrong tool 0 · wrong args 0 · asked 1 · not understood 0 · routed elsewhere 0 · understand p50 1 ms p90 2009 ms

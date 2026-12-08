@@ -170,7 +170,10 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 // Health, Finance and Personal answer only what may be about the user's own records (d1 checks a message
                 // that names no one and isn't in the first person: "Is it rude to text after 10pm?" isn't Personal's).
                 val records = forced == null && graph.router.mayBeAboutUser(turn.question)
-                val handled = forced == null && (records && (twoParts(turn, pin) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || plansRecords(turn)) ||
+                // A question about what the user asked Nodel to do is about them, whoever it names ("How long was the timer
+                // for the eggs?" names no one, and went to the device agent, which opened the alarms).
+                val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
+                val handled = forced == null && (aboutActions && actionsRecords(turn) || records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -464,6 +467,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 ?: runCatching { graph.financeAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "finance", it.text, it.facts) }
                 ?: runCatching { graph.personalAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "personal", it.text, it.facts, it.sensitive) }
                 ?: runCatching { graph.plansAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "plans", it.text, it.facts) }
+                ?: runCatching { graph.actionsAsk.answer(part) }.getOrNull()?.let { PartAnswer(part, "actions", it.text, it.facts) }
                 ?: PartAnswer(part, "notes").takeIf { graph.router.route(part).intent == Intent.MEMORY }
                 ?: return false
         }
@@ -471,7 +475,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         Log.i(ROUTER, "\"${turn.question}\" → TWO PARTS ${answers.joinToString(" + ") { "${it.by.uppercase()} \"${it.question}\"" }}")
         turn.status = "Writing the answer, on this phone"
         val agentOf = mapOf("finance" to app.nodel.agent.AgentReplyModel.Agent.FINANCE, "personal" to app.nodel.agent.AgentReplyModel.Agent.PERSONAL,
-            "plans" to app.nodel.agent.AgentReplyModel.Agent.PLANS)
+            "plans" to app.nodel.agent.AgentReplyModel.Agent.PLANS, "actions" to app.nodel.agent.AgentReplyModel.Agent.ACTIONS)
         val written = answers.filter { it.by in agentOf }
         val records = answers.filter { it.by != "notes" }
         val both = if (written.size == 2) graph.agentReply.writeTwo(turn.question,
@@ -509,6 +513,21 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.pastFoot = "From ${records.joinToString(" and ") { "${it.by.replaceFirstChar(Char::uppercase)}'s" }} part${if (records.size > 1) "s" else ""} " +
             "of your memory graph${if (notes != null) " and your notes" else ""}, on this phone. Nothing was sent."
         notes?.let { n -> turn.outcome = n.outcome; n.screen?.let { turn.screen = it } }
+        return true
+    }
+
+    // What the user asked Nodel to do on the phone, from Actions' part of the memory graph (actions/ActionsAsk). First of
+    // the graph agents: it answers only questions about what the user asked Nodel to do.
+    private suspend fun actionsRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.actionsAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Actions' graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → ACTIONS GRAPH ${a.fn}")
+        // Its own sentences, not LFM3's: rewritten, they said "You saved Rosa's number in your Contacts" and "two texts
+        // in your messages", which Nodel can't know (it only opened those apps). Health keeps its own replies too.
+        turn.found = a.text
+        turn.facts = a.facts
+        turn.pastReply = a.text
+        turn.pastFoot = "From Actions' part of your memory graph (what you asked me to do), on this phone. Nothing was sent."
         return true
     }
 

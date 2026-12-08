@@ -554,6 +554,7 @@ private fun ExportSheet(graph: AppGraph, onDone: () -> Unit) {
                         app.nodel.memory.MemoryExport.Part.HEALTH -> Icons.Outlined.Favorite
                         app.nodel.memory.MemoryExport.Part.MONEY -> Icons.Outlined.Payments
                         app.nodel.memory.MemoryExport.Part.PLANS -> Icons.Outlined.CalendarMonth
+                        app.nodel.memory.MemoryExport.Part.ACTIONS -> Icons.Outlined.TaskAlt
                         app.nodel.memory.MemoryExport.Part.PERSONAL -> Icons.Outlined.Key
                     }
                     YouSwitch(icon, if (part == app.nodel.memory.MemoryExport.Part.PERSONAL) t.amber else t.link, part.title,

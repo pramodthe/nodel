@@ -35,6 +35,8 @@ class AgentLayerTest {
         assertEquals("Wi-Fi password", AgentLayer.caption(rec("Secret", mapOf("label" to "Wi-Fi password", "whose" to "me", "value" to "hunter2"))))
         assertEquals("Rosa's phone number", AgentLayer.caption(rec("ContactPoint", mapOf("label" to "phone number", "whose" to "Rosa"))))
         assertEquals("Passport expiry", AgentLayer.caption(rec("Expiry", mapOf("label" to "passport", "whose" to "me"))))
+        assertEquals("Text · Daniel · 19 Oct", AgentLayer.caption(rec("Action", mapOf("tool" to "send_message", "person" to "Daniel", "content" to "Thanks, but no", "on" to "2026-10-19"))))
+        assertEquals("Alarm · 6:30 tomorrow · 26 Nov", AgentLayer.caption(rec("Action", mapOf("tool" to "set_alarm", "content" to "6:30 tomorrow", "on" to "2026-11-26"))))
         assertEquals("£12.99", AgentLayer.pounds(12.99)); assertEquals("£1,150", AgentLayer.pounds(1150.0)); assertEquals("£84.20", AgentLayer.pounds(84.2))
     }
 

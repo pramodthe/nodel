@@ -57,6 +57,7 @@ object MemoryExport {
         MONEY("Money", "Spending, bills, income, loans and savings",
             setOf("Spending", "Bill", "Income", "Payment", "Loan", "Regular", "Saving", "Warranty"), true),
         PLANS("Plans", "Plans, promises and deadlines", setOf("Plan", "Promise", "Deadline"), true),
+        ACTIONS("Actions", "What you asked Nodel to do: calls and texts it opened, alarms, calendar events", setOf("Action", "Tool"), true),
         PERSONAL("Personal details", "ID numbers, passwords and codes, contact details, addresses",
             setOf("Identifier", "Secret", "ContactPoint", "Address", "Expiry", "MedicalDetail"), false),
     }
