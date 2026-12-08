@@ -1,6 +1,8 @@
 package app.nodel.plans
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -15,6 +17,36 @@ class PlanWordsTest {
             whats("Aunt Carol wants to throw Mum a surprise lunch for her 60th at her house in Hove. I said I'd design the invitations.", LocalDate.of(2026, 4, 23)))
         assertEquals(listOf("finish the Overstory before her book club"),
             whats("She lent me her copy of The Overstory and made me promise to finish it before her book club in October.", LocalDate.of(2026, 8, 9)))
+    }
+
+    @Test fun aSentenceWithTwoDaysHasAPromiseOnlyWhereItsWordsAre() {
+        val text = "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night."
+        val items = PlanText.items(text, LocalDate.of(2026, 11, 17))
+        assertEquals(listOf("Tom asked for the Leeds deck by Monday", "I promised I'd send it Sunday night."), items.map { PlanWords.clause(it) })
+        assertEquals(listOf(false, true), items.map { PlanText.hasPromise(PlanWords.clause(it).lowercase()) })
+    }
+
+    @Test fun aPromiseToSomeoneSaidAsSheGoesToWhoSheIs() {
+        val all = listOf("Long walk on the Downs with Priya.", "Talked about her breakup with Sam.", "She asked me not to tell anyone yet — I won't.")
+        val known = listOf("Priya", "Sam")
+        assertEquals(listOf("Priya"), PlansGraph.referent(all, 2) { t -> known.filter { it in t } })
+        val lent = listOf("Lent Jonah £60 last Tuesday for his train back to Leeds.", "He says he'll pay me back on payday, the 28th.")
+        assertEquals(listOf("Jonah"), PlansGraph.referent(lent, 1) { t -> listOf("Jonah").filter { it in t } })
+        assertEquals(listOf("not to tell anyone yet"), whats(all.joinToString(" "), LocalDate.of(2026, 7, 5)))
+    }
+
+    @Test fun whoAsksIsWhoIsPromisedNotWhoIsCompany() {
+        val all = listOf("Tom says the Leeds studio opening is confirmed for the 25th.", "He asked me to come up for the day and present it with Jonah.")
+        assertEquals(listOf("Tom"), PlansGraph.referent(all, 1) { t -> listOf("Tom", "Jonah").filter { it in t } })
+        assertTrue(PlansGraph.companion(all[1], "Jonah"))
+        assertFalse(PlansGraph.companion(all[0], "Tom"))
+        assertEquals(listOf("come up for the day and present it with Jonah"), whats(all[1], LocalDate.of(2026, 11, 13)))
+    }
+
+    @Test fun aDayWrittenByIsWhenSomethingIsDue() {
+        val text = "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night."
+        val items = PlanText.items(text, LocalDate.of(2026, 11, 17))
+        assertEquals(listOf(true, false), items.map { PlansGraph.dueBy(PlanWords.clause(it).lowercase(), it.said!!) })
     }
 
     @Test fun whatAPlanIs() {

@@ -99,15 +99,27 @@ class PlansGraph(
         val sentences = PlanText.items(text, written)
         val all = text.split(Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z]))(?<=[.!?])\\s+|\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
         return sentences.mapNotNull { item ->
-            val kind = kind(item, written) ?: return@mapNotNull null
+            val kind = kind(item, written, alone = sentences.count { it.sentence == item.sentence } == 1) ?: return@mapNotNull null
             if (kind == Kind.NONE || kind == Kind.PAST) return@mapNotNull null
-            val before = all.indexOfFirst { item.sentence in it || it in item.sentence }.takeIf { it > 0 }?.let { all[it - 1] }
+            val at = all.indexOfFirst { item.sentence in it || it in item.sentence }
+            val before = at.takeIf { it > 0 }?.let { all[it - 1] }
             val here = names(item.sentence, known)
-            val near = here.ifEmpty { before?.let { names(it, known) }.orEmpty() }
+            // "She asked me not to tell anyone yet": who "she" is, not whoever the sentence before names ("Talked about
+            // her breakup with Sam" names Sam, but "her" is Priya, from "Long walk on the Downs with Priya").
+            val near = here.ifEmpty {
+                if (at > 0 && PRONOUN.containsMatchIn(item.sentence.lowercase())) referent(all, at) { names(it, known).filterNot { k -> k.place } }
+                else before?.let { names(it, known) }.orEmpty()
+            }
             // Only people and organizations make or get promises; a place says where ("she'll hold it" isn't the flat's).
             val persons = near.filterNot { it.place }.map { it.name }.ifEmpty { before?.let { names(it, known) }.orEmpty().filterNot { it.place }.map { it.name } }
+            // "He asked me to come up and present it with Jonah": promised to whoever "he" is (Tom), not to Jonah.
+            val asker = if (at > 0 && ASKER.containsMatchIn(item.sentence.lowercase()))
+                referent(all, at) { names(it, known).filterNot { k -> k.place } }.firstOrNull()?.name else null
+            // Read from the sentence before, someone named after "with" there was company, not who was promised
+            // ("Said yes to a day trip" after "…present it with Jonah" isn't a promise to Jonah).
+            val recipients = if (here.isNotEmpty() || before == null) persons else persons.filterNot { companion(before, it) }
             val (by, to) = when (kind) {
-                Kind.MY_PROMISE -> PlanWords.ME to (PlanWords.promisedTo(item.sentence, persons) ?: persons.firstOrNull())
+                Kind.MY_PROMISE -> PlanWords.ME to (PlanWords.promisedTo(item.sentence, persons) ?: asker ?: recipients.firstOrNull())
                 Kind.THEIR_PROMISE -> (persons.firstOrNull() ?: "someone") to PlanWords.ME
                 else -> null to null
             }
@@ -117,7 +129,10 @@ class PlansGraph(
         }.distinctBy { listOf(it.kind, it.what, it.on) }
     }
 
-    private suspend fun kind(item: PlanText.Item, written: LocalDate): Kind? {
+    // alone: the only item of its sentence. A sentence with two days is judged clause by clause: in "Tom asked for the
+    // Leeds deck by Monday — I promised I'd send it Sunday night" only Sunday's clause is a promise (Monday's was Tom's
+    // ask, and was stored as the user's promise "Tom asked for the Leeds deck").
+    private suspend fun kind(item: PlanText.Item, written: LocalDate, alone: Boolean = true): Kind? {
         val key = item.sentence + "|" + item.said
         kinds[key]?.let { return it }
         val state = "In the user's diary, written on $written: \"${item.sentence.replace('\n', ' ').take(400)}\"" +
@@ -125,15 +140,20 @@ class PlansGraph(
         val p = runCatching { decider.choose(state, QUESTION, Kind.entries.associate { it.name to it.means }) }
             .onFailure { Log.w(TAG, "d1 couldn't read a sentence: ${it.message}") }.getOrNull() ?: run { unread++; return null }
         val best = p.maxByOrNull { it.value }?.key?.let { k -> Kind.entries.firstOrNull { it.name == k } } ?: return null
-        val low = item.sentence.lowercase().replace('’', '\'')
+        val low = (if (alone) item.sentence else PlanWords.clause(item)).lowercase().replace('’', '\'')
+        val promise = if (alone) item.promise else PlanText.hasPromise(low)
         val kind = when {
             // "made me promise to finish it", "I promised I'd", "I said I'd": the user's promise, whatever else it reads as.
             STRONG_PROMISE.containsMatchIn(low) && best in setOf(Kind.PLAN, Kind.DEADLINE, Kind.MY_PROMISE) -> Kind.MY_PROMISE
             // No promise without promise words ("my address will be…" isn't one): with a day it is a plan.
-            (best == Kind.MY_PROMISE || best == Kind.THEIR_PROMISE) && !item.promise -> if (item.on != null) Kind.PLAN else Kind.NONE
+            (best == Kind.MY_PROMISE || best == Kind.THEIR_PROMISE) && !promise -> if (item.on != null) Kind.PLAN else Kind.NONE
             // A plan or a deadline needs its day; without one it is a promise or nothing.
-            item.on == null && (best == Kind.PLAN || best == Kind.DEADLINE) -> Kind.MY_PROMISE.takeIf { item.promise } ?: Kind.NONE
+            item.on == null && (best == Kind.PLAN || best == Kind.DEADLINE) -> Kind.MY_PROMISE.takeIf { promise } ?: Kind.NONE
             else -> best
+        }.let {
+            // "Tom asked for the Leeds deck by Monday": a day written "by …" is when something is due, a deadline (read
+            // as a plan, Ask gave the user's own "Sunday night" as when the deck was due).
+            if (it == Kind.PLAN && !promise && item.said != null && dueBy(low, item.said)) Kind.DEADLINE else it
         }
         kinds[key] = kind
         return kind
@@ -185,6 +205,35 @@ class PlansGraph(
         const val ONTOLOGY = "memory/plans-ontology.yaml"
         private const val QUESTION = "What is this sentence of the user's diary, at this day?"
         private val FAMILY = Regex("\\b(mum|mom|dad|mother|father|nan|gran|grandma|grandad)\\b")
+        /** True when [said], a day in [low], is written as when something is due: "by monday", "due 31 october". */
+        internal fun dueBy(low: String, said: String): Boolean =
+            said.startsWith("by ") || Regex("\\b(?:by|due|due by|due on)\\s+" + Regex.escape(said)).containsMatchIn(low)
+
+        private val ASKER = Regex("^(?:she|he|they) (?:asked|wants|wanted|made|told) me\\b")
+
+        /** True when [name] is written after "with" in [text]: someone the user was with, e.g. "present it with Jonah". */
+        internal fun companion(text: String, name: String): Boolean =
+            Regex("\\bwith (?:my |your )?" + Regex.escape(name) + "\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
+
+        private val PRONOUN = Regex("\\b(?:she|he|her|his|him|they|them|their)\\b")
+
+        /**
+         * The people a pronoun in sentence [at] of [all] refers to, when that sentence names no one: in the sentences
+         * before it, nearest first, the names written before that sentence's own pronoun (a pronoun there refers further
+         * back still: in "Talked about her breakup with Sam", "her" isn't Sam). At most three sentences back.
+         *
+         * @param names The people a text names, in order.
+         * @return Empty when none is found.
+         */
+        internal fun <T> referent(all: List<String>, at: Int, names: (String) -> List<T>): List<T> {
+            for (j in at - 1 downTo maxOf(0, at - 3)) {
+                val p = PRONOUN.find(all[j].lowercase())
+                val found = names(if (p == null) all[j] else all[j].substring(0, p.range.first))
+                if (found.isNotEmpty()) return found
+            }
+            return emptyList()
+        }
+
         private val STRONG_PROMISE = Regex("\\b(?:i promised|promised (?:\\w+ )?(?:i'd|i would|to)|made me promise|i said i'd|i said i would|i agreed|said yes to)\\b")
         private fun date(s: String): LocalDate? = runCatching { LocalDate.parse(s.take(10)) }.getOrNull()
     }

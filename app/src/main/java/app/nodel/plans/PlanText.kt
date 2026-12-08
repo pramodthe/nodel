@@ -66,6 +66,9 @@ object PlanText {
         "will pay|says (?:he|she|they)'ll|asked me to|i owe)\\b")
     private val SENTENCE = Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z]))(?<=[.!?])\\s+|\\n+")
 
+    /** True when [low] (lower case) has promise words: "I promised", "I'll", "need to", "he says he'll". */
+    fun hasPromise(low: String): Boolean = PROMISE.containsMatchIn(low)
+
     /**
      * The plans and promises in [text], a note written on [written].
      *

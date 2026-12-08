@@ -1,0 +1,42 @@
+I Nodel   : [plans] Synced(plans=13, promises=17, deadlines=10, linked=32, refused=0, sourced=40)
+I Nodel   :   [plans] Deadline 2026-03-20  "Tom wanted an answer" by= to= [FOR_PERSON Tom] note-3 | Tom wanted an answer by Friday.
+I Nodel   :   [plans] Plan 2026-03-22  "You told tom you'd give him an answer" by= to= [WITH_PERSON Tom, WITH_PERSON Aunt Carol, WITH_PERSON leeds] note-2 | rang mum about leeds she went quiet for ages then said do whatever makes you happy love bu
+I Nodel   :   [plans] Plan 2026-06-04  "Messaged Tom that you'd be offline" by= to= [WITH_PERSON Tom] note-9 | Messaged Tom that I'd be offline until tomorrow.
+I Nodel   :   [plans] Deadline 2026-06-30  "£1,800 fixed fee, delivery" by= to= [FOR_PERSON Gemma] note-7 | £1,800 fixed fee, delivery end of June.
+I Nodel   :   [plans] Plan 2026-08-09  "lunch at Pri's" by= to= [WITH_PERSON Pri] note-15 | Sunday lunch at Pri's.
+I Nodel   :   [plans] Promise 2026-10-01  "finish the Overstory before her book club" by=me to=Pri [PROMISED_TO Pri] note-15 | She lent me her copy of The Overstory and made me promise to finish it before her book clu
+I Nodel   :   [plans] Promise 2026-10-31  "hold it for you" by=Rosa to=me [PROMISED_BY Rosa] note-23 | The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me 
+I Nodel   :   [plans] Deadline 2026-10-31  "Agreed 24 icons for £950, due" by= to= [] note-21 | Agreed 24 icons for £950, due 31 October.
+I Nodel   :   [plans] Plan 2026-11-01  "Next appointment" by= to= [] note-16 | Next appointment in November.
+I Nodel   :   [plans] Deadline 2026-11-06  "She needs references and a £300 holding deposit by , split between you and" by= to= [FOR_PERSON Priya] note-27 | She needs references and a £300 holding deposit by 6 November, split between me and Priya.
+I Nodel   :   [plans] Plan 2026-11-14 11:00 "Proper look round the flat" by= to= [WITH_PERSON Priya] note-31 | Proper look round the flat on Saturday 14th at 11.
+I Nodel   :   [plans] Deadline 2026-11-15  "get the invitations done" by= to= [FOR_PERSON Aunt Carol] note-32 | aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at her
+I Nodel   :   [plans] Promise 2026-11-20  "she apologised and says accounts will pay it" by=Gemma to=me [PROMISED_BY Gemma] note-36 | Chased Gemma politely; she apologised and says accounts will pay it on Friday.
+I Nodel   :   [plans] Promise 2026-11-22  "send the Leeds deck" by=me to=Tom [PROMISED_TO Tom] note-37 | Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.
+I Nodel   :   [plans] Deadline 2026-11-23  "Tom asked for the Leeds deck" by= to= [FOR_PERSON Tom] note-37 | Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.
+I Nodel   :   [plans] Plan 2026-11-25  "the Leeds studio opening" by= to= [WITH_PERSON leeds, WITH_PERSON Tom] note-35 | Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck o
+I Nodel   :   [plans] Plan 2026-11-26 14:40 "Your November appointment" by= to= [WITH_PERSON Okafor's clinic] note-38 | Okafor's clinic: my November appointment is on 26 November at 2:40pm.
+I Nodel   :   [plans] Deadline 2026-11-27  "Departure" by= to= [] note-52 | Departure: Friday 27 November 2026 08:12
+I Nodel   :   [plans] Promise 2026-11-28  "pay you back on payday" by=Jonah to=me [PROMISED_BY Jonah] note-33 | He says he'll pay me back on payday, the 28th.
+I Nodel   :   [plans] Promise 2026-11-29  "visit" by=me to=Mum [] note-37 | Also promised Mum I'd visit on the 29th.
+I Nodel   :   [plans] Deadline 2026-11-30  "send carol the money" by= to= [FOR_PERSON Aunt Carol] note-32 | aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at her
+I Nodel   :   [plans] Deadline 2026-12-01  "Due date" by= to= [] note-46 | Due date: 1 December 2026
+I Nodel   :   [plans] Plan 2026-12-04 09:15 "Blood test" by= to= [] note-44 | Blood test: Friday 4 December 2026 at 9:15
+I Nodel   :   [plans] Plan 2026-12-13  "mum's sixtieth the lunch" by= to= [WITH_PERSON hove, WITH_PERSON Aunt Carol] note-32 | aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at her
+I Nodel   :   [plans] Plan 2027-01-09  "From your address will be Flat 2, 14 Marlow Terrace, Brighton" by= to= [WITH_PERSON Brighton] note-63 | From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.
+I Nodel   :   [plans] Plan 2027-01-09  "The Kemp Town flat is £1,150 a month, available" by= to= [WITH_PERSON Kemp Town flat] note-23 | The Kemp Town flat is £1,150 a month, available from 9 January, and she'll hold it for me 
+I Nodel   :   [plans] Plan 2027-01-19 10:40 "Next check-up" by= to= [] note-54 | Next check-up: Tuesday 19 January 2027 at 10:40
+I Nodel   :   [plans] Plan 2027-03-12 10:30 "Next review with Dr A" by= to= [] note-44 | Next review: 12 March 2027 at 10:30 with Dr A.
+I Nodel   :   [plans] Deadline 2027-06-01  "does the six months for driving count ?" by= to= [FOR_PERSON Okafor's clinic] note-38 | Questions to ask — can the evening dose move to 8pm with dinner, and does the six months f
+I Nodel   :   [plans] Promise -  "tell the surgery, the bank and Harbour Mutual" by=me to=the surgery [PROMISED_TO the surgery] note-63 | Need to tell the surgery, the bank and Harbour Mutual.
+I Nodel   :   [plans] Promise -  "come up for the day and present it with Jonah" by=me to=Tom [PROMISED_TO Tom] note-35 | He asked me to come up for the day and present it with Jonah.
+I Nodel   :   [plans] Promise -  "a day trip" by=me to= [] note-35 | Said yes to a day trip — the train, obviously, since I'm still not allowed to drive.
+I Nodel   :   [plans] Promise -  "return her copy of The Overstory" by=me to=Priya [PROMISED_TO Priya] note-30 | Also need to return her copy of The Overstory — it's been on my shelf since August.
+I Nodel   :   [plans] Promise -  "Called Daniel about the flat like" by=me to=Daniel [PROMISED_TO Daniel] note-23 | Called Daniel about the flat like I said I would.
+I Nodel   :   [plans] Promise -  "stop saying yes" by=me to= [] note-18 | Need to stop saying yes.
+I Nodel   :   [plans] Promise -  "not to tell anyone yet" by=me to=Priya [PROMISED_TO Priya] note-12 | She asked me not to tell anyone yet — I won't.
+I Nodel   :   [plans] Promise -  "walk to work along the seafront instead" by=me to= [] note-8 | I'll walk to work along the seafront instead — forty minutes, and I actually enjoy it.
+I Nodel   :   [plans] Promise -  "design the invitations" by=me to=Aunt Carol [PROMISED_TO Aunt Carol] note-6 | I said I'd design the invitations.
+I Nodel   :   [plans] Promise -  "think about it" by=me to=Northlight [PROMISED_TO Northlight] note-1 | I said I'd think about it.
+I Nodel   :   [plans] Promise -  "talk to Mum before you say anything to anyone" by=me to=Mum [] note-1 | Need to talk to Mum before I say anything to anyone.
+I Nodel   : [plans] done

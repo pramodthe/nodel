@@ -68,13 +68,32 @@ voice note says "sixtieth"); now a to-do needs the question's words too, and "60
 | Maya's 25 | 95% | **95%** |
 | Routing, 229 one-agent messages | 215 | 214: "What's the alarm code for the flat?" (not in the notes) now goes to the general agent; with Plans among the agents d1 reads, "alarm" pulls it away from Personal |
 
+## Second round: wrong records the graph view showed
+
+Drawn in the Memory screen (`graph/AgentLayer`), three records were plainly wrong. Each had one cause:
+
+| Record | Cause | Rule now |
+|---|---|---|
+| "Promise: Tom asked for the Leeds deck" | "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night" has two days; the promise words were looked for in the whole sentence, so both became the user's promises | A sentence with two days is judged clause by clause (`PlanWords.clause`); and a day written "by Monday" or "due 31 October" is a deadline (`PlansGraph.dueBy`). Now: a deadline, Monday 23 November, for Tom |
+| "not to tell anyone yet", promised to Sam | "She asked me not to tell anyone yet — I won't" names no one, so the sentence before ("Talked about her breakup with Sam") gave Sam; but "her" there is Priya, from "Long walk on the Downs with Priya" | A pronoun refers to the last person named before the pronouns began; in an earlier sentence only names before its own pronoun count (`PlansGraph.referent`). Now: to Priya |
+| "come up for the day and present it with Jonah", promised to Jonah | "He asked me to…" names only Jonah, who is company ("with Jonah"); "he" is Tom, from the sentence before | A promise someone asked for ("he asked me to") is made to whoever asked; a name after "with" in the sentence before is company, not who was promised. Now: to Tom; "a day trip" to no one rather than Jonah |
+
+| Set | Before | After |
+|---|---|---|
+| Plans questions, 23 answerable | 89% | 89%: "What did I promise Tom?" now "send the Leeds deck by Sunday 22 November, and come up for the day and present it with Jonah" (before: the deck twice); "Who am I presenting the deck with?" now names Jonah (before: "with Tom", false) |
+| Plans held out (run a second time, so no longer held out) | 71%, "not in the notes" 0 of 2 | 71%, 2 of 2 |
+| Maya's 25 | 95% | 95% ("When is the Leeds deck due?" has its Monday back; LFM3 still opens with the user's own Sunday) |
+| Notes, newest notes set, two-agent | 89%, 87%, 93% | 91%, 87%, 93% |
+
+Raw: [`runs/`](runs/) (`round2-*`).
+
 ## Limits
 
 - d1 misreads some sentences ("Questions to ask — … does the six months for driving count" became a deadline), and
   misses some ("she's moving out of the flat she shared with sam in january"): those questions fall to the notes.
 - A promise's "what" is the note's clause, trimmed by rule; a voice note's run-on sentence gives a clumsy one ("mum's
   sixtieth the lunch").
-- Who a promise was made to is read from the sentence and the one before; "She asked me not to tell anyone yet — I
-  won't" is Priya's, two sentences back, and was given to Sam.
+- Who a promise was made to is read from the sentence and up to three before it, by rules on names and pronouns; a
+  pronoun with two people before it ("she" after "Priya and Rosa") takes the first.
 - Finance answers first in Ask's chain, so "When is Halcyon's accounts team paying invoice #017?" gets the invoice's
   due date, not Gemma's "on Friday".

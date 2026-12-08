@@ -13,7 +13,7 @@ object PlanWords {
         "\\s+(?=(?:i need to|you need to|i said|i told|everyone's|and get|and i|so i|she says|he says|she asked|he asked)\\b)", RegexOption.IGNORE_CASE)
     private val LEAD = Regex("^(?:also |and |then |so |proper )?(?:i promised (?:i'd |i would |to )?|promised (?:\\w+ )?(?:i'd |i would |to )|i said i'd |i said i would |" +
         "said yes to |i agreed to |agreed to |i'll |i will |i need to |you need to |need to |he says he'll |she says he'll |she says |he says |he'll |she'll |" +
-        "they'll |made me promise to |asked me to )", RegexOption.IGNORE_CASE)
+        "they'll |made me promise to |asked me to |(?:she|he|they) asked me to |(?:she|he|they) asked me (?=not to ))", RegexOption.IGNORE_CASE)
     // A promise in the middle of a clause: "She lent me her copy… and made me promise to finish it" is "finish it".
     private val PROMISE_MID = Regex("\\b(?:made me promise to|promised (?:\\w+ )?(?:i'd|i would|to)|said i'd|said i would|agreed to|i'll|he'll|she'll|they'll)\\s+",
         RegexOption.IGNORE_CASE)
@@ -35,6 +35,17 @@ object PlanWords {
         return Regex("\\b(?:promised|told|tell|assured)\\s+([\\w'-]+)", RegexOption.IGNORE_CASE).findAll(sentence).firstNotNullOfOrNull { m ->
             people.firstOrNull { it.equals(m.groupValues[1], ignoreCase = true) || it.substringBefore(' ').equals(m.groupValues[1], ignoreCase = true) }
         }
+    }
+
+    /**
+     * The clause of [item]'s sentence that holds its day: "I promised I'd send it Sunday night" for "sunday night" in
+     * "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night".
+     *
+     * @return The whole sentence when the item has no day or no clause holds it.
+     */
+    fun clause(item: PlanText.Item): String {
+        val said = item.said ?: return item.sentence
+        return item.sentence.replace('’', '\'').split(CLAUSE).map { it.trim() }.firstOrNull { it.contains(said, ignoreCase = true) } ?: item.sentence
     }
 
     /**
