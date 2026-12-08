@@ -111,8 +111,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         }
 
         val sources = citations.joinToString("\n") { it.line }
-        val prompt = AskPrompts.answer(today.toString(), question, sources,
-            context = buildString {
+        val context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
                 // The graph's link, as a pointer only, when the question names someone through another ("Daniel's
                 // sister"): the 1.7B model found "Rosa's number" and still answered that no source gives "Daniel's
@@ -124,7 +123,8 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
                     append("Earlier in this conversation:\n")
                     history.takeLast(2).forEach { (hq, ha) -> append("User: $hq\nNodel: ${CITE.replace(ha, "").take(300)}\n") }
                 }
-            })
+            }
+        val prompt = AskPrompts.answer(today.toString(), question, sources, context = context)
         t0 = System.currentTimeMillis()
         // An engine hiccup (it stopped answering, or ran past its time while memory was learning) gets one more try.
         val r = try { ai.answer(prompt) } catch (e: AiException) {
@@ -158,7 +158,13 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         }.replace(Regex("\\s{2,}"), " ").trim().let(::tidy)
         if (clean.isBlank()) return AskOutcome.NotFound(citations, t)
         val evidence = citations.associate { c -> c.n to c.line }
-        return AskOutcome.Answer(clean, r.source, citations, cited, t, Verifier.check(clean, evidence))
+        // A sentence that names someone or something its own cited notes don't is not grounded: it is left out, and
+        // with nothing left the notes don't say ("Priya's surname is Maya [8]": note 8 is about the Kemp Town flat).
+        val unnamed = Verifier.unnamed(clean, evidence, allowed = question + "\n" + context)
+        if (unnamed.isNotEmpty()) Log.i(TAG, "left out, names not in their notes: ${unnamed.joinToString { "${it.second} in \"${it.first.take(80)}\"" }}")
+        val grounded = if (unnamed.isEmpty()) clean else clean.split(Regex("(?<=[.!?])\\s+")).filter { s -> unnamed.none { it.first == s } }.joinToString(" ").trim()
+        if (grounded.isBlank() || CITE.findAll(grounded).none()) return AskOutcome.NotFound(citations, t)
+        return AskOutcome.Answer(grounded, r.source, citations, cited, t, Verifier.check(grounded, evidence))
     }
 
     // A chat statement as source [n]: it has no note, so its note id is CHAT_SOURCE and tapping it shows its words only.

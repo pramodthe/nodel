@@ -43,6 +43,41 @@ object Verifier {
         return false
     }
 
+    // Capitalised words that aren't names: sentence openers, pronouns, titles, days and months.
+    private val NOT_NAMES = setOf("i", "i'm", "i've", "i'd", "i'll", "you", "you're", "you've", "you'd", "you'll", "your", "yours", "the", "a",
+        "an", "on", "in", "at", "to", "for", "from", "with", "by", "of", "yes", "no", "it", "it's", "she", "he", "they", "we", "there",
+        "this", "that", "these", "those", "then", "and", "but", "so", "also", "after", "before", "when", "while", "because", "since",
+        "my", "her", "his", "their", "our", "its", "both", "neither", "not", "none", "nothing", "dr", "mr", "mrs", "ms", "miss", "prof",
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "today", "tomorrow", "yesterday", "according",
+        "based", "however", "although", "here", "what", "who", "which", "where", "why", "how") + MONTHS
+    private val NAME = Regex("\\b[A-Z][\\p{L}'’-]+")
+    private val ADDRESS = Regex("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+|https?://\\S+|www\\.\\S+", RegexOption.IGNORE_CASE)
+
+    /**
+     * The sentences of [answer] that name someone or something its cited notes don't: "Priya's surname is Maya [8]."
+     * cited a note that says nothing about Priya or a surname. A name is supported when the sentence's cited sources,
+     * or [allowed] (the question, and what memory or the conversation gave the model), write it.
+     *
+     * @param sources Citation number → its evidence text.
+     * @return Each unsupported sentence with the names that aren't supported. Empty when every name is.
+     */
+    fun unnamed(answer: String, sources: Map<Int, String>, allowed: String): List<Pair<String, List<String>>> {
+        val known = normalize(allowed)
+        return answer.split(Regex("(?<=[.!?])\\s+")).mapNotNull { sentence ->
+            val cited = CITE.findAll(sentence).map { it.groupValues[1].toInt() }.toList()
+            if (cited.isEmpty()) return@mapNotNull null
+            // An email address or a link doesn't name anyone: "maya.example@example.com" isn't a surname for Priya.
+            val evidence = normalize(ADDRESS.replace(cited.mapNotNull { sources[it] }.joinToString(" "), " "))
+            // A sentence's first word is capitalised by grammar, not because it is a name ("Later you changed your mind").
+            val text = CITE.replace(sentence, "").trimStart(' ', '*', '"', '“', '(')
+            val missing = NAME.findAll(text).filter { it.range.first > 0 }.map { it.value.removeSuffix("'s").removeSuffix("’s").trimEnd('\'', '’', '-') }
+                .filter { it.length > 1 && it.lowercase() !in NOT_NAMES }
+                .filter { n -> val w = Regex("(?<![\\p{L}])" + Regex.escape(n.lowercase()) + "(?![\\p{L}])"); !w.containsMatchIn(evidence) && !w.containsMatchIn(known) }
+                .distinct().toList()
+            if (missing.isEmpty()) null else sentence to missing
+        }
+    }
+
     /** Lowercase, "£1,800" → "£1800", "£ 24" → "£24", "£24.00" ≡ "£24". */
     private fun normalize(s: String) = s.lowercase().replace(Regex("(\\d),(\\d{3})"), "$1$2").replace(Regex("£\\s+"), "£")
         .replace(Regex("(£\\d+)\\.00\\b"), "$1")

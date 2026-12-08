@@ -76,3 +76,24 @@ which words them differently from run to run; none was a quote.
 - A quote can be too short: "Ran into Sam at the station." for "What happened with Sam at the station?".
 - "When is Mum's 60th lunch?" goes to the health log (the router's rules read "lunch" as food), and "How much have I
   been sleeping…" to Finance ("how much").
+
+
+## Names the cited notes don't write (9 December 2026)
+
+"What is Priya's surname?" (not in the notes) was answered "Priya's surname is Maya [8]": note 8 says "Gave her my
+email, maya.example@example.com", and nothing else in the answer's notes names a surname. Ask kept any answer that
+cited something. Now each sentence must name only people and things its cited notes write, or the question or what
+memory or the conversation gave the model, an email address or a link not counting (`Verifier.unnamed`); a sentence
+that doesn't is left out, and with nothing left the notes don't say. A sentence's first word isn't taken for a name (a
+first version left out "Later you changed your mind: Priya and you are taking the Kemp Town flat together [1]").
+
+| Set | Before | After |
+|---|---|---|
+| Maya's 25 | 95%, "not in your notes" 4/5 | 95%, 5/5 |
+| Notes (35 answerable) | 94%, all points in 31, 4/5 | 94%, all points in 32, 5/5 |
+
+Every sentence it left out was read: in the last run, only "Priya's surname is Maya [8]" (in both sets). In the runs
+before, also a leaked "Wait, need to answer: …" (rightly) and the "Later…" sentence above (wrongly, fixed). Limits: it
+sees names, not who did what to whom ("This was also part of her breakup with Sam" passed, a wrong link between true
+names); LFM3's replies differ a little between runs on the NPU, so "Why did Priya and Sam break up?" was "not found"
+in some runs and wrongly answered in others.
