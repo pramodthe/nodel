@@ -33,13 +33,50 @@ object WhoIsModel {
      */
     suspend fun summary(ai: AiClient, db: NodelDatabase, name: String, today: LocalDate = LocalDate.now()): String? {
         val match = Lexical.ftsMatch(Lexical.keywords(name)) ?: return null
-        val naming = db.retrieval().chunksForNotes(db.retrieval().ftsNoteIds(match)).filter { it.text.contains(name, ignoreCase = true) }
+        // A note names "Dr Okafor" when it says "Dr. Okafor" or "Dr A. Okafor": the name's words, not its punctuation.
+        val naming = db.retrieval().chunksForNotes(db.retrieval().ftsNoteIds(match)).filter { names(it.text, name) }
         val pieces = naming.sortedBy { it.noteDate }.distinctBy { it.noteId }.take(NOTES)
         if (pieces.isEmpty()) return null
-        val sources = pieces.mapIndexed { i, c -> "[${i + 1}] (${c.noteDate.take(10)}, note) \"${c.text.replace('\n', ' ').take(600)}\"" }
-        val out = try { ai.onDeviceText(prompt(name, sources.joinToString("\n"), today), maxTokens = 160).value } catch (e: AiException) { return null }
-        return firstSentence(out, name)?.let { withoutGuessedTie(it, name, naming.map { c -> c.text }) }
-            .also { if (it == null) android.util.Log.i("NodelMemory", "no card sentence for $name; the model wrote: ${out.take(200)}") }
+        val sources = pieces.mapIndexed { i, c -> "[${i + 1}] (${c.noteDate.take(10)}, note) \"${c.text.replace('\n', ' ').take(600)}\"" }.joinToString("\n")
+        val texts = naming.map { c -> c.text }
+        suspend fun write(prompt: String): String? = try { ai.onDeviceText(prompt, maxTokens = 160).value } catch (e: AiException) { null }
+        val out = write(prompt(name, sources, today)) ?: return null
+        firstSentence(out, name)?.let { withoutGuessedTie(it, name, texts) }?.let { return it }
+        // The sentence said only a tie no note states ("Tom is your friend", of Maya's boss), or wasn't about them: once
+        // more, asking only what they did. Its first sentence was true for all 8 people it wrote one for on Maya's notes;
+        // its later ones joined facts the notes keep apart, as before.
+        val again = if (out.trim().startsWith("NOT_FOUND")) null else write(whatTheyDid(name, sources, today))
+        return again?.let { firstSentence(it, name) }?.let { withoutGuessedTie(it, name, texts) }
+            .also { if (it == null) android.util.Log.i("NodelMemory", "no card sentence for $name; the model wrote: ${out.take(200)} / ${again?.take(200)}") }
+    }
+
+    /** The second prompt: what [name] did or does in [sources], without a tie to the user. */
+    fun whatTheyDid(name: String, sources: String, today: LocalDate): String = fillPrompt("""
+        You describe one person from the user's own diary, using ONLY the numbered sources below. Today is $today.
+        The diary's writer is the user: "I", "me" and "my" in a source mean the user, never {{name}}.
+        Write ONE short sentence, at most 20 words, that starts with "{{name}}" and says what {{name}} did or does in the sources.
+        - Don't say what {{name}} is to the user (friend, family, colleague): only what {{name}} did or does.
+        - Call the user "you". Never write "a person", "the user" or "the sources".
+        - Cite it with its source numbers in square brackets, like [1] or [2][3].
+        - If no source says anything about {{name}}, reply with the single word NOT_FOUND.
+
+        Sources:
+        {{sources}}
+    """, "name" to name, "sources" to sources)
+
+    private val TITLES = setOf("dr", "mr", "mrs", "ms", "miss", "prof")
+    // A sentence ends at . ! or ?, but not after a title or an initial ("Dr. Okafor", "Dr A. Okafor").
+    private val SENTENCE = Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z])\\.)(?<=[.!?])\\s+")
+
+    // Lower case, letters and digits only, an initial after a title dropped: "Dr. A. Okafor's" → "dr okafor's".
+    private fun bare(s: String): String = s.lowercase().replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex("\\s+"), " ").trim()
+        .replace(Regex("^((?:${TITLES.joinToString("|")}) )[a-z] "), "$1")
+
+    /** True when [text] names [name]: every word of it but a title, whatever its dots and initials ("Dr. Okafor", "Dr A. Okafor"). */
+    internal fun names(text: String, name: String): Boolean {
+        val words = bare(name).split(' ').filter { it.isNotEmpty() && it !in TITLES }
+        val t = " " + bare(text).replace(Regex("(?<=^| )[a-z] "), "") + " "
+        return words.isNotEmpty() && words.all { w -> " $w " in t || " $w's " in t }
     }
 
     /** The prompt: describe [name] from [sources], starting with their name. */
@@ -65,12 +102,13 @@ object WhoIsModel {
      */
     fun firstSentence(answer: String, name: String): String? {
         if (answer.trim().startsWith("NOT_FOUND")) return null
-        val first = answer.trim().split(Regex("(?<=[.!?])\\s+")).firstOrNull()
+        val first = answer.trim().split(SENTENCE).firstOrNull()
             ?.replace(Regex("\\s*\\[\\d{1,2}](?:\\s*(?:,|and)?\\s*\\[\\d{1,2}])*"), "")
             ?.replace(Regex(",?\\s*(?:according to|as noted in|as stated in|as mentioned in)(?: the)?(?: sources?| notes?)?(?=\\s*[.,;]|$)"), "")
             ?.replace(Regex(",?\\s*(?:according to|as noted in|as stated in)(?: the)? (?:source|sources|notes?)\\b"), "")
             ?.replace(Regex("\\s+([.,;!?])"), "$1")?.trim() ?: return null
-        if (!first.startsWith(name, ignoreCase = true) || NOTHING.containsMatchIn(first.lowercase())) return null
+        // "Dr. Okafor is…" or "Dr A. Okafor is…" starts with "Dr Okafor".
+        if (!bare(first).startsWith(bare(name)) || NOTHING.containsMatchIn(first.lowercase())) return null
         // "…for the user and themselves" reads "…for you"; a run-on sentence stops at a comma before [MAX_CHARS]
         // ("Rosa is Daniel's sister, who holds the Kemp Town flat until October, needs references…" keeps its first part).
         val you = first.replace(Regex("\\bthe user's\\b"), "your").replace(Regex("\\bthe user\\b"), "you")
@@ -90,11 +128,12 @@ object WhoIsModel {
      * @return The sentence, the tie removed if no note states it; null if nothing else is left ("Tom is your manager.").
      */
     internal fun withoutGuessedTie(sentence: String, name: String, texts: List<String>): String? {
-        val m = Regex("^${Regex.escape(name)} (?:is|was) your ((?:best |close |old |good )?[a-z]+)", RegexOption.IGNORE_CASE).find(sentence)
+        // "Tom is my friend": the model sometimes writes the diary's "my" for "your".
+        val m = Regex("^${Regex.escape(name)} (?:is|was) (?:your|my) ((?:best |close |old |good )?[a-z]+)", RegexOption.IGNORE_CASE).find(sentence)
             ?: return sentence
         val role = m.groupValues[1].substringAfterLast(' ')
         val said = Regex("\\bmy (?:\\w+ )?${Regex.escape(role)}s?\\b", RegexOption.IGNORE_CASE)
-        val stated = texts.any { t -> t.split(Regex("(?<=[.!?])\\s+")).any { it.contains(name, ignoreCase = true) && said.containsMatchIn(it) } }
+        val stated = texts.any { t -> t.split(SENTENCE).any { names(it, name) && said.containsMatchIn(it) } }
         if (stated) return sentence
         val rest = sentence.substring(m.range.last + 1).trimStart(',', ' ')
         return if (rest.isBlank() || rest == ".") null else "$name is $rest"

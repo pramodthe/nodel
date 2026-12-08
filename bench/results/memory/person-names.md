@@ -53,11 +53,31 @@ Every benchmark on the relearned memory: Health, Finance and Personal 100% on al
 right; two-agent questions 90%; Maya's 25 98%; the router's second held-out set 90% (94% before: the only change is
 below).
 
+## The card's sentence
+
+After the repair the right cards opened, but two said only the name ("Tom.", "Dr Okafor."). The sentence at the top
+is written by LFM3 from the notes that name the person (`memory/WhoIsModel`), and the phone's log showed two causes:
+
+- **Dr Okafor:** only notes containing "Dr Okafor" exactly were given, and Maya writes "Dr. Okafor", the letter "Dr A.
+  Okafor": no note was found, so LFM3 was never asked. Now a note names someone when it has every word of the name but
+  a title, whatever its dots and initials, and the reply's sentence isn't cut after "Dr.".
+- **Tom:** LFM3 wrote "Tom is your friend [4]. He kept you on the Leeds launch work…". No note calls Tom a friend (he's
+  Maya's boss), so the guessed tie was removed, as designed, and nothing was left. Only the first sentence is ever used,
+  because the later ones join facts the notes keep apart ("he's thrilled about it" is Jonah). Now, when the sentence is
+  dropped, LFM3 is asked once more for what the person did, without a tie. On the Mac with the phone's LFM3 file, over
+  Maya's notes for 10 people, that prompt's first sentence was true for all 8 it wrote one for ([`../agent/router/whois.txt`](../agent/router/whois.txt)).
+
+| On the phone | Before | After |
+|---|---|---|
+| "Who is Dr Okafor?" | "Dr Okafor." | "Dr Okafor is a neurologist who increased your evening dose to 750mg and instructed you to take it by 9pm." |
+| "Who is Tom?" | "Tom." (before the repair: Jonah) | "Tom took the Leeds answer better than expected and kept you on the launch work." |
+| The router's second held-out set | 90% | 94% |
+| Maya's 25 | 98% | 98% |
+
 ## Still wrong
 
-- The person card's opening sentence, from the notes that name the person, is missing for Tom and Dr Okafor ("Dr
-  Okafor."). Before, the notes search's wrong answer about Dr Okafor happened to say "neurology", which the held-out
-  set counted.
+- "Who is Sam?" → "Sam is Priya's breakup partner, but you told her not to tell anyone yet": Priya asked Maya not to
+  tell, not the other way round (the first prompt's sentence, as before this change).
 - Facts learned from the lab reports' tables are attached to Dr Okafor now that the reports name her ("Dr Okafor
   INTERESTED_IN Sodium"); before, they were attached to "Dr A".
 - The library's rule is unchanged: a lower-case person from anything other than Nodel's extraction would still be taken

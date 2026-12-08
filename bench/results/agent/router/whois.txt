@@ -1,0 +1,30 @@
+Tom (6 notes)
+  first: Tom is my friend who took me on the Leeds launch work instead of a day trip [4][6].
+  retry: Tom took the Leeds answer better than expected and kept you on the launch work [4][6].
+Dr Okafor (3 notes)
+  first: Dr Okafor is your neurologist [1][3]. She increased your evening dose and requires a seizure log before allowing driving [1], and you have an appointment on November 26 at 2:40pm to discuss timing changes [3].
+  retry: NOT_FOUND
+Daniel (5 notes)
+  first: Daniel is your friend's brother, a sound engineer who joined you for coffee [1], and he texted you thanks after the flat decision [3]. He also performed brilliantly at a folk band gig last night [5]. [1][2][3][4][5]
+  retry: Daniel joined us for coffee, is a sound engineer, and his sister has a flat in Kemp Town [1]. He called about the flat; Priya and he are taking it together after changing his mind [4][5].
+Gemma (6 notes)
+  first: Gemma is your contact at Halcyon who organized the tea range brand guidelines [1][2]. [4]
+  retry: Gemma handled Halcyon contracts, invoices, and rebrand requests for the tea range [1][2][3][4][5][6].
+Priya (6 notes)
+  first: Priya is your friend [6]. The most important thing Priya does for you is that she asked me not to tell anyone about her breakup with Sam [2].
+  retry: Priya bought tickets for the concert and paid £40 each [1].
+Jonah (4 notes)
+  first: Jonah is moving up to Leeds from the studio and covering my call for him [1][2]. He paid £60 for his train back to Leeds on Lent [3] and wants a deck presentation with me on opening day, which Tom asked [4]. [1][2][3][4]
+  retry: Jonah moved up to Leeds from the studio and covered the call for me [1][2]. He paid £60 for his train back on Lent [3]. Tom asked me to come up with Jonah to present the deck [4]. [1][2][3][4]
+Rosa (6 notes)
+  first: Rosa is Daniel's sister, who needs references and a £300 deposit by 6 November [1][3]. She works nights, so text her at 07700 900123 [3]. [4]
+  retry: Rosa is the sister of Daniel who holds the Kemp Town flat until October [1]. [3][4]
+Sam (3 notes)
+  first: NOT_FOUND
+  retry: NOT_FOUND
+Aunt Carol (3 notes)
+  first: Aunt Carol is Mum's younger sister [2][3]. She organized a surprise lunch for Mum's 60th birthday in Hove, including sending money by the 30th [3].
+  retry: Aunt Carol rang about Mum's sixtieth birthday lunch on Sunday the thirteenth of December [3].
+Mrs Okoye (1 notes)
+  first: Mrs Okoye is a neighbor who holds the spare key to the user's flat [1]. 
+  retry: Mrs Okoye has the spare key to the flat at number 39 [1].

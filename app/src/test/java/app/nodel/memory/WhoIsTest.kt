@@ -1,6 +1,7 @@
 package app.nodel.memory
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -80,6 +81,22 @@ class WhoIsTest {
         assertEquals(null, WhoIsModel.firstSentence("Sam is a person in the diary entries, but there is no source that describes Sam as a friend.", "Sam"))
         assertEquals(null, WhoIsModel.firstSentence("You are Gemma, your contact at Halcyon [2].", "Gemma"))
         assertEquals(null, WhoIsModel.firstSentence("NOT_FOUND", "Sam"))
+        // The notes' and the letter's ways of writing the card's "Dr Okafor".
+        assertEquals("Dr. Okafor is your neurologist.", WhoIsModel.firstSentence("Dr. Okafor is your neurologist [1][3].", "Dr Okafor"))
+        assertEquals("Dr A. Okafor is your neurologist.", WhoIsModel.firstSentence("Dr A. Okafor is your neurologist [1].", "Dr Okafor"))
+    }
+
+    @Test fun aNoteNamesSomeoneWhateverItsDotsAndInitials() {
+        assertTrue(WhoIsModel.names("Neurologist appointment with Dr. Okafor.", "Dr Okafor"))
+        assertTrue(WhoIsModel.names("Thank you for attending your annual review with Dr A. Okafor.", "Dr Okafor"))
+        assertTrue(WhoIsModel.names("Letter from Dr. Okafor's clinic", "Dr Okafor"))
+        assertTrue(WhoIsModel.names("aunt carol rang about mum's sixtieth", "Aunt Carol"))
+        assertTrue(!WhoIsModel.names("Tomorrow I'll call the clinic", "Tom"))
+        assertTrue(!WhoIsModel.names("Carol rang", "Aunt Carol"))
+    }
+
+    @Test fun aGuessedTieInTheDiarysWordsIsDroppedToo() {
+        assertEquals(null, WhoIsModel.withoutGuessedTie("Tom is my friend.", "Tom", listOf("Tom pulled me into the small meeting room after stand-up.")))
         assertEquals("Gemma is a contact at Halcyon who handles brand guidelines for their new tea range.",
             WhoIsModel.firstSentence("Gemma is a contact at Halcyon who handles brand guidelines for their new tea range, as noted in [1] and [2]. " +
                 "She appears organised. NOT_FOUND", "Gemma"))
