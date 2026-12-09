@@ -49,7 +49,7 @@ Raw: [`quote-stems/runs/`](quote-stems/runs/).
 - "How did I feel when I sent the email turning down Leeds?" went to Personal, which read "email" as a contact
   detail: "I don't have the email turning down Leeds in your notes or documents".
 - "What did I decide about the gym in October?" was refused, but the reply ran on into the health log: "For today's
-  8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could be a banana…". It didn't come from
-  the notes search.
+  8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could be a banana…". The router's rules
+  had sent it to Health; fixed the same day ([router](../agent/router.md)).
 - "What did Tom do after my seizure?" is still "not found": LFM3 listed what each source says ("Source [1] says…"),
   and the tidy-up cut that to a first sentence with no citation.

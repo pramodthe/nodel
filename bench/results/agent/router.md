@@ -204,6 +204,25 @@ touch:
 
 And "What's the difference between an NHS number and a National Insurance number?" went to Personal (d1 chose it).
 
+## "What did I…" with a health word (9 December 2026)
+
+"What did I decide about the gym in October?" (a notes question written to be refused) went to Health by the rules:
+"gym" is a health word, and only "when/where/who/why did I…" counted as a question about the user's life. Health
+answered from today's log: "For today's 8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas
+could be a banana (100 kcal)…". Now "What did I / have I…" counts too, unless it asks what the user ate, had, drank,
+weighed or burned (`HealthRules.LIFE`: "What did I eat on Monday?" and "What did I have for dinner on Monday?" stay
+Health's). Among the labelled messages only this one has that shape.
+
+| | Before | After |
+|---|---|---|
+| The gym question | Health's step goal | "I couldn't find that in your notes." |
+| Which agent answers: 229 / held out 40 | 214 / 36 | **214 / 36** (two agents 12 of 15 / 5 of 5) |
+| Health: 25 / held out 16 | 100% / 100% | **100% / 100%** |
+
+Raw: [`router/what-did-i/`](router/what-did-i/). A first run went wrong because the phone was locked: Android doesn't let
+Nodel start a model's service from behind the lock screen, so every notes answer said "I couldn't answer that just
+now". It isn't counted.
+
 ## Limits
 
 - The split is a rule on English words: one "and", a second question word after it. "What's my blood type and my donor

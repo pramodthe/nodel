@@ -39,6 +39,12 @@ class HealthRulesTest {
         assertEquals(HealthRequest.Query(What.BURNED, Period.TODAY), p("How many calories have I burned?"))
         assertEquals(HealthRequest.Query(What.PROTEIN, Period.TODAY), p("How much protein have I had?"))
         assertEquals(HealthRequest.Query(What.MEALS, Period.YESTERDAY), p("What did I eat yesterday?"))
+        // "What did I…" about the user's life is the notes' ("gym" made it Health's, which answered with today's step goal);
+        // what they ate or weighed stays Health's.
+        assertFalse(HealthRules.isHealthTopic("What did I decide about the gym in October?"))
+        assertTrue(HealthRules.isHealthTopic("What did I eat on Monday?"))
+        assertTrue(HealthRules.isHealthTopic("What did I have for dinner on Monday?"))
+        assertTrue(HealthRules.isHealthTopic("How many calories did I burn at the gym?"))
         assertEquals(HealthRequest.Query(What.GOAL, Period.TODAY), p("Am I on track with my calories?"))
         assertEquals(HealthRequest.Query(What.WEIGHT, Period.TODAY), p("Have I lost any weight?"))
         assertEquals(HealthRequest.Open, p("open health"))
