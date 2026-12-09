@@ -166,13 +166,14 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         // with nothing left the notes don't say ("Priya's surname is Maya [8]": note 8 is about the Kemp Town flat).
         val unnamed = Verifier.unnamed(clean, evidence, allowed = question + "\n" + context)
         if (unnamed.isNotEmpty()) Log.i(TAG, "left out, names not in their notes: ${unnamed.joinToString { "${it.second} in \"${it.first.take(80)}\"" }}")
-        val grounded = if (unnamed.isEmpty()) clean else Verifier.sentences(clean).filter { s -> unnamed.none { it.first == s } }.joinToString(" ").trim()
         // LFM3 answers, then often adds on what another note says with "also", joined by a link the notes don't make ("This
         // also made you feel lighter"): such a sentence is left out, unless the question asks two things (it may answer the
-        // second: "…and what do I want to ask?").
-        val addOns = if (app.nodel.agent.Parts.asksTwo(question)) emptyList() else Verifier.addOns(grounded)
+        // second: "…and what do I want to ask?"). Which sentence came first is read before the name check leaves any out:
+        // read after, "You also bought a thank-you book…" became the first and stayed.
+        val addOns = if (app.nodel.agent.Parts.asksTwo(question)) emptyList() else Verifier.addOns(clean)
         if (addOns.isNotEmpty()) Log.i(TAG, "left out, added on: ${addOns.joinToString { "\"${it.take(80)}\"" }}")
-        val answer = if (addOns.isEmpty()) grounded else Verifier.sentences(grounded).filterNot { it in addOns }.joinToString(" ").trim()
+        val answer = if (unnamed.isEmpty() && addOns.isEmpty()) clean
+            else Verifier.sentences(clean).filter { s -> unnamed.none { it.first == s } && s !in addOns }.joinToString(" ").trim()
         if (answer.isBlank() || CITE.findAll(answer).none()) return AskOutcome.NotFound(citations, t)
         return AskOutcome.Answer(answer, r.source, citations, cited, t, Verifier.check(answer, evidence))
     }

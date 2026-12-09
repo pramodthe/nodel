@@ -18,6 +18,14 @@ class VerifierNamesTest {
         assertEquals(listOf("Priya's surname is Maya [8]." to listOf("Maya")), Verifier.unnamed("Priya's surname is Maya [8].", mapOf(8 to note27), "What is Priya's surname?"))
     }
 
+    @Test fun aShortFormInTheNoteWritesTheName() {
+        // Plans' held-out set: "…as you promised Priya [6]" was left out; the note says "Sunday lunch at Pri's".
+        val n22 = "[6] (2026-08-09) \"Sunday lunch at Pri's. She lent me her copy of The Overstory and made me promise to finish it before her book club in October.\""
+        assertTrue(Verifier.unnamed("You need to finish The Overstory before her book club in October, as you promised Priya [6].", mapOf(6 to n22), "When do I need to finish The Overstory by?").isEmpty())
+        // A different name still isn't written by it.
+        assertEquals(listOf("Rosa"), Verifier.unnamed("You borrowed The Overstory from Rosa [6].", mapOf(6 to n22), "Who lent me The Overstory?").single().second)
+    }
+
     @Test fun aSentencesFirstWordIsntAName() {
         val note = "[1] \"Rang Daniel to say yes after all. Priya and I are going to take the Kemp Town flat together.\""
         assertTrue(Verifier.unnamed("Later you changed your mind: Priya and you are taking the Kemp Town flat together [1].", mapOf(1 to note), "What happened with the flat?").isEmpty())

@@ -108,3 +108,12 @@ before, also a leaked "Wait, need to answer: …" (rightly) and the "Later…" s
 sees names, not who did what to whom ("This was also part of her breakup with Sam" passed, a wrong link between true
 names); LFM3's replies differ a little between runs on the NPU, so "Why did Priya and Sam break up?" was "not found"
 in some runs and wrongly answered in others.
+
+**A short form of a name (9 December 2026).** Plans' held-out "When do I need to finish The Overstory by?" lost its
+answer to this check: "…before your book club in October, as you promised Priya [6]" was left out, since note 6 writes
+"Sunday lunch at Pri's", not "Priya". A name now counts as written when the note writes its first three or more letters
+as a word. And the "also" rule now reads which sentence came first before this check leaves any out (read after, the
+answer's "You also bought a thank-you book…" had become the first sentence and stayed). Plans' held-out set 64% → 71%
+(that question); every other question of Plans, the five notes sets, Maya's 25 and two-agent kept its result; the check
+still left out "Priya's surname is Maya [8]" and "You were told by Daniel to call his sister Rosa on Thursday" (he said
+to call him). Raw: [`notes-answers-runs/short-names/`](notes-answers-runs/short-names/).

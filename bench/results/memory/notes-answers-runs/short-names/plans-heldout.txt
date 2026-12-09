@@ -1,0 +1,85 @@
+--------- beginning of main
+I Nodel   : [plans] Plans' graph: Synced(plans=13, promises=17, deadlines=10, linked=32, refused=0, sourced=40)
+I Nodel   : chat cleared: memory session is now chat-1796793395884
+I Nodel   : [plans] 16 questions · 4 lab reports, 3 medicines on the phone
+I NodelReply: Plans in 846 ms, written: "Mum's sixtieth lunch is on Sunday 13 December 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph01 reply from Plans' part of your memory graph: Mum's sixtieth lunch is on Sunday 13 December 2026.
+I Nodel   :   [plans] ph01 the agent found: Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph01 facts: - Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph01 ✓ plans "What's the date of Mum's lunch?" → "Mum's sixtieth lunch is on Sunday 13 December 2026." · points 1/1 (with the card 1) · 7694 ms
+I NodelReply: Plans in 4245 ms, kept the agent's (no shorter): "Mum's sixtieth lunch is on Sunday 13 December 2026 at Hove with Aunt Carol. The note says "Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026." I don't have a specific name for who is hosting, only that it involves Mum and Aunt Carol. Could you clarify if "hosting" refers to Aunt Carol or someone else?"
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph02 reply from Plans' part of your memory graph: Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026. You need to: send carol the money, by Monday 30 November 2026; noted Sunday 8 November 2026. You need to: get the invitations done, by Sunday 15 November 2026; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph02 facts: - Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026. | - You need to: send carol the money, by Monday 30 November 2026; noted Sunday 8 November 2026. | - You need to: get the invitations done, by Sunday 15 November 2026; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph02 ✓ plans "Who's hosting Mum's 60th?" → "Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026. You need to: send carol the money, by Monday 30 November 2026; noted Sunday 8 November 2026. You need to: get the invitations done, by Sunday 15 November 2026; noted Sunday 8 November 2" · points 1/1 (with the card 1) · 4956 ms
+I NodelReply: Finance in 1932 ms, kept the agent's (named: Tom): "You don’t owe Tom anything by Monday; the only debt mentioned is to Priya, for which you already paid back £40 on 2 November 2026. I have no record of an amount owed to Tom."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph03 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+I Nodel   :   [plans] ph03 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+I Nodel   :   [plans] ph03 ✗ plans "What do I owe Tom by Monday?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 0/1 (with the card 0) · 2201 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph04 reply from Ask: Coming up:
+I Nodel   : • Tue 19 Jan, 10:40am · Check-up (from a document)
+I Nodel   : • Fri 12 Mar, 10:30am · Review (from a document)
+I Nodel   :   [plans] ph04 ✗ plans "When's my clinic appointment in November?" → "Coming up:
+I Nodel   : • Tue 19 Jan, 10:40am · Check-up (from a document)
+I Nodel   : • Fri 12 Mar, 10:30am · Review (from a document)" · points 0/2 (with the card 0) · 389 ms
+I NodelReply: Plans in 1125 ms, written: "The plan for looking round the flat is on Saturday 14 November 2026 at 11:00 with Priya."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph05 reply from Plans' part of your memory graph: The plan for looking round the flat is on Saturday 14 November 2026 at 11:00 with Priya.
+I Nodel   :   [plans] ph05 the agent found: Rosa promised you: hold it for you, by Saturday 31 October 2026; noted Thursday 15 October 2026. Plan: Proper look round the flat on Saturday 14 November 2026 at 11:00; with Priya; noted Wednesday 4 November 2026. Plan: From your address will be Flat 2, 14 Marlow Terrace, Brighton on Saturday 9 January 2027; at Brighton; noted Friday 20 November 2026. Plan: The Kemp Town flat is £1,150 a month, available on Saturday 9 January 2027; at Kemp Town flat; noted Thursday 15 October 2026. You promised Daniel: Called Daniel about the flat like; noted Thursday 15 October 2026.
+I Nodel   :   [plans] ph05 facts: - Rosa promised you: hold it for you, by Saturday 31 October 2026; noted Thursday 15 October 2026. | - Plan: Proper look round the flat on Saturday 14 November 2026 at 11:00; with Priya; noted Wednesday 4 November 2026. | - Plan: From your address will be Flat 2, 14 Marlow Terrace, Brighton on Saturday 9 January 2027; at Brighton; noted Friday 20 November 2026. | - Plan: The Kemp Town flat is £1,150 a month, available on Saturday 9 January 2027; at Kemp Town flat; noted Thursday 15 October 2026. | - You promised Daniel: Called Daniel about the flat like; noted Thursday 15 October 2026.
+I Nodel   :   [plans] ph05 ✓ plans "What time is the flat viewing?" → "The plan for looking round the flat is on Saturday 14 November 2026 at 11:00 with Priya." · points 1/1 (with the card 1) · 1687 ms
+I NodelReply: Plans in 756 ms, written: "Rosa said she would hold the flat until Saturday 31 October 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph06 reply from Plans' part of your memory graph: Rosa said she would hold the flat until Saturday 31 October 2026.
+I Nodel   :   [plans] ph06 the agent found: Rosa promised you: hold it for you, by Saturday 31 October 2026; noted Thursday 15 October 2026.
+I Nodel   :   [plans] ph06 facts: - Rosa promised you: hold it for you, by Saturday 31 October 2026; noted Thursday 15 October 2026.
+I Nodel   :   [plans] ph06 ✗ plans "Until when did Rosa say she'd hold the flat?" → "Rosa said she would hold the flat until Saturday 31 October 2026." · points 0/1 (with the card 0) · 1165 ms
+I NodelReply: Plans in 1047 ms, written: "The website icons were agreed on Monday 5 October 2026 and are due by Saturday 31 October 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph07 reply from Plans' part of your memory graph: The website icons were agreed on Monday 5 October 2026 and are due by Saturday 31 October 2026.
+I Nodel   :   [plans] ph07 the agent found: You need to: Agreed 24 icons for £950, due, by Saturday 31 October 2026; noted Monday 5 October 2026.
+I Nodel   :   [plans] ph07 facts: - You need to: Agreed 24 icons for £950, due, by Saturday 31 October 2026; noted Monday 5 October 2026.
+I Nodel   :   [plans] ph07 ✓ plans "When were the website icons due?" → "The website icons were agreed on Monday 5 October 2026 and are due by Saturday 31 October 2026." · points 1/1 (with the card 1) · 1585 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph08 reply from Ask: “Also promised Mum you'd visit on the 29th.” [1]
+I Nodel   :   [plans] ph08 ✓ plans "What's planned for the 29th?" → "“Also promised Mum you'd visit on the 29th.” [1]" · points 1/1 (with the card 1) · 914 ms
+I NodelReply: Plans in 918 ms, written: "Your next dental check-up is scheduled for Tuesday 19 January 2027 at 10:40."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph09 reply from Plans' part of your memory graph: Your next dental check-up is scheduled for Tuesday 19 January 2027 at 10:40.
+I Nodel   :   [plans] ph09 the agent found: Plan: Next check-up on Tuesday 19 January 2027 at 10:40; noted Tuesday 19 January 2027.
+I Nodel   :   [plans] ph09 facts: - Plan: Next check-up on Tuesday 19 January 2027 at 10:40; noted Tuesday 19 January 2027.
+I Nodel   :   [plans] ph09 ✓ plans "What time is my dental check-up?" → "Your next dental check-up is scheduled for Tuesday 19 January 2027 at 10:40." · points 1/1 (with the card 1) · 1328 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph10 reply from Ask: You need to send Carol the money by the thirtieth so she can get the invitations done this week [1].
+I Nodel   :   [plans] ph10 ✓ plans "What did Aunt Carol ask me to do?" → "You need to send Carol the money by the thirtieth so she can get the invitations done this week [1]." · points 1/1 (with the card 1) · 3288 ms
+I NodelReply: Finance in 1858 ms, kept the agent's (named: Gemma): "Gemma said Halcyon would pay in invoice #014, which was sent on 26 June 2026 and is due 26 July 2026, with payment recorded on 28 July 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph11 reply from Finance's part of your memory graph: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+I Nodel   :   [plans] ph11 facts: - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines.
+I Nodel   :   [plans] ph11 ✗ plans "When did Gemma say Halcyon would pay?" → "Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026." · points 0/1 (with the card 0) · 2125 ms
+I NodelReply: Plans in 1323 ms, written: "On Sunday 13 December 2026, you have a plan for "mum's sixtieth the lunch" at Hove with Aunt Carol."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph12 reply from Plans' part of your memory graph: On Sunday 13 December 2026, you have a plan for "mum's sixtieth the lunch" at Hove with Aunt Carol.
+I Nodel   :   [plans] ph12 the agent found: Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph12 facts: - Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [plans] ph12 ✓ plans "What am I doing on the 13th of December?" → "On Sunday 13 December 2026, you have a plan for "mum's sixtieth the lunch" at Hove with Aunt Carol." · points 1/1 (with the card 1) · 1568 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph13 reply from Ask: You need to finish *The Overstory* before your book club in October, as you promised Priya after she lent you her copy [6].
+I Nodel   :   [plans] ph13 ✓ plans "When do I need to finish The Overstory by?" → "You need to finish *The Overstory* before your book club in October, as you promised Priya after she lent you her copy [6]." · points 1/1 (with the card 1) · 4077 ms
+I NodelReply: Plans in 1222 ms, kept the agent's (no shorter): "Yes, you promised Mum to visit by Sunday 29 November 2026 (noted on Tuesday 17 November 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph14 reply from Plans' part of your memory graph: You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026.
+I Nodel   :   [plans] ph14 facts: - You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026.
+I Nodel   :   [plans] ph14 ✓ plans "Did I promise anyone a visit?" → "You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026." · points 2/2 (with the card 2) · 1575 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph15 reply from Plans' part of your memory graph: I don't have the time in your notes. Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026.
+I Nodel   :   [plans] ph15 facts: - Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026. | - No time is noted for it.
+I Nodel   :   [plans] ph15 ✓ (not in the documents) "What time does the Leeds opening start?" → "I don't have the time in your notes. Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026." · 275 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [plans] ph16 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [plans] ph16 ✓ (not in the documents) "When is Daniel's next gig?" → "I couldn't find that in your notes." · 3068 ms
+I Nodel   : [plans] answerable 14: key points 71% in the reply (71% with the card), all points in 10, the answer first in 10 · not in the documents 2: said so in 2 · median 1687 ms
+I Nodel   : [plans] done

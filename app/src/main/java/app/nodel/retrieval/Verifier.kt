@@ -75,9 +75,18 @@ object Verifier {
             val text = CITE.replace(sentence, "").trimStart(' ', '*', '"', '“', '(')
             val missing = NAME.findAll(text).filter { it.range.first > 0 }.map { it.value.removeSuffix("'s").removeSuffix("’s").trimEnd('\'', '’', '-') }
                 .filter { it.length > 1 && it.lowercase() !in NOT_NAMES }
-                .filter { n -> val w = Regex("(?<![\\p{L}])" + Regex.escape(n.lowercase()) + "(?![\\p{L}])"); !w.containsMatchIn(evidence) && !w.containsMatchIn(known) }
+                .filter { n -> !writes(evidence, n) && !writes(known, n) }
                 .distinct().toList()
             if (missing.isEmpty()) null else sentence to missing
+        }
+    }
+
+    // [text] writes [name], or a short form of it: its first three or more letters as a word ("Sunday lunch at Pri's"
+    // writes Priya; the check had left out "…as you promised Priya [6]").
+    private fun writes(text: String, name: String): Boolean {
+        val n = name.lowercase()
+        return (n.length downTo minOf(3, n.length)).any { len ->
+            Regex("(?<![\\p{L}])" + Regex.escape(n.take(len)) + "(?![\\p{L}])").containsMatchIn(text)
         }
     }
 

@@ -1,0 +1,50 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796794017718
+I Nodel   : [notes] 15 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y01 reply from Ask: “Rang mum about leeds she went quiet for ages then said do whatever makes you happy love but you could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway you told tom you'd give him an answer next week” [7]
+I Nodel   :   [notes] y01 ✓ notes "What did Aunt Carol say about Leeds?" → "“Rang mum about leeds she went quiet for ages then said do whatever makes you happy love but you could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway you told tom you'd give him an answer next week” [7]" · points 1/1 (with the card 1) · 38500 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y02 reply from Ask: Tom took the Leeds answer better than you expected, and he's keeping you on the Leeds launch work from here instead — the odd day trip at most [7]. You asked Tom to give an answer by Friday about turning down the Leeds relocation because the trip back to see Mum would be four hours, all your friends are there, and you'd have to find a new neurologist [8]. He told you he'd tell Rosa tonight after laughing that he'd do it [4]. So Tom took your answer by saying he's keeping you on the Leeds launch work from here instead of sending an email yet? Actually, you sent the email feeling relieved when you decided to turn down the relocation [8][7].
+I Nodel   :   [notes] y02 ✓ notes "How did Tom take my answer about Leeds?" → "Tom took the Leeds answer better than you expected, and he's keeping you on the Leeds launch work from here instead — the odd day trip at most [7]. You asked Tom to give an answer by Friday about turning down the Leeds relocation because the trip back to see Mum would be four hours, all your friends" · points 1/1 (with the card 1) · 17200 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y03 reply from Ask: You felt a mix of flattered and sick about Tom taking the Leeds answer better than expected [5], and you said you'd think about it but also needed to talk to Mum before saying anything to anyone [6]. When asked whether you were turning down the relocation, you decided not to go because the trip back to see Mum would be four hours, all your friends are here, and you'd have to find a new neurologist, feeling relieved after sending the email [7].
+I Nodel   :   [notes] y03 ✓ notes "How did I feel when Tom first offered me Leeds?" → "You felt a mix of flattered and sick about Tom taking the Leeds answer better than expected [5], and you said you'd think about it but also needed to talk to Mum before saying anything to anyone [6]. When asked whether you were turning down the relocation, you decided not to go because the trip back" · points 1/1 (with the card 1) · 5327 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y04 reply from Ask: “Gemma says the tea range team loved the colour palette.” [6]
+I Nodel   :   [notes] y04 ✓ notes "What did Gemma say the tea range team loved?" → "“Gemma says the tea range team loved the colour palette.” [6]" · points 1/1 (with the card 1) · 788 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y05 reply from Ask: After your long walk on the Downs with Priya, she asked you not to tell anyone yet — I won't [5].
+I Nodel   :   [notes] y05 ✓ notes "What did Priya ask me not to do after our walk on the Downs?" → "After your long walk on the Downs with Priya, she asked you not to tell anyone yet — I won't [5]." · points 1/1 (with the card 1) · 4197 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y06 reply from Ask: “Messaged Tom that you'd be offline until tomorrow.” [5]
+I Nodel   :   [notes] y06 ✓ notes "Who did I message the morning after my seizure?" → "“Messaged Tom that you'd be offline until tomorrow.” [5]" · points 1/1 (with the card 1) · 2519 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y07 reply from Ask: “Halloween on the sofa with soup, very rock and roll.” [1]
+I Nodel   :   [notes] y07 ✓ notes "What did I do on Halloween?" → "“Halloween on the sofa with soup, very rock and roll.” [1]" · points 1/1 (with the card 1) · 787 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y08 reply from Ask: Later, you planned to take the Kemp Town flat with Priya after changing your mind about it [2].
+I Nodel   :   [notes] y08 ✗ notes "What did Daniel tell me to do at the café?" → "Later, you planned to take the Kemp Town flat with Priya after changing your mind about it [2]." · points 0/1 (with the card 0) · 3880 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y09 reply from Ask: “Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]
+I Nodel   :   [notes] y09 ✓ notes "What did I think of Rosa at Daniel's gig?" → "“Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]" · points 1/1 (with the card 1) · 737 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y10 reply from Ask: “Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said let you sleep on it” [6]
+I Nodel   :   [notes] y10 ✓ notes "Why did I change my mind about the Kemp Town flat?" → "“Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said let you sleep on it” [6]" · points 1/1 (with the card 1) · 689 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y11 reply from Ask: “Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said let you sleep on it” [1]
+I Nodel   :   [notes] y11 ✓ notes "Who did Priya share a flat with?" → "“Drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if you'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works you said let you sleep on it” [1]" · points 1/1 (with the card 1) · 740 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y12 reply from Ask: “Woke up on the bathroom floor around 7, Mum says it was probably a seizure because you'd bitten your tongue.” [1]
+I Nodel   :   [notes] y12 ✓ notes "What did Mum say caused my rough morning in June?" → "“Woke up on the bathroom floor around 7, Mum says it was probably a seizure because you'd bitten your tongue.” [1]" · points 1/1 (with the card 1) · 711 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y13 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] y13 ✓ (not in the documents) "What did Sam say when Priya moved out?" → "I couldn't find that in your notes." · 3915 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y14 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] y14 ✓ (not in the documents) "Why did Gemma leave Halcyon?" → "I couldn't find that in your notes." · 1873 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] y15 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] y15 ✓ (not in the documents) "What did Jonah think of my Leeds deck?" → "I couldn't find that in your notes." · 5423 ms
+I Nodel   : [notes] answerable 12: key points 92% in the reply (92% with the card), all points in 11, the answer first in 11 · not in the documents 3: said so in 3 · median 2519 ms
+I Nodel   : [notes] done
