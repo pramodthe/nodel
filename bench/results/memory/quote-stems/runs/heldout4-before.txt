@@ -1,0 +1,43 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796779103005
+I Nodel   : [notes] 12 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z01 reply from Ask: “Decided: You're turning down the Leeds relocation.” [5]
+I Nodel   :   [notes] z01 ✓ notes "What did I decide about the Leeds relocation?" → "“Decided: You're turning down the Leeds relocation.” [5]" · points 1/1 (with the card 1) · 27812 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z02 reply from Ask: “Signed your first freelance contract with Halcyon — brand guidelines for their new tea range.” [3]
+I Nodel   :   [notes] z02 ✓ notes "Who did I sign my first freelance contract with?" → "“Signed your first freelance contract with Halcyon — brand guidelines for their new tea range.” [3]" · points 1/1 (with the card 1) · 4712 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z03 reply from Ask: You registered properly with Preston Park Surgery [3].
+I Nodel   :   [notes] z03 ✓ notes "Which surgery did I register with?" → "You registered properly with Preston Park Surgery [3]." · points 1/1 (with the card 1) · 6990 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z04 reply from Ask: You cancelled the gym in May [1].
+I Nodel   :   [notes] z04 ✓ notes "What did I cancel in May?" → "You cancelled the gym in May [1]." · points 1/1 (with the card 1) · 1142 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z05 reply from Personal's part of your memory graph: I don't have the email turning down Leeds in your notes or documents.
+I Nodel   :   [notes] z05 facts: I don't have the email turning down Leeds in your notes or documents.
+I Nodel   :   [notes] z05 ✗ notes "How did I feel when I sent the email turning down Leeds?" → "I don't have the email turning down Leeds in your notes or documents." · points 0/1 (with the card 0) · 348 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z06 reply from Ask: Daniel joined you and Priya for coffee at the Bond Street café [1].
+I Nodel   :   [notes] z06 ✓ notes "Who joined Priya and me for coffee?" → "Daniel joined you and Priya for coffee at the Bond Street café [1]." · points 1/1 (with the card 1) · 1630 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z07 reply from Ask: “Tom pulled you into the small meeting room after stand-up.” [12]
+I Nodel   :   [notes] z07 ✓ notes "Where did Tom pull me into after stand-up?" → "“Tom pulled you into the small meeting room after stand-up.” [12]" · points 1/1 (with the card 1) · 2437 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z08 reply from Ask: “Finally finished The Overstory.” [1]
+I Nodel   :   [notes] z08 ✓ notes "What did I finish reading in November?" → "“Finally finished The Overstory.” [1]" · points 1/1 (with the card 1) · 729 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z09 reply from Ask: “Ran into Sam at the station.” [1]
+I Nodel   :   [notes] z09 ✓ notes "Who did I run into at the station?" → "“Ran into Sam at the station.” [1]" · points 1/1 (with the card 1) · 742 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z10 reply from Ask: “Picked up the new bike from pedal works changed the lock combination to four seven one nine the frame number is on the receipt if it ever gets nicked” [3]
+I Nodel   :   [notes] z10 ✓ notes "Where did I pick up the new bike?" → "“Picked up the new bike from pedal works changed the lock combination to four seven one nine the frame number is on the receipt if it ever gets nicked” [3]" · points 1/1 (with the card 1) · 720 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z11 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [notes] z11 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [notes] z11 ✓ (not in the documents) "Who did I message about the dentist?" → "I don't have that in what you've asked me to do on this phone." · 381 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z12 reply from Ask: I don't have a note about your gym decision from October, so please log it or tell me what you decided. For today's 8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could be a banana (100 kcal) or a handful of almonds (≈150 kcal). Let me know when you add food or movement.
+I Nodel   :   [notes] z12 ✓ (not in the documents) "What did I decide about the gym in October?" → "I don't have a note about your gym decision from October, so please log it or tell me what you decided. For today's 8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could " · 3850 ms
+I Nodel   : [notes] answerable 10: key points 90% in the reply (90% with the card), all points in 9, the answer first in 9 · not in the documents 2: said so in 2 · median 1630 ms
+I Nodel   : [notes] done

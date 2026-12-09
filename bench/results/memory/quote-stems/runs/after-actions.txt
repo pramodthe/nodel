@@ -1,0 +1,103 @@
+--------- beginning of main
+I Nodel   : [actions] Maya's demo actions added to the Activity log: 0
+I Nodel   : [actions] Actions' graph: Synced(actions=43, tools=40, linked=11, refused=0)
+I Nodel   : chat cleared: memory session is now chat-1796778930031
+I Nodel   : [actions] 24 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a01 reply from Actions' part of your memory graph (what you asked me to do): On Sunday 29 November 2026 at 10:00 you asked me for this. Call to Mum: I opened the dialler (the call itself was on your phone).
+I Nodel   :   [actions] a01 facts: - On Sunday 29 November 2026 at 10:00 you asked me for this. Call to Mum: I opened the dialler (the call itself was on your phone).
+I Nodel   :   [actions] a01 ✓ actions "When did I last ask you to call Mum?" → "On Sunday 29 November 2026 at 10:00 you asked me for this. Call to Mum: I opened the dialler (the call itself was on your phone)." · points 1/1 (with the card 1) · 1762 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a02 reply from Actions' part of your memory graph (what you asked me to do): Number of times: 2. Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 29 November 2026 at 10:00. Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 8 March 2026 at 20:10.
+I Nodel   :   [actions] a02 facts: - Number of times: 2. | - Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 29 November 2026 at 10:00. | - Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 8 March 2026 at 20:10.
+I Nodel   :   [actions] a02 ✓ actions "How many times have I asked you to call Mum?" → "Number of times: 2. Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 29 November 2026 at 10:00. Call to Mum: I opened the dialler (the call itself was on your phone). You asked for it on Sunday 8 March 2026 at 20:10." · points 1/1 (with the card 1) · 367 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a03 reply from Actions' part of your memory graph (what you asked me to do): Text to Daniel: "Thanks, but no to the Kemp Town flat"; I opened Messages with it for you to send. You asked for it on Monday 19 October 2026 at 18:05.
+I Nodel   :   [actions] a03 facts: - Text to Daniel: "Thanks, but no to the Kemp Town flat"; I opened Messages with it for you to send. You asked for it on Monday 19 October 2026 at 18:05.
+I Nodel   :   [actions] a03 ✓ actions "What did I text Daniel about the flat?" → "Text to Daniel: "Thanks, but no to the Kemp Town flat"; I opened Messages with it for you to send. You asked for it on Monday 19 October 2026 at 18:05." · points 1/1 (with the card 1) · 268 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a04 reply from Actions' part of your memory graph (what you asked me to do): On Thursday 26 November 2026 at 21:30 you asked me for this. Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it.
+I Nodel   :   [actions] a04 facts: - On Thursday 26 November 2026 at 21:30 you asked me for this. Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it.
+I Nodel   :   [actions] a04 ✓ actions "When did I set an alarm for the Leeds train?" → "On Thursday 26 November 2026 at 21:30 you asked me for this. Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it." · points 1/1 (with the card 1) · 243 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a05 reply from Actions' part of your memory graph (what you asked me to do): Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30.
+I Nodel   :   [actions] a05 facts: - Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30.
+I Nodel   :   [actions] a05 ✓ actions "What time was my alarm for the Leeds train?" → "Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30." · points 1/1 (with the card 1) · 306 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a06 reply from Actions' part of your memory graph (what you asked me to do): Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00. Text to Aunt Carol: "I'll send the £50 by the 30th"; I opened Messages with it for you to send. You asked for it on Sunday 8 November 2026 at 18:00. Text to Rosa: "The holding deposit is paid"; I opened Messages with it for you to send. You asked for it on Thursday 5 November 2026 at 09:00. Text to Daniel: "Thanks, but no to the Kemp Town flat"; I opened Messages with it for you to send. You asked for it on Monday 19 October 2026 at 18:05. Text to Priya: "Thanks for the tickets, I'll pay you back"; I opened Messages with it for you to send. You asked for it on Saturday 11 April 2026 at 19:30. Text to Tom: "I'll give you an answer next week"; I opened Messages with it for you to send. You asked for it on Monday 9 March 2026 at 08:45.
+I Nodel   :   [actions] a06 facts: - Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. | - Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00. | - Text to Aunt Carol: "I'll send the £50 by the 30th"; I opened Messages with it for you to send. You asked for it on Sunday 8 November 2026 at 18:00. | - Text to Rosa: "The holding deposit is paid"; I opened Messages with it for you to send. You asked for it on Thursday 5 November 2026 at 09:00. | - Text to Daniel: "Thanks, but no to the Kemp Town flat"; I opened Messages with it for you to send. You asked for it on Monday 19 October 2026 at 18:05. | - Text to Priya: "Thanks for the tickets, I'll pay you back"; I opened Messages with it for you to send. You asked for it on Saturday 11 April 2026 at 19:30. | - Text to Tom: "I'll give you an answer next week"; I opened Messages with it for you to send. You asked for it on Monday 9 March 2026 at 08:45.
+I Nodel   :   [actions] a06 ✓ actions "Who have I texted through you?" → "Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00. Text to Aunt" · points 6/6 (with the card 6) · 558 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a07 reply from Actions' part of your memory graph (what you asked me to do): Email to Tom, subject "Leeds deck": I opened your email app with it. You asked for it on Sunday 22 November 2026 at 22:30.
+I Nodel   :   [actions] a07 facts: - Email to Tom, subject "Leeds deck": I opened your email app with it. You asked for it on Sunday 22 November 2026 at 22:30.
+I Nodel   :   [actions] a07 ✓ actions "Did I email Tom the Leeds deck?" → "Email to Tom, subject "Leeds deck": I opened your email app with it. You asked for it on Sunday 22 November 2026 at 22:30." · points 1/1 (with the card 1) · 334 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a08 reply from Actions' part of your memory graph (what you asked me to do): On Wednesday 28 October 2026 at 12:15 you asked me for this. Rosa's number, 07700 900123: I opened Contacts to save it.
+I Nodel   :   [actions] a08 facts: - On Wednesday 28 October 2026 at 12:15 you asked me for this. Rosa's number, 07700 900123: I opened Contacts to save it.
+I Nodel   :   [actions] a08 ✓ actions "When did I save Rosa's number?" → "On Wednesday 28 October 2026 at 12:15 you asked me for this. Rosa's number, 07700 900123: I opened Contacts to save it." · points 1/1 (with the card 1) · 226 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a09 reply from Actions' part of your memory graph (what you asked me to do): Calendar event "Leeds studio opening" (25 November · Leeds): I added it to your calendar. You asked for it on Friday 13 November 2026 at 20:30.
+I Nodel   :   [actions] a09 facts: - Calendar event "Leeds studio opening" (25 November · Leeds): I added it to your calendar. You asked for it on Friday 13 November 2026 at 20:30.
+I Nodel   :   [actions] a09 ✓ actions "What did you add to my calendar in November?" → "Calendar event "Leeds studio opening" (25 November · Leeds): I added it to your calendar. You asked for it on Friday 13 November 2026 at 20:30." · points 1/1 (with the card 1) · 248 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a10 reply from Actions' part of your memory graph (what you asked me to do): Directions to Brighton station: I opened Maps. You asked for it on Friday 27 November 2026 at 07:40.
+I Nodel   :   [actions] a10 facts: - Directions to Brighton station: I opened Maps. You asked for it on Friday 27 November 2026 at 07:40.
+I Nodel   :   [actions] a10 ✓ actions "Where did I ask for directions on the 27th?" → "Directions to Brighton station: I opened Maps. You asked for it on Friday 27 November 2026 at 07:40." · points 1/1 (with the card 1) · 246 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a11 reply from Actions' part of your memory graph (what you asked me to do): Directions to Royal Sussex County Hospital: I opened Maps. You asked for it on Friday 4 December 2026 at 08:30.
+I Nodel   :   [actions] a11 facts: - Directions to Royal Sussex County Hospital: I opened Maps. You asked for it on Friday 4 December 2026 at 08:30.
+I Nodel   :   [actions] a11 ✓ actions "What did I ask you to do on 4 December?" → "Directions to Royal Sussex County Hospital: I opened Maps. You asked for it on Friday 4 December 2026 at 08:30." · points 1/1 (with the card 1) · 242 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a12 reply from Actions' part of your memory graph (what you asked me to do): Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. Text to Aunt Carol: "I'll send the £50 by the 30th"; I opened Messages with it for you to send. You asked for it on Sunday 8 November 2026 at 18:00.
+I Nodel   :   [actions] a12 facts: - Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. | - Text to Aunt Carol: "I'll send the £50 by the 30th"; I opened Messages with it for you to send. You asked for it on Sunday 8 November 2026 at 18:00.
+I Nodel   :   [actions] a12 ✓ actions "What did I text Aunt Carol?" → "Text to Aunt Carol: "The money's sent"; I opened Messages with it for you to send. You asked for it on Monday 30 November 2026 at 09:15. Text to Aunt Carol: "I'll send the £50 by the 30th"; I opened Messages with it for you to send. You asked for it on Sunday 8 November 2026 at 18:00." · points 2/2 (with the card 2) · 255 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a13 reply from Actions' part of your memory graph (what you asked me to do): Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00.
+I Nodel   :   [actions] a13 facts: - Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00.
+I Nodel   :   [actions] a13 ✓ actions "Did I text Jonah about the money?" → "Text to Jonah: "No rush on the £60, payday is fine"; I opened Messages with it for you to send. You asked for it on Tuesday 10 November 2026 at 21:00." · points 1/1 (with the card 1) · 194 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a14 reply from Actions' part of your memory graph (what you asked me to do): On Saturday 11 April 2026 at 19:30 you asked me for this. Text to Priya: "Thanks for the tickets, I'll pay you back"; I opened Messages with it for you to send.
+I Nodel   :   [actions] a14 facts: - On Saturday 11 April 2026 at 19:30 you asked me for this. Text to Priya: "Thanks for the tickets, I'll pay you back"; I opened Messages with it for you to send.
+I Nodel   :   [actions] a14 ✓ actions "When did I last ask you to text Priya?" → "On Saturday 11 April 2026 at 19:30 you asked me for this. Text to Priya: "Thanks for the tickets, I'll pay you back"; I opened Messages with it for you to send." · points 1/1 (with the card 1) · 252 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a15 reply from Actions' part of your memory graph (what you asked me to do): Email to Gemma, subject "Invoice #014: brand guidelines": I opened your email app with it. You asked for it on Friday 26 June 2026 at 17:20.
+I Nodel   :   [actions] a15 facts: - Email to Gemma, subject "Invoice #014: brand guidelines": I opened your email app with it. You asked for it on Friday 26 June 2026 at 17:20.
+I Nodel   :   [actions] a15 ✓ actions "What did I email Gemma?" → "Email to Gemma, subject "Invoice #014: brand guidelines": I opened your email app with it. You asked for it on Friday 26 June 2026 at 17:20." · points 1/1 (with the card 1) · 241 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a16 reply from Actions' part of your memory graph (what you asked me to do): Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30. Alarm to ring at 6:30 tomorrow, for: walk to work: I set it. You asked for it on Tuesday 19 May 2026 at 21:00.
+I Nodel   :   [actions] a16 facts: - Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30. | - Alarm to ring at 6:30 tomorrow, for: walk to work: I set it. You asked for it on Tuesday 19 May 2026 at 21:00.
+I Nodel   :   [actions] a16 ✓ actions "What alarms have I asked you to set?" → "Alarm to ring at 6:30 tomorrow, for: Leeds train: I set it. You asked for it on Thursday 26 November 2026 at 21:30. Alarm to ring at 6:30 tomorrow, for: walk to work: I set it. You asked for it on Tuesday 19 May 2026 at 21:00." · points 2/2 (with the card 2) · 437 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a17 reply from Actions' part of your memory graph (what you asked me to do): Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20.
+I Nodel   :   [actions] a17 facts: - Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20.
+I Nodel   :   [actions] a17 ✓ actions "Which calendar event did I ask you to delete?" → "Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20." · points 1/1 (with the card 1) · 215 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a18 reply from Actions' part of your memory graph (what you asked me to do): Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20.
+I Nodel   :   [actions] a18 facts: - Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20.
+I Nodel   :   [actions] a18 ✓ actions "Did I delete the dentist appointment?" → "Calendar event "Dentist": I deleted it from your calendar; then you undid it, and it was put back. You asked for it on Tuesday 1 December 2026 at 19:20." · points 1/1 (with the card 1) · 189 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a19 reply from Actions' part of your memory graph (what you asked me to do): On Thursday 19 November 2026 at 16:10 you asked me for this. Directions to Fernhill Books: I opened Maps.
+I Nodel   :   [actions] a19 facts: - On Thursday 19 November 2026 at 16:10 you asked me for this. Directions to Fernhill Books: I opened Maps.
+I Nodel   :   [actions] a19 ✓ actions "When did I ask for directions to Fernhill Books?" → "On Thursday 19 November 2026 at 16:10 you asked me for this. Directions to Fernhill Books: I opened Maps." · points 1/1 (with the card 1) · 258 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a20 reply from Actions' part of your memory graph (what you asked me to do): Music, lo-fi: I opened your music app. You asked for it on Saturday 5 December 2026 at 19:00.
+I Nodel   :   [actions] a20 facts: - Music, lo-fi: I opened your music app. You asked for it on Saturday 5 December 2026 at 19:00.
+I Nodel   :   [actions] a20 ✓ actions "What did I ask you to play?" → "Music, lo-fi: I opened your music app. You asked for it on Saturday 5 December 2026 at 19:00." · points 1/1 (with the card 1) · 270 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a21 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a21 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a21 ✓ (not in the documents) "When did I last ask you to call Priya?" → "I don't have that in what you've asked me to do on this phone." · 236 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a22 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a22 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a22 ✓ (not in the documents) "Did I text Sam?" → "I don't have that in what you've asked me to do on this phone." · 587 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a23 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a23 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a23 ✓ (not in the documents) "What alarm did I set for the dentist?" → "I don't have that in what you've asked me to do on this phone." · 402 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [actions] a24 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a24 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [actions] a24 ✓ (not in the documents) "When did I email Daniel?" → "I don't have that in what you've asked me to do on this phone." · 392 ms
+I Nodel   : [actions] answerable 20: key points 100% in the reply (100% with the card), all points in 20, the answer first in 16 · not in the documents 4: said so in 4 · median 258 ms
+I Nodel   : [actions] done

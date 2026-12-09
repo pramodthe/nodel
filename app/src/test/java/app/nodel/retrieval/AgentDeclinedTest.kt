@@ -91,4 +91,12 @@ class AgentDeclinedTest {
         assertEquals(listOf("Neurologist appointment with Dr. Okafor.", "She increased the dose."), AskEngine.sentences(notes[2].second))
         assertTrue(AskEngine.candidates("What is the capital of Peru?", notes).isEmpty())
     }
+
+    @Test fun aWordsFormsAreOneWord() {
+        // "Who did I message the morning after my seizure?" wasn't offered "Messaged Tom…": "messaged" and "message" differed.
+        val seizure = listOf(9 to "Rough morning. Took my Keppra late, at 11 instead of 8. Messaged Tom that I'd be offline until tomorrow.")
+        assertTrue(AskEngine.candidates("Who did I message the morning after my seizure?", seizure).any { it.second == "Messaged Tom that I'd be offline until tomorrow." })
+        assertEquals(AskEngine.stems("called phoned decided cancelled"), AskEngine.stems("call phone decide cancel"))
+        assertEquals(setOf("messag"), AskEngine.stems("messages"))
+    }
 }

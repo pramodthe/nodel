@@ -78,6 +78,11 @@ which words them differently from run to run; none was a quote.
   been sleeping…" to Finance ("how much").
 
 
+## A word's forms in the quote step (9 December 2026)
+
+"Who did I message…?" wasn't offered "Messaged Tom…" to quote: "messaged" and "message" had different stems. Now a
+word's forms share one; one question gained its answer, nothing else changed. See [quote-stems](quote-stems.md).
+
 ## Sentences added on with "also" (9 December 2026)
 
 Most false statements were in a sentence LFM3 adds after the answer with "also" ("You also texted Daniel about it but

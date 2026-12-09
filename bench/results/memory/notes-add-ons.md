@@ -102,5 +102,7 @@ Actions' reply stands.
   levetiracetam by 9 pm": Dr Okafor told her that).
 - When the name check leaves out the first sentence, an "also" sentence can become the first and stay ("He also said
   he'd ask her about the rent", true, but not the answer).
-- "Who did I message the morning after my seizure?" still gets Actions' "I don't have that": the search didn't find the
-  seizure note (its "morning" sent it through LFM3's reading of dates), so there was nothing to quote.
+- "Who did I message the morning after my seizure?" still got Actions' "I don't have that". The search did find the
+  seizure note (first by words and by meaning); its answer, "Messaged Tom…", wasn't offered to d1 to quote, because
+  "messaged" and "message" didn't share a stem. (An earlier version of this line blamed LFM3's reading of dates; the
+  dates it read, logged since, show it gave none. Fixed in [quote-stems](quote-stems.md).)

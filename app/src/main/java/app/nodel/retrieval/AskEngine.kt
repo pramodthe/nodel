@@ -76,6 +76,8 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
             if (follow == null) pq else pq.copy(text = follow.first + " " + question, keywords = (pq.keywords + Lexical.keywords(follow.first)).distinct())
         }; t["parse"] = System.currentTimeMillis() - t0
         lastQuery = parsed
+        if (parsed.start != null || parsed.end != null) Log.i(TAG, "dates for \"$question\": ${parsed.start}..${parsed.end} " +
+            "(${if (monthRange(question, today) != null) "a month, by rule" else "read by LFM3"}); only notes in them are searched")
         onParsed(parsed)
         // The graph finds the way, the notes give the answer: "Daniel's sister" is searched with Rosa's name too.
         t0 = System.currentTimeMillis()
@@ -260,9 +262,17 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
 
         private val LEANS = Regex("^(?:he|she|they|it|his|her|their)\\b", RegexOption.IGNORE_CASE)
 
-        // The words that say what a sentence is about, with a word's ending off ("cancelled" and "cancel" are one).
-        private fun stems(text: String): Set<String> = Regex("[a-z0-9']+").findAll(text.lowercase().replace('’', '\'')).map { it.value.trim('\'') }
-            .filter { it.length > 2 && it !in QUOTE_STOP }.map { it.removeSuffix("'s").replace(Regex("(?:ing|led|ed|es|s)$"), "") }.toSet()
+        // The words that say what a sentence is about, each word's forms as one: the ending off, then a doubled last letter
+        // and a last "e" ("messaged" and "message" are "messag", "called" and "call" "cal", "cancelled" and "cancel"
+        // "cancel"). Without the last two, "Messaged Tom…" shared no word with "Who did I message…?" and wasn't offered.
+        internal fun stems(text: String): Set<String> = Regex("[a-z0-9']+").findAll(text.lowercase().replace('’', '\'')).map { it.value.trim('\'') }
+            .filter { it.length > 2 && it !in QUOTE_STOP }.map(::stem).toSet()
+
+        private fun stem(word: String): String {
+            val w = word.removeSuffix("'s")
+            val cut = w.replace(Regex("(?:ing|ed|es|s)$"), "").takeIf { it.length >= 3 } ?: w
+            return cut.replace(Regex("([b-df-hj-np-tv-z])\\1$"), "$1").let { if (it.length > 3) it.removeSuffix("e") else it }
+        }
 
         /**
          * Removes what a small model adds after its answer: a sentence quoting a source ("[5] states \"Rosa's number
