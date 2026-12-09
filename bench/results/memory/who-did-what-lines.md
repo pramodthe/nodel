@@ -12,7 +12,7 @@ events LFM3 gets wrong (Maya rang Daniel to say yes, Daniel laughed and said he'
 aren't relation types of its ontology, so none was learned. Some event facts it holds are turned round the same way
 ("Gemma GAVE invoice #017": Maya sent it).
 
-So rules built them from the note's sentences (`retrieval/WhoDidWhat`, in commit `EXPERIMENT`): a sentence with no
+So rules built them from the note's sentences (`retrieval/WhoDidWhat`, in commit `245357a`): a sentence with no
 subject is the writer's ("Rang Daniel to say yes after all." → "You rang Daniel to say yes after all."), and one with
 no subject that did something to the writer is done by whoever starts the sentence before ("Told me to take the rest
 of the week" → "Tom told you to take the rest of the week"). "He" and "she" were left as they are: which person they
@@ -42,7 +42,7 @@ the evening dose"), and three questions the notes don't answer were answered ("D
 more: more sentences, several added with "Additionally", one with its reasoning left in ("Actually, no: The question
 is…").
 
-Not kept: the code was removed again (commit `REMOVED`). Raw: [`who-did-what-lines/runs/`](who-did-what-lines/runs/).
+Not kept: the commit after it removed the code again. Raw: [`who-did-what-lines/runs/`](who-did-what-lines/runs/).
 
 ## Seen in both arms
 

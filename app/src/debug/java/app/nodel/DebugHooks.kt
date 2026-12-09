@@ -58,13 +58,6 @@ object DebugHooks {
                     .onFailure { android.util.Log.w("NodelDebug", "memory export failed", it) }
             }
         }
-        // --ez ask_who_lines true|false: Ask gives LFM3 who-did-what lines under the notes, or not (an experiment).
-        if (intent.hasExtra("ask_who_lines")) {
-            val on = intent.getBooleanExtra("ask_who_lines", false)
-            intent.removeExtra("ask_who_lines")
-            app.nodel.memory.MemoryPrefs.setAskWhoLines(activity, on)
-            android.util.Log.i("NodelDebug", "ask who-did-what lines: $on")
-        }
         // --es your_name "Maya Hart": save the user's name and fold the people memory knows by it into the user.
         intent.getStringExtra("your_name")?.let { name ->
             intent.removeExtra("your_name")
