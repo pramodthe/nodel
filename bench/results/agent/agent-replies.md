@@ -110,6 +110,28 @@ would also reject 2 right replies. Not used.
 | Maya's 25 | 98% | **95%**; q19 accepts "28 November" as well as "28th" (the note's "the 28th" is 28 November); q05, a trap, was answered by Ask's LFM3 with a made-up surname this run (said so 3/5) |
 | Live's 9 clips | 8–9/9 | **9/9** |
 
+## A person from the question that the facts don't name (9 December 2026)
+
+Asked "What did Daniel tell Rosa about the deposit?" (the notes don't say), Finance found that Maya paid Rosa £150 and
+LFM3 wrote "Daniel told Rosa that you paid £150 on 4 November 2026 for your half of the holding deposit." Every value was
+right, so it passed. Now a person the question names, one memory knows, may be in the written reply only if the facts
+name them too; otherwise the agent's own reply is shown, as when a value changes (`AgentReplyModel.problem`).
+
+A first version counted every capitalised word of the question and dropped correct replies for "Kemp Town", "Monday",
+"Dr" and "Until" (the question's first word), costing Plans' held-out set a question. Limited to people memory knows,
+over Finance's, Personal's and Plans' sets, two-agent and the held-out notes set, it dropped 7 written replies:
+
+| Dropped | |
+|---|---|
+| False or garbled: 4 | "Daniel told Rosa…"; "Gemma said Halcyon would pay in invoice #014" (it was #017, and accounts said so); "You gave me the email … to Rosa"; "I don't have any information about Priya's activity at Sunday lunch…" |
+| Correct: 3 | "You don't owe Tom anything by Monday…"; "You gave the email … to Rosa" (twice; the facts say "her") |
+
+Each was replaced by the agent's own reply, which is true. Key points unchanged on every set: Finance 100% ×3,
+Personal 100% ×3, Plans 89% and 64% (its one change since the last run, "When do I need to finish The Overstory by?",
+is the notes' name check, [notes-add-ons](../memory/notes-add-ons.md)), two-agent 93%. "What did Daniel tell Rosa
+about the deposit?" now gets Finance's own "You paid Rosa £150 on 4 November 2026 (your note: …)": true, but not "the
+notes don't say". Raw: [`replies/names/`](replies/names/).
+
 ## Limits
 
 - LFM3 still words things: "You gave me the email … to Rosa" once, and it may say "noted on" where the facts say a note's

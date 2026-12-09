@@ -1,0 +1,90 @@
+--------- beginning of main
+I Nodel   : [finance] Finance's graph: Synced(records=25, linked=20, settled=2, refused=0, sourced=25)
+I Nodel   : chat cleared: memory session is now chat-1796791072393
+I Nodel   : [finance] 16 questions · 4 lab reports, 3 medicines on the phone
+I NodelReply: Finance in 1038 ms, written: "£10.75 was spent at Waitrose on 17 October 2026 for a grocery list."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z01 reply from Finance's part of your memory graph: £10.75 was spent at Waitrose on 17 October 2026 for a grocery list.
+I Nodel   :   [finance] z01 the agent found: At Waitrose you spent £10.75: £10.75 on 17 October 2026 for a grocery list.
+I Nodel   :   [finance] z01 facts: - Total spent at Waitrose: £10.75. | - Spent £10.75 at Waitrose on 17 October 2026; for: a grocery list.
+I Nodel   :   [finance] z01 ✓ spending "How much was the Waitrose receipt?" → "£10.75 was spent at Waitrose on 17 October 2026 for a grocery list." · points 1/1 (with the card 1) · 8049 ms
+I NodelReply: Finance in 957 ms, written: "Your Octopus Energy bill is £84.20 and it is due on 1 December 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z02 reply from Finance's part of your memory graph: Your Octopus Energy bill is £84.20 and it is due on 1 December 2026.
+I Nodel   :   [finance] z02 the agent found: Your Octopus Energy bill of 10 November 2026 came to £84.20, due 1 December 2026.
+I Nodel   :   [finance] z02 facts: - Octopus Energy bill: £84.20, dated 10 November 2026, due 1 December 2026.
+I Nodel   :   [finance] z02 ✓ bill "What's the total on my Octopus bill and when is it due?" → "Your Octopus Energy bill is £84.20 and it is due on 1 December 2026." · points 2/2 (with the card 2) · 1262 ms
+I NodelReply: Finance in 1698 ms, written: "Yes, Jonah still owes you £60, which is due back by 28 November 2026. You lent him £60 on 9 November 2026 for his train back to Leeds."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z03 reply from Finance's part of your memory graph: Yes, Jonah still owes you £60, which is due back by 28 November 2026. You lent him £60 on 9 November 2026 for his train back to Leeds.
+I Nodel   :   [finance] z03 the agent found: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+I Nodel   :   [finance] z03 facts: - You lent Jonah £60 on 9 November 2026; for: his train back to Leeds. | - Jonah owes you £60, due back by 28 November 2026.
+I Nodel   :   [finance] z03 ✓ owed_to_me "Does Jonah still owe me anything?" → "Yes, Jonah still owes you £60, which is due back by 28 November 2026. You lent him £60 on 9 November 2026 for his train back to Leeds." · points 2/2 (with the card 2) · 1988 ms
+I NodelReply: Finance in 1536 ms, kept the agent's (no shorter): "You don’t owe Priya anymore—you paid her back on 2 November 2026, and you had previously owed her £40 starting from 11 April 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z04 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+I Nodel   :   [finance] z04 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+I Nodel   :   [finance] z04 ✓ owed_by_me "Do I still owe Priya for the concert?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 2/2 (with the card 2) · 1934 ms
+I NodelReply: Finance in 3655 ms, kept the agent's (no shorter): "Halcyon still owes you £950 on invoice #017 (all 24 website icons), which was sent 31 October 2026 and due 14 November 2026. They paid £1,800 on 28 July 2026 for brand guidelines under invoice #014, but that doesn't cover the icon invoice. The total invoiced to Halcyon is £2,750, so they still owe you £950 for the icons."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z05 reply from Finance's part of your memory graph: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+I Nodel   :   [finance] z05 facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+I Nodel   :   [finance] z05 ✓ income "How much is Halcyon still to pay me?" → "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · points 1/1 (with the card 1) · 3961 ms
+I NodelReply: Finance in 714 ms, written: "Halcyon paid invoice #014 on 28 July 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z06 reply from Finance's part of your memory graph: Halcyon paid invoice #014 on 28 July 2026.
+I Nodel   :   [finance] z06 the agent found: Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026; paid on 28 July 2026.
+I Nodel   :   [finance] z06 facts: - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines.
+I Nodel   :   [finance] z06 ✓ income "When did Halcyon pay invoice #014?" → "Halcyon paid invoice #014 on 28 July 2026." · points 1/1 (with the card 1) · 1147 ms
+I NodelReply: Finance in 1029 ms, written: "You should put £575 towards the Kemp Town rent each month, as noted on 27 October 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z07 reply from Finance's part of your memory graph: You should put £575 towards the Kemp Town rent each month, as noted on 27 October 2026.
+I Nodel   :   [finance] z07 the agent found: £575, from your note of 27 October 2026: Changed your mind about the Kemp Town flat. Priya and you are going to take it together — £575 each is fine, and living with your best friend beats living alone anyway. Rang Daniel to say yes after all.
+I Nodel   :   [finance] z07 facts: - Your share: £575; noted 27 October 2026.
+I Nodel   :   [finance] z07 ✓ regular "How much do I put towards the Kemp Town rent each month?" → "You should put £575 towards the Kemp Town rent each month, as noted on 27 October 2026." · points 1/1 (with the card 1) · 1470 ms
+I NodelReply: Finance in 930 ms, written: "You cancelled your regular payment of £34 a month to the gym on 19 May 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z08 reply from Finance's part of your memory graph: You cancelled your regular payment of £34 a month to the gym on 19 May 2026.
+I Nodel   :   [finance] z08 the agent found: £34 a month (cancelled), from your note of 19 May 2026: Cancelled the gym. £34 a month and you've been twice since January. You'll walk to work along the seafront instead — forty minutes, and you actually enjoy it.
+I Nodel   :   [finance] z08 facts: - Regular payment: £34 a month, cancelled; for: the gym; noted 19 May 2026.
+I Nodel   :   [finance] z08 ✓ regular "Which subscription did I cancel?" → "You cancelled your regular payment of £34 a month to the gym on 19 May 2026." · points 2/2 (with the card 2) · 1231 ms
+I NodelReply: Finance in 729 ms, kept the agent's (no shorter): "£400 was put into your savings on 28 July 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z09 reply from Finance's part of your memory graph: You put £400 into savings on 28 July 2026.
+I Nodel   :   [finance] z09 facts: - Put into savings: £400 on 28 July 2026.
+I Nodel   :   [finance] z09 ✓ savings "How much went into my savings in July?" → "You put £400 into savings on 28 July 2026." · points 1/1 (with the card 1) · 1152 ms
+I NodelReply: Finance in 1593 ms, kept the agent's (no shorter): "The warranty on your desk lamp runs out on 14 November 2028; it was purchased on 14 November 2026 and is covered by the Lighthouse Home Store warranty."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z10 reply from Finance's part of your memory graph: Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026).
+I Nodel   :   [finance] z10 facts: - Desk lamp warranty from Lighthouse Home Store: until 14 November 2028, bought 14 November 2026.
+I Nodel   :   [finance] z10 ✓ warranty "When does the warranty on my lamp run out?" → "Your Desk lamp warranty from Lighthouse Home Store runs until 14 November 2028 (bought 14 November 2026)." · points 1/1 (with the card 1) · 1918 ms
+I NodelReply: Finance in 1051 ms, written: "You spent £12.99 at Fernhill Books on 19 November 2026 for a thank-you book."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z11 reply from Finance's part of your memory graph: You spent £12.99 at Fernhill Books on 19 November 2026 for a thank-you book.
+I Nodel   :   [finance] z11 the agent found: At Fernhill Books you spent £12.99: £12.99 on 19 November 2026 (from your note: Cried at the end, as promised. Bought Priya a thank-you book at Fernhill Books, £12.99, to give her along with hers on…).
+I Nodel   :   [finance] z11 facts: - Total spent at Fernhill Books: £12.99. | - Spent £12.99 at Fernhill Books on 19 November 2026; for: a thank-you book.
+I Nodel   :   [finance] z11 ✓ spending "What did I spend at Fernhill Books?" → "You spent £12.99 at Fernhill Books on 19 November 2026 for a thank-you book." · points 1/1 (with the card 1) · 1836 ms
+I NodelReply: Finance in 719 ms, written: "You gave Rosa £150 for the deposit on 4 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z12 reply from Finance's part of your memory graph: You gave Rosa £150 for the deposit on 4 November 2026.
+I Nodel   :   [finance] z12 the agent found: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+I Nodel   :   [finance] z12 facts: - You paid Rosa £150 on 4 November 2026; for: Your half of the holding deposit.
+I Nodel   :   [finance] z12 ✓ payment "How much did I give Rosa for the deposit?" → "You gave Rosa £150 for the deposit on 4 November 2026." · points 1/1 (with the card 1) · 1018 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z13 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+I Nodel   :   [finance] z13 facts: I don't have what that cost in your notes or receipts.
+I Nodel   :   [finance] z13 ✓ (not in the documents) "How much was my train to London?" → "I don't have what that cost in your notes or receipts." · 294 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z14 reply from Finance's part of your memory graph: I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+I Nodel   :   [finance] z14 facts: I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026).
+I Nodel   :   [finance] z14 ✓ (not in the documents) "What do I pay for broadband?" → "I don't have a broadband bill. Your bills: Octopus Energy £84.20 (10 November 2026)." · 330 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z15 reply from Finance's part of your memory graph: I don't have any money you owe Rosa.
+I Nodel   :   [finance] z15 facts: I don't have any money you owe Rosa.
+I Nodel   :   [finance] z15 ✓ (not in the documents) "How much did Rosa lend me?" → "I don't have any money you owe Rosa." · 330 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [finance] z16 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+I Nodel   :   [finance] z16 facts: I don't have what that cost in your notes or receipts.
+I Nodel   :   [finance] z16 ✓ (not in the documents) "How much was my Netflix subscription?" → "I don't have what that cost in your notes or receipts." · 298 ms
+I Nodel   : [finance] answerable 12: key points 100% in the reply (100% with the card), all points in 12, the answer first in 11 · not in the documents 4: said so in 4 · median 1262 ms
+I Nodel   : [finance] done

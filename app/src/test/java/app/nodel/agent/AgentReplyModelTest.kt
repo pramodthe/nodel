@@ -10,6 +10,16 @@ class AgentReplyModelTest {
         "and #017 £950 (unpaid, due 14 November 2026)."
 
     @Test fun aReplyThatCopiesTheValuesPasses() {
+        // A name from the question the facts don't hold (phone run, 9 December 2026).
+        val deposit = "- You paid Rosa £150 on 4 November 2026; for: Your half of the holding deposit."
+        val people = listOf("Daniel", "Rosa", "Tom", "Dr Okafor")
+        assertEquals("named: Daniel", AgentReplyModel.problem(deposit, "Daniel told Rosa that you paid £150 on 4 November 2026 for your half of the holding deposit.",
+            "What did Daniel tell Rosa about the deposit?", people))
+        // Not people: a place, a day, a title, the question's first word.
+        assertNull(AgentReplyModel.problem("- Your share of the rent: £575 a month.", "Your share of the Kemp Town rent is £575.", "What's my share of the Kemp Town rent?", people))
+        assertNull(AgentReplyModel.problem("- Rosa promised you: hold it for you, by Saturday 31 October 2026.", "Rosa said she would hold the flat until Saturday 31 October 2026.",
+            "Until when did Rosa say she'd hold the flat?", people))
+        assertNull(AgentReplyModel.problem(deposit, "You paid Rosa £150 on 4 November 2026 for your half of the holding deposit.", "How much did I pay Rosa?"))
         assertNull(AgentReplyModel.problem(invoices, "Halcyon hasn't paid invoice #017 for £950; it's due on 14 November 2026."))
     }
 

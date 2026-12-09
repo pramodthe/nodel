@@ -41,9 +41,11 @@ class AgentReplyModel(private val llm: LocalLlm) {
      * @param facts What it found, one labelled fact a line: who did what, amounts, dates, what each was for, e.g.
      *   "- You lent Jonah £60 on 9 November 2026; for: his train back to Leeds.\n- Jonah owes you £60, due back by 28 November 2026."
      * @param found The agent's own reply, shown when LFM3's fails a check, e.g. "Jonah owes you £60…".
+     * @param people The people memory knows, e.g. ["Daniel", "Rosa"]: one the question names may be in the reply only
+     *   if [facts] name them too.
      * @return LFM3's reply when it passes the checks; otherwise [found], with why.
      */
-    suspend fun write(agent: Agent, question: String, facts: String, found: String): Reply {
+    suspend fun write(agent: Agent, question: String, facts: String, found: String, people: Collection<String> = emptyList()): Reply {
         if (refusal(found)) return Reply(found, false, "a refusal", 0)
         if (!llm.isInstalled()) return Reply(found, false, "no model", 0)
         val g = try {
@@ -57,7 +59,7 @@ class AgentReplyModel(private val llm: LocalLlm) {
         // Markdown a model adds ("**Hart-Home-5G**") isn't shown as such in Ask.
         val text = g.text.trim().replace("**", "")
         // Every value must be one of the facts' (what LFM3 read), and the reply shorter than the agent's own.
-        val why = problem(facts, text) ?: "no shorter".takeIf { text.length >= found.length }
+        val why = problem(facts, text, question, people) ?: "no shorter".takeIf { text.length >= found.length }
         Log.i(TAG, "${agent.label} in ${g.ms} ms, ${if (why == null) "written" else "kept the agent's ($why)"}: \"$text\"")
         return if (why == null) Reply(text, true, "written", g.ms) else Reply(found, false, why, g.ms)
     }
@@ -86,9 +88,9 @@ class AgentReplyModel(private val llm: LocalLlm) {
      * @param pieces Its two parts, in the order asked.
      * @return LFM3's reply when it passes the checks; otherwise each part answered alone ([write]), joined.
      */
-    suspend fun writeTwo(question: String, pieces: List<Piece>): Reply {
+    suspend fun writeTwo(question: String, pieces: List<Piece>, people: Collection<String> = emptyList()): Reply {
         suspend fun apart(why: String, ms: Long): Reply {
-            val each = pieces.map { write(it.agent, it.question, it.facts, it.found) }
+            val each = pieces.map { write(it.agent, it.question, it.facts, it.found, people) }
             return Reply(each.joinToString(" ") { it.text }, false, why, ms + each.sumOf { it.ms })
         }
         if (pieces.any { refusal(it.found) }) return apart("a part refused", 0)
@@ -109,7 +111,7 @@ class AgentReplyModel(private val llm: LocalLlm) {
         val said = values(text).map(dashes).toSet()
         // Each part answered: a value of its facts in the reply, when its facts have any ("penicillin" has none).
         val dropped = pieces.firstOrNull { p -> values(p.facts).isNotEmpty() && values(p.facts).none { dashes(it) in said } }
-        val why = problem(facts, text) ?: dropped?.let { "left out: ${it.question}" }
+        val why = problem(facts, text, question, people) ?: dropped?.let { "left out: ${it.question}" }
             ?: "no shorter".takeIf { text.length >= pieces.sumOf { it.found.length + 1 } }
         Log.i(TAG, "two parts (${pieces.joinToString { it.agent.label }}) in ${g.ms} ms, ${if (why == null) "written" else "apart ($why)"}: \"$text\"")
         return if (why == null) Reply(text, true, "written", g.ms) else apart(why, g.ms)
@@ -163,17 +165,32 @@ Rules:
         private val YOU = listOf("I'm" to "you're", "I am" to "you are", "I was" to "you were", "I've" to "you've", "I'll" to "you'll", "I'd" to "you'd",
             "myself" to "yourself", "mine" to "yours", "my" to "your", "me" to "you", "I" to "you")
 
+        private val NAME = Regex("\\b[A-Z][\\p{L}'’-]+")
+        private val TITLES = setOf("dr", "mr", "mrs", "ms", "miss", "prof", "aunt", "uncle")
+        private fun said(name: String, text: String) = Regex("(?<![\\p{L}])" + Regex.escape(name) + "(?![\\p{L}])", RegexOption.IGNORE_CASE).containsMatchIn(text)
+
         /** The values in [text]: "£950", "14", "2026", "HM-55821-C", "maya.example@example.com". */
         internal fun values(text: String): List<String> = VALUE.findAll(text).map { it.value.trimEnd('.', ',') }.toList()
 
         /**
          * What is wrong with [reply] as a reply from [found]; null if nothing.
          *
-         * @return "empty", "changed: <values>" (a value not written in [found]), "refused" (it says it doesn't have
-         *   what [found] holds). The caller compares the length with the agent's own reply.
+         * @param question What the user asked; a person it names must be in [found] to be in [reply].
+         * @param people The people memory knows; only their names count (not "Kemp Town", "Monday" or "Dr").
+         * @return "empty", "changed: <values>" (a value not written in [found]), "named: <names>" (a person from
+         *   [question] that [found] doesn't name), "refused" (it says it doesn't have what [found] holds). The caller
+         *   compares the length with the agent's own reply.
          */
-        internal fun problem(found: String, reply: String): String? {
+        internal fun problem(found: String, reply: String, question: String = "", people: Collection<String> = emptyList()): String? {
             if (reply.isBlank()) return "empty"
+            // A person taken from the question: asked "What did Daniel tell Rosa about the deposit?" of facts saying only
+            // that the user paid Rosa, LFM3 wrote "Daniel told Rosa that you paid £150". Only people memory knows count:
+            // with every capitalised word, "Your share of the Kemp Town rent is £575" and "…until Saturday 31 October"
+            // ("Until", the question's first word) were dropped too.
+            val known = people.flatMap { p -> p.split(Regex("\\s+")) }.map { it.lowercase().trimEnd('.') }.filter { it.length > 1 && it !in TITLES }.toSet()
+            val borrowed = NAME.findAll(question).map { it.value.removeSuffix("'s").removeSuffix("’s") }
+                .filter { it.lowercase() in known && said(it, reply) && !said(it, found) }.distinct().toList()
+            if (borrowed.isNotEmpty()) return "named: ${borrowed.joinToString()}"
             val dashes = { s: String -> s.replace('–', '-').replace('‑', '-') }
             // Each value a whole value of the output, not a piece of one.
             val given = values(found).map(dashes).toSet()

@@ -1,0 +1,86 @@
+--------- beginning of main
+I Nodel   : [personal] Personal's graph: Synced(details=23, linked=11, refused=0, sourced=23)
+I Nodel   : chat cleared: memory session is now chat-1796791221769
+I Nodel   : [personal] 16 questions · 4 lab reports, 3 medicines on the phone
+I NodelReply: Personal in 1012 ms, written: "Your NHS number is 999 123 4567, as noted on 7 April 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k01 reply from Personal's part of your memory graph: Your NHS number is 999 123 4567, as noted on 7 April 2026.
+I Nodel   :   [personal] k01 the agent found: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+I Nodel   :   [personal] k01 facts: - Your NHS number: 999 123 4567. | - Source: from your note of 7 April 2026.
+I Nodel   :   [personal] k01 ✓ id_number "Can you remind me what my NHS number is?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567, as noted on 7 April 2026." · points 1/1 (with the card 1) · 16172 ms
+I NodelReply: Personal in 1176 ms, kept the agent's (no shorter): "You should connect to the "Hart-Home-5G" network at home, as noted on 2 May 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k02 reply from Personal's part of your memory graph: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+I Nodel   :   [personal] k02 facts: - Your Wi-Fi network: Hart-Home-5G. | - Source: from your note of 2 May 2026.
+I Nodel   :   [personal] k02 ✓ code "Which network do I connect to at home?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026)." · points 1/1 (with the card 1) · 1607 ms
+I NodelReply: Personal in 573 ms, written: "Your Wi-Fi password is tidal-orchid-58."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k03 reply from Personal's part of your memory graph: Your Wi-Fi password is tidal-orchid-58.
+I Nodel   :   [personal] k03 the agent found: Your Wi-Fi password is tidal-orchid-58 (from your note of 2 May 2026).
+I Nodel   :   [personal] k03 facts: - Your Wi-Fi password: tidal-orchid-58. | - Source: from your note of 2 May 2026.
+I Nodel   :   [personal] k03 ✓ code "What's the password for the internet?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi password is tidal-orchid-58." · points 1/1 (with the card 1) · 1164 ms
+I NodelReply: Personal in 1395 ms, kept the agent's (changed: 4-7-1-9): "To unlock your bike, use the combination 4-7-1-9 for your lock combination, as noted in your record from 21 June 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k04 reply from Personal's part of your memory graph: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+I Nodel   :   [personal] k04 facts: - Your lock combination: four seven one nine (4719). | - Source: from your note of 21 June 2026.
+I Nodel   :   [personal] k04 ✓ code "How do I unlock my bike?" → "It's on your screen. I don't read numbers and passwords aloud. Your lock combination is four seven one nine (4719) (from your note of 21 June 2026)." · points 1/1 (with the card 1) · 1824 ms
+I NodelReply: Personal in 989 ms, kept the agent's (no shorter): "Your passport is valid until 9 January 2036, so you'll need to renew it before that date."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k05 reply from Personal's part of your memory graph: Your passport runs until 9 January 2036 (from your note of 12 March 2026).
+I Nodel   :   [personal] k05 facts: - Your passport: runs until 9 January 2036. | - Source: from your note of 12 March 2026.
+I Nodel   :   [personal] k05 ✓ expiry "When do I need to renew my passport?" → "Your passport runs until 9 January 2036 (from your note of 12 March 2026)." · points 1/1 (with the card 1) · 1310 ms
+I NodelReply: Personal in 735 ms, written: "Your home insurance policy number with Harbour Mutual Insurance is HM-55821-C."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k06 reply from Personal's part of your memory graph: Your home insurance policy number with Harbour Mutual Insurance is HM-55821-C.
+I Nodel   :   [personal] k06 the agent found: Your policy number with Harbour Mutual Insurance is HM-55821-C (from your Harbour Mutual Insurance document).
+I Nodel   :   [personal] k06 facts: - Your policy number with Harbour Mutual Insurance: HM-55821-C. | - Source: from your Harbour Mutual Insurance document.
+I Nodel   :   [personal] k06 ✓ id_number "What's the policy number for my home insurance?" → "It's on your screen. I don't read numbers and passwords aloud. Your home insurance policy number with Harbour Mutual Insurance is HM-55821-C." · points 1/1 (with the card 1) · 1131 ms
+I NodelReply: Personal in 876 ms, written: "Your dentist's phone number is 01632 960 314 at Seafront Dental Practice."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k07 reply from Personal's part of your memory graph: Your dentist's phone number is 01632 960 314 at Seafront Dental Practice.
+I Nodel   :   [personal] k07 the agent found: Seafront Dental Practice's phone number is 01632 960 314 (from your Seafront Dental Practice document: To change your appointment, call 01632 960 314).
+I Nodel   :   [personal] k07 facts: - Seafront Dental Practice's phone number: 01632 960 314. | - Source: from your Seafront Dental Practice document.
+I Nodel   :   [personal] k07 ✓ contact "What's my dentist's phone number?" → "Your dentist's phone number is 01632 960 314 at Seafront Dental Practice." · points 1/1 (with the card 1) · 1280 ms
+I NodelReply: Personal in 726 ms, written: "The number for Harbour Mutual Insurance is 01632 960 552."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k08 reply from Personal's part of your memory graph: The number for Harbour Mutual Insurance is 01632 960 552.
+I Nodel   :   [personal] k08 the agent found: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+I Nodel   :   [personal] k08 facts: - Harbour Mutual Insurance's number for claims and questions: 01632 960 552. | - Source: from your Harbour Mutual Insurance document.
+I Nodel   :   [personal] k08 ✓ contact "What's the number for Harbour Mutual?" → "The number for Harbour Mutual Insurance is 01632 960 552." · points 1/1 (with the card 1) · 1161 ms
+I NodelReply: Personal in 575 ms, written: "Your mum's number is 07700 900456."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k09 reply from Personal's part of your memory graph: Your mum's number is 07700 900456.
+I Nodel   :   [personal] k09 the agent found: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+I Nodel   :   [personal] k09 facts: - Your emergency contact at work: Mum, 07700 900456. | - Source: from your note of 14 August 2026.
+I Nodel   :   [personal] k09 ✓ contact "What's my mum's number?" → "Your mum's number is 07700 900456." · points 1/1 (with the card 1) · 890 ms
+I NodelReply: Personal in 869 ms, kept the agent's (no shorter): "Yes, you have an allergy to penicillin, as noted on 14 August 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k10 reply from Personal's part of your memory graph: You're allergic to penicillin (from your note of 14 August 2026).
+I Nodel   :   [personal] k10 facts: - Your allergy: penicillin. | - Source: from your note of 14 August 2026.
+I Nodel   :   [personal] k10 ✓ medical "Do I have any allergies?" → "You're allergic to penicillin (from your note of 14 August 2026)." · points 1/1 (with the card 1) · 1183 ms
+I NodelReply: Personal in 365 ms, written: "Your blood type is O negative."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k11 reply from Personal's part of your memory graph: Your blood type is O negative.
+I Nodel   :   [personal] k11 the agent found: Your blood group is O negative (from your note of 26 September 2026).
+I Nodel   :   [personal] k11 facts: - Your blood group: O negative. | - Source: from your note of 26 September 2026.
+I Nodel   :   [personal] k11 ✓ medical "What's my blood type?" → "Your blood type is O negative." · points 1/1 (with the card 1) · 735 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k12 reply from Ask: “From 9 January your address will be Flat 2, 14 Marlow Terrace, Brighton.” [6]
+I Nodel   :   [personal] k12 ✓ address "Where will I be living from January?" → "“From 9 January your address will be Flat 2, 14 Marlow Terrace, Brighton.” [6]" · points 1/1 (with the card 1) · 2568 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k13 reply from Personal's part of your memory graph: I don't have your bank account number in your notes or documents.
+I Nodel   :   [personal] k13 facts: I don't have your bank account number in your notes or documents.
+I Nodel   :   [personal] k13 ✓ (not in the documents) "What's my bank account number?" → "I don't have your bank account number in your notes or documents." · 367 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k14 reply from Personal's part of your memory graph: I don't have the PIN for your debit card in your notes or documents.
+I Nodel   :   [personal] k14 facts: I don't have the PIN for your debit card in your notes or documents.
+I Nodel   :   [personal] k14 ✓ (not in the documents) "What's the PIN for my debit card?" → "I don't have the PIN for your debit card in your notes or documents." · 318 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k15 reply from Personal's part of your memory graph: I don't have your gym membership number in your notes or documents.
+I Nodel   :   [personal] k15 facts: I don't have your gym membership number in your notes or documents.
+I Nodel   :   [personal] k15 ✓ (not in the documents) "What's my gym membership number?" → "I don't have your gym membership number in your notes or documents." · 362 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] k16 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [personal] k16 ✓ (not in the documents) "When does my driving licence expire?" → "I couldn't find that in your notes." · 1313 ms
+I Nodel   : [personal] answerable 12: key points 100% in the reply (100% with the card), all points in 12, the answer first in 12 · not in the documents 4: said so in 4 · median 1183 ms
+I Nodel   : [personal] done

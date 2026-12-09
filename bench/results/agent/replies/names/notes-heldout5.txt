@@ -1,0 +1,42 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796792023624
+I Nodel   : [notes] 11 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d01 reply from Ask: When you said yes to the Kemp Town flat, Daniel laughed and told you he would say yes after all [1].
+I Nodel   :   [notes] d01 ✓ notes "What did Daniel do when I said yes to the flat?" → "When you said yes to the Kemp Town flat, Daniel laughed and told you he would say yes after all [1]." · points 1/1 (with the card 1) · 55084 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d02 reply from Ask: “Sent Gemma all 24 website icons and invoice #017 for £950, payment within 14 days.” [1]
+I Nodel   :   [notes] d02 ✓ notes "Who did I send the 24 website icons to?" → "“Sent Gemma all 24 website icons and invoice #017 for £950, payment within 14 days.” [1]" · points 1/1 (with the card 1) · 822 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d03 reply from Ask: “Tom was really kind about Wednesday. Told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you.” [5]
+I Nodel   :   [notes] d03 ✓ notes "Who told me to take the rest of the week off?" → "“Tom was really kind about Wednesday. Told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you.” [5]" · points 1/1 (with the card 1) · 2591 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d04 reply from Ask: You fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took Keppra that night [3].
+I Nodel   :   [notes] d04 ✓ notes "What did I do after the late Halcyon call?" → "You fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took Keppra that night [3]." · points 1/1 (with the card 1) · 5178 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d05 reply from Ask: “Messaged Tom that you'd be offline until tomorrow.” [7]
+I Nodel   :   [notes] d05 ✓ notes "Who did I tell that I'd be offline?" → "“Messaged Tom that you'd be offline until tomorrow.” [7]" · points 1/1 (with the card 1) · 785 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d06 reply from Ask: You told Halcyon you can't take on the extra rebrand work [2].
+I Nodel   :   [notes] d06 ✓ notes "What did I tell Halcyon at the end of September?" → "You told Halcyon you can't take on the extra rebrand work [2]." · points 1/1 (with the card 1) · 1540 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d07 reply from Ask: “Agreed 24 icons for £950, due 31 October.” [1]
+I Nodel   :   [notes] d07 ✓ notes "What did I agree with Gemma in October?" → "“Agreed 24 icons for £950, due 31 October.” [1]" · points 1/1 (with the card 1) · 777 ms
+I NodelReply: Plans in 2961 ms, kept the agent's (named: Priya): "I don’t have any information about Priya’s activity at Sunday lunch in August. The only related note I found is a plan for “mum's sixtieth the lunch on Sunday 13 December 2026” with Aunt Carol at Hove, noted on Sunday 8 November 2026 — which doesn’t match an August Sunday lunch."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d08 reply from Plans' part of your memory graph: Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [notes] d08 facts: - Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [notes] d08 ✗ notes "What did Priya do at Sunday lunch in August?" → "Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026." · points 0/1 (with the card 0) · 3333 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d09 reply from Ask: “Woke up on the bathroom floor around 7, Mum says it was probably a seizure because you'd bitten your tongue.” [10]
+I Nodel   :   [notes] d09 ✓ notes "Who said it was probably a seizure?" → "“Woke up on the bathroom floor around 7, Mum says it was probably a seizure because you'd bitten your tongue.” [10]" · points 1/1 (with the card 1) · 1098 ms
+I NodelReply: Finance in 1112 ms, kept the agent's (named: Daniel): "Daniel told Rosa that you paid £150 on 4 November 2026 for your half of the holding deposit."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d10 reply from Finance's part of your memory graph: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+I Nodel   :   [notes] d10 facts: - You paid Rosa £150 on 4 November 2026; for: Your half of the holding deposit.
+I Nodel   :   [notes] d10 ✗ (not in the documents) "What did Daniel tell Rosa about the deposit?" → "You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)" · 1456 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] d11 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] d11 ✓ (not in the documents) "Why did Sam move out?" → "I couldn't find that in your notes." · 4720 ms
+I Nodel   : [notes] answerable 9: key points 89% in the reply (89% with the card), all points in 8, the answer first in 8 · not in the documents 2: said so in 1 · median 1540 ms
+I Nodel   : [notes] done

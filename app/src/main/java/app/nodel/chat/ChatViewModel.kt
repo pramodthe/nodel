@@ -479,7 +479,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val written = answers.filter { it.by in agentOf }
         val records = answers.filter { it.by != "notes" }
         val both = if (written.size == 2) graph.agentReply.writeTwo(turn.question,
-            written.map { app.nodel.agent.AgentReplyModel.Piece(agentOf.getValue(it.by), it.question, it.facts!!, it.text!!) }).text else null
+            written.map { app.nodel.agent.AgentReplyModel.Piece(agentOf.getValue(it.by), it.question, it.facts!!, it.text!!) }, people).text else null
         // The part only the notes hold, answered as Ask answers it alone: a stored document's detail ("When's my next
         // check-up at the dentist?"), who someone is (the person card's sentence), or else the notes, under the rest.
         val notes = answers.firstOrNull { it.by == "notes" }?.let { n ->
@@ -558,7 +558,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.found = found
         turn.facts = facts
         turn.status = "Writing the answer, on this phone"
-        return graph.agentReply.write(agent, turn.question, facts, found).text
+        val people = runCatching { graph.noteMemory.people() }.getOrDefault(emptyList())
+        return graph.agentReply.write(agent, turn.question, facts, found, people).text
     }
 
     private suspend fun medicines(turn: Turn): Boolean {
