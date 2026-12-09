@@ -1,0 +1,35 @@
+12-09 23:32:20.926 I/Nodel   (14230): [live] 9 clips
+12-09 23:32:21.217 I/NodelEngine(14299): OMNI: starting in process 14299 on port 9954
+12-09 23:32:23.418 I/NodelOmni(14230): OMNI loaded on NPU in 2487 ms
+12-09 23:32:24.435 I/NodelEngine(14913): D1: starting in process 14913 on port 9952
+12-09 23:32:28.177 I/NodelDecide(14230): D1 loaded on NPU in 4258 ms
+12-09 23:32:28.762 I/NodelEngine(15498): EMBED: starting in process 15498 on port 9953
+12-09 23:32:30.010 I/NodelEmbed(14230): EMBED loaded on NPU in 1723 ms
+12-09 23:32:34.169 I/NodelLive(14230): speech: 3.8 s made in 3825 ms
+12-09 23:32:34.675 I/NodelLive(14230): turn: written down in 471 ms, answered in 6404 ms, first sound 165 ms later
+12-09 23:32:34.676 I/Nodel   (14230):   [live] 1-what-day-is-it-today: heard "What day is it today?" → "Today is Wednesday 9 December 2026." · whole turn 11254 ms
+12-09 23:32:36.889 I/NodelLive(14230): speech: 1.4 s made in 1419 ms
+12-09 23:32:37.346 I/NodelLive(14230): turn: written down in 385 ms, answered in 378 ms, first sound 130 ms later
+12-09 23:32:37.347 I/Nodel   (14230):   [live] 2-turn-on-the-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 2651 ms
+12-09 23:32:39.609 I/NodelLive(14230): speech: 1.4 s made in 1492 ms
+12-09 23:32:40.067 I/NodelLive(14230): turn: written down in 375 ms, answered in 382 ms, first sound 134 ms later
+12-09 23:32:40.068 I/Nodel   (14230):   [live] 3-turn-off-the-flashlight: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2718 ms
+12-09 23:32:43.252 I/NodelLive(14230): speech: 2.6 s made in 2426 ms
+12-09 23:32:43.759 I/NodelLive(14230): turn: written down in 335 ms, answered in 408 ms, first sound 111 ms later
+12-09 23:32:43.760 I/Nodel   (14230):   [live] 4-who-is-priya: heard "Who is Priya?" → "I couldn't find that in your notes." · whole turn 3689 ms
+12-09 23:32:45.038 I/NodelEngine(15947): LLM: starting in process 15947 on port 9951
+12-09 23:32:50.828 I/NodelLlm(14230): LLM loaded on NPU in 6290 ms
+12-09 23:32:56.150 I/NodelLive(14230): speech: 3.5 s made in 3562 ms
+12-09 23:32:56.605 I/NodelLive(14230): turn: written down in 583 ms, answered in 8219 ms, first sound 212 ms later
+12-09 23:32:56.606 I/Nodel   (14230):   [live] 5-remind-me-to-call-the-dentist-: heard "Remind me to call the dentist tomorrow at 10." → "It's ready on the Ask screen for you to check and confirm." · whole turn 12842 ms
+12-09 23:32:57.173 I/NodelLive(14230): turn: only filler words, not answered
+12-09 23:32:57.173 I/Nodel   (14230):   [live] 6-yes-yes-so: heard "(nothing heard)" → "(no reply)" · whole turn 531 ms
+12-09 23:32:57.483 I/NodelLive(14230): turn: only filler words, not answered
+12-09 23:32:57.483 I/Nodel   (14230):   [live] 7-um-okay: heard "(nothing heard)" → "(no reply)" · whole turn 306 ms
+12-09 23:33:03.516 I/NodelLive(14230): speech: 3.6 s made in 3699 ms
+12-09 23:33:03.871 I/NodelLive(14230): turn: written down in 302 ms, answered in 2012 ms, first sound 136 ms later
+12-09 23:33:03.871 I/Nodel   (14230):   [live] 8-tomma-flight: heard "Tom a flight" → "Text Tom. Confirm it on the Ask screen." · whole turn 6384 ms
+12-09 23:33:05.636 I/NodelLive(14230): speech: 1.1 s made in 1137 ms
+12-09 23:33:06.042 I/NodelLive(14230): turn: written down in 245 ms, answered in 367 ms, first sound 122 ms later
+12-09 23:33:06.043 I/Nodel   (14230):   [live] 9-thank-you: heard "Thank you" → "You're welcome." · whole turn 2168 ms
+12-09 23:33:06.043 I/Nodel   (14230): [live] done

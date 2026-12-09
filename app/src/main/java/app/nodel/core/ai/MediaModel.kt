@@ -158,8 +158,12 @@ abstract class MediaModel(
     private suspend fun ensure() {
         if (ready) return
         if (!isInstalled()) throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("${modelFile.name} is not on the phone"))
+        // The image and audio part runs on the CPU (speech is made there), with fewer threads than the phone has cores:
+        // llama.cpp's threads wait for each other at every step, so with one per core, a single core busy elsewhere
+        // (the Live screen) stalled them all, and 4.3 s of speech took 110 s to make, in chunks.
+        val threads = speechThreads()
         engine.load(context, listOf("-m", modelFile.path, "--mmproj", mmprojFile.path, "--mmproj-device", "none",
-            "-c", "$contextSize", "-np", "1", "--reasoning", "off"), LocalLlm.UNITS, LOAD_TIMEOUT_MS, tag)
+            "-c", "$contextSize", "-np", "1", "--reasoning", "off", "-t", "$threads", "-tb", "$threads"), LocalLlm.UNITS, LOAD_TIMEOUT_MS, tag)
             ?: throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("${modelFile.name} failed to load"))
         ready = true
     }
@@ -178,6 +182,11 @@ abstract class MediaModel(
         /** An engine with no request for this long is stopped. */
         const val IDLE_MS = 90_000L
         private const val LOAD_TIMEOUT_MS = 90_000L
+        /** Cores left free for the screen, the microphone and the sound while a model works on the CPU. */
+        private const val CORES_LEFT = 2
+
+        /** The CPU threads a media model's engine runs: the phone's cores less [CORES_LEFT], at least two. */
+        internal fun speechThreads(cores: Int = Runtime.getRuntime().availableProcessors()) = maxOf(2, cores - CORES_LEFT)
         private const val TIME_LIMIT_MS = 120_000
     }
 }
