@@ -20,7 +20,9 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
                 /** The people memory links to the people a question names (e.g. Rosa for "Daniel's sister"); searched too. */
                 private val linkedPeople: (suspend (String) -> List<String>)? = null,
                 /** What the user told Nodel in the chat that bears on a question ("My sister Anna lives in Melbourne"). */
-                private val toldInChat: (suspend (String) -> List<ToldInChat>)? = null) {
+                private val toldInChat: (suspend (String) -> List<ToldInChat>)? = null,
+                /** Whether LFM3 gets who-did-what lines under the sources ([WhoDidWhat]; an experiment, off by default). */
+                private val whoLines: () -> Boolean = { false }) {
     /** The on-device parse of the last question (intent + entities + time range). */
     @Volatile var lastQuery: Query? = null
 
@@ -114,7 +116,10 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         }
         if (quoteOnly) return AskOutcome.NotFound(citations, t)
 
-        val sources = citations.joinToString("\n") { it.line }
+        val who = whoLines()
+        val sources = citations.joinToString("\n") { c ->
+            c.line + (if (who) WhoDidWhat.lines(c.result.chunk.text)?.let { "\n    Who did what: $it" }.orEmpty() else "")
+        }
         val context = buildString {
                 focus?.let { f -> append("The user is asking about this note: ${f.label}. The first sources are from it.\n") }
                 // The graph's link, as a pointer only, when the question names someone through another ("Daniel's
@@ -128,7 +133,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
                     history.takeLast(2).forEach { (hq, ha) -> append("User: $hq\nNodel: ${CITE.replace(ha, "").take(300)}\n") }
                 }
             }
-        val prompt = AskPrompts.answer(today.toString(), question, sources, context = context)
+        val prompt = AskPrompts.answer(today.toString(), question, sources, context = context, whoLines = who)
         t0 = System.currentTimeMillis()
         // An engine hiccup (it stopped answering, or ran past its time while memory was learning) gets one more try.
         val r = try { ai.answer(prompt) } catch (e: AiException) {

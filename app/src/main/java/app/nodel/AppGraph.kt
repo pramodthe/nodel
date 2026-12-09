@@ -44,7 +44,8 @@ class AppGraph private constructor(val context: Context) {
     val ranker = HybridRanker(db, embedder, vectorIndex)
     val ask: AskEngine by lazy {
         AskEngine(db, ai, ranker, contextChars = { policy.current.askContextChars },
-            linkedPeople = { q -> noteMemory.linkedPeople(q) }, toldInChat = { q -> noteMemory.toldInChat(q) })
+            linkedPeople = { q -> noteMemory.linkedPeople(q) }, toldInChat = { q -> noteMemory.toldInChat(q) },
+            whoLines = { app.nodel.memory.MemoryPrefs.askWhoLines(context) })
     }
     val reminders = app.nodel.agent.ReminderScheduler(context)
     val agent = app.nodel.agent.tasks.Agent(db, ai, ranker, reminders) { id ->

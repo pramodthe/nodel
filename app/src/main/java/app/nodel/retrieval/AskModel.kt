@@ -24,22 +24,26 @@ object AskPrompts {
     const val ANSWER_VERSION = "answer.v11"
     const val NOT_FOUND = "NOT_FOUND"
 
+    // With who-did-what lines under the sources (an experiment: `--ez ask_who_lines true`).
+    private const val WHO_RULE = "- Under a source, \"Who did what:\" repeats its sentences that leave out who did them, with the doer named " +
+        "(\"You rang Daniel\" means the user rang Daniel). Use it to tell who did what.\n"
+
     /** Answer prompt: the question over the numbered sources, on the phone. */
-    fun answer(today: String, question: String, sources: String, context: String = ""): String = fillPrompt("""
+    fun answer(today: String, question: String, sources: String, context: String = "", whoLines: Boolean = false): String = fillPrompt("""
         You answer questions about the user's own diary from the numbered sources below. Today is $today.
         Rules:
         - Use only facts stated in the sources. Never guess or add outside knowledge.
         - The answer may need two sources together: one can say who someone is ("his sister is called Rosa"), another what they did or said. Connect people, places or things only when a source says how they are connected.
         - Cite every claim with its source number in square brackets, like [1] or [2][3].
         - "You" in a source means the user.
-        - Answer in 1 to 3 short sentences, addressed to the user as "you". Give only what answers the question: no other facts, no notes about the sources.
+        {{who}}- Answer in 1 to 3 short sentences, addressed to the user as "you". Give only what answers the question: no other facts, no notes about the sources.
         - Only if no source answers the question, reply with the single word $NOT_FOUND and nothing else.
 
         {{context}}Sources:
         {{sources}}
 
         Question: {{question}}
-    """, "sources" to sources, "question" to question, "context" to context)
+    """, "who" to (if (whoLines) WHO_RULE else ""), "sources" to sources, "question" to question, "context" to context)
 }
 
 @Serializable

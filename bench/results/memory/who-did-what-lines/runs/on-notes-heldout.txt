@@ -1,0 +1,56 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796786946961
+I Nodel   : [notes] 15 questions · 4 lab reports, 3 medicines on the phone
+I NodelReply: Plans in 1819 ms, kept the agent's (no shorter): "You asked about who asked you to come up to Leeds for the opening, and I found that you promised Tom to come up for the day and present it with Jonah on Friday 13 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u01 reply from Plans' part of your memory graph: You promised Tom: come up for the day and present it with Jonah; noted Friday 13 November 2026.
+I Nodel   :   [notes] u01 facts: - You promised Tom: come up for the day and present it with Jonah; noted Friday 13 November 2026.
+I Nodel   :   [notes] u01 ✓ notes "Who asked me to come up to Leeds for the opening?" → "You promised Tom: come up for the day and present it with Jonah; noted Friday 13 November 2026." · points 1/1 (with the card 1) · 43971 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u02 reply from Ask: You rang Daniel to say yes after all, and he laughed saying he'd tell Rosa tonight [1]. When you texted him to thank him, no reply was received [3]. He asked you to call her Thursday and she'd ask about the rent [5][6].
+I Nodel   :   [notes] u02 ✓ notes "What did Daniel say when I rang to say yes to the flat?" → "You rang Daniel to say yes after all, and he laughed saying he'd tell Rosa tonight [1]. When you texted him to thank him, no reply was received [3]. He asked you to call her Thursday and she'd ask about the rent [5][6]." · points 1/1 (with the card 1) · 5335 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u03 reply from Ask: “Rang mum about leeds she went quiet for ages then said do whatever makes you happy love but you could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway you told tom you'd give him an answer next week” [9]
+I Nodel   :   [notes] u03 ✓ notes "What did Mum say when I told her about Leeds?" → "“Rang mum about leeds she went quiet for ages then said do whatever makes you happy love but you could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway you told tom you'd give him an answer next week” [9]" · points 1/1 (with the card 1) · 795 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u04 reply from Ask: You turned down the rebrand, and she came back asking for it again [1]. You agreed to those icons and invoice #017 for £950, payment within 14 days [5]. Halcyon still hasn't paid invoice #017, which was due on the 14th; you chased Gemma politely, and she apologized saying accounts will pay it on Friday [6][7].
+I Nodel   :   [notes] u04 ✓ notes "What did Gemma ask for after I turned down the rebrand?" → "You turned down the rebrand, and she came back asking for it again [1]. You agreed to those icons and invoice #017 for £950, payment within 14 days [5]. Halcyon still hasn't paid invoice #017, which was due on the 14th; you chased Gemma politely, and she apologized saying accounts will pay it on Fri" · points 1/1 (with the card 1) · 7526 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u05 reply from Ask: You asked about what Tom did after your seizure; source [4] says he increased the evening dose to 750mg and told you to take it by 9 pm, and source [11] notes he's keeping you on the Leeds launch work from here instead of just the odd day trip.
+I Nodel   :   [notes] u05 ✗ notes "What did Tom do after my seizure?" → "You asked about what Tom did after your seizure; source [4] says he increased the evening dose to 750mg and told you to take it by 9 pm, and source [11] notes he's keeping you on the Leeds launch work from here instead of just the odd day trip." · points 0/1 (with the card 0) · 5492 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u06 reply from Ask: “Tom was really kind about Wednesday. Told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you.” [5]
+I Nodel   :   [notes] u06 ✓ notes "Who covered the Leeds launch call when I was off?" → "“Tom was really kind about Wednesday. Told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you.” [5]" · points 1/1 (with the card 1) · 871 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u07 reply from Ask: You were feeling completely drained during the third week of September because the Halcyon freelance project kept expanding with another "small change" at 10 pm, and you said yes again [1]. Additionally, you missed your evening Keppra last night, fell asleep on the sofa after a late Halcyon call, woke up at 1 am, and took it then [2].
+I Nodel   :   [notes] u07 ✓ notes "Why was I so drained in September?" → "You were feeling completely drained during the third week of September because the Halcyon freelance project kept expanding with another "small change" at 10 pm, and you said yes again [1]. Additionally, you missed your evening Keppra last night, fell asleep on the sofa after a late Halcyon call, wo" · points 1/1 (with the card 1) · 4144 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u08 reply from Ask: You felt lighter already after telling Halcyon you can't take on the extra rebrand work [2]. Additionally, you needed to stop saying yes because of feeling completely drained from the expanding project [4].
+I Nodel   :   [notes] u08 ✓ notes "How did I feel after saying no to the rebrand?" → "You felt lighter already after telling Halcyon you can't take on the extra rebrand work [2]. Additionally, you needed to stop saying yes because of feeling completely drained from the expanding project [4]." · points 1/1 (with the card 1) · 5994 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u09 reply from Ask: “Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]
+I Nodel   :   [notes] u09 ✓ notes "What happened at Daniel's gig?" → "“Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]" · points 1/1 (with the card 1) · 748 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u10 reply from Ask: You asked if you'd think again about the Kemp Town flat when she shared it with Sam in January and needs somewhere to live [1].
+I Nodel   :   [notes] u10 ✓ notes "What did Priya ask me at drinks after work?" → "You asked if you'd think again about the Kemp Town flat when she shared it with Sam in January and needs somewhere to live [1]." · points 1/1 (with the card 1) · 4097 ms
+I NodelReply: Plans in 1349 ms, kept the agent's (no shorter): "You promised Pri to finish the Overstory before her book club by Thursday 1 October 2026 (noted on Sunday 9 August 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u11 reply from Plans' part of your memory graph: You promised Pri: finish the Overstory before her book club, by Thursday 1 October 2026; noted Sunday 9 August 2026.
+I Nodel   :   [notes] u11 facts: - You promised Pri: finish the Overstory before her book club, by Thursday 1 October 2026; noted Sunday 9 August 2026.
+I Nodel   :   [notes] u11 ✓ notes "What did Priya make me promise about her book?" → "You promised Pri: finish the Overstory before her book club, by Thursday 1 October 2026; noted Sunday 9 August 2026." · points 1/1 (with the card 1) · 1733 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u12 reply from Ask: You mentioned Jonah from the studio is moving up to Leeds in your place [5][7].
+I Nodel   :   [notes] u12 ✓ notes "Who is moving to Leeds instead of me?" → "You mentioned Jonah from the studio is moving up to Leeds in your place [5][7]." · points 1/1 (with the card 1) · 3731 ms
+I NodelReply: Finance in 5077 ms, kept the agent's (no shorter): "Halcyon paid you £1,800 on 28 July 2026 for the brand guidelines (Invoice #014), and also sent Invoice #017 for £950 covering all 24 website icons, which remains unpaid. Together that's £2,750 total invoiced to Halcyon."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u13 reply from Finance's part of your memory graph: Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026).
+I Nodel   :   [notes] u13 facts: - Halcyon paid you £1,800 on 28 July 2026. | - Invoice #014 to Halcyon: £1,800, sent 26 June 2026, due 26 July 2026, paid on 28 July 2026; for: the brand guidelines. | - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons. | - Total invoiced to Halcyon: £2,750.
+I Nodel   :   [notes] u13 ✗ notes "What did I do with the money Halcyon paid me?" → "Halcyon paid you £1,800: £1,800 on 28 July 2026. You invoiced Halcyon £2,750 in total: #014 £1,800 (paid 28 July 2026) and #017 £950 (unpaid, due 14 November 2026)." · points 0/1 (with the card 0) · 5341 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u14 reply from Health's part of your memory graph: You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Take ONE capsule daily”, from Preston Park Surgery; Ferrous fumarate 210 mg, “Take one tablet twice a day”, from Preston Park Surgery.
+I Nodel   :   [notes] u14 ✗ notes "What did Dr Okafor change about my medication?" → "You have 3 medicines on your prescriptions: Levetiracetam 500 mg, “Take one tablet twice daily”, from Boots Pharmacy; Colecalciferol 1,000 unit, “Take ONE capsule daily”, from Preston Park Surgery; Ferrous fumarate 210 mg, “Take one tablet twice a day”, from Preston Park Surgery." · points 0/1 (with the card 0) · 276 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] u15 reply from Ask: “Ran into Sam at the station.” [3]
+I Nodel   :   [notes] u15 ✗ notes "What happened with Sam at the station?" → "“Ran into Sam at the station.” [3]" · points 0/1 (with the card 0) · 764 ms
+I Nodel   : [notes] answerable 15: key points 73% in the reply (73% with the card), all points in 11, the answer first in 9 · not in the documents 0: said so in 0 · median 4097 ms
+I Nodel   : [notes] done

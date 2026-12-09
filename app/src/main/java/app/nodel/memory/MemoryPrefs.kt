@@ -11,6 +11,7 @@ object MemoryPrefs {
     private const val CONTACTS = "learn_contacts"
     private const val CHAT_SESSION = "chat_session"
     private const val VALUE_FACTS = "value_facts"
+    private const val ASK_WHO_LINES = "ask_who_lines"
     private const val YOUR_NAME = "your_name"
 
     /** The user's name, e.g. "Maya Hart", so documents addressed to them are theirs ([YourName]); null until given. */
@@ -40,6 +41,12 @@ object MemoryPrefs {
      * messages. Off by default, as in relate-memory, which calls them experimental. Read when memory opens.
      */
     fun valueFacts(context: Context): Boolean = prefs(context).getBoolean(VALUE_FACTS, false)
+
+    /** Whether Ask gives LFM3 who-did-what lines under the notes (`retrieval/WhoDidWhat`; an experiment, off by default). */
+    fun askWhoLines(context: Context): Boolean = prefs(context).getBoolean(ASK_WHO_LINES, false)
+
+    /** Turns the who-did-what lines on or off (debug: `--ez ask_who_lines true|false`). */
+    fun setAskWhoLines(context: Context, on: Boolean) = prefs(context).edit().putBoolean(ASK_WHO_LINES, on).commit()
 
     /** Turns value facts on or off; it applies the next time memory opens (after Nodel restarts). */
     fun setValueFacts(context: Context, on: Boolean) = prefs(context).edit().putBoolean(VALUE_FACTS, on).commit()
