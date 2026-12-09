@@ -77,6 +77,15 @@ is sure of one (never LFM3's wording, which had answered the dentist alarm with 
 87%, and both Actions sets stay at 100% with all 6 "not in the history" answered so
 ([notes-add-ons](../memory/notes-add-ons.md)).
 
+## Found later: Finance's questions (9 December)
+
+Finance's first held-out set fell from 100% to 83% when Actions came in (it wasn't run then): "Have I settled up with
+Priya for the tickets?" matched "have I set…" ("set" and then any letters), and "When did I put money into savings?"
+matched "did I put"; both got a text Maya had asked Nodel to open ("Thanks for the tickets, I'll pay you back"; "The
+money's sent"). Now a verb takes only its own endings ("texted", "phoned", "saved") and "put" counts only as "put on" or
+"put … in my calendar". Finance's held-out set is back to 100%; both Actions sets stay at 100% with 6 of 6 "not in the
+history"; which agent answers 214 of 229, unchanged ([`runs/asks-me/`](runs/asks-me/)).
+
 ## Limits
 
 - Nodel knows what it was asked and what it did, not what happened: a call it opened may not have been made, a text

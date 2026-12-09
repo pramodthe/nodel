@@ -47,6 +47,12 @@ class ActionsTest {
         assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("what is rosa's number?"))
         assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("when is mum's 60th lunch?"))
         assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("did i pay rosa?"))
+        // Finance's (phone run, 9 December 2026): "set" isn't "settled", money isn't put on or in the calendar.
+        assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("have i settled up with priya for the tickets?"))
+        assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("when did i put money into savings?"))
+        assertTrue(ActionsAsk.ASKS_ME.containsMatchIn("when did i put the leeds opening in my calendar?"))
+        assertTrue(ActionsAsk.ASKS_ME.containsMatchIn("who did i phone in october?"))
+        assertTrue(ActionsAsk.ASKS_ME.containsMatchIn("what did i set before walking to work?"))
         assertTrue(ActionsAsk.ASKS_ME.containsMatchIn("how long was the timer for the eggs?"))
         // Commands and questions about now are the device agent's.
         assertFalse(ActionsAsk.ASKS_ME.containsMatchIn("set my alarm for 7"))

@@ -86,10 +86,16 @@ class ActionsAsk(private val memory: NodelMemory, private val graph: ActionsGrap
         const val TAG = "NodelActions"
         const val NOT_FOUND = "I don't have that in what you've asked me to do on this phone."
 
-        /** A question about what the user asked Nodel to do: "ask you", "did I text", "what alarms", "whose number". */
+        /**
+         * A question about what the user asked Nodel to do: "ask you", "did I text", "what alarms", "whose number". A verb
+         * takes only its own endings ("set" matched "settled" in "Have I settled up with Priya…?"), and "put" counts
+         * only as "put on" or "put … in my calendar" ("When did I put money into savings?" is Finance's).
+         */
         internal val ASKS_ME = Regex("\\b(?:ask(?:ed)? you|through you|did you|have you|" +
-            "(?:did|have) i (?:last )?(?:call|ring|rang|phone|text|message|email|e-mail|set|save|add|put|delete|play|ask)\\w*|" +
-            "what (?:did|have) i (?:text|email|message|send|sent|set|play|put|ask)\\w*|who (?:did|have) i (?:call|ring|phone|text|message|email)\\w*|" +
+            "(?:did|have) i (?:last )?(?:call|ring|rang|phone|text|message|email|e-mail|set|save|add|delete|play|ask)(?:s|d|ed|ing)?\\b|" +
+            "(?:did|have) i put (?:on\\b|.*\\bcalendar\\b)|" +
+            "what (?:did|have) i (?:text|email|message|send|sent|set|play|ask)(?:s|d|ed|ing)?\\b|what (?:did|have) i put on\\b|" +
+            "who (?:did|have) i (?:call|ring|phone|text|message|email)(?:s|d|ed|ing)?\\b|" +
             "how many times have i|what music (?:did|have)|(?:was|were) (?:my|the) (?:alarms?|timers?)|which calendar event|whose number|" +
             "where did i ask)\\b")
 
