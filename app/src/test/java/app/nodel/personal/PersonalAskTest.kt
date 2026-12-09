@@ -20,6 +20,13 @@ class PersonalAskTest {
         assertNull(asked("When's my next check-up at the dentist?"))
     }
 
+    @Test fun anEmailSentIsAMessageNotAnAddress() {
+        assertNull(asked("How did I feel when I sent the email turning down Leeds?"))
+        assertNull(asked("What did Gemma say when I replied to her email?"))
+        assertEquals(setOf(Kind.CONTACT), asked("What email did I give Rosa?")!!.kinds)
+        assertEquals(setOf(Kind.CONTACT), asked("What's my work email?")!!.kinds)
+    }
+
     @Test fun whoseAndAboutWhat() {
         val a = asked("What's Rosa's phone number?")!!
         assertEquals(listOf("Rosa"), a.names); assertEquals(emptyList<String>(), a.topic)

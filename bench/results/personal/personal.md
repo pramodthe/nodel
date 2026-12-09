@@ -110,6 +110,16 @@ Both held-out sets have been used for fixes, so the "after" numbers are no longe
   "where" question about something not stored as a document ("Where's my passport?") is answered from the notes
   instead of listing them.
 
+## An email that was sent is a message (9 December 2026)
+
+"How did I feel when I sent the email turning down Leeds?" came to Personal, since any question with "email" counted as
+asking for a contact detail, and got "I don't have the email turning down Leeds in your notes or documents". Now an
+email after sent, received, wrote, read, forwarded, answered or replied to is a message and doesn't count
+(`PersonalAsk.asked`); "What email did I give Rosa?" and "What's my work email?" still do. The question now gets "“Felt
+relieved the moment you sent the email.” [6]" from the notes (its set 90% → 100%). Personal's three sets stay at 100%
+with every "not recorded" right; which agent answers 214/229 and held out 36/40, two-agent 93%, unchanged. Raw:
+[`runs/email-message/`](runs/email-message/).
+
 ## Limits
 
 - One author wrote the data, the questions and the code; the held-out sets were written without running them first,

@@ -251,11 +251,15 @@ class PersonalAsk(
             "renew", "renews", "renewal", "valid", "until", "when", "date", "you", "your", "them", "their", "his", "her", "give", "gave", "given",
             "moment", "say", "said", "again", "currently", "right", "actually", "today", "think", "know", "should")
         private val FAMILY = Regex("(?i)\\b(mum|mom|dad|mother|father)'s\\b")
+        private val MESSAGE_EMAIL = Regex("\\b(?:sent|send|sending|received|receive|got|wrote|write|read|forwarded|forward|answered|" +
+            "replied to|reply to)\\s+(?:(?:the|an|a|that|this|my|his|her|their|your|[a-z]+'s)\\s+)?e-?mails?\\b")
 
         /** What [q] asks for, given the names Personal's records hold ([known]); null if it doesn't ask for a detail. */
         internal fun asked(q: String, known: List<String>): Asked? {
             val lower = q.lowercase()
-            val kinds = KINDS.filter { it.first.containsMatchIn(lower) }.flatMap { it.second }.toSet()
+            // An email that was sent or read is a message, not an address: "How did I feel when I sent the email turning
+            // down Leeds?" came to Personal and got "I don't have the email turning down Leeds".
+            val kinds = KINDS.filter { it.first.containsMatchIn(MESSAGE_EMAIL.replace(lower, " ")) }.flatMap { it.second }.toSet()
             if (kinds.isEmpty()) return null
             // Someone's: "Rosa's number", "my mum's mobile", a name the records hold, "Daniel's sister" (linked later).
             val names = (Regex("\\b([A-Z][a-z]+)'s\\b").findAll(q).map { it.groupValues[1] }.filter { it !in setOf("What", "Who", "Where", "When", "That", "It") } +

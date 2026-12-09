@@ -1,0 +1,83 @@
+--------- beginning of main
+I Nodel   : [personal] Personal's graph: Synced(details=23, linked=11, refused=0, sourced=23)
+I Nodel   : chat cleared: memory session is now chat-1796784385094
+I Nodel   : [personal] 16 questions · 4 lab reports, 3 medicines on the phone
+I NodelReply: Personal in 856 ms, written: "Your NHS number is 999 123 4567."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m01 reply from Personal's part of your memory graph: Your NHS number is 999 123 4567.
+I Nodel   :   [personal] m01 the agent found: Your NHS number is 999 123 4567 (from your note of 7 April 2026).
+I Nodel   :   [personal] m01 facts: - Your NHS number: 999 123 4567. | - Source: from your note of 7 April 2026.
+I Nodel   :   [personal] m01 ✓ id_number "I need my NHS number for a form, what is it?" → "It's on your screen. I don't read numbers and passwords aloud. Your NHS number is 999 123 4567." · points 1/1 (with the card 1) · 13879 ms
+I NodelReply: Personal in 613 ms, written: "Your Wi-Fi network is called Hart-Home-5G."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m02 reply from Personal's part of your memory graph: Your Wi-Fi network is called Hart-Home-5G.
+I Nodel   :   [personal] m02 the agent found: Your Wi-Fi network is Hart-Home-5G (from your note of 2 May 2026).
+I Nodel   :   [personal] m02 facts: - Your Wi-Fi network: Hart-Home-5G. | - Source: from your note of 2 May 2026.
+I Nodel   :   [personal] m02 ✓ code "What's the Wi-Fi called?" → "It's on your screen. I don't read numbers and passwords aloud. Your Wi-Fi network is called Hart-Home-5G." · points 1/1 (with the card 1) · 1173 ms
+I NodelReply: Personal in 2214 ms, kept the agent's (no shorter): "The bike lock code/combination for you is four seven one nine (4719), recorded in a note from 21 June 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m03 reply from Personal's part of your memory graph: Your lock combination is four seven one nine (4719) (from your note of 21 June 2026).
+I Nodel   :   [personal] m03 facts: - Your lock combination: four seven one nine (4719). | - Source: from your note of 21 June 2026.
+I Nodel   :   [personal] m03 ✓ code "Remind me of the bike lock code" → "It's on your screen. I don't read numbers and passwords aloud. Your lock combination is four seven one nine (4719) (from your note of 21 June 2026)." · points 1/1 (with the card 1) · 2672 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m04 reply from Ask: “Passport renewal finally came through — the new one runs until 9 January 2036.” [4]
+I Nodel   :   [personal] m04 ✓ expiry "Is my passport still valid in 2030?" → "“Passport renewal finally came through — the new one runs until 9 January 2036.” [4]" · points 1/1 (with the card 1) · 2569 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m05 reply from Ask: The insurance for your contents is covered by HARBOUR MUTUAL INSURANCE [1].
+I Nodel   :   [personal] m05 ✓ id_number "Which insurer is my contents cover with?" → "The insurance for your contents is covered by HARBOUR MUTUAL INSURANCE [1]." · points 1/1 (with the card 1) · 1773 ms
+I NodelReply: Personal in 620 ms, written: "Your patient number on your dental card is SD-30417."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m06 reply from Personal's part of your memory graph: Your patient number on your dental card is SD-30417.
+I Nodel   :   [personal] m06 the agent found: Your patient number with Seafront Dental Practice is SD-30417 (from your Seafront Dental Practice document).
+I Nodel   :   [personal] m06 facts: - Your patient number with Seafront Dental Practice: SD-30417. | - Source: from your Seafront Dental Practice document.
+I Nodel   :   [personal] m06 ✓ id_number "What's the patient number on my dental card?" → "It's on your screen. I don't read numbers and passwords aloud. Your patient number on your dental card is SD-30417." · points 1/1 (with the card 1) · 982 ms
+I NodelReply: Personal in 957 ms, written: "You can call Harbour Mutual Insurance at 01632 960 552 to ask about an insurance claim."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m07 reply from Personal's part of your memory graph: You can call Harbour Mutual Insurance at 01632 960 552 to ask about an insurance claim.
+I Nodel   :   [personal] m07 the agent found: Harbour Mutual Insurance's number for claims and questions is 01632 960 552 (from your Harbour Mutual Insurance document).
+I Nodel   :   [personal] m07 facts: - Harbour Mutual Insurance's number for claims and questions: 01632 960 552. | - Source: from your Harbour Mutual Insurance document.
+I Nodel   :   [personal] m07 ✓ contact "Who do I phone about an insurance claim?" → "You can call Harbour Mutual Insurance at 01632 960 552 to ask about an insurance claim." · points 1/1 (with the card 1) · 1217 ms
+I NodelReply: Personal in 643 ms, written: "Your email address for the tenancy is maya.example@example.com."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m08 reply from Personal's part of your memory graph: Your email address for the tenancy is maya.example@example.com.
+I Nodel   :   [personal] m08 the agent found: Your email is maya.example@example.com (from your note of 28 October 2026: Gave her your email, maya.example@example.com, for the tenancy forms.).
+I Nodel   :   [personal] m08 facts: - Your email: maya.example@example.com. | - Source: from your note of 28 October 2026.
+I Nodel   :   [personal] m08 ✓ contact "What's the email address I gave for the tenancy?" → "Your email address for the tenancy is maya.example@example.com." · points 1/1 (with the card 1) · 940 ms
+I NodelReply: Personal in 1553 ms, kept the agent's (no shorter): "For emergencies at work, the person to call is your emergency contact listed as Mum, phone number 07700 900456 (from your note dated 14 August 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m09 reply from Personal's part of your memory graph: Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026).
+I Nodel   :   [personal] m09 facts: - Your emergency contact at work: Mum, 07700 900456. | - Source: from your note of 14 August 2026.
+I Nodel   :   [personal] m09 ✓ contact "Who should work call in an emergency?" → "Your emergency contact at work is Mum, 07700 900456 (from your note of 14 August 2026)." · points 2/2 (with the card 2) · 1916 ms
+I NodelReply: Personal in 833 ms, kept the agent's (no shorter): "According to your note from 26 September 2026, your blood group is O negative."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m10 reply from Personal's part of your memory graph: Your blood group is O negative (from your note of 26 September 2026).
+I Nodel   :   [personal] m10 facts: - Your blood group: O negative. | - Source: from your note of 26 September 2026.
+I Nodel   :   [personal] m10 ✓ medical "What blood group did the donor centre say I am?" → "Your blood group is O negative (from your note of 26 September 2026)." · points 1/1 (with the card 1) · 1072 ms
+I NodelReply: Personal in 766 ms, written: "Your current address is Flat 3, 41 Ditchling Rise, Brighton."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m11 reply from Personal's part of your memory graph: Your current address is Flat 3, 41 Ditchling Rise, Brighton.
+I Nodel   :   [personal] m11 the agent found: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+I Nodel   :   [personal] m11 facts: - Your address now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). | - Your address from 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+I Nodel   :   [personal] m11 ✓ address "What's my address at the moment?" → "Your current address is Flat 3, 41 Ditchling Rise, Brighton." · points 1/1 (with the card 1) · 1046 ms
+I NodelReply: Personal in 943 ms, kept the agent's (no shorter): "Your booking reference for the train ticket is KX4T9P, as listed in your Southern document."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m12 reply from Personal's part of your memory graph: Your booking reference with Southern is KX4T9P (from your Southern document).
+I Nodel   :   [personal] m12 facts: - Your booking reference with Southern: KX4T9P. | - Source: from your Southern document.
+I Nodel   :   [personal] m12 ✓ id_number "What's the reference on my train ticket?" → "It's on your screen. I don't read numbers and passwords aloud. Your booking reference with Southern is KX4T9P (from your Southern document)." · points 1/1 (with the card 1) · 1322 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m13 reply from Personal's part of your memory graph: I don't have your passport number again in your notes or documents.
+I Nodel   :   [personal] m13 facts: I don't have your passport number again in your notes or documents.
+I Nodel   :   [personal] m13 ✓ (not in the documents) "What's my passport number again?" → "I don't have your passport number again in your notes or documents." · 255 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m14 reply from Personal's part of your memory graph: I don't have your Netflix password in your notes or documents.
+I Nodel   :   [personal] m14 facts: I don't have your Netflix password in your notes or documents.
+I Nodel   :   [personal] m14 ✓ (not in the documents) "What's my Netflix password?" → "I don't have your Netflix password in your notes or documents." · 293 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m15 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [personal] m15 ✓ (not in the documents) "When does my railcard expire?" → "I couldn't find that in your notes." · 1149 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [personal] m16 reply from Personal's part of your memory graph: I don't have your work email in your notes or documents.
+I Nodel   :   [personal] m16 facts: I don't have your work email in your notes or documents.
+I Nodel   :   [personal] m16 ✓ (not in the documents) "What's my work email?" → "I don't have your work email in your notes or documents." · 270 ms
+I Nodel   : [personal] answerable 12: key points 100% in the reply (100% with the card), all points in 12, the answer first in 12 · not in the documents 4: said so in 4 · median 1173 ms
+I Nodel   : [personal] done

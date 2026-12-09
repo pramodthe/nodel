@@ -47,7 +47,8 @@ Raw: [`quote-stems/runs/`](quote-stems/runs/).
 ## Found, not fixed
 
 - "How did I feel when I sent the email turning down Leeds?" went to Personal, which read "email" as a contact
-  detail: "I don't have the email turning down Leeds in your notes or documents".
+  detail: "I don't have the email turning down Leeds in your notes or documents". Fixed the same day
+  ([personal](../personal/personal.md)).
 - "What did I decide about the gym in October?" was refused, but the reply ran on into the health log: "For today's
   8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could be a banana…". The router's rules
   had sent it to Health; fixed the same day ([router](../agent/router.md)).
