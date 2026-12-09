@@ -85,13 +85,13 @@ object Verifier {
     fun sentences(text: String): List<String> = text.trim().split(SENTENCE_END).filter { it.isNotBlank() }
 
     /**
-     * The sentences of [answer] that add something on with "also": "You also texted Daniel about it but he said no
+     * The sentences of [answer] that add something on with "also" or "additionally": "You also texted Daniel about it but he said no
      * [1].", "This also made you feel lighter [2]."
      *
      * LFM3 answers first, then adds what another note says, and the link it writes between them is often false: of 26
      * such sentences in its saved notes answers, 18 stated something false and 7 something true that wasn't asked; none
-     * held the answer (`bench/results/memory/notes-add-ons`). A sentence is one when "also" is among its first four
-     * words. The first sentence never is: there "also" was copied from a note ("Also need to return her copy…"). A
+     * held the answer (`bench/results/memory/notes-add-ons`). A sentence is one when "also" or "additionally" is among
+     * its first four words. The first sentence never is: there "also" was copied from a note ("Also need to return her copy…"). A
      * piece that is only citations right after one ("…woke up at 1 a.m. [2].") goes with it.
      *
      * @return The add-on sentences, exactly as [sentences] splits them, in order. Empty when there are none.
@@ -100,12 +100,14 @@ object Verifier {
         val out = mutableListOf<String>()
         var last = false
         for ((i, s) in sentences(answer).withIndex()) {
-            last = i > 0 && (WORD.findAll(s).take(4).any { it.value.equals("also", ignoreCase = true) } || last && ONLY_CITES.matches(s.trim()))
+            last = i > 0 && (WORD.findAll(s).take(4).any { it.value.lowercase() in ADDING } || last && ONLY_CITES.matches(s.trim()))
             if (last) out += s
         }
         return out
     }
     private val ONLY_CITES = Regex("(?:\\[\\d{1,2}]\\s*)+[.!?]?")
+    // "Additionally, she needs a £300 holding deposit" (of Priya; Rosa did) is the same kind of sentence as "also".
+    private val ADDING = setOf("also", "additionally")
 
     /** Lowercase, "£1,800" → "£1800", "£ 24" → "£24", "£24.00" ≡ "£24". */
     private fun normalize(s: String) = s.lowercase().replace(Regex("(\\d),(\\d{3})"), "$1$2").replace(Regex("£\\s+"), "£")

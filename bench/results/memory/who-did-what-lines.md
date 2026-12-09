@@ -49,5 +49,5 @@ Not kept: the commit after it removed the code again. Raw: [`who-did-what-lines/
 - "What did Daniel tell Rosa about the deposit?" (not in the notes) got "Daniel told Rosa that you paid £150 on 4 November
   2026 for your half of the holding deposit", from Finance's records, which say only that Maya paid Rosa.
 - Sentences added with "Additionally," are the same kind as those added with "also", which Ask leaves out
-  ([notes-add-ons](notes-add-ons.md)): of the five seen here, one false ("she needs a £300 holding deposit", of Priya)
-  and four true but not asked.
+  ([notes-add-ons](notes-add-ons.md)): of the four seen here, one false ("she needs a £300 holding deposit", of Priya)
+  and three true but not asked.

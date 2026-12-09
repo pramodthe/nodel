@@ -64,6 +64,12 @@ taking the Leeds answer better than expected": the feeling was about his offer).
 **Nothing else moved:** two-agent questions 93% (all points in 13 of 15), which agent answers 214 of 229, both agents
 chosen in 12 of 15. Raw: [`notes-add-ons/runs/`](notes-add-ons/runs/).
 
+**"Additionally" too (9 December 2026).** A sentence starting "Additionally," is the same kind: of the four in the
+saved answers, one false ("Additionally, she needs a £300 holding deposit", of Priya; Rosa does) and three true but not
+asked, none first. Now left out the same way. In the next run of the four notes sets and Maya's 25 it appeared once
+(true, not asked) and was left out; key points and "not in your notes" unchanged on all five
+([`runs/additionally-*`](notes-add-ons/runs/)).
+
 ## Tried and not kept: putting back the "I" a diary sentence leaves out
 
 "Rang Daniel to say yes after all." came back as "Rang Daniel told you he'd say yes after all", and "Paid Priya back the

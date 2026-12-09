@@ -14,6 +14,8 @@ class VerifierAddOnsTest {
         assertEquals(listOf("You also texted Daniel about it but he said no [1]."), Verifier.addOns(a))
         assertEquals(listOf("This also made you feel lighter already [2]."),
             Verifier.addOns("You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call [1]. This also made you feel lighter already [2]."))
+        assertEquals(listOf("Additionally, she needs a £300 holding deposit split between you and Priya by 6 November [6]."),
+            Verifier.addOns("You need to return her copy of The Overstory [1]. Additionally, she needs a £300 holding deposit split between you and Priya by 6 November [6]."))
         // "also" as the fourth word.
         assertEquals(1, Verifier.addOns("You missed your evening Keppra last night [2]. Two late doses also occurred on 11 December [5].").size)
     }
