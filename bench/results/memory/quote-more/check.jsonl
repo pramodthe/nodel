@@ -1,0 +1,104 @@
+{"id": "q08", "label": "false", "p": 0.95, "sentence": "You turned down the Leeds job because Tom wanted an answer by Friday and you gave reasons: the trip back to see Mum would be four hours, all your friends were there, and you’d have to find a new neurologist ."}
+{"id": "q09", "label": "true", "p": 0.977, "sentence": "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save ."}
+{"id": "q09", "label": "false", "p": 0.643, "sentence": "You also texted Daniel about it but he said no ."}
+{"id": "q11", "label": "true", "p": 0.848, "sentence": "Yes, you changed your mind about the Kemp Town flat ."}
+{"id": "q11", "label": "true", "p": 0.937, "sentence": "You decided to take it together with Priya, splitting the cost at £575 each ."}
+{"id": "q12", "label": "true", "p": 0.944, "sentence": "You cancelled the gym because it costs £34 a month and you've been twice since January; you said you'll walk to work along the seafront instead — forty minutes, and you actually enjoy it ."}
+{"id": "q13", "label": "true", "p": 0.937, "sentence": "You need to send money to Aunt Carol by the thirtieth and get invitations done this week ."}
+{"id": "q13", "label": "off", "p": 0.915, "sentence": "You also promised Mum you'd visit on the 29th ."}
+{"id": "q14", "label": "true", "p": 0.849, "sentence": "The Leeds deck is due by Monday (Tom asked for it) ."}
+{"id": "q14", "label": "false", "p": 0.608, "sentence": "It is to be sent so that partners can see how the brand will roll out, as Tom confirmed the opening is on the 25th and he was asked to come up for the day to present it with Jonah ."}
+{"id": "q14", "label": "true", "p": 0.27, "sentence": "Also promised Mum I'd visit on the 29th.\"  \n \"Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out..."}
+{"id": "q14", "label": "true", "p": 0.5, "sentence": "He asked me to come up for the day and present it with Jonah.\"  \n \"aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum I need to s"}
+{"id": "q14", "label": "true", "p": 0.037, "sentence": "I said I'd design the invitations.\"  \n (unrelated)  \n (unrelated)  \n (unrelated)  \n (unrelated)  \n (unrelated)  \n (unrelated)"}
+{"id": "q16", "label": "false", "p": 0.723, "sentence": "You need to return her copy of *The Overstory* and pay Priya back the £40 for the concert tickets ."}
+{"id": "q16", "label": "false", "p": 0.219, "sentence": "You also owe Rosa a half of the holding deposit, £150, which you paid earlier ."}
+{"id": "q17", "label": "true", "p": 0.629, "sentence": "Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 ."}
+{"id": "q17", "label": "true", "p": 0.94, "sentence": "You asked whether the evening dose can move to 8 pm with dinner, if the six‑month driving period starts in June, and other questions about your November visit ."}
+{"id": "q17", "label": "false", "p": 0.597, "sentence": "You also want to know if you should keep a log of sleep and any seizures and whether no driving is required until you’ve been seizure‑free for six months ."}
+{"id": "q22", "label": "true", "p": 0.382, "sentence": "In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project , and later told them you can't take on extra rebrand work ."}
+{"id": "q22", "label": "false", "p": 0.67, "sentence": "You also missed your evening Keppra call and woke up at 1am after sleeping on the sofa ."}
+{"id": "q23", "label": "true", "p": 0.667, "sentence": "In October you initially called Daniel about the flat and learned his sister is Rosa, who has a Kemp Town flat available from January at £1,150 a month ."}
+{"id": "q23", "label": "true", "p": 0.975, "sentence": "You decided not to go for it because £1,150 was more than half your take‑home pay ."}
+{"id": "q23", "label": "true", "p": 0.912, "sentence": "Later you talked with Priya: she needed somewhere to live after moving out of the shared flat with Sam in January and asked if you’d reconsider the Kemp Town flat; splitting it would be £575 each, which seemed workable ."}
+{"id": "q23", "label": "false", "p": 0.445, "sentence": "On 27 October you changed your mind, agreed Priya and you would take the flat together at £575 each, and told Rang Daniel to say yes after all—he laughed and said he’d tell Rosa tonight ."}
+{"id": "q24", "label": "false", "p": 0.69, "sentence": "You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch ."}
+{"id": "q24", "label": "false", "p": 0.466, "sentence": "This was also part of her move out and need for somewhere to live after sharing a flat with Sam since January ."}
+{"id": "v17", "label": "true", "p": 0.964, "sentence": "Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team ."}
+{"id": "v17", "label": "false", "p": 0.679, "sentence": "He also said he was keeping you on the Leeds launch work from here instead of an odd day trip ."}
+{"id": "v19", "label": "true", "p": 0.972, "sentence": "Dr. Okafor said you must not drive until you have been seizure-free for six months ."}
+{"id": "v19", "label": "false", "p": 0.408, "sentence": "She also asked if the evening dose could move to 8 pm with dinner and whether the six‑month period for driving starts in June ."}
+{"id": "v20", "label": "true", "p": 0.981, "sentence": "You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it ."}
+{"id": "v20", "label": "off", "p": 0.808, "sentence": "You also said you are still not allowed to drive until you have been seizure‑free for six months ."}
+{"id": "v21", "label": "true", "p": 0.489, "sentence": "You put your birth certificate in the blue folder in the desk drawer ."}
+{"id": "v23", "label": "true", "p": 0.837, "sentence": "You told Halcyon you can't take on extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks ."}
+{"id": "v23", "label": "false", "p": 0.817, "sentence": "Gemma said she would pay invoice #017 on Friday once she apologized and chased her politely ."}
+{"id": "v23", "label": "false", "p": 0.451, "sentence": "You sent all 24 website icons and invoice #017 for £950, due 31 October, and later confirmed Halcyon paid it fully, clearing the credit card in full for the first time in two years ."}
+{"id": "w09", "label": "true", "p": 0.889, "sentence": "states that Mrs Okoye at number 39 has the spare key in case you lock yourself out again ."}
+{"id": "w28", "label": "true", "p": 0.233, "sentence": "You promised Tom to send the Leeds deck by Monday and also said you'd visit Mum on the 29th ."}
+{"id": "w28", "label": "false", "p": 0.176, "sentence": "You also asked him to come up for the day and present it with Jonah, and later told him he wanted an answer about whether he was keeping you on the Leeds launch work from here instead of a day trip ."}
+{"id": "n1", "label": "true", "p": 0.15, "sentence": "You said \"Proper look round the flat on Saturday 14th at 11\" ."}
+{"id": "n1", "label": "true", "p": 0.735, "sentence": "Proper look round the flat on Saturday 14th at 11.\"  — but source  gives the date and time: Saturday 14th at 11."}
+{"id": "n2", "label": "true", "p": 0.982, "sentence": "You promised to visit Mum on the 29th ."}
+{"id": "n2", "label": "false", "p": 0.447, "sentence": "Also, you said earlier you’d visit Mum on the 29th and that you need to tell her about the flat changes ."}
+{"id": "u01", "label": "true", "p": 0.982, "sentence": "Tom asked you to come up for the day and present it with Jonah at the Leeds studio opening ."}
+{"id": "u01", "label": "false", "p": 0.928, "sentence": "He also said yes to a day trip — the train, since you're still not allowed to drive ."}
+{"id": "u02", "label": "false", "p": 0.815, "sentence": "You said you would take the Kemp Town flat with Priya, and Rang Daniel told you he’d say yes after all ."}
+{"id": "u02", "label": "true", "p": 0.416, "sentence": "He laughed and said he'd tell Rosa tonight ."}
+{"id": "u03", "label": "false", "p": 0.809, "sentence": "Aunt Carol (Mum's younger sister) was there in the background going to Leeds, which you described as \"the other end of the country anyway.\""}
+{"id": "u04", "label": "false", "p": 0.722, "sentence": "Agreed 24 icons for £950, due 31 October.\" \n\n \"gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines I said I'd think about it but honestly I'm exhausted "}
+{"id": "u05", "label": "false", "p": 0.503, "sentence": "Source  says Tom \"asked me to come up for the day and present it with Jonah\" regarding the Leeds studio opening, and source  notes that \"Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.\" He also covered the Leed"}
+{"id": "u06", "label": "true", "p": 0.648, "sentence": "You said Jonah covered the Leeds launch call for you while you were away ."}
+{"id": "u06", "label": "false", "p": 0.741, "sentence": "Also, Tom took the Leeds answer better than expected and is keeping you on the work from here instead of you going on the odd day trip ."}
+{"id": "u07", "label": "true", "p": 0.275, "sentence": "You felt completely drained during the third week of September because the Halcyon freelance project kept expanding with another \"small change\" at 10 p.m., and you said yes again ."}
+{"id": "u08", "label": "true", "p": 0.938, "sentence": "You felt lighter already after telling Halcyon you can't take on the extra rebrand work ."}
+{"id": "u08", "label": "off", "p": 0.736, "sentence": "You also agreed that Gemma still wants just the icons for £950, due 31 October, and that you could actually do it ."}
+{"id": "u08", "label": "true", "p": 0.332, "sentence": "Earlier you said you'd think about it but were exhausted, and later noted feeling completely drained by the expanding project ."}
+{"id": "u08", "label": "false", "p": 0.7, "sentence": "Source  mentions Priya saying \"just say no\" and your sister Rosa being named in  (\"Rang Daniel to say yes after all."}
+{"id": "u08", "label": "true", "p": 0.947, "sentence": "Answer: You felt lighter already after saying no to the extra rebrand work ."}
+{"id": "u09", "label": "false", "p": 0.609, "sentence": "At your gig, Daniel performed sound for a folk band at the old boathouse; you danced like idiots and Priya was there too ."}
+{"id": "u09", "label": "false", "p": 0.605, "sentence": "He later said he'd tell Rosa tonight after laughing about it ."}
+{"id": "u09", "label": "false", "p": 0.518, "sentence": "You: At Daniel's gig last night, he did sound for a folk band at the old boathouse, and you danced like idiots on your first night in months while checking no email—Priya was there too, and she seems lovely ."}
+{"id": "u09", "label": "false", "p": 0.277, "sentence": "He laughed and said he'd tell Rosa tonight ."}
+{"id": "u10", "label": "true", "p": 0.785, "sentence": "At drinks with Priya after work she asked if you'd think again about the Kemp Town flat ."}
+{"id": "u10", "label": "true", "p": 0.847, "sentence": "She mentioned she's moving out of the flat she shared with Sam in January and needs somewhere to live, asking if you'd consider splitting it ."}
+{"id": "u10", "label": "true", "p": 0.864, "sentence": "Later, you said let me sleep on it , and changed your mind about the Kemp Town flat, agreeing that Priya and you would take it together for £575 each ."}
+{"id": "u10", "label": "off", "p": 0.24, "sentence": "He also laughed and said he'd tell Rosa tonight ."}
+{"id": "u11", "label": "true", "p": 0.967, "sentence": "You promised to finish The Overstory before her book club in October, and she lent you her copy ."}
+{"id": "u11", "label": "false", "p": 0.807, "sentence": "She also asked you not to tell anyone yet — you said you won't ."}
+{"id": "u12", "label": "true", "p": 0.854, "sentence": "Jonah from the studio is moving up to Leeds in your place ."}
+{"id": "u12", "label": "false", "p": 0.933, "sentence": "You also decided to turn down the Leeds relocation because Tom wanted an answer by Friday and you felt relieved after sending the email ."}
+{"id": "u12", "label": "true", "p": 0.516, "sentence": "He said he's thrilled about it ."}
+{"id": "u15", "label": "false", "p": 0.836, "sentence": "You ran into Sam at the station and it was awkward; he asked how Priya was doing, and you said she’s fine while changing the subject to your promise to her ."}
+{"id": "x01", "label": "true", "p": 0.869, "sentence": "You took your Keppra at 11 am (instead of the usual 8) on the morning after the seizure ."}
+{"id": "x02", "label": "true", "p": 0.911, "sentence": "You went long walk on the Downs with Priya ."}
+{"id": "x03", "label": "true", "p": 0.905, "sentence": "You felt good to be outside; no headache all day ."}
+{"id": "x04", "label": "true", "p": 0.904, "sentence": "You set two alarms at 8:30 pm and 8:50 pm ."}
+{"id": "x05", "label": "true", "p": 0.964, "sentence": "You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it ."}
+{"id": "x05", "label": "false", "p": 0.698, "sentence": "This also made you feel lighter already ."}
+{"id": "x06", "label": "true", "p": 0.462, "sentence": "After the brand guidelines, Gemma wanted the logo and packaging by mid-October for the same money as before ."}
+{"id": "x06", "label": "false", "p": 0.364, "sentence": "She also asked about website icons and invoice #017 for £950 due 31 October ."}
+{"id": "x06", "label": "true", "p": 0.398, "sentence": "Halcyon still hasn't paid invoice #017 which was due on the 14th; she apologized and said accounts will pay it on Friday ."}
+{"id": "x06", "label": "true", "p": 0.821, "sentence": "Gemma is described as very organised in contract  and her tea range team loved the colour palette ."}
+{"id": "x06", "label": "off", "p": 0.858, "sentence": "She also insisted on website icons, specifically 24 icons for £950 due 31 October , and she mentioned wanting the logo and packaging by mid-October for the same money as the guidelines you said you'd think about it but were exhausted ."}
+{"id": "x07", "label": "true", "p": 0.466, "sentence": "You asked Priya says just say no ."}
+{"id": "x07", "label": "false", "p": 0.65, "sentence": "She also told you to call Daniel Thursday and ask her about the rent for his flat in Kemp Town, noting his sister has a two-bedroom flat coming up in January ."}
+{"id": "x07", "label": "false", "p": 0.788, "sentence": "You later paid her back £40 for concert tickets and returned her copy of *The Overstory* ."}
+{"id": "x07", "label": "false", "p": 0.426, "sentence": "Regarding the rebrand, you told Halcyon you can't take on extra work because you felt lighter after rejecting it , and Rang Daniel said he'd tell Rosa tonight about the logo, packaging, and website changes by mid-October ."}
+{"id": "x08", "label": "false", "p": 0.542, "sentence": "You bought Priya a thank-you book at Fernhill Books for *The Overstory* , and later needed to return her copy because it had been on your shelf since August ."}
+{"id": "x08", "label": "true", "p": 0.973, "sentence": "She lent you her copy of *The Overstory* and asked you to finish it before her book club in October, saying it was enormous ."}
+{"id": "x08", "label": "false", "p": 0.342, "sentence": "mentions a letter about an annual review with Dr A. Okafor but does not state how you found the book; however, sources  indicate you obtained it from Priya at Fernhill Books."}
+{"id": "x08", "label": "false", "p": 0.258, "sentence": "You found *The Overstory* by buying and returning copies from Priya via Fernhill Books ."}
+{"id": "x09", "label": "true", "p": 0.908, "sentence": "You need to return her copy of *The Overstory* because it has been on your shelf since August ."}
+{"id": "x09", "label": "false", "p": 0.133, "sentence": "You also bought a thank‑you book for her and later had to give it back after she asked you to finish it before her book club in October ."}
+{"id": "x12", "label": "true", "p": 0.962, "sentence": "You missed your evening Keppra last night because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it ."}
+{"id": "x12", "label": "false", "p": 0.198, "sentence": "Two late doses also occurred when you took them late on 11 December (instead of the usual time) as noted in the June‑3 entry where you said “Took my Keppra late, at 11 instead of 8” and the November letter mentions continuing levetiracetam "}
+{"id": "x13", "label": "true", "p": 0.67, "sentence": "The Leeds studio opening is confirmed for the 25th ."}
+{"id": "x13", "label": "true", "p": 0.985, "sentence": "The partners want a deck on how the brand will roll out and you were asked to come up for the day and present it with Jonah ."}
+{"id": "x13", "label": "true", "p": 0.33, "sentence": "Tom says the Leeds studio opening is confirmed for the 25th..."}
+{"id": "x13", "label": "true", "p": 0.865, "sentence": "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night."}
+{"id": "x13", "label": "off", "p": 0.938, "sentence": "You can also see that Northlight is opening a Leeds studio in the summer and he wants you to go up and lead the design team there ."}
+{"id": "x14", "label": "true", "p": 0.758, "sentence": "You texted Daniel to say thanks but no ."}
+{"id": "x14", "label": "false", "p": 0.339, "sentence": "You also said you would call him Thursday and he'd ask her about the rent ."}
+{"id": "x15", "label": "true", "p": 0.879, "sentence": "You and Priya were at Daniel's gig; Rosa was also there ."}
+{"id": "x15", "label": "true", "p": 0.385, "sentence": "He is a sound engineer, really funny ."}

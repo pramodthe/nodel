@@ -1,0 +1,1 @@
+{"id": "q10", "error": "{\"error\":{\"code\":500,\"message\":\"input (580 tokens) is too large to process. increase the physical batch size (current batch size: 512)\",\"type\":\"server_error\"}}", "offered": 11, "chars": 1696}

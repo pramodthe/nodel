@@ -695,6 +695,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 - **Checkable:** the [privacy ledger](#the-privacy-ledger) would list any request sent off the phone, word for word; in this build it stays at zero.
 - **The phone is the boundary.** Anyone who can open your unlocked phone can open Nodel; the data is as safe as the phone.
 - **Models can be wrong.** Every fact carries the quote it came from, and every answer its citations, so you can check. A small model can cite the wrong note or miss a fact a sentence implies.
+- **Answers LFM3 writes from the notes are the weakest part.** When d1 isn't sure that one sentence of your notes answers (then it quotes it), LFM3-1.7B rewords the notes, and on Maya's notes about a third of those answers still say something false, nearly always who did what ("Rang Daniel told you he'd say yes after all"). Leaving out its added-on sentences halved that; giving it who-did-what lines, quoting more often and having d1 check each sentence were measured and didn't help ([notes-add-ons](bench/results/memory/notes-add-ons.md), [who-did-what-lines](bench/results/memory/who-did-what-lines.md), [quote-more](bench/results/memory/quote-more.md)). The agents' answers (health, money, personal details, plans, actions) are built from typed records and don't have this problem.
 - **No medical claims.** Nodel records what you wrote and reads what your documents print; it does not interpret health information. Meal estimates can be 20–40% off, which is why each shows a range.
 
 ## Setup
