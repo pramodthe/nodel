@@ -59,6 +59,8 @@ object LfmExtraction {
         val facts: List<Triple<String, String, String>>,
         val preferences: List<String>,
         val assistant: Boolean,
+        /** The people among [known], e.g. ["Aunt Carol", "Priya"]. */
+        val knownPeople: List<String> = emptyList(),
     )
 
     /** An entity the message names. */
@@ -182,7 +184,7 @@ object LfmExtraction {
         val corrections = if (ended.isEmpty()) emptyMap() else models.yesNo(text, ended.withIndex().associate { (i, f) ->
             "c$i" to "Does the message say that it was never true (a mistake being corrected) that ${say(f.second, f.first, f.third)}?"
         })
-        val (keptEntities, facts) = keep(entities, scored, req.known)
+        val (keptEntities, facts) = keep(entities, scored, req.known, req.knownPeople)
         return buildJsonObject {
             put("entities", buildJsonArray {
                 keptEntities.forEach { e -> add(buildJsonObject {
@@ -229,6 +231,8 @@ object LfmExtraction {
             // "- Hotel Granvia (LOCATION)" or, for a candidate, "- Hotel Granvia (LOCATION): its facts".
             known = (items("Entities already in memory") + items("Entities from memory that this message might mean"))
                 .map { it.substringBefore(" (") }.filter { it.isNotBlank() && it != "user" }.distinct(),
+            knownPeople = (items("Entities already in memory") + items("Entities from memory that this message might mean"))
+                .filter { Regex("\\(PERSON\\b").containsMatchIn(it) }.map { it.substringBefore(" (") }.filter { it.isNotBlank() && it != "user" }.distinct(),
             facts = items("Current facts about these entities").mapNotNull { splitFact(it, kinds) },
             preferences = items("The user's current preferences").map { it.replace(Regex("^\\[[a-z_]+]\\s*"), "") },
             assistant = "written by the assistant" in intro,
@@ -332,14 +336,18 @@ object LfmExtraction {
      * The facts to keep, and their entities.
      *
      * An entity that is a date, a season, an amount, a feeling ("like") or one generic word ("hotel") is dropped with its
-     * facts; one that is part of a longer name in the message or in memory ("Granvia" of "Hotel Granvia") takes that
-     * name. Each pair of entities keeps one fact: its most likely specific fact if at least [SPECIFIC], else its most
+     * facts; one that is part of a longer name in the same message ("Riverside" of "Riverside Clinic") takes that name.
+     * A person takes the name of a person memory knows when it is the same one ([samePerson]: "Carol" is "Aunt Carol",
+     * "Priy" is "Priya"). Nothing else takes a name from memory: "Brighton" had become "Brighton Churchill Square" (an
+     * Argos receipt's) and "his card" the dentist's "Appointment card"; whether two such names are one is left to
+     * relate-memory, which merges only when they also share neighbours. Each pair of entities keeps one fact: its most likely specific fact if at least [SPECIFIC], else its most
      * likely vague fact if at least [VAGUE], else none.
      *
      * @param known Names memory knows.
+     * @param knownPeople The people among them.
      * @return The entities and facts kept, in the order given.
      */
-    fun keep(entities: List<Entity>, scored: List<Scored>, known: List<String>): Pair<List<Entity>, List<Scored>> {
+    fun keep(entities: List<Entity>, scored: List<Scored>, known: List<String>, knownPeople: List<String> = emptyList()): Pair<List<Entity>, List<Scored>> {
         val all = entities.map { it.name }
         val rename = HashMap<String, String?>()
         for (n in all) {
@@ -347,8 +355,9 @@ object LfmExtraction {
             val one = ' ' !in t
             if (TIME.matches(t) || t.any { it in "$£€" } || (one && (NameSpotter.isGeneric(t) || t.lowercase() in NOT_THINGS)) ||
                 t.lowercase().substringAfterLast(' ') in SEASONS) { rename[n] = null; continue }
-            val longer = (all + known).filter { !it.equals(n, true) && it.contains(n, ignoreCase = true) }
+            val longer = all.filter { !it.equals(n, true) && it.contains(n, ignoreCase = true) }
             if (longer.isNotEmpty()) rename[n] = longer.maxBy { it.length }
+            else if (entities.firstOrNull { it.name == n }?.type == "PERSON") samePerson(t, knownPeople)?.let { rename[n] = it }
         }
         fun fix(n: String): String? = if (n in rename) rename[n] else n
         val pairs = LinkedHashMap<Set<String>, MutableList<Scored>>()
@@ -362,6 +371,40 @@ object LfmExtraction {
                 ?: facts.filter { it.type in VAGUE_TYPES && it.probability >= VAGUE }.maxByOrNull { it.probability }
         }
         return entities.filter { fix(it.name) == it.name } to kept
+    }
+
+    /**
+     * The person memory knows that [name] is, or null: the same name once titles are stripped ("Carol" is "Aunt Carol",
+     * "Ms Maya Hart" is "Maya Hart"), or a typo of one (RapidFuzz's ratio at least 88, both at least four letters: "Priy"
+     * is "Priya"). A closer call ("Pri" and "Priya", 75; "Tom" and "Tomas", 75; "Daniel" and "Danielle", 86) stays apart:
+     * a name score can't tell a short form from another person.
+     *
+     * @param people The people memory knows, e.g. ["Aunt Carol", "Priya"].
+     */
+    internal fun samePerson(name: String, people: List<String>): String? {
+        val n = withoutTitles(name)
+        if (n.isEmpty()) return null
+        people.firstOrNull { !it.equals(name, true) && withoutTitles(it) == n }?.let { return it }
+        return people.filter { !it.equals(name, true) }
+            .map { it to withoutTitles(it) }
+            .filter { (_, p) -> n.length >= 4 && p.length >= 4 && ratio(n, p) >= TYPO }
+            .maxByOrNull { (_, p) -> ratio(n, p) }?.first
+    }
+
+    private const val TYPO = 88.0
+    // Words before a person's name that don't change who it is ("Aunt Carol" is "Carol").
+    private val BEFORE_NAMES = setOf("dr", "mr", "mrs", "ms", "miss", "mx", "prof", "sir", "aunt", "auntie", "uncle")
+
+    private fun withoutTitles(name: String) =
+        name.lowercase().replace(".", " ").split(Regex("\\s+")).filter { it.isNotBlank() && it !in BEFORE_NAMES }.joinToString(" ")
+
+    // RapidFuzz's fuzz.ratio: 100 × 2 × (longest common subsequence) / (both lengths), e.g. "priy"/"priya" 88.9.
+    internal fun ratio(a: String, b: String): Double {
+        if (a.isEmpty() && b.isEmpty()) return 100.0
+        val dp = Array(a.length + 1) { IntArray(b.length + 1) }
+        for (i in 1..a.length) for (j in 1..b.length)
+            dp[i][j] = if (a[i - 1] == b[j - 1]) dp[i - 1][j - 1] + 1 else maxOf(dp[i - 1][j], dp[i][j - 1])
+        return 200.0 * dp[a.length][b.length] / (a.length + b.length)
     }
 
     /**

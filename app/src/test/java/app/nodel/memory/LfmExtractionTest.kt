@@ -86,9 +86,27 @@ class LfmExtractionTest {
         val (kept, facts) = LfmExtraction.keep(entities, listOf(
             Scored("user", "BOOKED", "Granvia", 0.95), Scored("user", "USES", "\$200", 0.9), Scored("user", "VISITED", "Riverside", 0.9)),
             known = listOf("Hotel Granvia"))
-        assertEquals(listOf("Riverside Clinic"), kept.map { it.name })
-        assertEquals(listOf(Triple("user", "BOOKED", "Hotel Granvia"), Triple("user", "VISITED", "Riverside Clinic")),
+        // "Riverside" is part of "Riverside Clinic" in the same message; "Granvia" keeps its name, memory's "Hotel Granvia"
+        // or not (relate-memory decides that).
+        assertEquals(listOf("Riverside Clinic", "Granvia"), kept.map { it.name })
+        assertEquals(listOf(Triple("user", "BOOKED", "Granvia"), Triple("user", "VISITED", "Riverside Clinic")),
             facts.map { Triple(it.source, it.type, it.target) })
+    }
+
+    @Test fun noNameIsTakenFromMemoryButAPersonsOwn() {
+        // Maya's address had been filed under an Argos receipt's "Brighton Churchill Square", bank cards under the dentist's
+        // "Appointment card".
+        fun target(e: Entity, known: List<String>, people: List<String> = emptyList()) =
+            LfmExtraction.keep(listOf(e), listOf(Scored("user", "KNOWS", e.name, 0.95)), known, people).second.single().target
+        assertEquals("Brighton", target(Entity("Brighton", "LOCATION", emptyList()), listOf("Brighton Churchill Square")))
+        assertEquals("card", target(Entity("card", "OBJECT", emptyList()), listOf("Appointment card")))
+        // A person: the same after titles, or a typo; a closer call stays apart.
+        assertEquals("Aunt Carol", target(Entity("Carol", "PERSON", emptyList()), listOf("Aunt Carol"), listOf("Aunt Carol")))
+        assertEquals("Priya", target(Entity("Priy", "PERSON", emptyList()), listOf("Priya"), listOf("Priya")))
+        assertEquals("Pri", target(Entity("Pri", "PERSON", emptyList()), listOf("Priya"), listOf("Priya")))
+        assertEquals("Tom", target(Entity("Tom", "PERSON", emptyList()), listOf("Tomas"), listOf("Tomas")))
+        assertEquals("Daniel", target(Entity("Daniel", "PERSON", emptyList()), listOf("Danielle"), listOf("Danielle")))
+        assertEquals(88.9, LfmExtraction.ratio("priy", "priya"), 0.05)
     }
 
     @Test fun evidenceIsTheSentenceThatNamesTheFact() {
