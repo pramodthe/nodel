@@ -1,0 +1,189 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796775029973
+I Nodel   : [notes] 40 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q01 reply from your memory: Daniel is a sound engineer who has a sister named Rosa with a Kemp Town flat.
+I Nodel   : • Rosa relative of Daniel: “Called Daniel about the flat like I said I would.”
+I Nodel   : • you likes Daniel: “Her friend Daniel joined us — he's a sound engineer, really funny.”
+I Nodel   :   [notes] q01 ~ people "Who is Daniel?" → "Daniel is a sound engineer who has a sister named Rosa with a Kemp Town flat. The rest is on the Ask screen. Daniel is a sound engineer who has a sister named Rosa with a Kemp Town flat.
+I Nodel   : • Rosa relative of Daniel: “Called Daniel about the flat like I said I would.”
+I Nodel   : • you likes Daniel: “Her friend Da" · points 1/2 (with the card 1) · 34387 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q02 reply from your memory: Gemma is Halcyon's contact who organized your freelance contract for the tea range brand guidelines.
+I Nodel   : • Gemma works at Halcyon freelance project: “Signed my first freelance contract with Halcyon — brand guidelines for their new tea range…”
+I Nodel   : • Gemma works at tea range: “Gemma says the tea range team loved the colour palette.”
+I Nodel   : • Gemma knows you: “Gemma came back after I turned down the rebrand.”
+I Nodel   : • Gemma gave invoice #017: “Sent Gemma all 24 website icons and invoice #017 for £950, payment within 14 days.”
+I Nodel   : …and 2 more in Memory.
+I Nodel   :   [notes] q02 ✓ people "Who is Gemma?" → "Gemma is Halcyon's contact who organized your freelance contract for the tea range brand guidelines. The rest is on the Ask screen. Gemma is Halcyon's contact who organized your freelance contract for the tea range brand guidelines.
+I Nodel   : • Gemma works at Halcyon freelance project: “Signed my first freela" · points 1/1 (with the card 1) · 19158 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q03 reply from your memory: Aunt Carol is Mum's younger sister.
+I Nodel   : • Aunt Carol relative of you: “Aunt Carol, Mum's younger sister, wants to throw Mum a surprise lunch for her 60th at her …”
+I Nodel   : • Aunt Carol lives in Hove: “Aunt Carol, Mum's younger sister, wants to throw Mum a surprise lunch for her 60th at her …”
+I Nodel   : …and 1 more in Memory.
+I Nodel   :   [notes] q03 ✓ people "Who is Aunt Carol?" → "Aunt Carol is Mum's younger sister. The rest is on the Ask screen. Aunt Carol is Mum's younger sister.
+I Nodel   : • Aunt Carol relative of you: “Aunt Carol, Mum's younger sister, wants to throw Mum a surprise lunch for her 60th at her …”
+I Nodel   : • Aunt Carol lives in Hove: “Aunt Carol, Mum's younger sister, wants to t" · points 1/1 (with the card 1) · 2539 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q04 reply from your memory: Sam is Priya's breakup partner, but you told her not to tell anyone yet.
+I Nodel   : • Priya knows Sam: “Talked about her breakup with Sam.”
+I Nodel   :   [notes] q04 ✓ people "Who is Sam?" → "Sam is Priya's breakup partner, but you told her not to tell anyone yet. The rest is on the Ask screen. Sam is Priya's breakup partner, but you told her not to tell anyone yet.
+I Nodel   : • Priya knows Sam: “Talked about her breakup with Sam.”" · points 1/1 (with the card 1) · 3285 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q05 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] q05 ✓ (not in the documents) "What is Priya's surname?" → "I couldn't find that in your notes." · 16617 ms
+I NodelReply: Personal in 1495 ms, kept the agent's (refused): "I don't have a phone number for Daniel's sister in my records. The only phone number I found is for Rosa, which is 07700 900123."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q06 reply from Personal's part of your memory graph: Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.).
+I Nodel   :   [notes] q06 facts: - Rosa's phone number: 07700 900123. | - Source: from your note of 28 October 2026.
+I Nodel   :   [notes] q06 ✓ people "What's the phone number for Daniel's sister?" → "Rosa's phone number is 07700 900123 (from your note of 28 October 2026: Rosa's number is 07700 900123 — text, don't call, she works nights.)." · points 1/1 (with the card 1) · 1826 ms
+I NodelReply: Finance in 1322 ms, kept the agent's (no shorter): "You paid £150 to Rosa on 4 November 2026 for your half of the holding deposit on the flat owned by Daniel's sister."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q07 reply from Finance's part of your memory graph: You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)
+I Nodel   :   [notes] q07 facts: - You paid Rosa £150 on 4 November 2026; for: Your half of the holding deposit.
+I Nodel   :   [notes] q07 ✓ money "How much have I paid towards the deposit on the flat owned by Daniel's sister?" → "You paid Rosa £150 on 4 November 2026 (your note: Paid Rosa your half of the holding deposit, £150.)" · points 1/1 (with the card 1) · 1645 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q08 reply from Ask: You turned down the Leeds job because Tom wanted an answer by Friday and you felt reasons — the trip back to see Mum would be four hours, all your friends were there, and you'd have to find a new neurologist [11][12].
+I Nodel   :   [notes] q08 ✓ recall_decision "Why did I turn down the Leeds job?" → "You turned down the Leeds job because Tom wanted an answer by Friday and you felt reasons — the trip back to see Mum would be four hours, all your friends were there, and you'd have to find a new neurologist [11][12]." · points 2/2 (with the card 2) · 3085 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q09 reply from Ask: You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to save [1].
+I Nodel   :   [notes] q09 ✓ recall_decision "Why did I first decide against the Kemp Town flat?" → "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to save [1]." · points 1/1 (with the card 1) · 3378 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q10 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] q10 ✓ (not in the documents) "What is Dr. Okafor's first name?" → "I couldn't find that in your notes." · 25202 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q11 reply from Ask: Yes, you changed your mind about the Kemp Town flat [3][4]. You decided to take it together with Priya, splitting £575 each, and Rang Daniel to say yes after all [3][4].
+I Nodel   :   [notes] q11 ✓ recall_decision "Did I end up taking the Kemp Town flat, and with whom?" → "Yes, you changed your mind about the Kemp Town flat [3][4]. You decided to take it together with Priya, splitting £575 each, and Rang Daniel to say yes after all [3][4]." · points 2/2 (with the card 2) · 3797 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q12 reply from Ask: You cancelled the gym because it costs £34 a month and you've been going twice since January; you said you'd walk to work along the seafront instead — forty minutes, and you actually enjoy it [8].
+I Nodel   :   [notes] q12 ✓ recall_decision "Why did I cancel my gym membership?" → "You cancelled the gym because it costs £34 a month and you've been going twice since January; you said you'd walk to work along the seafront instead — forty minutes, and you actually enjoy it [8]." · points 2/2 (with the card 2) · 2833 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q13 reply from Ask: “Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]
+I Nodel   :   [notes] q13 ✓ commitments "What do I need to do for Mum's 60th?" → "“Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]" · points 2/2 (with the card 2) · 756 ms
+I NodelReply: Plans in 3234 ms, written: "The Leeds deck is due Sunday 22 November 2026 (you promised Tom to send it by that date, and you noted Tuesday 17 November 2026). It’s for the Leeds studio opening on Wednesday 25 November 2026 with Tom at Leeds (noted Friday 13 November 2026; also Tom asked for it by Monday 23 November 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q14 reply from Plans' part of your memory graph: The Leeds deck is due Sunday 22 November 2026 (you promised Tom to send it by that date, and you noted Tuesday 17 November 2026). It’s for the Leeds studio opening on Wednesday 25 November 2026 with Tom at Leeds (noted Friday 13 November 2026; also Tom asked for it by Monday 23 November 2026).
+I Nodel   :   [notes] q14 the agent found: You promised Tom: send the Leeds deck, by Sunday 22 November 2026; noted Tuesday 17 November 2026. You need to: Tom asked for the Leeds deck, by Monday 23 November 2026; noted Tuesday 17 November 2026. Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026.
+I Nodel   :   [notes] q14 facts: - You promised Tom: send the Leeds deck, by Sunday 22 November 2026; noted Tuesday 17 November 2026. | - You need to: Tom asked for the Leeds deck, by Monday 23 November 2026; noted Tuesday 17 November 2026. | - Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026.
+I Nodel   :   [notes] q14 ~ commitments "When is the Leeds deck due and what is it for?" → "The Leeds deck is due Sunday 22 November 2026 (you promised Tom to send it by that date, and you noted Tuesday 17 November 2026). It's for the Leeds studio opening on Wednesday 25 November 2026 with Tom at Leeds (noted Friday 13 November 2026; also Tom asked for it by Monday 23 November 2026)." · points 1/2 (with the card 1) · 3661 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q15 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] q15 ✓ (not in the documents) "When is Daniel's birthday?" → "I couldn't find that in your notes." · 2616 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q16 reply from Ask: You need to return her copy of *The Overstory* and pay her back the £40 for the concert tickets [1][2].
+I Nodel   :   [notes] q16 ✓ commitments "What do I need to give back to Priya?" → "You need to return her copy of *The Overstory* and pay her back the £40 for the concert tickets [1][2]." · points 1/1 (with the card 1) · 3359 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q17 reply from Ask: Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2]. You asked whether the evening dose can move to 8 pm with dinner, if the six‑month driving period starts in June, and other questions about your November visit [1][4]. You also want to know if you must take levetiracetam by 9 pm and keep a log of sleep and seizures [2][4].
+I Nodel   :   [notes] q17 ✓ commitments "When is my next appointment with Dr. Okafor and what do I want to ask?" → "Your next appointment with Dr. Okafor is on 12 March 2027 at 10:30 [2]. You asked whether the evening dose can move to 8 pm with dinner, if the six‑month driving period starts in June, and other questions about your November visit [1][4]. You also want to know if you must take levetiracetam by 9 pm " · points 2/2 (with the card 2) · 5405 ms
+I NodelReply: Finance in 2119 ms, kept the agent's (no shorter): "The Halcyon invoice (Invoice #017) for the website icons was £950, sent on 31 October 2026 and is due on 14 November 2026. It covers all 24 website icons and has not been paid yet."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q18 reply from Finance's part of your memory graph: Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.
+I Nodel   :   [notes] q18 facts: - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons.
+I Nodel   :   [notes] q18 ✓ money "How much was the Halcyon invoice for the website icons?" → "Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet." · points 1/1 (with the card 1) · 2399 ms
+I NodelReply: Finance in 978 ms, written: "Jonah owes you £60 and he is due to pay it back by 28 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q19 reply from Finance's part of your memory graph: Jonah owes you £60 and he is due to pay it back by 28 November 2026.
+I Nodel   :   [notes] q19 the agent found: You lent Jonah £60 on 9 November 2026, so Jonah owes you £60; Jonah is due to pay you back by 28 November 2026. Your note: Lent Jonah £60 last Tuesday for his train back to Leeds — his card got blocked while he was down visiting. He says he'll pay you back on payday, the 28th.
+I Nodel   :   [notes] q19 facts: - You lent Jonah £60 on 9 November 2026; for: his train back to Leeds. | - Jonah owes you £60, due back by 28 November 2026.
+I Nodel   :   [notes] q19 ✓ money "How much does Jonah owe me and when will he pay me back?" → "Jonah owes you £60 and he is due to pay it back by 28 November 2026." · points 2/2 (with the card 2) · 1337 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q20 reply from Finance's part of your memory graph: I don't have what that cost in your notes or receipts.
+I Nodel   :   [notes] q20 facts: I don't have what that cost in your notes or receipts.
+I Nodel   :   [notes] q20 ✓ (not in the documents) "How much was my train ticket to Leeds for the studio opening?" → "I don't have what that cost in your notes or receipts." · 251 ms
+I NodelReply: Finance in 4248 ms, written: "At Lighthouse Home Store you spent £24 on 30 October 2026 for a Desk lamp sage green, and £28.49 on 14 November 2026 for a desk lamp and bulb; total spending was £52.49."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q21 reply from Finance's part of your memory graph: At Lighthouse Home Store you spent £24 on 30 October 2026 for a Desk lamp sage green, and £28.49 on 14 November 2026 for a desk lamp and bulb; total spending was £52.49.
+I Nodel   :   [notes] q21 the agent found: At Lighthouse Home Store you spent £52.49: £24 on 30 October 2026 (from your note: 30/10/2026 14:22 Desk lamp, sage green   £24.00) and £28.49 on 14 November 2026 for a desk lamp and bulb.
+I Nodel   :   [notes] q21 facts: - Total spent at Lighthouse Home Store: £52.49. | - Spent £24 at Lighthouse Home Store on 30 October 2026; for: Desk lamp sage green. | - Spent £28.49 at Lighthouse Home Store on 14 November 2026; for: a desk lamp and bulb.
+I Nodel   :   [notes] q21 ✓ money "What did I buy at Lighthouse Home Store and how much did it cost?" → "At Lighthouse Home Store you spent £24 on 30 October 2026 for a Desk lamp sage green, and £28.49 on 14 November 2026 for a desk lamp and bulb; total spending was £52.49." · points 2/2 (with the card 2) · 4558 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q22 reply from Ask: In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project [1], and later told them you can't take on extra rebrand work [3].
+I Nodel   :   [notes] q22 ✓ period_summary "What happened with Halcyon in September?" → "In September, you said yes to another 'small change' at 10pm from the Halcyon freelance project [1], and later told them you can't take on extra rebrand work [3]." · points 2/2 (with the card 2) · 3993 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q23 reply from Ask: In October you initially called Daniel about the Kemp Town flat and learned his sister is Rosa, who will hold it until the end of October [1]. You then decided not to go for it because £1,150 a month was more than half your take‑home pay [2]. Later you changed your mind: Priya and you are taking the Kemp Town flat together at £575 each, and you asked Daniel to say yes after all [5]. He laughed and said he'd tell Rosa tonight [5][3].
+I Nodel   :   [notes] q23 ✓ period_summary "What happened with the Kemp Town flat in October?" → "In October you initially called Daniel about the Kemp Town flat and learned his sister is Rosa, who will hold it until the end of October [1]. You then decided not to go for it because £1,150 a month was more than half your take‑home pay [2]. Later you changed your mind: Priya and you are taking the" · points 2/2 (with the card 2) · 5780 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q24 reply from Ask: You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9].
+I Nodel   :   [notes] q24 ✓ recall_fact "Why did Priya want me to finish The Overstory?" → "You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise on Sunday lunch [9]." · points 1/1 (with the card 1) · 3267 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] q25 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] q25 ✓ (not in the documents) "Why did Priya and Sam break up?" → "I couldn't find that in your notes." · 1091 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v17 reply from Ask: Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team [2].
+I Nodel   :   [notes] v17 ✓ notes "What did Tom offer me in March?" → "Tom offered you a relocation package and a proper pay rise to go up to Northlight's new Leeds studio, where he wanted you to lead the design team [2]." · points 1/1 (with the card 1) · 3299 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v18 reply from your memory: Rosa is who needs references and a £300 holding deposit by 6 November.
+I Nodel   : • Rosa relative of Daniel: “Called Daniel about the flat like I said I would.”
+I Nodel   : • Rosa lives in Brighton: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.”
+I Nodel   : • Rosa knows you: “Paid Rosa my half of the holding deposit, £150.”
+I Nodel   : • Priya knows Rosa: “Paid Rosa my half of the holding deposit, £150.”
+I Nodel   :   [notes] v18 ✓ notes "Who is Rosa?" → "Rosa is who needs references and a £300 holding deposit by 6 November. The rest is on the Ask screen. Rosa is who needs references and a £300 holding deposit by 6 November.
+I Nodel   : • Rosa relative of Daniel: “Called Daniel about the flat like I said I would.”
+I Nodel   : • Rosa lives in Brighton: “From 9 January my add" · points 1/1 (with the card 1) · 2671 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v19 reply from Ask: “Next appointment in November. She also said no driving until you've been seizure-free for six months.” [5]
+I Nodel   :   [notes] v19 ✓ notes "What did Dr Okafor say about driving?" → "“Next appointment in November. She also said no driving until you've been seizure-free for six months.” [5]" · points 1/1 (with the card 1) · 739 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v20 reply from Ask: You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8].
+I Nodel   :   [notes] v20 ✓ notes "Why do I walk to work now?" → "You walk to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8]." · points 1/1 (with the card 1) · 2988 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v21 reply from Ask: You put your birth certificate in the blue folder in the desk drawer [4].
+I Nodel   :   [notes] v21 ✓ notes "Where is my birth certificate?" → "You put your birth certificate in the blue folder in the desk drawer [4]." · points 1/1 (with the card 1) · 1551 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] v23 reply from Ask: You said you can't take on the extra rebrand work but Gemma still wants website icons and logo by mid‑October for £950 [4][5], and you sent all 24 icons plus invoice #017 for that amount, with payment due within 14 days [12]. Halcyon paid invoice #014 for brand guidelines earlier, but later notes show they haven't fully settled the rebrand request yet; Gemma apologized and said accounts would pay it on Friday [3][7], while you chased her politely about the website icons and logo [5][6]. You need to stop saying yes to new requests like the "small change" at 10 pm, but Priya says just say no [2]. The rebrand work remains pending: Gemma wants the logo, packaging, and website by mid‑October for £950, and you agreed to do it yourself after turning down earlier offers.
+I Nodel   :   [notes] v23 ✓ notes "How did the Halcyon rebrand thing end?" → "You said you can't take on the extra rebrand work but Gemma still wants website icons and logo by mid‑October for £950 [4][5], and you sent all 24 icons plus invoice #017 for that amount, with payment due within 14 days [12]. Halcyon paid invoice #014 for brand guidelines earlier, but later notes sh" · points 1/1 (with the card 1) · 8617 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w09 reply from Ask: “Mrs Okoye at number 39 has the spare key, in case you lock yourself out again.” [2]
+I Nodel   :   [notes] w09 ✓ notes "If I get locked out, who has my spare key?" → "“Mrs Okoye at number 39 has the spare key, in case you lock yourself out again.” [2]" · points 1/1 (with the card 1) · 656 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w15 reply from your memory: Dr Okafor is a neurologist who increased your evening dose to 750mg and instructed you to take it by 9 pm.
+I Nodel   : • Dr Okafor booked November appointment: “Okafor's clinic: my November appointment is on 26 November at 2:40pm.”
+I Nodel   :   [notes] w15 ✓ notes "Who is Dr Okafor?" → "Dr Okafor is a neurologist who increased your evening dose to 750mg and instructed you to take it by 9 pm. The rest is on the Ask screen. Dr Okafor is a neurologist who increased your evening dose to 750mg and instructed you to take it by 9 pm.
+I Nodel   : • Dr Okafor booked November appointment: “Okafor's clin" · points 1/1 (with the card 1) · 3409 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w16 reply from your memory: Mrs Okoye is a neighbor who holds the spare key to your flat.
+I Nodel   : • Mrs Okoye lives in Number 39: “Mrs Okoye at number 39 has the spare key, in case I lock myself out again.”
+I Nodel   : • Mrs Okoye owns key: “Mrs Okoye at number 39 has the spare key, in case I lock myself out again.”
+I Nodel   :   [notes] w16 ✓ notes "Who's Mrs Okoye?" → "Mrs Okoye is a neighbor who holds the spare key to your flat. The rest is on the Ask screen. Mrs Okoye is a neighbor who holds the spare key to your flat.
+I Nodel   : • Mrs Okoye lives in Number 39: “Mrs Okoye at number 39 has the spare key, in case I lock myself out again.”
+I Nodel   : • Mrs Okoye owns key: “Mrs Okoye at " · points 1/1 (with the card 1) · 1360 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w17 reply from your memory: Tom took the Leeds answer better than expected and kept you on the launch work.
+I Nodel   : • Tom works at Northlight: “Northlight is opening a Leeds studio in the summer and he wants me to go up and lead the d…”
+I Nodel   : • Tom knows you: “Tom pulled me into the small meeting room after stand-up.”
+I Nodel   : • Jonah knows Tom: “Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck o…”
+I Nodel   : …and 3 more in Memory.
+I Nodel   :   [notes] w17 ✓ notes "Who is Tom?" → "Tom took the Leeds answer better than expected and kept you on the launch work. The rest is on the Ask screen. Tom took the Leeds answer better than expected and kept you on the launch work.
+I Nodel   : • Tom works at Northlight: “Northlight is opening a Leeds studio in the summer and he wants me to go up and l" · points 1/1 (with the card 1) · 6207 ms
+I NodelReply: Plans in 1741 ms, written: "You promised Tom to send the Leeds deck by Sunday 22 November 2026, and also to come up for the day and present it with Jonah (noted Friday 13 November 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w28 reply from Plans' part of your memory graph: You promised Tom to send the Leeds deck by Sunday 22 November 2026, and also to come up for the day and present it with Jonah (noted Friday 13 November 2026).
+I Nodel   :   [notes] w28 the agent found: You promised Tom: send the Leeds deck, by Sunday 22 November 2026; noted Tuesday 17 November 2026. You promised Tom: come up for the day and present it with Jonah; noted Friday 13 November 2026.
+I Nodel   :   [notes] w28 facts: - You promised Tom: send the Leeds deck, by Sunday 22 November 2026; noted Tuesday 17 November 2026. | - You promised Tom: come up for the day and present it with Jonah; noted Friday 13 November 2026.
+I Nodel   :   [notes] w28 ✓ notes "What did I promise Tom?" → "You promised Tom to send the Leeds deck by Sunday 22 November 2026, and also to come up for the day and present it with Jonah (noted Friday 13 November 2026)." · points 1/1 (with the card 1) · 2079 ms
+I NodelReply: Plans in 1521 ms, written: "Mum's 60th lunch is on Sunday 13 December 2026, with Aunt Carol at Hove (noted Sunday 8 November 2026)."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] w29 reply from Plans' part of your memory graph: Mum's 60th lunch is on Sunday 13 December 2026, with Aunt Carol at Hove (noted Sunday 8 November 2026).
+I Nodel   :   [notes] w29 the agent found: Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [notes] w29 facts: - Plan: mum's sixtieth the lunch on Sunday 13 December 2026; with Aunt Carol; at Hove; noted Sunday 8 November 2026.
+I Nodel   :   [notes] w29 ✓ notes "When is Mum's 60th lunch?" → "Mum's 60th lunch is on Sunday 13 December 2026, with Aunt Carol at Hove (noted Sunday 8 November 2026)." · points 1/1 (with the card 1) · 1965 ms
+I NodelReply: Plans in 1305 ms, written: "You can look round the flat on Saturday 14 November 2026 at 11:00, as noted on Wednesday 4 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] n1 reply from Plans' part of your memory graph: You can look round the flat on Saturday 14 November 2026 at 11:00, as noted on Wednesday 4 November 2026.
+I Nodel   :   [notes] n1 the agent found: Plan: Proper look round the flat on Saturday 14 November 2026 at 11:00; with Priya; noted Wednesday 4 November 2026.
+I Nodel   :   [notes] n1 facts: - Plan: Proper look round the flat on Saturday 14 November 2026 at 11:00; with Priya; noted Wednesday 4 November 2026.
+I Nodel   :   [notes] n1 ✓ part "When can I look round the flat?" → "You can look round the flat on Saturday 14 November 2026 at 11:00, as noted on Wednesday 4 November 2026." · points 1/1 (with the card 1) · 1724 ms
+I NodelReply: Plans in 1261 ms, kept the agent's (no shorter): "You are visiting Mum on or before Sunday 29 November 2026, and the note was made on Tuesday 17 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] n2 reply from Plans' part of your memory graph: You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026.
+I Nodel   :   [notes] n2 facts: - You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026.
+I Nodel   :   [notes] n2 ✓ part "When am I visiting Mum?" → "You promised Mum: visit, by Sunday 29 November 2026; noted Tuesday 17 November 2026." · points 1/1 (with the card 1) · 1559 ms
+I NodelReply: Finance in 920 ms, written: "You owed Priya £40, and you paid her back on 2 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] n3 reply from Finance's part of your memory graph: You owed Priya £40, and you paid her back on 2 November 2026.
+I Nodel   :   [notes] n3 the agent found: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+I Nodel   :   [notes] n3 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+I Nodel   :   [notes] n3 ✗ part "What did Priya lend me?" → "You owed Priya £40, and you paid her back on 2 November 2026." · points 0/1 (with the card 0) · 1220 ms
+I Nodel   : [notes] answerable 35: key points 94% in the reply (94% with the card), all points in 32, the answer first in 28 · not in the documents 5: said so in 5 · median 2988 ms
+I Nodel   : [notes] done

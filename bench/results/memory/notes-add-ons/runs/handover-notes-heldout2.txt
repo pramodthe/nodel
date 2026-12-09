@@ -1,0 +1,53 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796775908298
+I Nodel   : [notes] 15 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x01 reply from Ask: You took your Keppra at 11 am (instead of the usual 8) on the morning after the seizure [9].
+I Nodel   :   [notes] x01 ✓ notes "What time did I take my Keppra the morning after the seizure?" → "You took your Keppra at 11 am (instead of the usual 8) on the morning after the seizure [9]." · points 1/1 (with the card 1) · 39003 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x02 reply from Ask: “Long walk on the Downs with Priya.” [4]
+I Nodel   :   [notes] x02 ✓ notes "Who did I go walking on the Downs with?" → "“Long walk on the Downs with Priya.” [4]" · points 1/1 (with the card 1) · 752 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x03 reply from Ask: You felt good to be outside; no headache all day [3].
+I Nodel   :   [notes] x03 ✓ notes "How did I feel after the walk on the Downs?" → "You felt good to be outside; no headache all day [3]." · points 1/1 (with the card 1) · 3324 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x04 reply from Ask: “Set two alarms now, 8:30pm and 8:50pm.” [2]
+I Nodel   :   [notes] x04 ✓ notes "What alarms did I set so I don't miss my evening Keppra?" → "“Set two alarms now, 8:30pm and 8:50pm.” [2]" · points 2/2 (with the card 2) · 395 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x05 reply from Ask: You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1].
+I Nodel   :   [notes] x05 ✓ notes "Why did I miss my evening Keppra in September?" → "You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1]." · points 1/1 (with the card 1) · 2628 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x06 reply from Ask: After the brand guidelines, Gemma wanted the logo and packaging by mid-October for the same money as before [2].
+I Nodel   :   [notes] x06 ✓ notes "What else did Gemma want after the brand guidelines?" → "After the brand guidelines, Gemma wanted the logo and packaging by mid-October for the same money as before [2]." · points 1/1 (with the card 1) · 27924 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x07 reply from Ask: “Gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines you said you'd think about it but honestly you're exhausted priya says just say no” [2]
+I Nodel   :   [notes] x07 ✓ notes "What did Priya think I should do about the rebrand?" → "“Gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines you said you'd think about it but honestly you're exhausted priya says just say no” [2]" · points 1/1 (with the card 1) · 740 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x08 reply from Ask: You bought Priya a thank-you book at Fernhill Books for *The Overstory* after finishing it [1], and later needed to return her copy because she had been on your shelf since August [2][3].
+I Nodel   :   [notes] x08 ✗ notes "How did I find The Overstory in the end?" → "You bought Priya a thank-you book at Fernhill Books for *The Overstory* after finishing it [1], and later needed to return her copy because she had been on your shelf since August [2][3]." · points 0/1 (with the card 0) · 9436 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x09 reply from Ask: You need to return her copy of *The Overstory* because it's been on your shelf since August [2][5].
+I Nodel   :   [notes] x09 ✗ notes "When am I giving Priya her book back?" → "You need to return her copy of *The Overstory* because it's been on your shelf since August [2][5]." · points 0/1 (with the card 0) · 3830 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x10 reply from Ask: “Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]
+I Nodel   :   [notes] x10 ✓ notes "Where is Mum's sixtieth lunch?" → "“Aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds for a spa weekend for mum you need to send carol the money by the thirtieth and get the invitations done this week” [1]" · points 1/1 (with the card 1) · 1051 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x11 reply from Ask: You averaged about seven hours of sleep each night, with no seizures since June [1].
+I Nodel   :   [notes] x11 ✓ notes "How much have I been sleeping, according to my sleep log?" → "You averaged about seven hours of sleep each night, with no seizures since June [1]." · points 1/1 (with the card 1) · 1866 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x12 reply from Ask: You missed your evening Keppra last night because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [2].
+I Nodel   :   [notes] x12 ✓ notes "Why were two of my doses late?" → "You missed your evening Keppra last night because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [2]." · points 1/1 (with the card 1) · 4822 ms
+I NodelReply: Plans in 1274 ms, written: "The Leeds studio opening is on Wednesday 25 November 2026, as noted on Friday 13 November 2026."
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x13 reply from Plans' part of your memory graph: The Leeds studio opening is on Wednesday 25 November 2026, as noted on Friday 13 November 2026.
+I Nodel   :   [notes] x13 the agent found: Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026.
+I Nodel   :   [notes] x13 facts: - Plan: the Leeds studio opening on Wednesday 25 November 2026; with Tom; at Leeds; noted Friday 13 November 2026.
+I Nodel   :   [notes] x13 ✓ notes "When is the Leeds studio opening?" → "The Leeds studio opening is on Wednesday 25 November 2026, as noted on Friday 13 November 2026." · points 1/1 (with the card 1) · 1623 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x14 reply from Ask: You texted Daniel to say thanks, but no [3].
+I Nodel   :   [notes] x14 ✓ notes "What did I tell Daniel after deciding against the flat?" → "You texted Daniel to say thanks, but no [3]." · points 1/1 (with the card 1) · 3796 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] x15 reply from Ask: “Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]
+I Nodel   :   [notes] x15 ✓ notes "Who was at Daniel's gig with me?" → "“Daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and you danced like idiots first night in months you didn't check your email once rosa was there too she seems lovely” [1]" · points 1/1 (with the card 1) · 705 ms
+I Nodel   : [notes] answerable 15: key points 87% in the reply (87% with the card), all points in 13, the answer first in 13 · not in the documents 0: said so in 0 · median 2628 ms
+I Nodel   : [notes] done

@@ -78,6 +78,12 @@ which words them differently from run to run; none was a quote.
   been sleeping…" to Finance ("how much").
 
 
+## Sentences added on with "also" (9 December 2026)
+
+Most false statements were in a sentence LFM3 adds after the answer with "also" ("You also texted Daniel about it but
+he said no"). Such sentences are now left out: false replies 19 → 10 of 28, no key point lost. See
+[notes-add-ons](notes-add-ons.md).
+
 ## Names the cited notes don't write (9 December 2026)
 
 "What is Priya's surname?" (not in the notes) was answered "Priya's surname is Maya [8]": note 8 says "Gave her my

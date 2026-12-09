@@ -1,0 +1,278 @@
+[
+ {
+  "id": "q08",
+  "question": "Why did I turn down the Leeds job?",
+  "A": "You turned down the Leeds job because you felt the trip back to see your mum would take four hours, all your friends were already there, and you’d have to find a new neurologist [11][12]. [11][12]",
+  "B": "You turned down the Leeds relocation because you felt the trip back to see your mum would take four hours, all your friends were already there, and you’d have to find a new neurologist [11][12]. [11][12]"
+ },
+ {
+  "id": "q09",
+  "question": "Why did I first decide against the Kemp Town flat?",
+  "A": "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. [1]",
+  "B": "You decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you’d have nothing left to save [1]. [1]"
+ },
+ {
+  "id": "q11",
+  "question": "Did I end up taking the Kemp Town flat, and with whom?",
+  "A": "You initially considered the Kemp Town flat but decided not to go for it because £1,150 a month was too much [2]. Later you changed your mind and took it together with Priya, paying £575 each and asked Daniel to say yes after all [3][4]. [3] [4]",
+  "B": "You initially called Daniel about the Kemp Town flat but decided not to go for it because £1,150 a month was too much [2]. Later you changed your mind and said yes after all, planning to take it together with Priya [3][4]. He laughed and told Rosa he'd tell her tonight [3]. [3][4]"
+ },
+ {
+  "id": "q12",
+  "question": "Why did I cancel my gym membership?",
+  "A": "You cancelled the gym because it costs £34 a month and you've been doing it twice since January; you said you'll walk to work along the seafront instead [8]. [8]",
+  "B": "You cancelled your gym because it costs £34 a month and you've been cancelling it twice since January; you said you'll walk to work along the seafront instead, which you enjoy [8]. [8]"
+ },
+ {
+  "id": "q13",
+  "question": "What do I need to do for Mum's 60th?",
+  "A": "You need to send money to Aunt Carol by the thirtieth and get invitations done this week for Mum's sixtieth lunch on Sunday the thirteenth of December at her house in Hove, where everyone is chipping in fifty pounds for a spa weekend [1][3]. [1] [3]",
+  "B": "You need to send money to Aunt Carol by the thirtieth and get invitations done this week for Mum's sixtieth lunch on Sunday the thirteenth of December at her house in Hove, where everyone is chipping in fifty pounds for a spa weekend [1][3]. [1] [3]"
+ },
+ {
+  "id": "q14",
+  "question": "When is the Leeds deck due and what is it for?",
+  "A": "You need to send the Leeds deck by Monday (2026-11-17) as you promised Tom, and it’s for a presentation about how the brand will roll out [2][3]. It was requested on 10 November and you said you’d send it Sunday night [1].\n\n[1] [2]",
+  "B": "You need to send the Leeds deck by Monday (2026-11-17) as you promised Tom, and it’s for a deck about how the brand will roll out [2][3]. It was requested on 10 November and you said you’d send it Sunday night [1].\n\n[1] \"Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night. Also I promised Mum I'd visit on the 29th.\"\n[2] \"Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out.\"\n[3] \"aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove ... I need to send carol the money by the thirtieth and get the invitations done this week\" (also mentions deck)."
+ },
+ {
+  "id": "q16",
+  "question": "What do I need to give back to Priya?",
+  "A": "You need to return her copy of *The Overstory* and pay her back the £40 for the concert tickets [1][2]. [3] [6]",
+  "B": "You need to return her copy of *The Overstory* and pay Priya back the £40 for concert tickets [1][2]. Additionally, Priya needs references and a £300 holding deposit by 6 November, which you provided [6]. [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12]"
+ },
+ {
+  "id": "q17",
+  "question": "When is my next appointment with Dr. Okafor and what do I want to ask?",
+  "A": "You need to attend your next review on 12 March 2027 at 10:30 with Dr A. Okafor [2]. You asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [1][4].\n\n[2] [1][4]",
+  "B": "You need to attend your next review on 12 March 2027 at 10:30 with Dr A. Okafor [2]. You asked whether the evening dose can move to 8 pm with dinner and if the six‑month driving period starts in June [1][4].\n\n[2][1][4]"
+ },
+ {
+  "id": "q22",
+  "question": "What happened with Halcyon in September?",
+  "A": "You said yes again to another 'small change' at 10pm, and you told Halcyon you can't take on the extra rebrand work [1][3]. The project keeps expanding, which made you feel drained [1]. [1] Third week of feeling completely drained. The Halcyon freelance project keeps expanding — they sent another 'small change' at 10pm. I said yes again. Need to stop saying yes. Only good thing this week was Sunday dinner at Priya's. [3] Told Halcyon I can't take on the extra rebrand work. Scary but I feel lighter already. Slept eight hours for the first time in weeks.",
+  "B": "You said yes again to another 'small change' at 10pm, and you told Halcyon you can't take on the extra rebrand work [1][3]. [1] [2] [3]"
+ },
+ {
+  "id": "q23",
+  "question": "What happened with the Kemp Town flat in October?",
+  "A": "You initially called Daniel about the Kemp Town flat and learned his sister is Rosa; you decided not to go for it because £1,150 a month was too much [2]. Later, Priya and you changed your mind and agreed to take the flat together at £575 each, and Rang Daniel to say yes after all. He laughed and said he'd tell Rosa tonight [5][3]. [1][2][3][4][5]",
+  "B": "You initially called Daniel about the Kemp Town flat and learned his sister is Rosa, who would hold it until the end of October [1]. You decided not to go for it because £1,150 a month was too much for your take-home pay [2], but later changed your mind and took it with Priya, paying £575 each, after confirming with Daniel that he would tell Rosa [5][4]. He laughed when you said yes and mentioned he'd do so tonight [5]. [1][2][4][5]"
+ },
+ {
+  "id": "q24",
+  "question": "Why did Priya want me to finish The Overstory?",
+  "A": "You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise to finish it [9]. [9][11]",
+  "B": "You were asked by Priya to finish *The Overstory* before her book club in October, as she lent you her copy and made a promise to finish it [9]. [9][6]"
+ },
+ {
+  "id": "v17",
+  "question": "What did Tom offer me in March?",
+  "A": "Tom offered to lead the design team at Northlight's new Leeds studio and mentioned a relocation package and pay rise [2]. You decided to turn down the Leeds relocation after considering reasons like the long trip back to see your mum, friends being nearby, and needing a new neurologist [3][4].",
+  "B": "Tom offered to lead the design team at Northlight's new Leeds studio and mentioned a relocation package and a proper pay rise [2]. [2][1]"
+ },
+ {
+  "id": "v19",
+  "question": "What did Dr Okafor say about driving?",
+  "A": "You were told by Dr. Okafor that you must not drive until you have been seizure-free for six months [5]. [1][5]",
+  "B": "You were told by Dr. Okafor that you must not drive until you have been seizure-free for six months [5]. [1][5]"
+ },
+ {
+  "id": "v20",
+  "question": "Why do I walk to work now?",
+  "A": "You are walking to work along the seafront because you cancelled the gym and decided to walk instead, enjoying it [8].",
+  "B": "You started cancelling the gym and have been doing it twice since January, so you decided to walk to work along the seafront instead of going to the gym [8]. [8][5][1]"
+ },
+ {
+  "id": "v21",
+  "question": "Where is my birth certificate?",
+  "A": "<think>We need to answer the question: \"Where is my birth certificate?\" We must use only facts stated in the sources. Look through sources. Search source [4]: \"Passport renewal finally came through — the new one runs until 9 January 2036. Put it in the blue folder in the desk drawer, with my birth certificate.\" This mentions putting the birth certificate in the blue folder in the desk drawer. So location: blue folder in the desk drawer. Check other sources for mention of birth certificate? Source [3] updated emergency contact, not relevant. Source [9] repeat prescription, not relevant. So answer: It is placed in the blue folder in the desk drawer. We need to cite source number. That's source [4]. Not needed. The question: \"Where is my birth certificate?\" Answer: In the blue folder in the desk drawer. Provide one or two sentences addressed to user as \"you\". Use square brackets for citations. Thus: \"Your birth certificate is in the blue folder in the desk drawer.\" Cite [4]. Make sure 1-3 short sentences. So maybe one sentence. Answer: \"You put your birth certificate in the blue folder in the desk drawer.\" That's it. Check if any other source mentions location of birth certificate? Source [5] letter about clinic, not relevant. So just [4]. Thus final answer: \"You keep your birth certificate in the blue folder in the desk",
+  "B": "According to source [4], you put your birth certificate in the blue folder in the desk drawer."
+ },
+ {
+  "id": "v23",
+  "question": "How did the Halcyon rebrand thing end?",
+  "A": "You told Halcyon you can't take on the extra rebrand work, feeling lighter after sleeping eight hours for the first time in weeks [1]. Gemma said she would pay invoice #017 on Friday and agreed to 24 icons for £950 due 31 October, which you were able to do [4][3][12]. Priya suggested saying no to more projects, but you still accepted new requests like another \"small change\" at 10 pm [2]. [1][2][3][4]",
+  "B": "You said you can't take on the extra rebrand work at Halcyon, feeling lighter after [1], but later you agreed to 24 icons for £950 due 31 October and sent them to Gemma [4][12]. Gemma apologized for invoice #017 and said accounts would pay it by Friday [3][9], so the rebrand tasks were completed. You ended up finishing the Halcyon rebrand work (website icons and brand guidelines) despite feeling drained and saying \"yes\" to more projects [2][5]. The invoice #017 was paid after Gemma apologized [3][9], and you sent all 24 website icons for £950 on October 31 [12]. [1][2][3][4][5][6][7][8][9][10][11][12]"
+ },
+ {
+  "id": "w09",
+  "question": "If I get locked out, who has my spare key?",
+  "A": "[2]",
+  "B": "You have Mrs Okoye at number 39 with the spare key [2]. She is mentioned as having the spare key in case you lock yourself out [2]. [2]"
+ },
+ {
+  "id": "w28",
+  "question": "What did I promise Tom?",
+  "A": "You promised Tom that you would send the Leeds deck by Sunday night and also told him you would visit on the 29th [1]. [1][2]",
+  "B": "You promised Tom to send the Leeds deck by Monday and also said you would visit your Mum on the 29th [1]. Additionally, you told him you'd give him an answer next week after being run into at the station [8]. [1][2][8]"
+ },
+ {
+  "id": "n1",
+  "question": "When can I look round the flat?",
+  "A": "You looked round the flat on Saturday 14th at 11 [2][6].",
+  "B": "You looked round the flat on Saturday 14th at 11 [6]. Priya paid her half of the holding deposit and you mentioned a proper look round the flat on that date [2]. [6][2]"
+ },
+ {
+  "id": "n2",
+  "question": "When am I visiting Mum?",
+  "A": "You promised to visit Mum on the 29th [5]. [5] [10] [11]",
+  "B": "You promised to visit Mum on the 29th [5]. [5]"
+ },
+ {
+  "id": "u01",
+  "question": "Who asked me to come up to Leeds for the opening?",
+  "A": "[1] Tom says the Leeds studio opening is confirmed for the 25th and asks you to come up for the day and present it with Jonah. [4] Tom told you to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for you. [6] Tom took the Leeds answer better than expected and kept you on the Leeds launch work from here instead. You were asked by Tom to come up to Leeds for the opening.",
+  "B": "[1] Tom says the Leeds studio opening is confirmed for the 25th and asks you to come up for the day and present it with Jonah. [4] Tom covered the Leeds launch call for you on Wednesday, and he told you to take the rest of the week. Therefore, Tom asked you to come up to Leeds for the opening. You: Tom asked me to come up for the day and present it with Jonah."
+ },
+ {
+  "id": "u02",
+  "question": "What did Daniel say when I rang to say yes to the flat?",
+  "A": "You said you would call him about the flat, and he laughed and told Rosa he’d tell her tonight [1]. [1]",
+  "B": "You said you would call Daniel about the flat, and he laughed and said he'd tell Rosa tonight [1]. [1][2]"
+ },
+ {
+  "id": "u03",
+  "question": "What did Mum say when I told her about Leeds?",
+  "A": "[9] \"rang mum about leeds she went quiet for ages then said do whatever makes you happy love but I could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway\" [9]\n\nShe said she would do whatever makes me happy, \"love,\" but seemed upset. [9]",
+  "B": "[9] \"I rang mum about leeds she went quiet for ages then said do whatever makes you happy love but I could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway\" [9]\n\nShe said to do whatever makes you happy, love, but she seemed upset and mentioned Aunt Carol was there. [9]"
+ },
+ {
+  "id": "u04",
+  "question": "What did Gemma ask for after I turned down the rebrand?",
+  "A": "<think>We need to answer the question: \"What did Gemma ask for after I turned down the rebrand?\" We have sources. Let's scan each source:\n\n[1] (2026-10-05, note) \"Gemma came back after I turned down the rebrand. They still want the website icons, just the icons. Agreed 24 icons for £950, due 31 October. That I can actually do.\"\n\nThis directly says: After you turned down the rebrand, Gemma came back and they still want the website icons, just the icons. So she asked for website icons? Actually \"They still want the website icons, just the icons.\" The phrasing: \"Gemma came back after I turned down the rebrand. They still want the website icons, just the icons.\" It implies Gemma (or the team) wants the website icons only. [3] (2026-09-21, note) \"gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines I said I'd think about it but honestly I'm exhausted priya says just say no\"\n\nThis also mentions Gemma wants logo, packaging, website. [4] (2026-11-17) Tom asked for Leeds deck etc. Not relevant. [5] Sent Gemma all 24 website icons and invoice #017 for £950... So she sent them",
+  "B": "<think>We need to answer the question: \"What did Gemma ask for after I turned down the rebrand?\" We have sources. Let's scan. Source [1] (2026-10-05, note) says: \"Gemma came back after I turned down the rebrand. They still want the website icons, just the icons. I agreed 24 icons for £950, due 31 October. That I can actually do.\"\n\nSo Gemma asked for website icons? Actually it says \"They still want the website icons, just the icons.\" The phrasing: \"Gemma came back after I turned down the rebrand. They still want the website icons, just the icons.\" So after turning down the rebrand, they (presumably the company) still want the website icons, just the icons. But question: \"What did Gemma ask for after I turned down the rebrand?\" Let's parse. In [1], it says: \"Gemma came back after I turned down the rebrand. They still want the website icons, just the icons.\" So maybe Gemma asked for something else? Or perhaps earlier sources mention Gemma asking for logo, packaging, website all by mid October. Source [3] (2026-09-21) says: \"gemma rang again about the rebrand they want the logo the packaging and the website all by mid october for the same money as the guidelines I said I'd think about it"
+ },
+ {
+  "id": "u05",
+  "question": "What did Tom do after my seizure?",
+  "A": "Tom asked for the Leeds deck by Monday and promised to send it Sunday night [5]. Later, Jonah from the studio is moving up to the Leeds launch work in your place, and Tom says he is thrilled about this change [11][12]. [1] [5] [6] [7] [8] [9] [10] [11] [12]",
+  "B": "Tom asked for the Leeds deck by Monday and promised to send it Sunday night [5]. [5][11][12]"
+ },
+ {
+  "id": "u06",
+  "question": "Who covered the Leeds launch call when I was off?",
+  "A": "You were told by Tom that Jonah covered the Leeds launch call while you were away [5]. [5][8]",
+  "B": "You said Jonah covered the Leeds launch call for you while you were off [5]. [5][8]"
+ },
+ {
+  "id": "u07",
+  "question": "Why was I so drained in September?",
+  "A": "You were feeling completely drained because the Halcyon freelance project kept expanding with another \"small change\" at 10 p.m., and you said yes again [1]. [2].",
+  "B": "You were feeling completely drained because the Halcyon freelance project kept expanding with another \"small change\" at 10 p.m., and you said yes again [1]. [1][2]"
+ },
+ {
+  "id": "u08",
+  "question": "How did I feel after saying no to the rebrand?",
+  "A": "You felt lighter already after telling Halcyon you can't take on the extra rebrand work [2]. [2][3]",
+  "B": "You felt lighter after saying no to the extra rebrand work [2]. [2][3]"
+ },
+ {
+  "id": "u09",
+  "question": "What happened at Daniel's gig?",
+  "A": "You said Daniel's gig last night was brilliant because he was doing sound for a folk band at the old boathouse, and you danced like idiots during his first night in months [1]. He later told Rosa that he'd say yes to the Kemp Town flat after all, and he laughed about it [2][3].",
+  "B": "You said Daniel's gig last night was brilliant because he was doing sound for a folk band at the old boathouse, and you danced like idiots during his first night in months [1]. He later told Rosa that he would tell her tonight after saying yes to taking the Kemp Town flat with her [2][3]."
+ },
+ {
+  "id": "u10",
+  "question": "What did Priya ask me at drinks after work?",
+  "A": "You asked if you'd think again about the Kemp Town flat when she shared it with Sam in January and mentioned that splitting it would be five hundred and seventy five each [1]. [1]",
+  "B": "You asked Priya if you'd think again about the Kemp Town flat because she is moving out of the flat she shared with Sam in January and needs somewhere to live [1]. At drinks after work, she mentioned that she asked if you'd think again about the Kemp Town flat if they split it, as £575 each works for her [1][2]. [1] \"drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if I'd think again about the kemp town flat if we split it it's five hundred and seventy five each which actually works I said let me sleep on it\"\n[2] \"I changed my mind about the Kemp Town flat. Priya and I are going to take it together — £575 each is fine...\""
+ },
+ {
+  "id": "u11",
+  "question": "What did Priya make me promise about her book?",
+  "A": "Priya asked you not to tell anyone yet, and you said you won’t [11]. [11][10][9]",
+  "B": "Priya asked you not to tell anyone about her breakup with Sam and that she won’t reveal it yet [11]. [11][10][9]"
+ },
+ {
+  "id": "u12",
+  "question": "Who is moving to Leeds instead of me?",
+  "A": "[5] Tom took the Leeds answer better than expected; Jonah from the studio is moving up there in your place. [8] Northlight is opening a Leeds studio and he wants you to go lead the design team, but you said you'd think about it. Jonah is moving to Leeds instead of you. [5][8]",
+  "B": "[5] Tom took the Leeds answer better than expected; Jonah from the studio is moving up there in my place. [8] Northlight is opening a Leeds studio and he wants me to go lead the design team, but I said I'd think about it. Jonah is moving to Leeds instead of you. [5][8]"
+ },
+ {
+  "id": "u15",
+  "question": "What happened with Sam at the station?",
+  "A": "You ran into Sam at the station and it felt awkward; he asked how Priya was doing, but you said she’s fine and changed the subject by promising to keep your promise to her [3][4].",
+  "B": "You ran into Sam at the station and he asked how Priya was doing; you said she’s fine and changed the subject, noting you’re keeping your promise to her [3][4]. Sam asked about Priya’s breakup with him, and she told you not to tell anyone yet, which you agreed not to do [4]. [3][4]"
+ },
+ {
+  "id": "x01",
+  "question": "What time did I take my Keppra the morning after the seizure?",
+  "A": "You took your Keppra at 1 am on the morning after the late‑night wake‑up [2]. [2][9]",
+  "B": "You took your Keppra at 1 am on the morning after the late‑night fall asleep episode [2]. [2]"
+ },
+ {
+  "id": "x02",
+  "question": "Who did I go walking on the Downs with?",
+  "A": "You went long walk on the Downs with Priya [4].",
+  "B": "You went long walk on the Downs with Priya [4]."
+ },
+ {
+  "id": "x03",
+  "question": "How did I feel after the walk on the Downs?",
+  "A": "You felt good to be outside and had no headache all day after the long walk on the Downs [3]. This was noted on 2026-07-05. [3]",
+  "B": "You felt good to be outside and had no headache all day after the long walk on the Downs [3]."
+ },
+ {
+  "id": "x04",
+  "question": "What alarms did I set so I don't miss my evening Keppra?",
+  "A": "You set two alarms at 8:30 pm and 8:50 pm to avoid missing your evening Keppra [2]. This is noted in your missed‑dose entry from 2026-09-09 [2]. [2]",
+  "B": "You set two alarms at 8:30 pm and 8:50 pm to avoid missing your evening Keppra dose [2]. This follows from your note about missed doses and setting new alarms [2]. [2]"
+ },
+ {
+  "id": "x05",
+  "question": "Why did I miss my evening Keppra in September?",
+  "A": "You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1][2].",
+  "B": "You missed your evening Keppra because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it [1]. [1][2]"
+ },
+ {
+  "id": "x06",
+  "question": "What else did Gemma want after the brand guidelines?",
+  "A": "[1] [2][7]\n\nGemma wanted the website icons, just the icons, and also the logo and packaging by mid‑October for the same £950 as the brand guidelines. [1][2][7]",
+  "B": "[1] [2][3]\n\nGemma wanted the website icons, just the icons, and also the logo and packaging by mid‑October for the same £950 as the guidelines. [1][2][3]"
+ },
+ {
+  "id": "x07",
+  "question": "What did Priya think I should do about the rebrand?",
+  "A": "You asked me to think again about the Kemp Town flat after she mentioned moving out, but Priya says just say no [2]. [2][5]",
+  "B": "Priya asked you to just say no to the rebrand, and she told you that [2]. [2] [9]"
+ },
+ {
+  "id": "x08",
+  "question": "How did I find The Overstory in the end?",
+  "A": "You bought *The Overstory* at Fernhill Books for £12.99 and cried when you finished it [1]. [1] [2][3]",
+  "B": "You bought Priya a thank-you book at Fernhill Books for *The Overstory* [1], and she lent you her copy of the novel, which you then needed to finish before her October book club [3]. [1][2][3]"
+ },
+ {
+  "id": "x09",
+  "question": "When am I giving Priya her book back?",
+  "A": "You need to return her copy of *The Overstory* because it has been on your shelf since August [2][6]. [2][1]",
+  "B": "You need to return her copy of *The Overstory* because it has been on your shelf since August [2][6]. [2] [6] [7]"
+ },
+ {
+  "id": "x12",
+  "question": "Why were two of my doses late?",
+  "A": "<think>We need to answer the question: \"Why were two of my doses late?\" We have sources. Let's scan. Source [2] (2026-09-09, note): \"Missed my evening Keppra last night. Fell asleep on the sofa after a late Halcyon call and woke up at 1am, took it then. Set two alarms now, 8:30pm and 8:50pm.\" This mentions missed evening Keppra, fell asleep after a late call, woke at 1am, took it then. It says \"Missed my evening Keppra last night\" but also \"took it then\". Not exactly why two doses were late? Possibly earlier. Source [3] (2026-08-21): Neurologist appointment... increased evening dose to 750mg and said I must take it by 9pm, keep log. Not about lateness. Source [4] (2026-06-03): \"Rough morning. Woke up on bathroom floor around 7, Mum says it was probably a seizure because I'd bitten my tongue. Lost most of yesterday evening. Slept until noon. Took my Keppra late, at 11 instead of 8. Messaged Tom that I'd be offline until tomorrow.\" This mentions taking Keppra late (at 11 instead of 8). That's one. Source [5] is a",
+  "B": "You missed your evening Keppra dose because you fell asleep on the sofa after a late Halcyon call and woke up at 1 am, then took it at 1 am [2]. [2][4]"
+ },
+ {
+  "id": "x13",
+  "question": "When is the Leeds studio opening?",
+  "A": "You can find that the Leeds studio opening is confirmed for the 25th [1]. It was mentioned in a note from Tom about the launch and partners wanting a deck on how the brand will roll out [1]. [1]",
+  "B": "You can find that the Leeds studio opening is confirmed for the 25th [1]. It was mentioned in a note from Tom about the job and brand rollout [1]. [1]"
+ },
+ {
+  "id": "x14",
+  "question": "What did I tell Daniel after deciding against the flat?",
+  "A": "You told Daniel that you decided not to go for the Kemp Town flat because £1,150 a month on your own is more than half your take‑home pay and you'd have nothing left to save [2]. [2][3]",
+  "B": "You texted Daniel to say thanks when you decided not to go for the Kemp Town flat [2]. He laughed and said he'd tell Rosa tonight [1]. [2][1]"
+ },
+ {
+  "id": "x15",
+  "question": "Who was at Daniel's gig with me?",
+  "A": "You and Priya were at Daniel's gig, and Rosa was also there [1]. She seems lovely [1]. [1]",
+  "B": "You and Priya were at Daniel's gig, and Rosa was also there [1]. Rosa seems lovely [1]. [1]"
+ }
+]

@@ -446,7 +446,7 @@ sequenceDiagram
 The graph finds the way and the notes give the words: a fact a small model learned can be wrong, so the answer is
 written from the notes themselves. A question about a person memory knows goes straight to the graph and comes back as
 a person card. On Maya's 25 test questions, Ask gets 95% of the key points in its latest run (85–98% over the last nine runs;
-18 of 20 fully), cites the right note for 10 of 20, and answers in 4–5 s on the phone (`bench/results/memory/maya-questions.md`). Each sentence of an answer must name only people and things its cited notes write: "Priya's surname is Maya [8]" cited a note whose only "maya" was in an email address, and is now left out (`Verifier.unnamed`). A "Who is" card opens with
+18 of 20 fully), cites the right note for 10 of 20, and answers in 4–5 s on the phone (`bench/results/memory/maya-questions.md`). Each sentence of an answer must name only people and things its cited notes write: "Priya's surname is Maya [8]" cited a note whose only "maya" was in an email address, and is now left out (`Verifier.unnamed`). A sentence LFM3 adds after the answer with "also" is left out too: it was where most false statements were ("You also texted Daniel about it but he said no", when Maya said no), and LFM3's replies stating something false went from 19 to 10 of 28, with no key point lost (`Verifier.addOns`, `bench/results/memory/notes-add-ons.md`). A "Who is" card opens with
 one sentence from the notes that name the person ("Aunt Carol is Mum's younger sister."), above the graph's facts.
 
 ### The context graph: every note is a source
@@ -632,7 +632,8 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | Benchmark | This build | Compared with |
 |---|---|---|
 | **Ask: Maya's 25 questions** (`memory`): 20 the notes answer, scored by key points; 5 they don't | **95%** of key points (98% the run before); all of them in 18/20; the right note cited in 10/20 (16/20 in run 16, before money and contact questions moved to Finance's and Personal's graphs, whose answers quote the note rather than cite it); "not in your notes" right in 5/5 (q05, "What is Priya's surname?", was answered with a made-up surname until a sentence naming someone its notes don't write was left out); median 3.3 s (9 December, on Relate 1.6.0; runs 13 onwards: 85–98%) | first complete run: 53% / 9/20 / 6/20 / 1/5, 14.4 s ([16 runs](bench/results/memory/maya-questions.md)) |
-| **Notes questions** (`notes`, `notes-heldout2`): asked of the notes search, scored by key points | **94%** of key points (35 answerable; "not in your notes" right in 5/5) / **87%** (15 newest) | |
+| **Notes questions** (`notes`, `notes-heldout2`, `notes-heldout3`): asked of the notes search, scored by key points | **94%** of key points (35 answerable; "not in your notes" right in 5/5) / **87%** (15) / held out, run once: **83%** (12; 3/3) | |
+| … LFM3's replies from the notes that state something false (read against the notes) | **10 of 28** (sentences added on with "also" left out) | 19 of 28 in the same run without that ([notes-add-ons](bench/results/memory/notes-add-ons.md)) |
 | **Learning facts, F1**: relate-memory's gold set (28 messages) / a held-out set written for this (28) | **0.90 / 0.89** (GLiNER2.5 + d1 + cue words; 0.86 / 0.80 without them) | LFM3 + d1: 0.79 / 0.80 · LFM3 alone: 0.22 · Qwen3.5-4B: 0.52 / not run |
 | … precision / recall (gold) | 0.90 / 0.90 (0.82 / 0.90 without cue words) | LFM3 + d1: 0.76 / 0.83 · Qwen3.5-4B: 0.52 / 0.53 |
 | … names found, entities F1 (gold / held-out) | **0.97 / 0.97** | LFM3 + d1: 0.89 / 0.87 |
@@ -726,7 +727,7 @@ echo "relateMemory.dir=../relate-memory/kotlin" >> local.properties
    - Optionally, tap **Try it with Maya's notes** on the welcome screen (or You → The AI on this phone → **Load Maya's demo memory**).
    - For documents and health records, add Maya's synthetic documents from [`testdata/maya/documents`](testdata/maya/documents) (a clinic letter, lab reports, prescriptions, receipts) in **Documents → Add document**.
    - Learning your notes takes a few seconds a note. It runs while Nodel is open and carries on in the background with a notification. On ColorOS (realme, OPPO, OnePlus), turn on **Settings → Battery → App battery management → Nodel → Allow background activity**, or learning pauses whenever Nodel is closed.
-2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 417 JVM tests:
+2. **Tests:** `./gradlew :app:testDebugUnitTest` runs 423 JVM tests:
    - memory: fact learning with GLiNER2.5, LFM3 and d1 (GLiNER's spans, the candidates, the keep rules, family roles), "Who is" cards (which facts come first, the sentence from the notes), the graph's links for a question, name spotting, health-note rules, the graph browser's model and read-only check;
    - Ask: answers from the notes (a stray NOT_FOUND, quoted sources, "why" needs a reason, a named month), and amounts and times answered from a document's fields;
    - health: calorie targets and the safe floor, the meal-estimate checks, health message rules and routing;

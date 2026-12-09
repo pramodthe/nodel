@@ -51,6 +51,13 @@ object Parts {
         return listOf("$first?", second.replaceFirstChar(Char::uppercaseChar) + "?")
     }
 
+    /**
+     * True when [message] asks two things, even when one part leans on the other and [of] leaves it whole.
+     *
+     * @param message What the user asked, e.g. "When is the Leeds deck due and what is it for?" (true).
+     */
+    fun asksTwo(message: String): Boolean = SPLIT.containsMatchIn(message.trim())
+
     private fun words(s: String) = s.split(Regex("\\s+")).count { it.isNotBlank() }
 
     // he/him/she/her → the name; his, and her before a noun → the name's ("his sister's number" → "Daniel's sister's number").

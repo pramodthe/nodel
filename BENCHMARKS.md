@@ -18,6 +18,7 @@ contact details), and plans and promises as typed parts of its memory graph, che
 | **Personal details**: ID numbers, passwords and codes, contact details, expiry dates | 68%, 4 of 5 | **100%, 5 of 5**; two held-out sets, run once: 92% and 83%, now 100% on all three | [personal](bench/results/personal/personal.md) |
 | **Plans and promises**: when, what's on, who promised what, from Plans' graph | 67% (from the notes) | **89%**; held out, run once: 71% → 71% | [plans](bench/results/plans/plans.md) |
 | **What you asked Nodel to do**: calls and texts it opened, alarms, events, from Actions' graph (synthetic history) | 2% (from the notes) | **100%**, 4 of 4 "not in the history"; held out, run once: 21% → 83% | [actions](bench/results/actions/actions.md) |
+| **Notes answers LFM3 writes** that state something false (read against Maya's notes) | 19 of 28 | **10 of 28**, no key point lost (sentences added on with "also" left out); held out, run once: 83% of key points | [notes-add-ons](bench/results/memory/notes-add-ons.md) |
 | **Agents' replies**: the answer in the first sentence / rewritten replies that state something false | 112/120 / 8 of 62 | **115/120 / 0 of 29** (longest reply 122 → 47 words) | [agent replies](bench/results/agent/agent-replies.md) |
 | **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): both agents / key points | 0 of 15 / — | **12 of 15 / 93%** (all points in 13 of 15), nothing false; held out: 0 → 5 of 5 | [router](bench/results/agent/router.md) |
 | **Which agent answers** a question for one agent (244 labelled messages; 45 held out) | 213/229; held out 34/40 | **214/229; held out 36/40** | [router](bench/results/agent/router.md) |
@@ -202,7 +203,7 @@ adb shell am start -n app.nodel/.MainActivity --es spike finance         # 25 fi
 adb shell am start -n app.nodel/.MainActivity --es spike personal        # 25 personal-detail questions (also personal-heldout, personal-heldout2)
 adb shell am start -n app.nodel/.MainActivity --es spike plans           # 28 plans questions (also plans-heldout)
 adb shell am start -n app.nodel/.MainActivity --es spike actions         # 24 questions on what Maya asked Nodel to do (also actions-heldout)
-adb shell am start -n app.nodel/.MainActivity --es spike route-chain     # which agent answers 244 labelled messages (also two-agent, notes, notes-heldout2)
+adb shell am start -n app.nodel/.MainActivity --es spike route-chain     # which agent answers 244 labelled messages (also two-agent, notes, notes-heldout2, notes-heldout3)
 adb shell am start -n app.nodel/.MainActivity --es spike b14             # phone actions; also router, b16, maya-docs, voice, live, photo-sort, routes
 adb shell am start -n app.nodel/.MainActivity --es memory_gold phone      # fact learning, relate-memory's gold set
 ```

@@ -1,0 +1,7 @@
+{
+ "_about": "notes_questions_heldout3.jsonl, written before the change and run once on 9 December 2026 (runs/heldout3-*.txt): the 4 replies LFM3 wrote (7 others were d1's quote of Maya's own sentence, one went to Actions), read against Maya's notes. Fields as in labels-2026-12-09-dev.json.",
+ "y02": {"kept": ["You asked Tom to give an answer by Friday", "He told you he'd tell Rosa tonight", "So Tom took your answer by saying"], "out_false": ["He's also moving up to that job in your place"]},
+ "y03": {"kept": ["flattered and sick about Tom taking the Leeds answer better than expected"]},
+ "y05": {"_note": "true; it copies the note's \"I won't\""},
+ "y08": {"_note": "true but not the answer: its false first sentence (\"call his sister Rosa on Thursday\") was left out by the name check"}
+}

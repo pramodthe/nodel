@@ -38,11 +38,12 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
 
     /**
      * [history]: the last exchanges (question, answer), so a follow-up ("and what about her?") is searched with what came
-     * before. [focus]: a note the user pinned; its text comes first in the sources.
+     * before. [focus]: a note the user pinned; its text comes first in the sources. [quoteOnly]: answer only with the
+     * user's own sentence when d1 is sure one answers, never with LFM3's wording; otherwise not found.
      */
     suspend fun ask(question: String, today: LocalDate = LocalDate.now(), onParsed: (Query) -> Unit = {},
-                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null): AskOutcome =
-        askInternal(question, today, onParsed, history, focus).also { o ->
+                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false): AskOutcome =
+        askInternal(question, today, onParsed, history, focus, quoteOnly).also { o ->
             val head = when (o) {
                 is AskOutcome.Answer -> "ANSWER[${o.source}] cited=${o.cited} ${o.text}"
                 is AskOutcome.NotFound -> "NOT_FOUND"; is AskOutcome.Found -> "FOUND"; is AskOutcome.Documents -> "DOCS ${o.query.types}${o.query.kinds} about=${o.query.about} ${o.query.from}..${o.query.to} → ${o.docs.map { it.noteId }}"; is AskOutcome.Failed -> "FAILED ${o.message}"
@@ -51,13 +52,13 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         }
 
     private suspend fun askInternal(question: String, today: LocalDate, onParsed: (Query) -> Unit = {},
-                                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null): AskOutcome {
+                                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false): AskOutcome {
         val t = LinkedHashMap<String, Long>()
         var t0 = System.currentTimeMillis()
         val pinned = if (focus == null) emptyList() else pinnedResults(focus)
         // Typed retrieval: a request to find a stored item of a known type ("the receipt for the kettle", "my blood
         // test letter") filters on type and date, then ranks within — no model call, nothing leaves the phone.
-        DocQuery.parse(question, today)?.takeIf { FIND.containsMatchIn(question) || FIND_MORE.containsMatchIn(question) }?.let { dq ->
+        DocQuery.parse(question, today)?.takeIf { !quoteOnly && (FIND.containsMatchIn(question) || FIND_MORE.containsMatchIn(question)) }?.let { dq ->
             val ranked = runCatching { ranker.rank(Query(question, keywords = dq.about), k = 20, today = today) }.getOrDefault(emptyList()).map { it.noteId }.distinct()
             val docs = DocFinder(db).find(dq, ranked)
             t["docs"] = System.currentTimeMillis() - t0
@@ -93,7 +94,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         if (citations.isEmpty()) return AskOutcome.NotFound(emptyList(), t)
         // "Where's my passport?" about something not stored as a document is a question the notes answer ("in the blue
         // folder"); "find" and "show" want the note itself.
-        if (FIND.containsMatchIn(question) && !WHERE.containsMatchIn(question)) {
+        if (!quoteOnly && FIND.containsMatchIn(question) && !WHERE.containsMatchIn(question)) {
             // One result per note, best first: the user wants the note itself (e.g. the receipt photo).
             return AskOutcome.Found(citations.distinctBy { it.result.noteId }.take(5), t)
         }
@@ -109,6 +110,7 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
                     Verifier.check(text, citations.associate { c -> c.n to c.line }))
             }
         }
+        if (quoteOnly) return AskOutcome.NotFound(citations, t)
 
         val sources = citations.joinToString("\n") { it.line }
         val context = buildString {
@@ -162,9 +164,15 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         // with nothing left the notes don't say ("Priya's surname is Maya [8]": note 8 is about the Kemp Town flat).
         val unnamed = Verifier.unnamed(clean, evidence, allowed = question + "\n" + context)
         if (unnamed.isNotEmpty()) Log.i(TAG, "left out, names not in their notes: ${unnamed.joinToString { "${it.second} in \"${it.first.take(80)}\"" }}")
-        val grounded = if (unnamed.isEmpty()) clean else clean.split(Regex("(?<=[.!?])\\s+")).filter { s -> unnamed.none { it.first == s } }.joinToString(" ").trim()
-        if (grounded.isBlank() || CITE.findAll(grounded).none()) return AskOutcome.NotFound(citations, t)
-        return AskOutcome.Answer(grounded, r.source, citations, cited, t, Verifier.check(grounded, evidence))
+        val grounded = if (unnamed.isEmpty()) clean else Verifier.sentences(clean).filter { s -> unnamed.none { it.first == s } }.joinToString(" ").trim()
+        // LFM3 answers, then often adds on what another note says with "also", joined by a link the notes don't make ("This
+        // also made you feel lighter"): such a sentence is left out, unless the question asks two things (it may answer the
+        // second: "…and what do I want to ask?").
+        val addOns = if (app.nodel.agent.Parts.asksTwo(question)) emptyList() else Verifier.addOns(grounded)
+        if (addOns.isNotEmpty()) Log.i(TAG, "left out, added on: ${addOns.joinToString { "\"${it.take(80)}\"" }}")
+        val answer = if (addOns.isEmpty()) grounded else Verifier.sentences(grounded).filterNot { it in addOns }.joinToString(" ").trim()
+        if (answer.isBlank() || CITE.findAll(answer).none()) return AskOutcome.NotFound(citations, t)
+        return AskOutcome.Answer(answer, r.source, citations, cited, t, Verifier.check(answer, evidence))
     }
 
     // A chat statement as source [n]: it has no note, so its note id is CHAT_SOURCE and tapping it shows its words only.

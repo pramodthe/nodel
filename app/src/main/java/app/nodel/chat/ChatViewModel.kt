@@ -521,6 +521,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     private suspend fun actionsRecords(turn: Turn): Boolean {
         val a = runCatching { graph.actionsAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Actions' graph couldn't answer", it) }.getOrNull()
             ?: return false
+        // Nothing Nodel was asked to do, for what the user did ("Who did I message the morning after my seizure?"): they
+        // may have done it themselves and written it down. Their own sentence answers when d1 is sure of one; never LFM3's
+        // wording, which answered "What alarm did I set for the dentist?" with the Keppra alarms. Otherwise Actions says so.
+        if (a.fn == "none" && a.mine) {
+            val o = try { graph.ask.ask(turn.question, history = history(turn), quoteOnly = true) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            if (o is AskOutcome.Answer) {
+                Log.i(ROUTER, "\"${turn.question}\" → ACTIONS none → NOTES quote")
+                turn.outcome = o
+                return true
+            }
+        }
         Log.i(ROUTER, "\"${turn.question}\" → ACTIONS GRAPH ${a.fn}")
         // Its own sentences, not LFM3's: rewritten, they said "You saved Rosa's number in your Contacts" and "two texts
         // in your messages", which Nodel can't know (it only opened those apps). Health keeps its own replies too.

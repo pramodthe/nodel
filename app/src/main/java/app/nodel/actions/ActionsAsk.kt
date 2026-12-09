@@ -18,8 +18,11 @@ import java.util.Locale
  * dialler, Messages or email for the user to finish, so it never says a call happened or a message was sent.
  */
 class ActionsAsk(private val memory: NodelMemory, private val graph: ActionsGraph) {
-    /** What the answer found, and the same as labelled facts, one a line. */
-    data class Answer(val text: String, val fn: String, val facts: String)
+    /**
+     * What the answer found, and the same as labelled facts, one a line. [mine]: the question asks what the user did
+     * ("Who did I message…?"), not what they asked Nodel to do ("Did I ask you to call…?").
+     */
+    data class Answer(val text: String, val fn: String, val facts: String, val mine: Boolean = false)
 
     /** True when [question] is a question about what the user asked Nodel to do (a past action, never a command). */
     fun asks(question: String): Boolean = ASKS_ME.containsMatchIn(question.lowercase().replace('’', '\''))
@@ -49,7 +52,7 @@ class ActionsAsk(private val memory: NodelMemory, private val graph: ActionsGrap
         Log.i(TAG, "\"$question\" → tools=$tools people=$people topic=$topic → ${rs.size}")
         // Nothing matched: "I don't have that" when the question names a phone tool or asks about Nodel ("did you",
         // "ask you"); otherwise it may be another agent's ("What did I set as my Wi-Fi password?").
-        if (rs.isEmpty()) return if (tools.isNotEmpty() || ABOUT_ME.containsMatchIn(q)) Answer(NOT_FOUND, "none", NOT_FOUND) else null
+        if (rs.isEmpty()) return if (tools.isNotEmpty() || ABOUT_ME.containsMatchIn(q)) Answer(NOT_FOUND, "none", NOT_FOUND, mine = !ABOUT_ME.containsMatchIn(q)) else null
         val chosen = if (LAST.containsMatchIn(q)) rs.take(1) else rs.take(8)
         // A "when" question gets the day first: these sentences are the reply as they are.
         val facts = chosen.map { fact(it, whenFirst = WHEN.containsMatchIn(q)) }.toMutableList()

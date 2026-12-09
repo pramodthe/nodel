@@ -67,6 +67,16 @@ In the memory graph viewer each action is a green square, captioned by what it w
 · 6:30 tomorrow · 26 Nov") and linked to the person; an action with no one and nothing written (the flashlight on,
 then off) isn't drawn. Export my memory has an Actions switch (on).
 
+## Found later: questions the notes answer (9 December)
+
+"What alarms did I set so I don't miss my evening Keppra?" came to Actions (past tense, "I set") and got "I don't have
+that in what you've asked me to do": true, but Maya set those alarms herself and her note says so. The notes set it
+belongs to (`notes-heldout2`) fell from 87% to 80%; it wasn't run when Actions was measured. Now, when Actions holds
+nothing for a question about what the user did (not "did you…"), Ask answers only with the user's own sentence when d1
+is sure of one (never LFM3's wording, which had answered the dentist alarm with the Keppra ones): that set is back to
+87%, and both Actions sets stay at 100% with all 6 "not in the history" answered so
+([notes-add-ons](../memory/notes-add-ons.md)).
+
 ## Limits
 
 - Nodel knows what it was asked and what it did, not what happened: a call it opened may not have been made, a text
