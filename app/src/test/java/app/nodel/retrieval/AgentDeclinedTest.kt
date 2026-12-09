@@ -92,6 +92,14 @@ class AgentDeclinedTest {
         assertTrue(AskEngine.candidates("What is the capital of Peru?", notes).isEmpty())
     }
 
+    @Test fun aSentenceWhoseDoerIsInTheOneBefore() {
+        // "What did Tom do after my seizure?": the answer doesn't say "Tom", the sentence before it does.
+        val n18 = listOf(10 to "Tom was really kind about Wednesday. Told me to take the rest of the week, no questions asked, and Jonah covered the Leeds launch call for me. Back on Monday.")
+        assertTrue(AskEngine.candidates("What did Tom do after my seizure?", n18).any { it.second.startsWith("Tom was really kind about Wednesday. Told me to take the rest of the week") })
+        // A subjectless sentence the writer did keeps to itself.
+        assertEquals(listOf(2 to "Cancelled the gym."), AskEngine.candidates("Why did I cancel my gym membership?", listOf(2 to "Cancelled the gym. £34 a month.")).take(1))
+    }
+
     @Test fun aWordsFormsAreOneWord() {
         // "Who did I message the morning after my seizure?" wasn't offered "Messaged Tom…": "messaged" and "message" differed.
         val seizure = listOf(9 to "Rough morning. Took my Keppra late, at 11 instead of 8. Messaged Tom that I'd be offline until tomorrow.")

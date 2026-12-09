@@ -44,6 +44,23 @@ was sure of for 7 of them before the fix. The one miss went to Personal (below).
 
 Raw: [`quote-stems/runs/`](quote-stems/runs/).
 
+## A sentence whose doer is in the one before
+
+A sentence starting with "he" or "she" was already offered with the sentence before it. A diary sentence with no
+subject that did something to the writer ("Told me to take the rest of the week, no questions asked, and Jonah covered
+the Leeds launch call for me", after "Tom was really kind about Wednesday.") can't have the writer as its doer either,
+so it now comes with the sentence before too (`AskEngine.candidates`). It is the only such sentence in Maya's notes, so
+the measurement shows only this note:
+
+| | Before | After |
+|---|---|---|
+| "Who covered the Leeds launch call when I was off?" | "“Told you to take the rest of the week… and Jonah covered the Leeds launch call for you.” [5]" (who told you?) | "“Tom was really kind about Wednesday. Told you to take the rest of the week… and Jonah covered…” [5]" |
+| "What did Tom do after my seizure?" | not found | not found: the pair is offered now, but d1 isn't sure of it (0.43 for another), since nothing in it says Wednesday was the seizure |
+| The five notes sets / Maya's 25 | 94%, 73%, 87%, 92%, 100% / 95% | the same, "not in your notes" right in all 15 |
+
+For "What did Tom do after my seizure?" LFM3 listed what each source says, mixing notes ("Tom asked for the deck by
+Monday" is November's); the tidy-up drops such a list, and "not found" is the honest reply.
+
 ## Found, not fixed
 
 - "How did I feel when I sent the email turning down Leeds?" went to Personal, which read "email" as a contact
@@ -52,5 +69,4 @@ Raw: [`quote-stems/runs/`](quote-stems/runs/).
 - "What did I decide about the gym in October?" was refused, but the reply ran on into the health log: "For today's
   8,000‑step goal you've only recorded zero steps and no meals yet; rough ideas could be a banana…". The router's rules
   had sent it to Health; fixed the same day ([router](../agent/router.md)).
-- "What did Tom do after my seizure?" is still "not found": LFM3 listed what each source says ("Source [1] says…"),
-  and the tidy-up cut that to a first sentence with no citation.
+- "What did Tom do after my seizure?" is still "not found" (above).

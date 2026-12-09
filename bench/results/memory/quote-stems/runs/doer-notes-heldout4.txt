@@ -1,0 +1,42 @@
+--------- beginning of main
+I Nodel   : chat cleared: memory session is now chat-1796785272762
+I Nodel   : [notes] 12 questions · 4 lab reports, 3 medicines on the phone
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z01 reply from Ask: “Decided: You're turning down the Leeds relocation.” [5]
+I Nodel   :   [notes] z01 ✓ notes "What did I decide about the Leeds relocation?" → "“Decided: You're turning down the Leeds relocation.” [5]" · points 1/1 (with the card 1) · 29978 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z02 reply from Ask: “Signed your first freelance contract with Halcyon — brand guidelines for their new tea range.” [3]
+I Nodel   :   [notes] z02 ✓ notes "Who did I sign my first freelance contract with?" → "“Signed your first freelance contract with Halcyon — brand guidelines for their new tea range.” [3]" · points 1/1 (with the card 1) · 4718 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z03 reply from Ask: You registered properly with Preston Park Surgery [3].
+I Nodel   :   [notes] z03 ✓ notes "Which surgery did I register with?" → "You registered properly with Preston Park Surgery [3]." · points 1/1 (with the card 1) · 6484 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z04 reply from Ask: You cancelled the gym in May [1].
+I Nodel   :   [notes] z04 ✓ notes "What did I cancel in May?" → "You cancelled the gym in May [1]." · points 1/1 (with the card 1) · 1243 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z05 reply from Ask: “Felt relieved the moment you sent the email.” [6]
+I Nodel   :   [notes] z05 ✓ notes "How did I feel when I sent the email turning down Leeds?" → "“Felt relieved the moment you sent the email.” [6]" · points 1/1 (with the card 1) · 849 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z06 reply from Ask: Daniel joined you and Priya for coffee at the Bond Street café [1].
+I Nodel   :   [notes] z06 ✓ notes "Who joined Priya and me for coffee?" → "Daniel joined you and Priya for coffee at the Bond Street café [1]." · points 1/1 (with the card 1) · 1701 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z07 reply from Ask: “Tom pulled you into the small meeting room after stand-up.” [12]
+I Nodel   :   [notes] z07 ✓ notes "Where did Tom pull me into after stand-up?" → "“Tom pulled you into the small meeting room after stand-up.” [12]" · points 1/1 (with the card 1) · 2433 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z08 reply from Ask: “Finally finished The Overstory.” [1]
+I Nodel   :   [notes] z08 ✓ notes "What did I finish reading in November?" → "“Finally finished The Overstory.” [1]" · points 1/1 (with the card 1) · 871 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z09 reply from Ask: “Ran into Sam at the station.” [1]
+I Nodel   :   [notes] z09 ✓ notes "Who did I run into at the station?" → "“Ran into Sam at the station.” [1]" · points 1/1 (with the card 1) · 792 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z10 reply from Ask: “Picked up the new bike from pedal works changed the lock combination to four seven one nine the frame number is on the receipt if it ever gets nicked” [3]
+I Nodel   :   [notes] z10 ✓ notes "Where did I pick up the new bike?" → "“Picked up the new bike from pedal works changed the lock combination to four seven one nine the frame number is on the receipt if it ever gets nicked” [3]" · points 1/1 (with the card 1) · 821 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z11 reply from Actions' part of your memory graph (what you asked me to do): I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [notes] z11 facts: I don't have that in what you've asked me to do on this phone.
+I Nodel   :   [notes] z11 ✓ (not in the documents) "Who did I message about the dentist?" → "I don't have that in what you've asked me to do on this phone." · 400 ms
+I Nodel   : chat turn in memory (2 message(s)); a question, not learned from
+I Nodel   :   [notes] z12 reply from Ask: I couldn't find that in your notes.
+I Nodel   :   [notes] z12 ✓ (not in the documents) "What did I decide about the gym in October?" → "I couldn't find that in your notes." · 2333 ms
+I Nodel   : [notes] answerable 10: key points 100% in the reply (100% with the card), all points in 10, the answer first in 10 · not in the documents 2: said so in 2 · median 1701 ms
+I Nodel   : [notes] done

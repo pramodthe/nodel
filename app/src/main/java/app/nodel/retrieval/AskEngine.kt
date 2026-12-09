@@ -260,7 +260,11 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         internal fun sentences(text: String): List<String> =
             text.trim().split(Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z])\\.)(?<=[.!?])\\s+|\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
 
-        private val LEANS = Regex("^(?:he|she|they|it|his|her|their)\\b", RegexOption.IGNORE_CASE)
+        // A sentence that leans on the one before for who did it: "He asked me…", and one with no subject that did something
+        // to the writer ("Told me to take the rest of the week", after "Tom was really kind about Wednesday."): its doer
+        // can't be the writer, so it is in the sentence before.
+        private val LEANS = Regex("^(?:he|she|they|it|his|her|their)\\b|^(?:[a-z]+ed|told|gave|sent|lent|took|made|got|brought|bought|left|kept|paid|rang|showed) me\\b",
+            RegexOption.IGNORE_CASE)
 
         // The words that say what a sentence is about, each word's forms as one: the ending off, then a doubled last letter
         // and a last "e" ("messaged" and "message" are "messag", "called" and "call" "cal", "cancelled" and "cancel"
