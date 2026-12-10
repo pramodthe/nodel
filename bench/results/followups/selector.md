@@ -66,7 +66,9 @@ the new words and with `main`'s, on the same data:
 
 Both are lower than the last report (89%, 71%) for a reason that has nothing to do with this change. The demo draws its
 documents with dates counted from the day they are drawn (`DocBench`: blood test today + 10 days, departure today +
-5), so on 10 December the ticket says 15 December and the questions' expected dates no longer fit.
+5), so on 10 December the ticket says 15 December and the questions' expected dates no longer fit. Found later: Maya's lab
+reports and insurance papers were also missing from the phone during these runs ([`kept.md`](kept.md)), which may
+explain part of the drop too. Both arms ran on the same data, so the comparison between the words holds.
 
 ## In the app
 

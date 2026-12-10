@@ -117,7 +117,22 @@ the held-out set now scores 91% (`runs/kept/mac-heldout-final.txt`), and the pho
 
 ## The other sets, re-run on the phone
 
-(being run)
+The step logs every question it answers (`KEPT GRAPH`). The three routing sets were re-run with it in place; they hold
+294 questions meant for every agent, held-out ones included:
+
+| Set | Now | Last run | Questions the step answered |
+|---|---|---|---|
+| route-chain | right agent 214/229, both agents 12/15 | 214/229, 12/15 | 0 |
+| route-chain-heldout | 36/40, 5/5 | 36/40, 5/5 | 0 |
+| route-chain-heldout2 | 25/26, 4/4 | 24/26, 4/4 | 0 |
+
+The other 22 sets (the agents' own and the notes sets) were not re-run. On the Mac, after the changes above, the step
+answers none of their non-money questions, and money questions reach it only when Finance has no answer.
+
+**A setup problem this found.** The first try at the routing sets scored 184/229: every Health question went to the
+notes. Maya's lab reports and insurance papers (the `maya-docs` set) were missing from the phone; only B16's eight
+documents were there. Once they were added (`--es spike maya-docs`), the sets scored as before. The kept sets above
+were run without them. They need no document except Finance's records, which come from the notes.
 
 ## Limits
 
@@ -140,3 +155,4 @@ the held-out set now scores 91% (`runs/kept/mac-heldout-final.txt`), and the pho
 - `5-dev-storage-locked.txt`: the failed run.
 - `6-dev-final.txt`: the final dev run.
 - `mac-*.txt`: the Mac's replies with the final rules.
+- `7-route-chain*.txt`: the routing sets, re-run.
