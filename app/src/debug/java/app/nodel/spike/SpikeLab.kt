@@ -104,6 +104,7 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "live-heard" -> app.nodel.spike.LiveHeardBench(context, log).run()
                 "live-heard-heldout" -> app.nodel.spike.LiveHeardBench(context, log, "live_heard_heldout").run()
                 "live-heard-live" -> app.nodel.spike.LiveHeardBench(context, log, "live_heard_live").run()
+                "followups-probe" -> app.nodel.spike.FollowUpProbe(context, log).run()
                 "voice-verbatim" -> app.nodel.spike.VoiceVerbatimBench(context, log).run()
                 "voice-verbatim-heldout" -> app.nodel.spike.VoiceVerbatimBench(context, log, "voice_verbatim_heldout").run()
                 "voice-verbatim-screen" -> app.nodel.spike.VoiceVerbatimBench(context, log).screen()

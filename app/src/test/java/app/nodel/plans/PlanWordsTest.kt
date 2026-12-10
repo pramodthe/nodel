@@ -19,6 +19,16 @@ class PlanWordsTest {
             whats("She lent me her copy of The Overstory and made me promise to finish it before her book club in October.", LocalDate.of(2026, 8, 9)))
     }
 
+    @Test fun aPromiseToldToSomeoneWithThemResolved() {
+        // "told her I'd" is a promise; "them" is what came before, as "it" is.
+        val gemma = "Gemma wants the icon source files too — told her I'd send them on Monday."
+        assertEquals(listOf("send the icon source files"), whats(gemma, LocalDate.of(2026, 12, 4)))
+        assertTrue(PlanText.items(gemma, LocalDate.of(2026, 12, 4)).single().promise)
+        val rosa = "Rosa asked for the meter readings before we move in — I said I'd send them by the 7th."
+        assertEquals(listOf("send the meter readings"), whats(rosa, LocalDate.of(2026, 12, 1)))
+        assertEquals(listOf("review the Leeds case study"), whats("Told Tom I'd review the Leeds case study by Friday the 18th.", LocalDate.of(2026, 12, 15)))
+    }
+
     @Test fun aSentenceWithTwoDaysHasAPromiseOnlyWhereItsWordsAre() {
         val text = "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night."
         val items = PlanText.items(text, LocalDate.of(2026, 11, 17))

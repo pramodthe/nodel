@@ -90,15 +90,20 @@ object FollowUpRules {
     /** The day to ask about [item]: the day after it was due (after the month, for a month), or a week after it was written. */
     fun askOn(item: Item): LocalDate = when {
         item.due == null -> item.written.plusDays(UNDATED_WAIT_DAYS)
-        item.month -> item.due.withDayOfMonth(1).plusMonths(1)
+        item.month || monthOnly(item.due, item.sentence) -> item.due.withDayOfMonth(1).plusMonths(1)
         else -> item.due.plusDays(1)
     }
+
+    // Plans keeps "only a month was said" on events, not on promises: a due date on the 1st whose sentence names no
+    // first ("before her book club in October") is the month.
+    private fun monthOnly(due: LocalDate, sentence: String): Boolean =
+        due.dayOfMonth == 1 && !Regex("\\b(?:1st|first|1)\\b", RegexOption.IGNORE_CASE).containsMatchIn(sentence)
 
     /** The question for [item], e.g. "Did you send the Leeds deck to Tom?". */
     fun question(item: Item): String {
         val person = item.person.trim()
         var task = if (item.kind == Kind.MESSAGE) OWN_MESSAGE.split(item.what.replace('’', '\''), 2).getOrElse(1) { item.what } else item.what
-        task = task.replace(TIME_WORDS, "").trim().trimEnd('.', '!', ',', ' ')
+        task = task.replace(TIME_WORDS, "").trim().trimEnd('.', '!', ',', ' ').replace(MODAL_LEAD, "")
         if (person.isNotEmpty()) {
             // "her copy" is the person's copy; "pay you back" pays the person back.
             task = task.replace(Regex("\\b(?:her|his|their)\\b(?!\\s+(?:back|up|down|on|off|in|out|about|to|for|with)\\b)(?=\\s+[a-z])", RegexOption.IGNORE_CASE), "$person's")
@@ -134,10 +139,21 @@ object FollowUpRules {
 
     // ---- the same thing
 
+    // Items about the same thing, joined only while every verb in a group agrees: a deadline that names no verb ("Tom
+    // asked for the Leeds deck") mustn't join "send the Leeds deck" to "review the Leeds case study".
     private fun groups(items: List<Item>): List<List<Item>> {
         val parent = IntArray(items.size) { it }
+        val verbs = Array(items.size) { i -> setOfNotNull(verb(items[i])?.takeIf { it != "get" }) }
         fun find(i: Int): Int { var x = i; while (parent[x] != x) x = parent[x]; return x }
-        for (i in items.indices) for (j in i + 1 until items.size) if (same(items[i], items[j])) parent[find(i)] = find(j)
+        // The closest pairs first: one sentence, then the most words in common ("Tom asked for the Leeds deck" goes with
+        // "send the Leeds deck" from its own sentence, not with "review the Leeds case study").
+        val pairs = items.indices.flatMap { i -> (i + 1 until items.size).map { j -> i to j } }.filter { (i, j) -> same(items[i], items[j]) }
+            .sortedByDescending { (i, j) -> (if (items[i].sentence == items[j].sentence) 100 else 0) + (topic(items[i]) intersect topic(items[j])).size }
+        for ((i, j) in pairs) {
+            val a = find(i); val b = find(j)
+            if (a == b || (verbs[a] + verbs[b]).size > 1) continue
+            parent[a] = b; verbs[b] = verbs[a] + verbs[b]
+        }
         return items.indices.groupBy(::find).values.map { g -> g.map { items[it] } }
     }
 
@@ -175,7 +191,8 @@ object FollowUpRules {
         group.firstOrNull { DONE_IN_SENTENCE.containsMatchIn(it.sentence.lowercase()) }?.let { return Decision.Kept(it.source, it.written, it.sentence) }
         val from = group.minOf { it.written }
         val verbs = group.mapNotNull(::verb).distinct()
-        val done = if (verbs.isEmpty() || group.any { verb(it) == null }) verbs.mapNotNull { DONE[it] } + ANY_DONE else verbs.mapNotNull { DONE[it] }
+        val own = verbs.mapNotNull { DONE[it] }
+        val done = if (verbs.isEmpty() || group.any { verb(it) == null }) own + ANY_DONE else own
         val keys = group.flatMap(::topic).toSet()
         val people = group.map { personKey(it.person) }.filter { it.length == 3 }.toSet()
         val personVerb = verbs.any { it in PERSON_VERBS }
@@ -186,9 +203,11 @@ object FollowUpRules {
                 if (done.none { firstPerson(it, low) }) return@firstOrNull false
                 val shared = (AskEngine.stems(s.text) + amounts(s.text)) intersect keys
                 val named = people.any { p -> Regex("\\b$p").containsMatchIn(low) }
-                // "rang mum about leeds" did "talk to Mum": for a verb whose object is the person, the name is enough.
+                // "rang mum about leeds" did "talk to Mum": for a verb whose object is the person, the name is enough. The
+                // promise's own verb done and one word in common is too ("Booked the table…" for "book a table…").
                 shared.size >= 2 || (named && (personVerb || shared.isNotEmpty())) ||
-                    (shared.isNotEmpty() && (amounts intersect amounts(s.text)).isNotEmpty())
+                    (shared.isNotEmpty() && (amounts intersect amounts(s.text)).isNotEmpty()) ||
+                    (shared.isNotEmpty() && own.any { firstPerson(it, low) })
             }?.let { Decision.Kept(it.source, it.date, it.text) }
     }
 
@@ -226,6 +245,8 @@ object FollowUpRules {
     private val HABIT = Regex("^(?:stop|keep|not |never |always )|\\binstead\\b|\\bevery\\b|\\bmyself\\b")
     private val HABIT_SENTENCE = Regex("\\bpromised myself\\b|\\bevery (?:day|night|week|morning|evening)\\b")
     private val VAGUE = Regex("^(?:think about|sleep on|consider|see how|see if|look into)\\b")
+    private val MODAL_LEAD = Regex("^(?:(?:also|and|then|so) )?(?:(?:i|you) )?(?:must|need to|have to|'ll|will|would|should)\\s+|" +
+        "^(?:told|promised) (?:\\w+ )?(?:you'd|i'd|you would|i would)\\s+", RegexOption.IGNORE_CASE)
     private val TIME_WORDS = Regex("\\s*\\b(?:by|on|before|at)? ?(?:the )?(?:next week|this week|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\\d{1,2}(?:st|nd|rd|th))\\b(?: night| morning)?", RegexOption.IGNORE_CASE)
     private val GENERIC = AskEngine.stems("need needs want wanted ask asked said promise promised done due get back next week thanks agreed " +
         "you your i'll i'd")

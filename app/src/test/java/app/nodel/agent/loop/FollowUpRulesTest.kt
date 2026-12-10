@@ -72,6 +72,30 @@ class FollowUpRulesTest {
         assertTrue(FollowUpRules.decide(listOf(called), emptyList())["c"] is Decision.Kept)
     }
 
+    @Test fun thePromisesOwnVerbDoneWithOneWordInCommonKeepsIt() {
+        val table = promise("t", "book a table at the Thai place on Mill Road", "", "2026-12-05", "2026-12-02", "I promised I'd book a table at the Thai place on Mill Road for Saturday.")
+        val booked = Said("n", d("2026-12-03"), "Booked the table at Bangkok Kitchen for Saturday at 7.")
+        assertTrue(FollowUpRules.decide(listOf(table), listOf(booked))["t"] is Decision.Kept)
+    }
+
+    @Test fun aDeadlineWithNoVerbDoesntChainTwoTasksTogether() {
+        val deck = promise("p", "send the Leeds deck", "Tom", "2026-11-22", "2026-11-17", "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.")
+        val asked = Item("d", Kind.DEADLINE, "Tom asked for the Leeds deck", "", "Tom", d("2026-11-23"), false, "n10", d("2026-11-17"), deck.sentence)
+        val review = Item("r", Kind.DEADLINE, "review the Leeds case study", "", "Tom", d("2026-12-18"), false, "n99", d("2026-12-15"), "Told Tom I'd review the Leeds case study by Friday the 18th.")
+        for (order in listOf(listOf(deck, asked, review), listOf(review, asked, deck))) {
+            val decided = FollowUpRules.decide(order, emptyList())
+            assertEquals(Decision.Ask(d("2026-12-19"), "Did you review the Leeds case study?"), decided["r"])
+            assertEquals(Decision.Same("p"), decided["d"])
+        }
+    }
+
+    @Test fun aQuestionLeavesOutMustAndTheMonthIsAWholeMonth() {
+        val cards = Item("c", Kind.DEADLINE, "Must post the Christmas cards", "", "", d("2026-12-18"), false, "n", d("2026-12-13"), "Must post the Christmas cards by the 18th.")
+        assertEquals(Decision.Ask(d("2026-12-19"), "Did you post the Christmas cards?"), FollowUpRules.decide(listOf(cards), emptyList())["c"])
+        val october = promise("o", "finish the Overstory before her book club", "Pri", "2026-10-01", "2026-08-09", "She made me promise to finish it before her book club in October.")
+        assertEquals(d("2026-11-01"), FollowUpRules.askOn(october))
+    }
+
     @Test fun aMessageWithoutAPromiseIsNoItem() {
         assertNull(FollowUpRules.message("m", d("2026-10-19"), "Daniel", "Thanks, but no to the Kemp Town flat"))
         assertEquals(d("2026-11-30"), FollowUpRules.message("m", d("2026-11-08"), "Aunt Carol", "I'll send the £50 by the 30th")!!.due)

@@ -13,9 +13,11 @@ object PlanWords {
         "\\s+(?=(?:i need to|you need to|i said|i told|everyone's|and get|and i|so i|she says|he says|she asked|he asked)\\b)", RegexOption.IGNORE_CASE)
     private val LEAD = Regex("^(?:also |and |then |so |proper )?(?:i promised (?:i'd |i would |to )?|promised (?:\\w+ )?(?:i'd |i would |to )|i said i'd |i said i would |" +
         "said yes to |i agreed to |agreed to |i'll |i will |i need to |you need to |need to |he says he'll |she says he'll |she says |he says |he'll |she'll |" +
-        "they'll |made me promise to |asked me to |(?:she|he|they) asked me to |(?:she|he|they) asked me (?=not to ))", RegexOption.IGNORE_CASE)
+        "they'll |made me promise to |asked me to |(?:she|he|they) asked me to |(?:she|he|they) asked me (?=not to )|" +
+        "(?:i )?told (?:\\w+ )?(?:i'd |i would ))", RegexOption.IGNORE_CASE)
     // A promise in the middle of a clause: "She lent me her copy… and made me promise to finish it" is "finish it".
-    private val PROMISE_MID = Regex("\\b(?:made me promise to|promised (?:\\w+ )?(?:i'd|i would|to)|said i'd|said i would|agreed to|i'll|he'll|she'll|they'll)\\s+",
+    private val PROMISE_MID = Regex("\\b(?:made me promise to|promised (?:\\w+ )?(?:i'd|i would|to)|said i'd|said i would|agreed to|i'll|he'll|she'll|they'll|" +
+        "told (?:\\w+ )?(?:i'd|i would))\\s+",
         RegexOption.IGNORE_CASE)
     private val FILLER = Regex("^(?:also|and|then|so|but)\\s+", RegexOption.IGNORE_CASE)
     private val TIME_WORDS = Regex("\\s*\\b(?:at \\d{1,2}(?::\\d{2})?(?: ?(?:am|pm))?|\\d{1,2}(?::\\d{2})? ?(?:am|pm)|\\d{1,2}:\\d{2})\\b", RegexOption.IGNORE_CASE)
@@ -73,10 +75,11 @@ object PlanWords {
         var earlier = clauses.take(idx).joinToString(" ")
         PROMISE_MID.findAll(w).lastOrNull()?.let { earlier += " " + w.substring(0, it.range.first); w = w.substring(it.range.last + 1) }
         w = FILLER.replace(w, "")
-        // "send it": what "it" is ("Tom asked for the Leeds deck by Monday", "her copy of The Overstory and…").
-        if (Regex("\\bit\\b", RegexOption.IGNORE_CASE).containsMatchIn(w)) {
-            Regex("\\b[Tt]he ([A-Z][\\w']* )?[\\w'-]+(?: [\\w'-]+)?(?=\\s+(?:by|for|on|at|to|from|and)\\b|\\s*$)").findAll(earlier.trim().replace(Regex("\\s+(?:and|but|so|then)$"), "")).lastOrNull()?.let { m ->
-                w = w.replace(Regex("\\bit\\b"), m.value.trim().replaceFirst("The ", "the "))
+        // "send it": what "it" is ("Tom asked for the Leeds deck by Monday", "her copy of The Overstory and…"); "send them"
+        // the same ("Rosa asked for the meter readings before we move in", "Gemma wants the icon source files too").
+        if (Regex("\\b(?:it|them)\\b", RegexOption.IGNORE_CASE).containsMatchIn(w)) {
+            Regex("\\b[Tt]he ([A-Z][\\w']* )?[\\w'-]+(?: [\\w'-]+){0,2}?(?=\\s+(?:by|for|on|at|to|from|and|before|after|too)\\b|\\s*$)").findAll(earlier.trim().replace(Regex("\\s+(?:and|but|so|then)$"), "")).lastOrNull()?.let { m ->
+                w = w.replace(Regex("\\b(?:it|them)\\b"), m.value.trim().replaceFirst("The ", "the "))
             }
         }
         // "Next check-up: Tuesday 19 January 2027 at 10:40": the day was the whole clause; what it is, is the label before

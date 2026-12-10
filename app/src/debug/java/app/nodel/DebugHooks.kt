@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
  *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`.
  * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
- * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]).
+ * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
+ *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
+ *   notes_remove <file>` deletes them again, with what was learned only from them.
  * - `--ez graph_export true`: writes the memory graph page and its data to the app's external files folder.
  * - `--es your_name "Maya Hart"`: saves the user's name and folds the people memory knows by it into the user.
  * - `--es memory_export only|all`: exports the memory as one `.rl` file (memories only, or with the notes' text) and
@@ -169,6 +171,37 @@ object DebugHooks {
         intent.getStringExtra("forget_source")?.let { id ->
             intent.removeExtra("forget_source")
             graph.scope.launch { runCatching { graph.sources.remove(id) }.onFailure { android.util.Log.w("NodelDebug", "forget_source failed", it) } }
+        }
+        // --es notes_add <file>: adds the notes in <external files>/<file>, one JSON object a line ({"date", "kind", "text"}),
+        // that aren't in Nodel yet, as typed notes on their dates (e.g. a held-out set's synthetic notes).
+        intent.getStringExtra("notes_add")?.let { name ->
+            intent.removeExtra("notes_add")
+            graph.scope.launch {
+                val file = java.io.File(activity.getExternalFilesDir(null), name)
+                var added = 0
+                file.takeIf { it.exists() }?.readLines().orEmpty().filter { it.isNotBlank() }.forEach { line ->
+                    val o = kotlinx.serialization.json.Json.parseToJsonElement(line) as kotlinx.serialization.json.JsonObject
+                    val text = (o["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim() ?: return@forEach
+                    val date = java.time.LocalDate.parse((o["date"] as kotlinx.serialization.json.JsonPrimitive).content)
+                    val kind = if ((o["kind"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "voice") app.nodel.core.data.Note.Kind.VOICE else app.nodel.core.data.Note.Kind.TEXT
+                    if (graph.db.notes().idWithText(text) == null) { graph.notes.addText(text, date, kind = kind); added++ }
+                }
+                android.util.Log.i("NodelDebug", "notes_add: $added note(s) added from $name")
+            }
+        }
+        // --es notes_remove <file>: deletes the notes whose text is a line of <external files>/<file> (as notes_add reads
+        // it), with what was learned only from them: to take a test's notes out again.
+        intent.getStringExtra("notes_remove")?.let { name ->
+            intent.removeExtra("notes_remove")
+            graph.scope.launch {
+                var removed = 0
+                java.io.File(activity.getExternalFilesDir(null), name).takeIf { it.exists() }?.readLines().orEmpty().filter { it.isNotBlank() }.forEach { line ->
+                    val o = kotlinx.serialization.json.Json.parseToJsonElement(line) as kotlinx.serialization.json.JsonObject
+                    val text = (o["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim() ?: return@forEach
+                    graph.db.notes().idWithText(text)?.let { id -> graph.notes.discard(id); removed++ }
+                }
+                android.util.Log.i("NodelDebug", "notes_remove: $removed note(s) removed from $name")
+            }
         }
         // --ez demo_fill true: Maya's notes and documents, for a demo.
         if (intent.getBooleanExtra("demo_fill", false)) {

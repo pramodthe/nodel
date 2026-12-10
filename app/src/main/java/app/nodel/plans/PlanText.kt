@@ -64,7 +64,7 @@ object PlanText {
 
     private val PROMISE = Regex("\\b(?:i promised|promised (?:\\w+ )?(?:i'd|i would|to)|i said i'd|i said i would|said yes to|i'll|i will|" +
         "i agreed|agreed to|made me promise|i won't|i need to|you need to|i have to|i've got to|need to|(?:he|she|they)'ll|(?:he|she|they) will|" +
-        "will pay|says (?:he|she|they)'ll|asked me to|i owe)\\b")
+        "will pay|says (?:he|she|they)'ll|asked me to|i owe|told (?:\\w+ )?(?:i'd|i would))\\b")
     private val SENTENCE = Regex("(?<!\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|[A-Z]))(?<=[.!?])\\s+|\\n+")
 
     /** True when [low] (lower case) has promise words: "I promised", "I'll", "need to", "he says he'll". */
