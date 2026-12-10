@@ -28,7 +28,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 
 Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
-Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. The day after something you said you'd do was due ("I promised I'd send it Sunday night"), it asks once: *Did you send the Leeds deck to Tom?*, with **Done**, **Not yet** and **Drop it** on the notification. It asks again only once, three days after *Not yet*, and not at all if a later note says you did it ("Paid Rosa my half of the holding deposit"). It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only. *You → What check-ins did* lists what's coming up and every time it woke.
+Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. The day after something you said you'd do was due ("I promised I'd send it Sunday night"), it asks once: *Did you send the Leeds deck to Tom?*, with **Done**, **Not yet** and **Drop it** on the notification. It asks again only once, three days after *Not yet*, and not at all if a later note says you did it ("Paid Rosa my half of the holding deposit"). Ask then answers *Did I keep my promises?* from those answers ("Yes. You said Done on Mon 23 Nov when Nodel asked…", "Not yet: …"), and never says yes to a promise that was only made. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. In the background it uses rules only. *You → What check-ins did* lists what's coming up and every time it woke.
 
 Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions; and five agents answer from their own part of the graph: health records, money, personal details, plans and promises, and what you asked Nodel to do.
 
@@ -59,6 +59,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Agents' replies**: Finance and Personal write the reply for the question from labelled facts | the answer in the first sentence in 115 of 120, longest 47 words; no rewritten reply false in the last run (0 of 29) | the agents' own replies: 112/120, longest 122 words |
 | **Questions that need two agents** ("What's Rosa's number, and how much did I pay her?"): split by a rule, each part answered by its agent, one reply written from both | both agents for **12 of 15**, **93%** of key points (all of them in 13 of 15), nothing false; on 45 held-out messages, routing 34 → 36 of 40 and both agents 0 → 5 of 5, key points 72% → 78%; after fixing what that run found inside Finance and Personal, 30 more held out: 63% → **94%** | the first agent whose words match answered alone: 0 of 15 |
 | **Plans and promises** (when, what's on, who promised whom), answered from Plans' graph | **89%** of key points on 23 questions (67% from the notes), "What did I promise Tom?" no longer given Mum's visit; held out, run once: 71% → 71% | the notes: 67% |
+| **Did I keep my promises?**, answered from check-in answers and the notes that showed a promise done, in Follow-ups' graph | **94%** of key points on 17 questions (all of them in 16), every "yes" saying what showed it, 0.2 s; held out, run once: 45% → **91%** | the notes and the other agents: 44%, with "yes" for 4 promises only made |
 | **Personal details** (ID numbers, passwords and codes, contact details, expiry dates), answered from Personal's graph with every value copied, never retyped | **100%** of key points (20/20), 5/5 "not recorded" right, 0.3 s; two held-out sets run once: 92% and 83%, now 100% on all three | the same questions answered from the notes: 68%, 4/5 (LFM3 changed hyphens and dropped characters) |
 
 
@@ -68,7 +69,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 - [Why](#why)
 - [A tour of the app](#a-tour-of-the-app)
-- [Talking to Nodel: ten agents, one assistant](#talking-to-nodel-ten-agents-one-assistant)
+- [Talking to Nodel: eleven agents, one assistant](#talking-to-nodel-eleven-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
 - [Cards: the component catalog](#cards-the-component-catalog)
 - [Architecture](#architecture): the big picture, how the app talks to Relate, what the graph holds, one question end to end, the context graph, how a message becomes facts, running on a phone
@@ -132,7 +133,7 @@ Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**
 
 <br clear="right">
 
-### Talking to Nodel: ten agents, one assistant
+### Talking to Nodel: eleven agents, one assistant
 
 
 Every message first goes to a **router** on the phone. Rules decide most messages instantly; **d1** decides the ones the rules can't place, choosing among the agents' descriptions in about 0.1 s. When it routes a message wrong and you correct it (**Search my notes**, **I was asking**), the router remembers: the correction is kept in memory's graph, and a close rewording of that message goes where you said ([how](bench/results/agent/route-memory.md)). A message that **tells** Nodel something instead of asking (*"My name is Pramod, I'm an engineer"*, *"Mum's birthday is 3 March"*, *"Remember that the spare key is under the blue pot"*) is a conversation, not a note. Nodel replies like a person would, and memory learns it as a source of its own: learned like a note, but not in your notes. Under the reply, **Added to your memory** lists what memory learned, read back from its graph: *"You are called Pramod"*, *"You work as an engineer"*, *"You want to work at Google"*. Only an explicit request writes a note (*"Add a note to call my parents"*, *"Note: gate code 4590"*). *Undo* deletes that note and everything learned only from it; *I was asking* does the same, then answers it as a question.
@@ -155,8 +156,9 @@ The assistant keeps the thread: a follow-up ("What did she pay back?") is search
 | **Personal** | ID numbers, passwords and codes, contact details, addresses, expiry dates | "What's the Wi-Fi password?", "When does my passport expire?" | Personal's part of the graph: values copied from your words, never retyped; in Live an ID or password is shown, not spoken |
 | **Plans** | Plans, who promised what to whom, deadlines | "What did I promise Tom?", "What's on in December?" | Plans' part of the graph: days read by rule against the note's date, d1 says what each is |
 | **Actions** | What you asked Nodel to do on the phone: calls and texts it opened, alarms, calendar events, directions, music | "When did I last ask you to call Mum?", "What time was my alarm for the Leeds train?" | Actions' part of the graph, copied from the Activity log; its own sentences say what Nodel did ("I opened Messages with it for you to send"), never that a call happened |
+| **Promises kept** | Whether you did what you said you'd do | "Did I send Tom the Leeds deck?", "What have I still not done that I said I would?" | Follow-ups' part of the graph: your answers to check-ins (Done, Not yet, Drop it) and the notes and texts that showed a promise done; rules write the reply, so it never says yes to a promise only made |
 
-The five graph agents answer before the notes search. A message that asks two things ("What's Rosa's number, and how much did I pay her?") is split by a rule, each part goes to its agent, and LFM3 writes one reply from both.
+The six graph agents answer before the notes search, Promises kept first, and only when a question matches one of your promises. A message that asks two things ("What's Rosa's number, and how much did I pay her?") is split by a rule, each part goes to its agent, and LFM3 writes one reply from both.
 
 **What the device agent can do: 40 phone tools.**
 - **Instant:** flashlight on/off and brighter or dimmer, timer, show alarms, snooze, read the calendar for a day, find free time, battery level, vibrate.
@@ -392,12 +394,12 @@ Nodel is one Android app with no server of its own. Everything it knows lives in
 
 Everything is one Android app. What you capture is saved first in a Room database, then each note and document becomes
 a **source** of the context graph, a single [Relate](https://github.com/relatedb/relate) file (`memory.rl`), Neo4j's
-embedded graph database, queried in Cypher. Memory's people, places and facts and five agents' own records (Health,
-Finance, Personal, Plans, Actions) live side by side in that file, each part under its own ontology, all joined to the
+embedded graph database, queried in Cypher. Memory's people, places and facts and six agents' own records (Health,
+Finance, Personal, Plans, Actions, Follow-ups) live side by side in that file, each part under its own ontology, all joined to the
 source they were read from. Learning a note: GLiNER2.5 marks the names, code lists every fact the ontology allows, d1
 answers yes or no to each, and relate-memory keeps a fact only if its quote is in your exact words. Ask's router (a route
-you corrected, then rules, then d1) sends each message to one agent: the graph agents, tried in turn (Actions, Health,
-Finance, Personal, Plans), answer with fixed Cypher functions d1 chooses among; memory answers a person with a card from
+you corrected, then rules, then d1) sends each message to one agent: the graph agents, tried in turn (Follow-ups, Actions, Health,
+Finance, Personal, Plans), answer with fixed Cypher functions, chosen by rule or by d1; memory answers a person with a card from
 the graph, and anything else from the notes (vectors and full text), with the graph showing where to look; the device
 agent shows what it will do and waits for you; the general agent answers the time and dates in code, the rest with LFM3.
 
@@ -435,7 +437,7 @@ flowchart TB
   subgraph REL["memory.rl · Relate 1.6.0 · one embedded graph file"]
     direction LR
     MEMB["Memory<br/>people,<br/>places,<br/>facts with<br/>quotes"]
-    AGB["Agents'<br/>records<br/>Health,<br/>Finance,<br/>Personal,<br/>Plans,<br/>Actions"]
+    AGB["Agents'<br/>records<br/>Health,<br/>Finance,<br/>Personal,<br/>Plans,<br/>Actions,<br/>Follow-ups"]
     AGB -- "FROM_SOURCE,<br/>people, places" --> MEMB
   end
   REL -- "Export: the<br/>blocks you choose" --> RL[(".rl file<br/>on a laptop")]
@@ -572,6 +574,7 @@ Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-
 - **Personal details are copied, never written.** ID and reference numbers, passwords and codes, phone numbers and emails, addresses, expiry dates, blood group and allergies are found by rules on the value's shape and the label written next to it ("My NHS number is 999 123 4567", "Policy number: HM-55821-C", "changed the lock combination to four seven one nine", "Mum, on 07700 900456"), and kept as the exact words of the note or document: `Identifier`, `Secret`, `ContactPoint`, `Address`, `Expiry` and `MedicalDetail` nodes under Personal's ontology ([`assets/memory/personal-ontology.yaml`](app/src/main/assets/memory/personal-ontology.yaml)), linked to who issued them or whose they are. **Personal answers from it** (`personal/PersonalAsk`): the question's words say the kind of detail, whose ("Daniel's sister" is Rosa, through memory's links) and about what; d1 chooses only when several records fit. A detail that isn't recorded is refused, and in Live an ID number or password is shown, not read aloud. On 25 questions, 68% of key points became 100%; LFM3 had answered from the right notes but changed the values (non-breaking hyphens in a Wi-Fi name, a frame number missing its end). Two held-out sets run once: 92% and 83% ([details](bench/results/personal/personal.md)).
 - **Plans has its own part of the graph too.** Each sentence with a day ("Saturday 14th at 11", "sunday the thirteenth of december", "by the thirtieth") or promise words is found by rule and its day read against the note's own date; d1 says what it is (a plan, the user's promise, someone's promise to the user, a deadline); rules decide who promised whom ("he asked me to…" is a promise to whoever asked). `Plan`, `Promise` (by, to) and `Deadline` nodes under [`plans-ontology.yaml`](app/src/main/assets/memory/plans-ontology.yaml), linked to people and places and to the note (`plans/PlansGraph`, `plans/PlansAsk`). 23 questions: 67% from the notes → **89%**; held out, run once: 71% → 71% ([plans](bench/results/plans/plans.md)).
 - **Actions has its own part of the graph too.** Every entry of the Activity log is an `Action` (its tool, what was written or set, who, when, done, opened or undone), linked to the `Tool` it used (the 40 phone tools are `Tool` nodes: the graph holds what Nodel can do as well as what it did) and to the person memory knows, under [`actions-ontology.yaml`](app/src/main/assets/memory/actions-ontology.yaml) (`actions/ActionsGraph`, `actions/ActionsAsk`). It answers only questions about what you asked it to do, with its own sentences: Nodel opens a call or a text for you to finish, so it never says one happened. 20 questions: 2% → **100%**; held out, run once: 21% → 83% ([actions](bench/results/actions/actions.md)).
+- **Follow-ups have their own part of the graph too.** Each promise or deadline a check-in follows up is an `Outcome` node (what Nodel asks, your answer or the note or text that showed it done, when), linked to the person it concerns (`CONCERNS`) and to its note, under [`outcomes-ontology.yaml`](app/src/main/assets/memory/outcomes-ontology.yaml) (`agent/loop/OutcomesGraph`). The answers themselves are kept in Nodel's database, so a rebuilt graph never loses one. Ask answers "Did I keep my promises?" from it with one Cypher query and rules (`agent/loop/KeptRules`): a question about paying goes to Finance first, one about a text or call to Actions. 17 questions: 44% → **94%**; held out, run once: 45% → **91%**; the notes had said "yes" to 4 promises only made ([kept](bench/results/followups/kept.md)). Not on the graph screen yet.
 - **The graph screen** is relate-memory's own viewer (`graphData` + `graphPage`) in a WebView with network loads blocked, restyled to Nodel's look from outside the library (`GraphSkin`). `AgentLayer` adds the agents' 98 records (lab results are counted on their report, not drawn) and the notes they came from to the viewer's data, and teaches the page their kinds by exact text changes; `AgentLayerTest` fails if a new version of the library moves one.
 
 ### How a message becomes facts
@@ -633,7 +636,7 @@ No Google model is left: d1, with its image part (200 MB, downloaded with it), t
 
 | Task | Rules first? | Model |
 |---|---|---|
-| Route a message (device, memory, health, save, general; the graph agents for health records, money, personal details and plans) | yes | rules, then d1 (LFM3 without d1) |
+| Route a message (device, memory, health, save, general; the graph agents for health records, money, personal details, plans and promises kept) | yes | rules, then d1 (LFM3 without d1) |
 | Split a message that asks two things ("What's Rosa's number, and how much did I pay her?") | no | a rule; each part to its agent, one reply written by LFM3 |
 | Learn a note, document or chat message | | GLiNER2.5 marks the names (LFM3 without it), d1 decides the facts |
 | Answer from the notes | month names, "why" needs a reason | LFM3, from the notes found by meaning, by words and by memory's links |
@@ -945,7 +948,7 @@ testdata/maya/           the synthetic golden set
 | UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
 | Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, made of the blocks you choose (Personal details off by default); "memories only" about 15 s, "everything" about 20 minutes (190 MB of vectors); opened with `relate` 1.6.0 or newer and served read-only over MCP on a Mac |
-| Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, follow-up questions about your own promises and deadlines (Done / Not yet / Drop it), quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7, and the follow-ups' own replay) |
+| Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, follow-up questions about your own promises and deadlines (Done / Not yet / Drop it), answered in Ask ("Did I keep my promises?", [kept](bench/results/followups/kept.md)), quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7, and the follow-ups' own replay) |
 | Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model; ML Kit's text recognition and image labels and Android's speech recognizer (replaced by LFM3-Omni and d1) |
 | Not done | Tests on real camera shots of paper and real speech in noise (the benchmarks use clean pictures and mostly synthetic voices); web search and live data; plans that mix agents ("plan dinner and remind me to buy flowers"); connectors to outside tools (MCP); smart-home lights; check-ins that use a model; adding or re-typing an edge by hand |
 

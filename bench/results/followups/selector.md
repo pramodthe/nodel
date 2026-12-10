@@ -103,3 +103,5 @@ text. The 3 within 21 days fired:
 - An item found done stores no question; its sentence says what it was.
 
 Raw: [`runs/`](runs/).
+
+Ask answers "Did I keep my promises?" from these outcomes, through Follow-ups' part of the graph: [`kept.md`](kept.md).

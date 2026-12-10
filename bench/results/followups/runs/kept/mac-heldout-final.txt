@@ -1,0 +1,12 @@
+kh01 one 1/1 · Have I sorted out my new address with Harbour Mutual? → Not yet: you said Not yet on Fri 27 Nov when Nodel asked “Did you tell the surgery, the bank and Harbour Mutual?”
+kh02 one 1/1 · Did I ever return The Overstory to Priya? → Not yet: you said Not yet on Mon 9 Nov when Nodel asked “Did you return Priya's copy of The Overstory?”
+kh03 one 1/1 · Did I go and see Mum on the 29th? → Yes. You said Done on Mon 30 Nov when Nodel asked “Did you visit Mum?”
+kh04 (money: after Finance) one 1/1 · Have I paid Aunt Carol the £50? → Yes: your text of 30 Nov to Aunt Carol says “The money's sent”, on the day it was due.
+kh05 one 1/1 · Did the Leeds deck go to Tom? → Yes. You said Done on Mon 23 Nov when Nodel asked “Did you send the Leeds deck to Tom?”
+kh06 outstanding 2/2 · What's still outstanding from things I promised? → Still to do: tell the surgery, the bank and Harbour Mutual (you said Not yet on 27 Nov); return Priya's copy of The Overstory (you said Not yet on 9 Nov).
+kh07 one 2/2 · Did I deliver the brand guidelines on time? → Yes: your note of 26 Jun says “Sent Halcyon invoice #014 for the brand guidelines — £1,800, payment within 30 days”, before it was due on 30 Jun.
+kh08 one 1/1 · Did I call Daniel about the flat like I said? → Yes: your note of 15 Oct says “Called Daniel about the flat like I said I would”.
+kh09 one 1/1 · Did I talk to Mum before telling anyone about Leeds? → Yes: your note of 8 Mar says “rang mum about leeds she went quiet for ages then said do whatever makes you happy love but I could tell she was upset aunt carol was there in the background going leeds is the other end of the country anyway I told tom I'd give him an answer next week”.
+kh10 one 1/1 · Did I finish reading Priya's book? → Yes: your note of 19 Nov says “Finally finished The Overstory”, after it was due in October.
+kh11 (money: after Finance) — 0/1 · Did Gemma's accounts team pay invoice #017? → 
+answerable 11: key points 91%, all of them in 10

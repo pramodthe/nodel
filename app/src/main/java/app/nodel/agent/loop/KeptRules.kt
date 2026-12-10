@@ -13,16 +13,21 @@ import java.util.Locale
  * Two kinds of question:
  * - One thing: "Did I send Tom the Leeds deck?", "Have I told the bank about my new address?", "Did the Leeds deck go to
  *   Tom?". Answered only when the question names what an outcome is about (its people or things, two words in common
- *   or one with a matching verb) and its verb fits the outcome's.
+ *   or one with a matching verb, one of them from the promise itself or two from the note that showed it done) and its
+ *   verb fits the outcome's.
  * - A list: "Did I keep my promises?", "What have I still not done that I said I would?", "Which promises did I keep in
- *   November?", "Is there anything I said I'd do and then dropped?", "What did I promise Tom, and did I do it?".
+ *   November?", "Is there anything I said I'd do and then dropped?", "What did I promise Tom, and did I do it?". What is
+ *   still to do or dropped is answered only when the question says it's about the user's promises ("promised", "said
+ *   I'd"), so "Does Jonah still owe me anything?" stays Finance's.
  *
  * Left to the other agents: messages, emails and calls (Actions, unless the question says "like I said"), and paying
- * ([money]: Finance first, which answers from its own records). Limits: an outcome is only what check-ins follow up (the
- * user's own promises and deadlines in Plans, and promises in their texts), so "Did Jonah pay me back?" is not here;
- * wording outside the verbs below ("Did I make it to Mum's?") isn't matched; and it reads words, not meaning: "Did I
- * send Gemma the icon source files?" would be answered with "Sent Gemma all 24 website icons" (a promise about icons,
- * for Gemma). Reading the rest of the note, through its source in the graph, would tell them apart; not done.
+ * ([money]: Finance first, which answers from its own records; being paid or owed is Finance's alone).
+ *
+ * Limits: an outcome is only what check-ins follow up (the user's own promises and deadlines in Plans, and promises in
+ * their texts), so "Did Jonah pay me back?" is not here; wording outside the verbs below ("Did I make it to Mum's?")
+ * isn't matched; and it reads words, not meaning: "Did I send Gemma the icon source files?" would be answered with
+ * "Sent Gemma all 24 website icons" (a promise about icons, for Gemma). Reading the rest of the note, through its
+ * source in the graph, would tell them apart; not done.
  */
 object KeptRules {
     /**

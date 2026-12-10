@@ -1,0 +1,18 @@
+kq01 list 3/3 · Did I keep my promises? → You kept 12: The money's sent; visit Mum; send the Leeds deck to Tom; Finally finished The Overstory; get the invitations done; Paid Rosa my half of the holding deposit, £150; Paid Priya back the £40 for the concert tickets; Sent Gemma all 24 website icons and invoice #017 for £950, payment…; Called Daniel about the flat like I said I would; Sent Halcyon invoice #014 for the brand guidelines — £1,800, paymen…; give Tom an answer; rang mum about leeds she went quiet for ages then said do whatever…. Not yet: tell the surgery, the bank and Harbour Mutual; return Priya's copy of The Overstory.
+kq02 one 1/1 · Did I send Tom the Leeds deck? → Yes. You said Done on Mon 23 Nov when Nodel asked “Did you send the Leeds deck to Tom?”
+kq03 one 1/1 · Did I visit Mum on the 29th? → Yes. You said Done on Mon 30 Nov when Nodel asked “Did you visit Mum?”
+kq04 one 1/1 · Have I told the bank about my new address? → Not yet: you said Not yet on Fri 27 Nov when Nodel asked “Did you tell the surgery, the bank and Harbour Mutual?”
+kq05 one 1/1 · Did I give Priya her copy of The Overstory back? → Not yet: you said Not yet on Mon 9 Nov when Nodel asked “Did you return Priya's copy of The Overstory?”
+kq06 (money: after Finance) one 2/2 · Did I pay Priya back for the concert tickets? → Yes: your note of 2 Nov says “Paid Priya back the £40 for the concert tickets”.
+kq07 one 2/2 · Did I finish The Overstory? → Yes: your note of 19 Nov says “Finally finished The Overstory”, after it was due in October.
+kq08 (money: after Finance) one 1/1 · Did I send Aunt Carol the money? → Yes: your text of 30 Nov to Aunt Carol says “The money's sent”, on the day it was due.
+kq09 one 2/2 · Did I deliver the icons to Halcyon on time? → Yes: your note of 31 Oct says “Sent Gemma all 24 website icons and invoice #017 for £950, payment within 14 days”, on the day it was due.
+kq10 outstanding 2/2 · What have I still not done that I said I would? → Still to do: tell the surgery, the bank and Harbour Mutual (you said Not yet on 27 Nov); return Priya's copy of The Overstory (you said Not yet on 9 Nov).
+kq11 list 3/3 · Which promises did I keep in November? → In November you kept 7: Paid Priya back the £40 for the concert tickets (2 Nov); Paid Rosa my half of the holding deposit, £150 (4 Nov); get the invitations done (16 Nov); Finally finished The Overstory (19 Nov); send the Leeds deck to Tom (23 Nov); The money's sent (30 Nov); visit Mum (30 Nov).
+kq12 one 1/1 · Did I get the invitations done for Mum's sixtieth? → Yes. You said Done on Mon 16 Nov when Nodel asked “Did you get the invitations done?”
+kq13 (money: after Finance) one 2/2 · Did I pay my half of the holding deposit? → Yes: your note of 4 Nov says “Paid Rosa my half of the holding deposit, £150”, before it was due on 6 Nov.
+kq14 one 1/1 · Did I give Tom an answer about Leeds? → Yes. You said Done on Sat 21 Mar when Nodel asked “Did you give Tom an answer?”
+kq15 person 2/2 · What did I promise Tom, and did I do it? → Give Tom an answer: done (21 Mar). Send the Leeds deck to Tom: done (23 Nov).
+kq16 dropped 1/1 · Is there anything I said I'd do and then dropped? → Nothing: you haven't dropped any of the things you said you'd do.
+kq17 (money: after Finance) — 0/1 · Did Jonah pay me back? → 
+answerable 17: key points 94%, all of them in 16
