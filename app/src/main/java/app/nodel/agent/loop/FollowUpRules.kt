@@ -1,0 +1,236 @@
+package app.nodel.agent.loop
+
+import app.nodel.plans.PlanText
+import app.nodel.retrieval.AskEngine
+import java.time.LocalDate
+
+/**
+ * Follow-ups that close loops, by rule: which of the user's promises and deadlines (Plans' records) and promises in
+ * texts or emails they opened Nodel should ask about ("Did you send Tom the Leeds deck?"), on which day, and which a
+ * later note or text already shows were done ("Paid Rosa my half of the holding deposit"). No model, so the check-in
+ * loop can run it with Nodel closed (`bench/results/night/spike.md`).
+ *
+ * What is never asked about: what came from a document (a ticket's departure, a bill paid by direct debit), someone
+ * else's promise, a question, a habit or resolution ("I'll walk to work instead", "need to stop saying yes"), something
+ * too vague to finish ("I said I'd think about it"), and anything the user didn't say they would do. Two items about the
+ * same thing ("I said I'd design the invitations" in April, "get the invitations done this week" in November) are asked
+ * once. Limits: it reads words, not meaning: "sent the email" isn't seen to answer "Tom wanted an answer", and a done
+ * note in other words than the promise's ("gave it back" for "return") is missed.
+ */
+object FollowUpRules {
+    /** Where an item comes from. */
+    enum class Kind { PROMISE, DEADLINE, MESSAGE }
+
+    /**
+     * One commitment.
+     *
+     * @property what What is to be done, as Plans words it, e.g. "send the Leeds deck"; for a message, its text.
+     * @property by Who promised it: "me" (the user), someone's name, or "" (a deadline).
+     * @property person Who it is for or to, e.g. "Tom"; "" if no one.
+     * @property due The day it is due; null if none was said.
+     * @property month True when only a month was said ("before her book club in October").
+     * @property source The note or action it came from, e.g. "n10", "doc:…" for a document.
+     * @property sentence The sentence it was read from.
+     */
+    data class Item(val id: String, val kind: Kind, val what: String, val by: String, val person: String, val due: LocalDate?,
+                    val month: Boolean, val source: String, val written: LocalDate, val sentence: String)
+
+    /** Something the user wrote: a note's sentence, or a text or email they opened ("Aunt Carol: The money's sent"). */
+    data class Said(val source: String, val date: LocalDate, val text: String)
+
+    /** What to do about an item. */
+    sealed interface Decision {
+        /** Ask [question] on [on], at the loop's usual hour. */
+        data class Ask(val on: LocalDate, val question: String) : Decision
+        /** Done, as [text] (written on [date] in [source]) shows: no question. */
+        data class Kept(val source: String, val date: LocalDate, val text: String) : Decision
+        /** The same thing as [primary], which is decided for both. */
+        data class Same(val primary: String) : Decision
+        /** Never asked about, because [why]. */
+        data class Skip(val why: String) : Decision
+    }
+
+    /**
+     * The promise in a text or email the user opened, as an item; null when it holds none ("Thanks, but no").
+     *
+     * @param text The message, e.g. "I'll send the £50 by the 30th".
+     */
+    fun message(id: String, sentOn: LocalDate, person: String, text: String): Item? {
+        val low = text.lowercase().replace('’', '\'')
+        if (!OWN_MESSAGE.containsMatchIn(low)) return null
+        val due = PlanText.items(text, sentOn).firstOrNull { it.on != null }
+        return Item(id, Kind.MESSAGE, text, "me", person, due?.on, due?.month ?: false, id, sentOn, text)
+    }
+
+    /**
+     * What to do about each of [items], given everything the user wrote ([said]).
+     *
+     * @return For each item's id, its decision. Each group of items about the same thing has one Ask or Kept, on its
+     *     primary (the one due first), and Same on the others.
+     */
+    fun decide(items: List<Item>, said: List<Said>): Map<String, Decision> {
+        val out = LinkedHashMap<String, Decision>()
+        val open = ArrayList<Item>()
+        for (item in items) {
+            val why = skipWhy(item)
+            if (why != null) out[item.id] = Decision.Skip(why) else open += item
+        }
+        for (group in groups(open)) {
+            val primary = group.minWith(compareBy<Item>({ it.due == null }, { it.due }, { it.written }))
+            group.filter { it !== primary }.forEach { out[it.id] = Decision.Same(primary.id) }
+            val on = askOn(primary)
+            out[primary.id] = keptBy(group, said, on)
+                ?: if (group.any(::isOwn)) Decision.Ask(on, question(primary.takeIf { verb(it) != null }
+                    ?: group.firstOrNull { verb(it) != null && isOwn(it) } ?: primary))
+                else Decision.Skip("not said to be the user's to do")
+        }
+        return items.associate { it.id to out.getValue(it.id) }
+    }
+
+    /** The day to ask about [item]: the day after it was due (after the month, for a month), or a week after it was written. */
+    fun askOn(item: Item): LocalDate = when {
+        item.due == null -> item.written.plusDays(UNDATED_WAIT_DAYS)
+        item.month -> item.due.withDayOfMonth(1).plusMonths(1)
+        else -> item.due.plusDays(1)
+    }
+
+    /** The question for [item], e.g. "Did you send the Leeds deck to Tom?". */
+    fun question(item: Item): String {
+        val person = item.person.trim()
+        var task = if (item.kind == Kind.MESSAGE) OWN_MESSAGE.split(item.what.replace('’', '\''), 2).getOrElse(1) { item.what } else item.what
+        task = task.replace(TIME_WORDS, "").trim().trimEnd('.', '!', ',', ' ')
+        if (person.isNotEmpty()) {
+            // "her copy" is the person's copy; "pay you back" pays the person back.
+            task = task.replace(Regex("\\b(?:her|his|their)\\b(?!\\s+(?:back|up|down|on|off|in|out|about|to|for|with)\\b)(?=\\s+[a-z])", RegexOption.IGNORE_CASE), "$person's")
+                .replace(Regex("\\b(?:you|him|her|them)\\b", RegexOption.IGNORE_CASE), person)
+        }
+        val verb = Regex("^[a-z]+").find(task.lowercase())?.value
+        if (person.isNotEmpty() && item.kind != Kind.DEADLINE && !task.contains(person, ignoreCase = true)) {
+            if (verb in PERSON_VERBS) task = task.replaceFirst(Regex("^\\S+"), "$0 $person")
+            else if (verb in TO_VERBS) task = "$task to $person"
+        }
+        return "Did you ${task.replaceFirstChar { it.lowercase() }}?"
+    }
+
+    // ---- what is never asked about
+
+    private fun skipWhy(item: Item): String? {
+        val what = item.what.lowercase().replace('’', '\'').trim()
+        val sentence = item.sentence.lowercase().replace('’', '\'')
+        return when {
+            item.source.startsWith("doc:") -> "from a document"
+            item.kind == Kind.PROMISE && item.by !in setOf("me", "") -> "someone else's promise"
+            what.endsWith("?") -> "a question"
+            DONE_IN_SENTENCE.containsMatchIn(sentence) -> null   // decided as kept below
+            HABIT.containsMatchIn(what) || HABIT_SENTENCE.containsMatchIn(sentence) -> "a habit or resolution"
+            VAGUE.containsMatchIn(what) -> "too vague to be done"
+            else -> null
+        }
+    }
+
+    // The user's own: they said they'd do it ("I promised I'd", "need to", "told Tom I'd"), or it's in their message.
+    private fun isOwn(item: Item): Boolean =
+        item.kind == Kind.MESSAGE || OWN.containsMatchIn(item.sentence.lowercase().replace('’', '\''))
+
+    // ---- the same thing
+
+    private fun groups(items: List<Item>): List<List<Item>> {
+        val parent = IntArray(items.size) { it }
+        fun find(i: Int): Int { var x = i; while (parent[x] != x) x = parent[x]; return x }
+        for (i in items.indices) for (j in i + 1 until items.size) if (same(items[i], items[j])) parent[find(i)] = find(j)
+        return items.indices.groupBy(::find).values.map { g -> g.map { items[it] } }
+    }
+
+    private fun same(a: Item, b: Item): Boolean {
+        val va = verb(a); val vb = verb(b)
+        if (va != null && vb != null && va != vb && va != "get" && vb != "get") return false
+        val pa = personKey(a.person); val pb = personKey(b.person)
+        val people = if (pa.isEmpty() || pb.isEmpty()) a.sentence == b.sentence else pa == pb
+        if (!people) return false
+        return (topic(a) intersect topic(b)).isNotEmpty() || (a.due != null && a.due == b.due)
+    }
+
+    // The verb of what is to be done ("send the Leeds deck" → send); null for a deadline that names none.
+    private fun verb(item: Item): String? {
+        val text = if (item.kind == Kind.MESSAGE) OWN_MESSAGE.split(item.what.lowercase().replace('’', '\''), 2).getOrElse(1) { "" } else item.what.lowercase()
+        return Regex("[a-z]+").findAll(text).map { it.value }.firstOrNull { it in DONE }?.let { if (it == "owe") "pay" else it }
+    }
+
+    // What an item is about: its words' forms, without its people, its verb and words every promise has.
+    private fun topic(item: Item): Set<String> = AskEngine.stems(item.what) - AskEngine.stems(item.person) - GENERIC -
+        setOfNotNull(verb(item)?.let { AskEngine.stems(it).firstOrNull() }) + amounts(item.what)
+
+    // A person as a short key: "Pri" and "Priya" are one; "the surgery" is "sur".
+    private fun personKey(person: String): String =
+        person.lowercase().trim().removePrefix("the ").removePrefix("my ").replace(Regex("[^a-z]"), "").take(3)
+
+    private fun amounts(text: String): Set<String> = Regex("£\\s?([\\d,]+(?:\\.\\d+)?)").findAll(text).map { "£" + it.groupValues[1].replace(",", "") }.toSet()
+
+    // ---- done already
+
+    // Done when a later note or text says so in the first person ("Paid Rosa my half of the holding deposit", "The
+    // money's sent") about the same thing, before the day Nodel would ask; or when the item's own sentence says it was
+    // done ("Called Daniel about the flat like I said I would").
+    private fun keptBy(group: List<Item>, said: List<Said>, askOn: LocalDate): Decision.Kept? {
+        group.firstOrNull { DONE_IN_SENTENCE.containsMatchIn(it.sentence.lowercase()) }?.let { return Decision.Kept(it.source, it.written, it.sentence) }
+        val from = group.minOf { it.written }
+        val verbs = group.mapNotNull(::verb).distinct()
+        val done = if (verbs.isEmpty() || group.any { verb(it) == null }) verbs.mapNotNull { DONE[it] } + ANY_DONE else verbs.mapNotNull { DONE[it] }
+        val keys = group.flatMap(::topic).toSet()
+        val people = group.map { personKey(it.person) }.filter { it.length == 3 }.toSet()
+        val personVerb = verbs.any { it in PERSON_VERBS }
+        val amounts = group.flatMap { amounts(it.what) }.toSet()
+        return said.filter { s -> s.date >= from && s.date < askOn && group.none { it.sentence == s.text } }
+            .firstOrNull { s ->
+                val low = s.text.lowercase().replace('’', '\'')
+                if (done.none { firstPerson(it, low) }) return@firstOrNull false
+                val shared = (AskEngine.stems(s.text) + amounts(s.text)) intersect keys
+                val named = people.any { p -> Regex("\\b$p").containsMatchIn(low) }
+                // "rang mum about leeds" did "talk to Mum": for a verb whose object is the person, the name is enough.
+                shared.size >= 2 || (named && (personVerb || shared.isNotEmpty())) ||
+                    (shared.isNotEmpty() && (amounts intersect amounts(s.text)).isNotEmpty())
+            }?.let { Decision.Kept(it.source, it.date, it.text) }
+    }
+
+    // A done word said by the user: at the start of a sentence or after "I", "and", "finally"…, or passive ("is sent").
+    // "She paid for both" is someone else's doing.
+    private fun firstPerson(done: Regex, low: String): Boolean = done.findAll(low).any { m ->
+        val before = low.substring(0, m.range.first).trimEnd()
+        val last = Regex("[a-z']+$").find(before)?.value
+        before.isEmpty() || before.last() in ".!?,;:—-" || last in FIRST_PERSON_BEFORE || last?.endsWith("'s") == true
+    }
+
+    private const val UNDATED_WAIT_DAYS = 7L
+
+    // Promise verb → words that show it was done.
+    private val DONE: Map<String, Regex> = mapOf(
+        "owe" to Regex("\\b(?:paid|repaid|settled)\\b"), "pay" to Regex("\\b(?:paid|repaid|settled)\\b"),
+        "finish" to Regex("\\bfinished\\b"), "call" to Regex("\\b(?:called|rang|phoned|spoke to)\\b"), "ring" to Regex("\\b(?:rang|called|phoned)\\b"),
+        "talk" to Regex("\\b(?:rang|called|phoned|talked|spoke|told)\\b"), "tell" to Regex("\\b(?:told|let \\w+ know|rang|emailed)\\b"),
+        "send" to Regex("\\bsent\\b"), "return" to Regex("\\b(?:returned|gave (?:it |her |him )?back)\\b"), "give" to Regex("\\b(?:gave|given)\\b"),
+        "visit" to Regex("\\b(?:visited|went to see|saw)\\b"), "book" to Regex("\\bbooked\\b"), "buy" to Regex("\\b(?:bought|got)\\b"),
+        "write" to Regex("\\b(?:wrote|written)\\b"), "design" to Regex("\\bdesigned\\b"), "read" to Regex("\\b(?:read|finished)\\b"),
+        "fix" to Regex("\\bfixed\\b"), "submit" to Regex("\\bsubmitted\\b"), "cancel" to Regex("\\bcancell?ed\\b"),
+        "renew" to Regex("\\brenewed\\b"), "review" to Regex("\\breviewed\\b"), "measure" to Regex("\\bmeasured\\b"),
+        "post" to Regex("\\bposted\\b"), "bring" to Regex("\\bbrought\\b"), "pick" to Regex("\\bpicked up\\b"),
+        "get" to Regex("\\b(?:got|did|done|finished|sent)\\b"), "deliver" to Regex("\\b(?:delivered|sent)\\b"),
+    )
+    // For a deadline that names no verb ("£1,800 fixed fee, delivery end of June").
+    private val ANY_DONE = Regex("\\b(?:paid|sent|delivered|submitted|finished|booked|renewed|returned|posted|handed in)\\b")
+    private val FIRST_PERSON_BEFORE = setOf("i", "i've", "we", "and", "finally", "just", "already", "also", "then", "so", "is", "was", "been", "were", "are")
+
+    private val DONE_IN_SENTENCE = Regex("^[a-z]+ed\\b.*\\b(?:like|as) i said i (?:would|'d)\\b")
+    private val OWN = Regex("\\b(?:i promised|promised (?:\\w+ )?(?:i'd|i would|to)|made me promise|i said i'd|i said i would|i'll|i will|" +
+        "i need to|need to|i have to|i've got to|must|told (?:\\w+ )?i'd|i owe|owe|i said i would)\\b|\\bi'd\\b")
+    private val OWN_MESSAGE = Regex("\\b(?:i'll|i will|i promise to|i promise i'll)\\b", RegexOption.IGNORE_CASE)
+    private val HABIT = Regex("^(?:stop|keep|not |never |always )|\\binstead\\b|\\bevery\\b|\\bmyself\\b")
+    private val HABIT_SENTENCE = Regex("\\bpromised myself\\b|\\bevery (?:day|night|week|morning|evening)\\b")
+    private val VAGUE = Regex("^(?:think about|sleep on|consider|see how|see if|look into)\\b")
+    private val TIME_WORDS = Regex("\\s*\\b(?:by|on|before|at)? ?(?:the )?(?:next week|this week|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\\d{1,2}(?:st|nd|rd|th))\\b(?: night| morning)?", RegexOption.IGNORE_CASE)
+    private val GENERIC = AskEngine.stems("need needs want wanted ask asked said promise promised done due get back next week thanks agreed " +
+        "you your i'll i'd")
+    // Verbs whose object is the person ("visit Mum", "pay Priya back"), not something given to them.
+    private val PERSON_VERBS = setOf("visit", "call", "ring", "talk", "tell", "pay", "text", "email", "thank", "ask", "meet", "see")
+    // Verbs that give something to the person ("send the Leeds deck to Tom"); for others the person is left out.
+    private val TO_VERBS = setOf("send", "give", "return", "bring", "post", "deliver", "lend", "hand", "show")
+}

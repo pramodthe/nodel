@@ -1,0 +1,56 @@
+## naive
+asks: precision 7/30, recall 7/7, on the labelled day 7/7
+kept: precision —, recall 0/7
+wrong asks: f01 (kept), f02 (kept), f03 (kept), f04 (kept), f06 (same), f07 (skip), f08 (kept), f09 (skip), f10 (skip), f12 (skip), f13 (skip), f15 (skip), f18 (skip), f19 (skip), f21 (kept), f22 (skip), f23 (skip), f24 (skip), f25 (same), f26 (skip), f27 (kept), a02 (same), a09 (same)
+missed asks: 
+wrong kept: 
+
+## rules
+asks: precision 7/8, recall 7/7, on the labelled day 7/7
+kept: precision 6/6, recall 6/7
+wrong asks: f01 (kept)
+missed asks: 
+wrong kept: 
+
+
+## every decision (rules)
+f01 label kept · rules ask 2026-03-21 "Did you give Tom an answer?" · Tom wanted an answer
+f02 label kept · rules kept (n19 2026-06-26: "Sent Halcyon invoice #014 for the brand guidelines") · £1,800 fixed fee, delivery
+f03 label kept · rules kept (n32 2026-10-31: "Sent Gemma all 24 website icons and invoice #017 f") · Agreed 24 icons for £950, due
+f04 label kept · rules kept (n31 2026-11-04: "Paid Rosa my half of the holding deposit, £150.") · She needs references and a £300 holding deposit by , split b
+f05 label ask 2026-11-16 · rules ask 2026-11-16 "Did you get the invitations done?" · get the invitations done
+f06 label same · rules same as f14 · Tom asked for the Leeds deck
+f07 label skip · rules skip (from a document) · Departure
+f08 label kept · rules kept (action:2026-11-30T09:15 2026-11-30: "Aunt Carol: The money's sent") · send carol the money
+f09 label skip · rules skip (from a document) · Due date
+f10 label skip · rules skip (a question) · does the six months for driving count ?
+f11 label ask 2026-11-01 · rules ask 2026-11-01 "Did you finish the Overstory before Pri's book club?" · finish the Overstory before her book club
+f12 label skip · rules skip (someone else's promise) · hold it for you
+f13 label skip · rules skip (someone else's promise) · she apologised and says accounts will pay it
+f14 label ask 2026-11-23 · rules ask 2026-11-23 "Did you send the Leeds deck to Tom?" · send the Leeds deck
+f15 label skip · rules skip (someone else's promise) · pay you back on payday
+f16 label ask 2026-11-30 · rules ask 2026-11-30 "Did you visit Mum?" · visit
+f17 label ask 2026-11-27 · rules ask 2026-11-27 "Did you tell the surgery, the bank and Harbour Mutual?" · tell the surgery, the bank and Harbour Mutual
+f18 label skip · rules skip (not said to be the user's to do) · come up for the day and present it with Jonah
+f19 label skip · rules skip (not said to be the user's to do) · a day trip
+f20 label ask 2026-11-09 · rules ask 2026-11-09 "Did you return Priya's copy of The Overstory?" · return her copy of The Overstory
+f21 label kept · rules kept (n26 2026-10-15: "Called Daniel about the flat like I said I would.") · Called Daniel about the flat like
+f22 label skip · rules skip (a habit or resolution) · stop saying yes
+f23 label skip · rules skip (a habit or resolution) · not to tell anyone yet
+f24 label skip · rules skip (a habit or resolution) · walk to work along the seafront instead
+f25 label same · rules same as f05 · design the invitations
+f26 label skip · rules skip (too vague to be done) · think about it
+f27 label kept · rules kept (n12 2026-03-08: "rang mum about leeds she went quiet for ages then ") · talk to Mum before you say anything to anyone
+a01 label skip · rules no item · 
+a02 label same · rules same as f01 · I'll give you an answer next week
+a03 label ask 2026-04-18 · rules ask 2026-04-18 "Did you pay Priya back?" · Thanks for the tickets, I'll pay you back
+a04 label skip · rules no item · Invoice #014: brand guidelines
+a05 label skip · rules no item · Thanks, but no to the Kemp Town flat
+a06 label skip · rules no item · 
+a07 label skip · rules no item · 
+a08 label skip · rules no item · The holding deposit is paid
+a09 label same · rules same as f08 · I'll send the £50 by the 30th
+a10 label skip · rules no item · No rush on the £60, payday is fine
+a11 label same · rules no item · Leeds deck
+a12 label skip · rules no item · 
+a13 label skip · rules no item · The money's sent
