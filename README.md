@@ -542,7 +542,7 @@ sequenceDiagram
   participant N as Notes (vectors + full text)
   participant L as LFM3-1.7B
   U->>R: "What's the phone number for Daniel's sister?"
-  R->>A: a memory question (rules; d1 when the rules can't tell)
+  R->>A: a memory question (rules, then d1 when the rules can't tell)
   A->>G: who do the people it names link to?
   G-->>A: Daniel → Rosa
   A->>N: search the question, plus "Rosa"
