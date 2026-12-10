@@ -272,6 +272,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         Text("Nodel everywhere", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         var morning by remember { mutableStateOf(app.nodel.genui.MorningBrief.enabled(ctx)) }
         var checkins by remember { mutableStateOf(app.nodel.agent.loop.Loop.enabled(ctx)) }
+        var outcomes by remember { mutableStateOf(app.nodel.agent.loop.Loop.outcomesOn(ctx)) }
         var showLoop by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
@@ -333,6 +334,13 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 if (on && !app.nodel.agent.loop.LoopNotifier.canNotify(ctx) && android.os.Build.VERSION.SDK_INT >= 33)
                     checkinAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 else { checkins = on; loopScope.launch { app.nodel.agent.loop.Loop.setEnabled(ctx, on) } }
+            }
+            // Follow-up questions: part of check-ins, on unless turned off (agent/loop/FollowUpRules).
+            if (checkins) YouSwitch(Icons.Outlined.TaskAlt, t.violet, "Ask whether I did what I said I'd do",
+                "The day after a promise or deadline in your notes, Nodel asks once: \"Did you send the Leeds deck to Tom?\" " +
+                    "Done, Not yet or Drop it. Within the same daily limit.", outcomes) { on ->
+                outcomes = on; app.nodel.agent.loop.Loop.setOutcomes(ctx, on)
+                loopScope.launch { app.nodel.agent.loop.Loop.offer(ctx, "settings", "outcomes:$on:${System.currentTimeMillis()}", app.nodel.agent.loop.Loop.PLAN) }
             }
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
             if (showLoop) app.nodel.agent.loop.LoopLogDialog(onDismiss = { showLoop = false })

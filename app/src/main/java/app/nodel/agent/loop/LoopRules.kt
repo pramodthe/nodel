@@ -10,8 +10,9 @@ import java.util.Locale
  * What the loop's first jobs decide, as plain functions of Nodel's records and the time.
  *
  * Rules only: no model, nothing sent, so they run in the background (the phone's model is used only in the foreground) and are tested
- * with a fake clock. Two jobs for now: the evening before an appointment found in a document, and a week before a
- * prescription's repeat is due.
+ * with a fake clock. Three jobs: the evening before an appointment found in a document, a week before a
+ * prescription's repeat is due, and the day after one of the user's promises or deadlines was due, a question whether
+ * it was done ([FollowUpRules] picks which, and when).
  */
 object LoopRules {
     /** An appointment a document mentions, e.g. a clinic letter's blood test. [type] is the document's type, e.g. "medical". */
@@ -20,8 +21,19 @@ object LoopRules {
     /** A medicine's next repeat. [ordered] is true when an open to-do already says to order it. */
     data class Repeat(val key: String, val name: String, val due: LocalDate, val ordered: Boolean)
 
+    /**
+     * A follow-up question about one of the user's promises or deadlines, with what has happened since.
+     *
+     * @property key The item's key (an [app.nodel.core.data.Outcome]'s).
+     * @property askOn The day the rules chose to ask; [asks] how many times it was asked; [answer] "kept", "not_yet",
+     *     "dropped" or null; [answeredAt] when.
+     */
+    data class Ask(val key: String, val question: String, val sentence: String, val written: LocalDate, val askOn: LocalDate,
+                   val asks: Int, val answer: String?, val answeredAt: LocalDateTime?)
+
     /** Everything the jobs look at, read fresh for every run. */
-    data class Items(val appointments: List<Appointment> = emptyList(), val repeats: List<Repeat> = emptyList())
+    data class Items(val appointments: List<Appointment> = emptyList(), val repeats: List<Repeat> = emptyList(),
+                     val asks: List<Ask> = emptyList())
 
     /** A follow-up to set: wake at [at] for the item [key] names. [label] says what it's for, e.g. "Blood test, Fri 4 Dec". */
     data class FollowUp(val key: String, val at: LocalDateTime, val label: String = "")
@@ -36,12 +48,35 @@ object LoopRules {
     const val EVENING = 18
     /** How many days before a repeat is due Nodel nudges. */
     const val REPEAT_DAYS = 7L
+    /** The hour a follow-up question is asked. */
+    const val ASK_HOUR = 9
+    /** A follow-up question is asked at most this many times: once, and once more 3 days after "Not yet". */
+    const val MAX_ASKS = 2
+    const val AGAIN_DAYS = 3L
+    /** Never asked more than this many days after its day: by then it's history, not a loop to close. */
+    const val STALE_DAYS = 21L
 
     /** Returns the key of the follow-up for [a], e.g. "appointment:158:2026-12-04T09:15". */
     fun key(a: Appointment) = "appointment:${a.noteId}:${a.at}"
 
     /** Returns the key of the follow-up for [r], e.g. "repeat:levetiracetam:2026-12-18". */
     fun key(r: Repeat) = "repeat:${r.key}:${r.due}"
+
+    /** Returns the key of the [n]th asking of [a], e.g. "outcome:PROMISE:note-37:1a2b3c4d:2026-11-22#1". */
+    fun key(a: Ask, n: Int) = "outcome:${a.key}#$n"
+
+    /** The outcome key in a follow-up's key, e.g. "PROMISE:note-37:1a2b3c4d:2026-11-22"; null if it isn't a question. */
+    fun outcomeKey(followUp: String): String? = followUp.takeIf { it.startsWith("outcome:") }?.removePrefix("outcome:")?.substringBeforeLast('#')
+
+    // Which asking of [a] is due next (1 or 2), or null when none: answered done or dropped, asked twice, waiting for an
+    // answer, or too long after its day.
+    private fun nextAsking(a: Ask, today: LocalDate): Int? = when {
+        a.answer == Loop.KEPT || a.answer == Loop.DROPPED || a.asks >= MAX_ASKS -> null
+        today.isAfter(a.askOn.plusDays(STALE_DAYS)) -> null
+        a.asks == 0 && a.answer == null -> 1
+        a.asks == 1 && a.answer == Loop.NOT_YET -> 2
+        else -> null
+    }
 
     /**
      * Returns the follow-ups to set for [items]: each appointment still ahead at 18:00 the day before, each repeat not
@@ -58,7 +93,12 @@ object LoopRules {
         val repeats = items.repeats.filter { !it.ordered && !it.due.isBefore(now.toLocalDate()) }.map { r ->
             FollowUp(key(r), maxOf(r.due.minusDays(REPEAT_DAYS).atTime(9, 0), now), "${r.name} repeat, due ${r.due.format(DAY)}")
         }
-        return (appointments + repeats).distinctBy { it.key }
+        val asks = items.asks.mapNotNull { a ->
+            val n = nextAsking(a, now.toLocalDate()) ?: return@mapNotNull null
+            val day = if (n == 1) a.askOn else (a.answeredAt?.toLocalDate() ?: now.toLocalDate()).plusDays(AGAIN_DAYS)
+            FollowUp(key(a, n), maxOf(day.atTime(ASK_HOUR, 0), now), a.question)
+        }
+        return (appointments + repeats + asks).distinctBy { it.key }
     }
 
     /**
@@ -84,6 +124,11 @@ object LoopRules {
                 "Remind me ${day(remindOn, now.toLocalDate())}", "remind:${remindOn.atTime(9, 0)}", "Order my ${r.name} repeat",
                 "Your prescription says when the repeat is due, so Nodel nudges you a week before.")
         }
+        key.startsWith("outcome:") -> items.asks.firstOrNull { it.key == outcomeKey(key) }
+            ?.takeIf { nextAsking(it, now.toLocalDate()) == key.substringAfterLast('#').toIntOrNull() }?.let { a ->
+                Message(key, Loop.OUTCOME, a.question, "You wrote ${day(a.written, now.toLocalDate())}: “${a.sentence.trim()}”",
+                    "", "", a.question, "You said you would, so Nodel asks once, the day after, so you can tick it off.")
+            }
         else -> null
     }
 
@@ -135,6 +180,9 @@ object Pacing {
     /** What to do now: post [post] together in one notification; try the rest again at [retryAt] (null: nothing waits). */
     data class Decision(val post: List<OutboxMessage>, val retryAt: LocalDateTime?)
 
+    // What goes first when several are ready.
+    private val RANK = mapOf("appointment" to 0, "repeat" to 1, Loop.OUTCOME to 2)
+
     /** Returns true between 22:00 and 08:00. */
     fun quiet(t: LocalDateTime) = t.hour >= QUIET_FROM || t.hour < QUIET_UNTIL
 
@@ -149,12 +197,12 @@ object Pacing {
      * @param now The phone's time; [nowMs] the same instant in epoch ms (for [OutboxMessage.notBefore]).
      * @param sentToday Notifications the loop already posted today.
      * @param budget Today's budget of notifications (D8), 1 to 3.
-     * @return Alerts always; otherwise up to [MAX_MERGED] messages if outside quiet hours and under budget. A Connect
-     *   the dots question goes on its own, so its Yes and No buttons fit. Empty [Decision.post] when nothing may go
-     *   now, with when to look again.
+     * @return Alerts always; otherwise up to [MAX_MERGED] messages if outside quiet hours and under budget,
+     *   appointments first, then repeats, then follow-up questions. A follow-up question goes on its own, so its
+     *   Done, Not yet and Drop it buttons fit. Empty [Decision.post] when nothing may go now, with when to look again.
      */
     fun decide(queued: List<OutboxMessage>, now: LocalDateTime, nowMs: Long, sentToday: Int, budget: Int): Decision {
-        val ready = queued.filter { it.notBefore <= nowMs }
+        val ready = queued.filter { it.notBefore <= nowMs }.sortedBy { RANK[it.job] ?: RANK.size }
         val later = queued.filter { it.notBefore > nowMs }.minOfOrNull { it.notBefore }
             ?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), java.time.ZoneId.systemDefault()) }
         val alerts = ready.filter { it.level == Loop.ALERT }
@@ -162,7 +210,7 @@ object Pacing {
         if (ready.isEmpty()) return Decision(emptyList(), later)
         if (quiet(now)) return Decision(emptyList(), nextMorning(now))
         if (sentToday >= budget) return Decision(emptyList(), now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0))
-        val post = ready.take(MAX_MERGED)
+        val post = if (ready.first().job == Loop.OUTCOME) ready.take(1) else ready.filter { it.job != Loop.OUTCOME }.take(MAX_MERGED)
         // More than fits in one notification: again now if the budget allows another today, else tomorrow morning.
         val rest = if (sentToday + 1 < budget) now else now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0)
         return Decision(post, if (ready.size > post.size) rest else later)

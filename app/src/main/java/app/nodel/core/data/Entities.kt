@@ -126,6 +126,41 @@ data class Reminder(
     val state: String,
 )
 
+/**
+ * A follow-up's outcome: one of the user's promises or deadlines (from Plans) or a promise in a text they opened, what
+ * Nodel asked about it and what the user answered, or the note or text that showed it done. User data: it is what "Did I
+ * keep my promises?" is answered from (`agent/loop/FollowUpRules`).
+ *
+ * @property key Stable across Plans' rebuilds: its note, its sentence (hashed), its kind and its day, e.g.
+ *     "promise:note-37:1a2b3c4d:promise:2026-11-22"; "message:audit-83" for a text.
+ * @property question What Nodel asks, e.g. "Did you send the Leeds deck to Tom?".
+ * @property askOn The day Nodel first asks, yyyy-MM-dd.
+ * @property asks How many times it was asked (at most 2).
+ * @property answer "kept", "not_yet", "dropped", or null while unanswered.
+ * @property how How the answer came: "checkin" (a button), "note" or "message" (a later note or text showed it done).
+ * @property evidence For "note" or "message": the words that showed it, e.g. "Paid Rosa my half of the holding deposit".
+ */
+@Entity(tableName = "Outcome", indices = [Index(value = ["key"], unique = true)])
+data class Outcome(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val key: String,
+    val kind: String,
+    val question: String,
+    val person: String,
+    val due: String?,
+    val source: String,
+    val sentence: String,
+    val written: String,
+    @ColumnInfo(name = "ask_on") val askOn: String,
+    val asks: Int = 0,
+    @ColumnInfo(name = "asked_at") val askedAt: Long? = null,
+    val answer: String? = null,
+    @ColumnInfo(name = "answer_at") val answerAt: Long? = null,
+    val how: String? = null,
+    val evidence: String? = null,
+    @ColumnInfo(name = "evidence_date") val evidenceDate: String? = null,
+)
+
 @Entity(tableName = "AuditLog")
 data class AuditLog(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

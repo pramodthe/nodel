@@ -181,6 +181,21 @@ interface ActionDao {
 }
 
 @Dao
+interface OutcomeDao {
+    @Query("SELECT * FROM Outcome") suspend fun all(): List<Outcome>
+    @Query("SELECT * FROM Outcome WHERE `key` = :key") suspend fun get(key: String): Outcome?
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(o: Outcome): Long
+    /** Updates what may change when Plans is rebuilt (the wording), never the answer. */
+    @Query("UPDATE Outcome SET question = :question, ask_on = :askOn, sentence = :sentence WHERE `key` = :key")
+    suspend fun reword(key: String, question: String, askOn: String, sentence: String)
+    @Query("UPDATE Outcome SET asks = asks + 1, asked_at = :at WHERE `key` = :key") suspend fun asked(key: String, at: Long)
+    /** The user's answer, or a note's: kept, not_yet or dropped. A kept or dropped one is never asked again. */
+    @Query("UPDATE Outcome SET answer = :answer, answer_at = :at, how = :how, evidence = :evidence, evidence_date = :evidenceDate WHERE `key` = :key")
+    suspend fun answer(key: String, answer: String, at: Long, how: String, evidence: String?, evidenceDate: String?)
+    @Query("DELETE FROM Outcome") suspend fun clear()
+}
+
+@Dao
 interface AuditDao {
     @Insert suspend fun insert(a: AuditLog): Long
     @Query("SELECT * FROM AuditLog WHERE id = :id") suspend fun get(id: Long): AuditLog?

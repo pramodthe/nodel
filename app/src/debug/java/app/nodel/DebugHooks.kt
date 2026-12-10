@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
  *   copies it to the app's external files folder, as You → Export my memory does before the share sheet.
  * - `--ez loop_plan true`: check-ins look at the records now; `--ez loop_now true` / `--ei loop_in <seconds>`: every
  *   check-in follow-up is due now / then; `--ez loop_post_now true`: post the newest queued check-in now, ignoring quiet
- *   hours and the budget; `--ez loop_reset true`: empty the loop and start it again.
+ *   hours and the budget; `--ez loop_reset true`: empty the loop and start it again; `--ez loop_on true|false`: check-ins
+ *   on or off; `--ez outcomes_dump true`: every follow-up question's outcome.
  * - `--ei model_bg_check <seconds>`: close LFM3, then try it from a background job after that many seconds (send Nodel
  *   to the background meanwhile) and log what Android allowed ([app.nodel.spike.BackgroundModelCheck]).
  */
@@ -260,6 +261,27 @@ object DebugHooks {
                 intent.removeExtra("model_bg_check")
                 graph.scope.launch { app.nodel.spike.BackgroundModelCheck.schedule(activity.applicationContext, s) }
             }
+            // --ez loop_on true|false: turns check-ins on or off, as the switch in You does (asks no permission).
+            if (intent.hasExtra("loop_on")) {
+                val on = intent.getBooleanExtra("loop_on", false); intent.removeExtra("loop_on")
+                graph.scope.launch { app.nodel.agent.loop.Loop.setEnabled(activity, on); android.util.Log.i("NodelDebug", "check-ins ${if (on) "on" else "off"}") }
+            }
+            // --ez outcomes_clear true: forgets every follow-up's outcome (tests only; the next check-in works them out again).
+            if (intent.getBooleanExtra("outcomes_clear", false)) {
+                intent.removeExtra("outcomes_clear")
+                graph.scope.launch { graph.db.outcomes().clear(); android.util.Log.i("NodelDebug", "outcomes cleared") }
+            }
+            // --ez outcomes_dump true: logs every follow-up's outcome (question, day, asks, answer and how).
+            if (intent.getBooleanExtra("outcomes_dump", false)) {
+                intent.removeExtra("outcomes_dump")
+                graph.scope.launch {
+                    graph.db.outcomes().all().sortedBy { it.askOn }.forEach { o ->
+                        android.util.Log.i("NodelDebug", "outcome ${o.askOn} asks=${o.asks} answer=${o.answer ?: "-"} how=${o.how ?: "-"} \"${o.question}\"" +
+                            (o.evidence?.let { " · \"${it.take(60)}\"" } ?: ""))
+                    }
+                    android.util.Log.i("NodelDebug", "outcomes: done")
+                }
+            }
             // --ez loop_plan true: check-ins look at the records now. --ez loop_now true: every follow-up is due now.
             if (intent.getBooleanExtra("loop_plan", false)) {
                 intent.removeExtra("loop_plan")
@@ -281,6 +303,8 @@ object DebugHooks {
                     val dao = app.nodel.agent.loop.Loop.db(activity)
                     val m = dao.queued().lastOrNull() ?: return@launch
                     app.nodel.agent.loop.LoopNotifier.post(activity, listOf(m))?.let { dao.sent(listOf(m.id), System.currentTimeMillis(), it) }
+                    // As the outbox does: a follow-up question posted is a question asked.
+                    app.nodel.agent.loop.LoopRules.outcomeKey(m.key)?.let { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
                 }
             }
             // --ez loop_reset true: empties the loop (events, timers, messages, runs, budget) and starts it again.

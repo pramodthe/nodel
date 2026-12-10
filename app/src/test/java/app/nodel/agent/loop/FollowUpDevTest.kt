@@ -1,15 +1,10 @@
 package app.nodel.agent.loop
 
 import app.nodel.agent.loop.FollowUpRules.Decision
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import org.junit.Test
 import java.io.File
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 /**
  * The follow-up rules on the development labels (`testdata/maya/followups.jsonl`): the 27 Promise and Deadline records
@@ -18,23 +13,13 @@ import java.time.LocalDateTime
  * after it's due). A measurement, not a gate: [FollowUpRulesTest] holds the behaviour.
  */
 class FollowUpDevTest {
-    private val maya = File("../testdata/maya")
-
-    private fun lines(name: String) = File(maya, name).readLines().filter { it.isNotBlank() }.map { Json.parseToJsonElement(it).jsonObject }
+    private fun lines(name: String) = FollowUpFixture.lines(name)
     private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.content.orEmpty()
 
     @Test fun scoreTheDevelopmentSet() {
         val labels = lines("followups.jsonl")
-        val items = labels.mapNotNull { l ->
-            when (l.s("source")) {
-                "plans" -> FollowUpRules.Item(l.s("id"), if (l.s("kind") == "Promise") FollowUpRules.Kind.PROMISE else FollowUpRules.Kind.DEADLINE,
-                    l.s("what"), l.s("by"), l.s("to").ifEmpty { l.s("for") }, l.s("due").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
-                    l["month"]?.jsonPrimitive?.booleanOrNull ?: false, l.s("note"), LocalDate.parse(l.s("written")), l.s("sentence"))
-                else -> if (l.s("tool") in setOf("send_message", "send_email"))
-                    FollowUpRules.message(l.s("id"), LocalDateTime.parse(l.s("at")).toLocalDate(), l.s("person"), l.s("text")) else null
-            }
-        }
-        val said = said()
+        val items = FollowUpFixture.items(labels)
+        val said = FollowUpFixture.said()
         val rules = FollowUpRules.decide(items, said)
         val naive = items.associate { it.id to (Decision.Ask(FollowUpRules.askOn(it), FollowUpRules.question(it)) as Decision) }
         val report = StringBuilder()
@@ -70,23 +55,5 @@ class FollowUpDevTest {
             "wrong asks: ${asked.filter { it.s("verdict") != "ask" }.joinToString { "${it.s("id")} (${it.s("verdict")})" }}\n" +
             "missed asks: ${labels.filter { it.s("verdict") == "ask" && decided[it.s("id")] !is Decision.Ask }.joinToString { it.s("id") }}\n" +
             "wrong kept: ${kept.filter { it.s("verdict") != "kept" }.joinToString { "${it.s("id")} (${it.s("verdict")})" }}\n\n"
-    }
-
-    // Everything Maya wrote: each note's sentences, and each text or email she opened ("Aunt Carol: The money's sent").
-    private fun said(): List<FollowUpRules.Said> {
-        val notes = lines("notes.jsonl").flatMap { n ->
-            n.s("text").split(Regex("(?<=[.!?])\\s+")).filter { it.isNotBlank() }
-                .map { FollowUpRules.Said(n.s("id"), LocalDate.parse(n.s("date")), it.trim()) }
-        }
-        val actions = lines("actions.jsonl").mapNotNull { a ->
-            val args = a["args"]?.jsonObject ?: return@mapNotNull null
-            val date = LocalDateTime.parse(a.s("at")).toLocalDate()
-            when (a.s("tool")) {
-                "send_message" -> FollowUpRules.Said("action:${a.s("at")}", date, "${args.s("person")}: ${args.s("message")}")
-                "send_email" -> FollowUpRules.Said("action:${a.s("at")}", date, "${args.s("to")}: ${args.s("subject")}")
-                else -> null
-            }
-        }
-        return notes + actions
     }
 }

@@ -67,6 +67,8 @@ class LoopRunner(private val graph: AppGraph) {
 
     /** Sets a follow-up for everything ahead, and removes follow-ups whose item is gone (if they never fired). */
     private suspend fun plan(): String {
+        // A failure to read Plans never stops the other jobs: their records are Nodel's database, not memory.
+        val promises = if (Loop.outcomesOn(context)) outcomes() ?: ", couldn't read your plans (the next check-in looks again)" else ""
         val items = items() ?: return "Couldn't read your records; nothing changed, the next check-in looks again"
         val now = LocalDateTime.now()
         val wanted = LoopRules.followUps(items, now)
@@ -76,7 +78,54 @@ class LoopRunner(private val graph: AppGraph) {
         val gone = dao.timers().filter { it.kind == Loop.FOLLOW_UP && it.job == Loop.FIRE && it.key !in keys }.map { it.key }
         if (gone.isNotEmpty()) dao.deleteUnfired(gone)
         return "Looked at your documents and prescriptions: ${wanted.size} coming up" +
-            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "")
+            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "") + promises
+    }
+
+    /**
+     * Works out which of the user's promises and deadlines to ask about, and which a later note or text shows done
+     * ([FollowUpRules]), and keeps both in Nodel's database ([app.nodel.core.data.Outcome]): a question once, its
+     * wording kept up to date; a "done" with the words that showed it. An answer the user gave is never overwritten,
+     * except by a note that shows it done.
+     *
+     * @return What changed, for the log (", 2 to ask about, 1 done in a note"); null if Plans' records or the notes
+     *     couldn't be read.
+     */
+    private suspend fun outcomes(): String? {
+        // Memory's file can be locked for a few seconds as Nodel starts ("storage locked"): try three times.
+        var read: FollowUpSource.Read? = null
+        for (attempt in 1..3) {
+            read = runCatching { FollowUpSource.read(graph) }.onFailure { Loop.log("plans unreadable: ${it.javaClass.simpleName}: ${it.message?.take(160)}") }.getOrNull()
+            if (read != null) break
+            if (attempt < 3) kotlinx.coroutines.delay(3_000L * attempt)
+        }
+        if (read == null) return null
+        val dao = graph.db.outcomes()
+        var asking = 0; var kept = 0
+        for ((key, d) in FollowUpRules.decide(read.items, read.said)) {
+            val item = read.items.first { it.id == key }
+            val row = app.nodel.core.data.Outcome(key = key, kind = item.kind.name.lowercase(), question = "", person = item.person,
+                due = item.due?.toString(), source = item.source, sentence = item.sentence, written = item.written.toString(), askOn = "")
+            when (d) {
+                is FollowUpRules.Decision.Ask -> {
+                    if (dao.insert(row.copy(question = d.question, askOn = d.on.toString())) == -1L) dao.reword(key, d.question, d.on.toString(), item.sentence) else asking++
+                }
+                is FollowUpRules.Decision.Kept -> {
+                    val how = if (d.source.startsWith("audit-")) "message" else "note"
+                    val had = dao.get(key)
+                    if (had == null) {
+                        // Never asked, so no question: what it was is its sentence.
+                        dao.insert(row.copy(askOn = FollowUpRules.askOn(item).toString(),
+                            answer = Loop.KEPT, answerAt = System.currentTimeMillis(), how = how, evidence = d.text, evidenceDate = d.date.toString()))
+                        kept++
+                    } else if (had.answer != Loop.KEPT) {
+                        dao.answer(key, Loop.KEPT, System.currentTimeMillis(), how, d.text, d.date.toString()); kept++
+                    }
+                }
+                else -> Unit
+            }
+        }
+        return (if (asking > 0) ", $asking promise${if (asking == 1) "" else "s"} to ask about" else "") +
+            (if (kept > 0) ", $kept done in a note" else "")
     }
 
     /** A follow-up is due: queue its message, or nothing if its item was done or is gone. Throws (to retry) if unreadable. */
@@ -99,9 +148,13 @@ class LoopRunner(private val graph: AppGraph) {
         val at = System.currentTimeMillis()
         val recorded = ids.filter { dao.outcome(it, outcome, at) > 0 }
         if (recorded.isEmpty()) return "Answer already recorded"
-        Loop.answered(context, outcome)
+        // Done, Not yet and Drop it are answers to a follow-up question: kept with it, and the user engaged.
+        if (outcome in Loop.ANSWERS) recorded.mapNotNull { dao.message(it)?.key?.let(LoopRules::outcomeKey) }
+            .forEach { graph.db.outcomes().answer(it, outcome, at, "checkin", null, null) }
+        Loop.answered(context, if (outcome in Loop.ANSWERS) Loop.ACTED else outcome)
         val titles = recorded.mapNotNull { dao.message(it)?.title }.joinToString(" · ").ifBlank { "a message" }
-        return "You ${when (outcome) { Loop.ACTED -> "opened"; Loop.LATER -> "put off"; else -> "dismissed" }}: $titles" +
+        return "You ${when (outcome) { Loop.ACTED -> "opened"; Loop.LATER -> "put off"; Loop.KEPT -> "said done"
+            Loop.NOT_YET -> "said not yet"; Loop.DROPPED -> "dropped"; else -> "dismissed" }}: $titles" +
             " · ${Loop.budget(context).budget} a day now"
     }
 
@@ -130,6 +183,7 @@ class LoopRunner(private val graph: AppGraph) {
             d.post.forEach { m -> dao.update(m) }
             val notification = LoopNotifier.post(context, d.post) ?: return logOnce("Not sent: notifications are off for Nodel")
             dao.sent(d.post.map { it.id }, System.currentTimeMillis(), notification)
+            d.post.mapNotNull { LoopRules.outcomeKey(it.key) }.forEach { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
             log("Sent: " + d.post.joinToString(" · ") { it.title })
         }
         if (r.current.size == d.post.size) return
@@ -151,7 +205,8 @@ class LoopRunner(private val graph: AppGraph) {
     }
 
     /**
-     * Nodel's records the jobs look at, read now: appointments in documents, repeats on prescriptions, open to-dos.
+     * Nodel's records the jobs look at, read now: appointments in documents, repeats on prescriptions, open to-dos, and
+     * the follow-up questions [outcomes] keeps.
      *
      * @return The records; null if any of them couldn't be read (so a failed read is never taken for "nothing ahead").
      */
@@ -167,7 +222,12 @@ class LoopRunner(private val graph: AppGraph) {
                 val ordered = todos.any { t -> t.text.contains(c.med.name, ignoreCase = true) && ORDER.containsMatchIn(t.text) }
                 LoopRules.Repeat(c.med.key, c.med.name, due, ordered)
             }
-            LoopRules.Items(appointments, repeats)
+            val zone = java.time.ZoneId.systemDefault()
+            val asks = if (!Loop.outcomesOn(context)) emptyList() else graph.db.outcomes().all().filter { it.question.isNotEmpty() }.map { o ->
+                LoopRules.Ask(o.key, o.question, o.sentence, java.time.LocalDate.parse(o.written), java.time.LocalDate.parse(o.askOn), o.asks,
+                    o.answer, o.answerAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) })
+            }
+            LoopRules.Items(appointments, repeats, asks)
         }.onFailure { Loop.log("records unreadable: ${it.javaClass.simpleName}") }.getOrNull()
     }
 

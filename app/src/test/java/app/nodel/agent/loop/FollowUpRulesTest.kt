@@ -96,6 +96,11 @@ class FollowUpRulesTest {
         assertEquals(d("2026-11-01"), FollowUpRules.askOn(october))
     }
 
+    @Test fun youInPlansWordsIsTheUser() {
+        val mum = promise("m", "talk to Mum before you say anything to anyone", "Mum", null, "2026-03-02", "Need to talk to Mum before I say anything to anyone.")
+        assertEquals("Did you talk to Mum before you say anything to anyone?", FollowUpRules.question(mum))
+    }
+
     @Test fun aMessageWithoutAPromiseIsNoItem() {
         assertNull(FollowUpRules.message("m", d("2026-10-19"), "Daniel", "Thanks, but no to the Kemp Town flat"))
         assertEquals(d("2026-11-30"), FollowUpRules.message("m", d("2026-11-08"), "Aunt Carol", "I'll send the £50 by the 30th")!!.due)

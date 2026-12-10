@@ -68,4 +68,38 @@ Both are lower than the last report (89%, 71%) for a reason that has nothing to 
 documents with dates counted from the day they are drawn (`DocBench`: blood test today + 10 days, departure today +
 5), so on 10 December the ticket says 15 December and the questions' expected dates no longer fit.
 
+## In the app
+
+The rules now feed the check-in loop (`agent/loop/`):
+- **The plan step.** On each check-in (every 3 hours, a new note, a reminder set), `FollowUpSource` reads Plans'
+  records, the notes and the texts. The rules decide, and each item is kept in Nodel's database (`Outcome`, v6,
+  migrated from v5 without loss): a question with its day, or "kept" with the words that showed it.
+- **Asking.** The first ask is at 09:00 on its day. A second comes only after **Not yet**, 3 days later. Never more
+  than twice, never more than 21 days late. One question per notification, after appointments and repeats, within the
+  same daily budget and quiet hours.
+- **Answering.** **Done**, **Not yet** and **Drop it** answer from the notification and count as acting on it for the
+  budget. A note that later shows it done closes it too.
+- **Settings.** "Ask whether I did what I said I'd do", under Check-ins, on by default.
+
+**Tests.** `FollowUpReplayTest` replays 30 days of Maya from 15 November, with her notes arriving on their dates and
+scripted answers. 10 notifications, never in quiet hours or over the budget:
+- "Did you send the Leeds deck to Tom?" on 23 November;
+- "Did you visit Mum?" asked, Not yet, asked again 3 days later, dropped;
+- a swiped question never asked again;
+- Aunt Carol's money closed by her "The money's sent" text and never asked.
+
+**On the phone** (Maya's data, 10 December), the plan step stored 14 outcomes: 8 to ask, 6 already done by a note or
+text. The 3 within 21 days fired:
+- The outbox posted "Did you tell the surgery, the bank and Harbour Mutual?", worded "You wrote on Fri 20 Nov: “Need
+  to tell the surgery, the bank and Harbour Mutual.”", with the three buttons. Tapping Not yet stored `not_yet` after
+  one ask.
+- "Did you visit Mum?" with Done stored `kept`; it isn't asked again.
+
+**Found on the phone and fixed:**
+- At start-up, memory's file can be locked for a few seconds ("storage locked"). Reading Plans is now tried three
+  times, and if it still fails, appointments and repeats are planned anyway.
+- In Plans' words "you" is the user ("talk to Mum before you say anything"); only in the user's own text is it the
+  other person ("I'll pay you back").
+- An item found done stores no question; its sentence says what it was.
+
 Raw: [`runs/`](runs/).

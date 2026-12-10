@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
  *
  * Each message's button (e.g. **Add to calendar**) opens Nodel on that message, which shows the same preview as Ask:
  * nothing happens until the user taps Confirm there. **Not now** and swiping it away are answers too; they come back
- * as one inbox event per notification. The notification carries a message id and that message's random token; what a
+ * as one inbox event per notification. A follow-up question ("Did you send the Leeds deck to Tom?") comes on its own
+ * with **Done**, **Not yet** and **Drop it**, answered without opening Nodel. The notification carries a message id and that message's random token; what a
  * button does is read from the loop's own database, and only with the right token, so another app can't answer or
  * hide a check-in. A message can name a medicine, so check-ins are hidden on a secure lock screen whatever the phone's
  * lock-screen setting, and they stay on this phone (not mirrored to a watch).
@@ -60,6 +61,18 @@ object LoopNotifier {
             .setLocalOnly(true)
             .setAutoCancel(true)
             .setDeleteIntent(answer(context, ids, id, Loop.IGNORED))
+        if (messages.size == 1 && messages.first().job == Loop.OUTCOME) {
+            // A follow-up question is answered from the notification: nothing opens.
+            val m = messages.first()
+            b.setContentTitle(m.title).setContentText(m.text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText("${m.text}\nWhy: ${m.why}"))
+                .setContentIntent(open(context, m))
+                .addAction(0, "Done", answer(context, ids, id, Loop.KEPT))
+                .addAction(0, "Not yet", answer(context, ids, id, Loop.NOT_YET))
+                .addAction(0, "Drop it", answer(context, ids, id, Loop.DROPPED))
+            NotificationManagerCompat.from(context).notify(TAG, id, b.build())
+            return id
+        }
         if (messages.size == 1) {
             val m = messages.first()
             b.setContentTitle(m.title).setContentText(m.text)
@@ -94,12 +107,13 @@ object LoopNotifier {
 }
 
 /**
- * **Not now** and swiping a check-in away: writes one answer for the whole notification to the inbox and returns
- * (R38.4). Not exported: only Nodel's own notifications can reach it.
+ * **Not now**, a follow-up question's **Done**, **Not yet** and **Drop it**, and swiping a check-in away: writes one
+ * answer for the whole notification to the inbox and returns (R38.4). Not exported: only Nodel's own notifications can
+ * reach it.
  */
 class NudgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val outcome = intent.action?.removePrefix("app.nodel.loop.")?.takeIf { it in setOf(Loop.LATER, Loop.IGNORED) } ?: return
+        val outcome = intent.action?.removePrefix("app.nodel.loop.")?.takeIf { it in setOf(Loop.LATER, Loop.IGNORED) + Loop.ANSWERS } ?: return
         val ids = intent.getLongArrayExtra("ids")?.takeIf { it.isNotEmpty() } ?: return
         val notification = intent.getIntExtra("notification", 0)
         if (outcome != Loop.IGNORED) LoopNotifier.cancel(context, notification)

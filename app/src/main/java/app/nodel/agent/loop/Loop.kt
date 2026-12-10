@@ -51,6 +51,12 @@ object Loop {
     const val ACTED = "acted"
     const val LATER = "later"
     const val IGNORED = "ignored"
+    /** A follow-up question's job, and its three answers (its buttons Done, Not yet, Drop it). */
+    const val OUTCOME = "outcome"
+    const val KEPT = "kept"
+    const val NOT_YET = "not_yet"
+    const val DROPPED = "dropped"
+    val ANSWERS = setOf(KEPT, NOT_YET, DROPPED)
 
     /** The repeating check-in: every 3 hours, look for anything new. */
     const val CHECKIN = "checkin"
@@ -73,6 +79,12 @@ object Loop {
 
     /** Returns true if the user turned on check-ins. */
     fun enabled(context: Context) = prefs(context).getBoolean("enabled", false)
+
+    /** Returns true if check-ins may ask whether the user did what they said they'd do (on unless turned off). */
+    fun outcomesOn(context: Context) = prefs(context).getBoolean("outcomes", true)
+
+    /** Turns follow-up questions on or off; check-ins' other jobs are unchanged. */
+    fun setOutcomes(context: Context, on: Boolean) = prefs(context).edit().putBoolean("outcomes", on).apply()
 
     /** Today's notification budget and the answers that move it (D8). */
     fun budget(context: Context) = prefs(context).let { Budget.State(it.getInt("budget", Budget.START), it.getInt("acted", 0), it.getInt("missed", 0)) }

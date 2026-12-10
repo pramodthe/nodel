@@ -105,9 +105,11 @@ object FollowUpRules {
         var task = if (item.kind == Kind.MESSAGE) OWN_MESSAGE.split(item.what.replace('’', '\''), 2).getOrElse(1) { item.what } else item.what
         task = task.replace(TIME_WORDS, "").trim().trimEnd('.', '!', ',', ' ').replace(MODAL_LEAD, "")
         if (person.isNotEmpty()) {
-            // "her copy" is the person's copy; "pay you back" pays the person back.
+            // "her copy" is the person's copy; "pay her back" pays the person back. "You" is the person only in the
+            // user's own text ("I'll pay you back"); in Plans' words it is the user ("before you say anything").
+            val them = if (item.kind == Kind.MESSAGE) "you|him|her|them" else "him|her"
             task = task.replace(Regex("\\b(?:her|his|their)\\b(?!\\s+(?:back|up|down|on|off|in|out|about|to|for|with)\\b)(?=\\s+[a-z])", RegexOption.IGNORE_CASE), "$person's")
-                .replace(Regex("\\b(?:you|him|her|them)\\b", RegexOption.IGNORE_CASE), person)
+                .replace(Regex("\\b(?:$them)\\b", RegexOption.IGNORE_CASE), person)
         }
         val verb = Regex("^[a-z]+").find(task.lowercase())?.value
         if (person.isNotEmpty() && item.kind != Kind.DEADLINE && !task.contains(person, ignoreCase = true)) {
