@@ -1,5 +1,6 @@
 package app.nodel.plans
 
+import app.nodel.core.time.SpokenTime
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -144,8 +145,9 @@ object PlanText {
         return null
     }
 
-    // The time of day near [said] in [low]: "at 11", "2:40pm", "10:40"; "Sunday night" gives none.
-    private fun time(said: String, low: String): LocalTime? {
+    // The time of day near [said] in [low]: "at 11", "2:40pm", "10:40", "at seven", "10.30"; "Sunday night" gives none.
+    private fun time(said: String, low0: String): LocalTime? {
+        val low = SpokenTime.digits(low0)   // a day phrase has no time in it, so [said] is still there
         val near = low.substring(maxOf(0, low.indexOf(said)), minOf(low.length, low.indexOf(said) + said.length + 14))
         val m = TIME.find(near) ?: return null
         val (h, min) = when {

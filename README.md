@@ -52,7 +52,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 | **Routing** a message to its agent | **37/39** in about 0.1 s (d1 decides) | LFM3 writing the answer: 32/39 |
 | **Phone actions** from new requests, models only | **35–36/37**, never a wrong action | LFM3 alone: 30–31/37 |
 | **Reading documents** (text in photos and PDFs) | **0%** of words wrong; 50/50 amounts and dates kept | ML Kit: 11% |
-| **Voice** notes | about **6%** of words wrong; under 1 s for 5 s of speech | |
+| **Voice** notes and spoken requests | about **4%** of words wrong; under 1 s for 5 s of speech; spoken requests written down, not carried out: **31/31** held out | 6% of words wrong; 25/31 (it wrote a limerick when asked for one) |
 | **Sorting a photo**: meal, document or other | **24/24** in under 1 s (d1 looks at it) | ML Kit's labels: 22/24, on meal or not |
 | **Health questions** on Maya's lab reports and prescriptions, answered from Health's graph | **100%** of key points (20/20), 5/5 "not recorded" right; 16 held-out questions 12/12, 4/4 | the same answers re-read from the documents: 45%, 1/5 |
 | **Finance questions** on her spending, bills, income, debts and savings, answered from Finance's graph | **100%** of key points (20/20), 5/5 "not recorded" right; two held-out sets run once: 83% and 96%, now 100% on all three | the same questions answered from the notes: 60%, 5/5 |
@@ -700,8 +700,12 @@ shaped it. Each was measured on the phone, and every run, including the ones tha
   document's own fields in 0.2 s; before, it went to the general agent, which said it had no access.
 - **One small multimodal model replaced ML Kit's text recognition and the phone's speech recognizer.** LFM3-Omni at
   4-bit reads documents with 0% of words wrong, where ML Kit got 11% (it read a receipt's prices as a column after
-  TOTAL). It writes down speech with about 6% of words wrong, in under a second for 5 s of speech, and speaks Live's
-  replies. 8-bit was no more accurate, and slower. It isn't a nutritionist, though: it put a sushi platter at 120 kcal,
+  TOTAL). It writes down speech with about 4% of words wrong, in under a second for 5 s of speech, and speaks Live's
+  replies. 8-bit was no more accurate, and slower. How it is asked matters: told by an instruction to write speech
+  down, it did what a third of spoken requests said ("What's the capital of Peru?" came back as "Lima", "Write a
+  haiku" as a haiku); sent as plain speech recognition ("Perform ASR."), it wrote all of them down, but it writes
+  "Thank you." for a fan's hum, so a text of four words or fewer gets a second look
+  ([voice/verbatim](bench/results/voice/verbatim.md)). It isn't a nutritionist, though: it put a sushi platter at 120 kcal,
   so meal photos stay with LFM3-VL.
 - **A decision model can also look, and a smaller picture is enough.** d1, with its 200 MB image part, sorted 24 of
   24 photos into meal, document or other; ML Kit's labels, which it replaced, got 22 of 24 on meal-or-not alone.
@@ -779,7 +783,8 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 | **Actions questions** (`actions`, 24 on Maya's synthetic action history; 4 not in it) / held out (`actions-heldout`, 14, run once) | **100%** of key points (20 answerable), 4/4 "not in the history", 0.24 s / 83%, 2/2 | Ask from the notes: 2%, 3/4 / 21%, 0/2 |
 | **Maya's 16 documents** (`maya-docs`): types / lab results / medicines / questions | **16/16** / 50/50 results from 4 reports, each high, low or in range as printed / 3/3 / **8/8** | first run: 6/8 questions |
 | **Reading documents** (B16's 8, first pages): words wrong / amounts, dates, times and codes kept | LFM3-Omni **0%** / **50/50**, about 5 s a page | ML Kit: 11%, mostly prices out of order / 50/50 |
-| **Voice** (`voice`, 9 clips: 5 sentences by macOS voices, a recorded 14 s note, a 43 s note, 2 of room noise): real mistakes / time for a 5 s clip | LFM3-Omni **6%** of words / 0.8 s; the 43 s note in 6.6 s; no words from the noise | |
+| **Voice** (`voice`, 9 clips: 5 sentences by macOS voices, a recorded 14 s note, a 43 s note, 2 of room noise): real mistakes / time for a 5 s clip | LFM3-Omni **4%** of words / 0.8–0.9 s; the 43 s note in 5.3 s; no words from the noise | 6% when it was told to write the words down |
+| **Spoken requests written down, not carried out** (`voice-verbatim`, 38 / 31 held out: requests, questions, commands, notes, short phrases; 8 / 6 recordings of noise) | **38/38** / **31/31**; noise left empty 8/8 / 5/6; 0.3% / 0% of words wrong | before: 29/38 / 25/31 (a haiku, "Lima", a sick-day email signed "Nodel") |
 | **Photo sorting** (`photo-sort`, 24: 7 meals, 9 documents, 8 other) | d1 at 384 px **24/24**, 0.7–1.0 s | ML Kit's labels: 22/24 on meal or not; d1 at 768 px: 24/24 in 3.8 s |
 | **Meal photos** (`vision`, 7 stock photos and 2 pictures that aren't food): dishes named / non-food taken for food / per photo | LFM3-VL **7/7** / 1 of 2 (a blank wall) / about 13 s | LFM3-Omni: 7/7, but 2 of 2, and calories far off |
 | Engines: LFM3 load / writing speed; d1 choice; one embedding; GLiNER2.5 | 2.0 s / 24.5 tokens a second; about 0.1 s; 23 ms; 1.1 s to load, about 0.4 s a sentence | Qwen3.5-4B: about 5 s / 14 tokens a second |

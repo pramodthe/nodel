@@ -89,20 +89,27 @@ abstract class MediaModel(
     /**
      * One request to the engine: [media] (an `image_url` or `input_audio` part) and then the instruction.
      *
+     * @param prompt The instruction after the media; null sends the media alone.
+     * @param system The system message; null sends none.
      * @return The answer text and how long it took, in ms.
      * @throws AiException MODEL_UNAVAILABLE if the model isn't on the phone or won't load; OTHER if the request fails.
      */
-    protected suspend fun request(media: JsonObject, prompt: String, grammar: String?, maxTokens: Int): Pair<String, Long> = lock.withLock {
+    protected suspend fun request(
+        media: JsonObject, prompt: String?, grammar: String?, maxTokens: Int, system: String? = AiClient.SYSTEM,
+    ): Pair<String, Long> = lock.withLock {
         withContext(Dispatchers.IO) {
             idle?.cancel()
             ensure()
             val t0 = System.currentTimeMillis()
             val body = buildJsonObject {
                 put("messages", buildJsonArray {
-                    add(buildJsonObject { put("role", "system"); put("content", AiClient.SYSTEM) })
+                    if (system != null) add(buildJsonObject { put("role", "system"); put("content", system) })
                     add(buildJsonObject {
                         put("role", "user")
-                        put("content", buildJsonArray { add(media); add(buildJsonObject { put("type", "text"); put("text", prompt) }) })
+                        put("content", buildJsonArray {
+                            add(media)
+                            if (prompt != null) add(buildJsonObject { put("type", "text"); put("text", prompt) })
+                        })
                     })
                 })
                 put("temperature", 0); put("max_tokens", maxTokens)

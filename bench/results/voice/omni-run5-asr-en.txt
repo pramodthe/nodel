@@ -1,0 +1,11 @@
+[voice] 9 clips
+  [voice] call (4.9 s): WER 0.07, real mistakes 0.07 · 2578 ms · "Remind me to call the funeral clinic on Thursday about my blood test results."
+  [voice] gym (5.5 s): WER 0.29, real mistakes 0.00 · 820 ms · "I went to the gym at 7 this morning and ran 5 kilometers in 28 minutes."
+  [voice] long-note (42.8 s): WER 0.04, real mistakes 0.01 · 5321 ms · "Okay, a long note about this week. On Monday I had lunch with Priya near the station and she told me her sister is moving to Bristol in March. On Tuesday the plumber came to fix the kitchen tap and he charged £65, which I paid by card. Wednesday was busy at work. The quarterly report is due on the 15th and Tom will send me the figures by Friday. I also need to book the car in for its service before the end of the month and renew the parking permit for Western Road. On Thursday evening I went to the gym and then cooked a lentil curry, which was nice but too spicy. Finally, remember that mum's birthday dinner is on Saturday at 7 at the Italian place on Church Street, and I promised to bring the cake."
+  [voice] mum (4.6 s): WER 0.06, real mistakes 0.00 · 881 ms · "Mum's birthday is on the 3rd of March and she wants the blue scarf from the market."
+  [voice] noise-hiss (3.0 s): WER 0.00, real mistakes 0.00 · 782 ms · ""
+  [voice] noise-hum (3.0 s): WER 0.00, real mistakes 0.00 · 748 ms · ""
+  [voice] priya (6.2 s): WER 0.39, real mistakes 0.18 · 888 ms · "This new flat is at 41 Ditchling Rise, and the phone number ends in 3-9."
+  [voice] spent (6.4 s): WER 0.25, real mistakes 0.11 · 930 ms · "I spent 32 pounds at Argus on the new kettle, and the old one goes to the recycling center."
+  [voice] voice-note (14.1 s): WER 0.09, real mistakes 0.00 · 2068 ms · "Quick note before I forget, Dr. Okafor called this afternoon and moved my appointment to Tuesday the 3rd at 10.30. I need to pick up the new prescription from the pharmacy on Western Road before Friday, and remind Priya that I still have her umbrella."
+[voice] 9 clips · WER 0.132 · real mistakes 0.041 · median 888 ms

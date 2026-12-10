@@ -23,6 +23,13 @@ class PlanTextTest {
         assertEquals(listOf(d(2027, 1, 19) to LocalTime.of(10, 40)), items("Next check-up: Tuesday 19 January 2027 at 10:40", d(2026, 11, 20)))
     }
 
+    @Test fun aVoiceNotesSpokenTimes() {
+        // As LFM3-Omni's speech recognition writes them: an hour in words, minutes after a dot.
+        assertEquals(listOf(d(2026, 12, 12) to LocalTime.of(19, 0)), items("Dinner with Priya on Saturday at seven.", d(2026, 12, 10)))
+        assertEquals(listOf(d(2026, 12, 15) to LocalTime.of(10, 30)), items("Dr Okafor moved my appointment to Tuesday the 15th at 10.30.", d(2026, 12, 10)))
+        assertEquals(listOf(d(2026, 12, 11) to LocalTime.of(10, 30)), items("The boiler man comes tomorrow at half past ten.", d(2026, 12, 10)))
+    }
+
     @Test fun aVoiceNotesSpokenDates() {
         val voice = "aunt carol rang about mum's sixtieth the lunch is sunday the thirteenth of december at hers in hove everyone's chipping in fifty pounds " +
             "for a spa weekend for mum I need to send carol the money by the thirtieth and get the invitations done this week"

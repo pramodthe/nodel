@@ -34,7 +34,8 @@ contact details), and plans and promises as typed parts of its memory graph, che
 | **Live mode** (spoken requests, answered and spoken back) | 3/5 | **9/9** with filler and misheard words (8/9 in two runs: a misheard fragment answered from a note) | [live](bench/results/live/live.md) |
 | "Who is Priya?" said aloud in Live | 32–37 s | **14 s** | [memory/maya-questions](bench/results/memory/maya-questions.md) |
 | Maya's document questions (bill, ticket, labs, medicines) | 6/8 | **8/8** | [documents/maya-docs](bench/results/documents/maya-docs.md) |
-| Voice notes (words wrong that matter) | — | **6%**, under 1 s for 5 s of speech | [voice](bench/results/voice/voice.md) |
+| Voice notes (words wrong that matter) | 6% | **4%**, under 1 s for 5 s of speech | [voice](bench/results/voice/voice.md) |
+| **Spoken requests written down**, not carried out (held out) | 25/31 ("Write a limerick" came back as one) | **31/31**, noise left empty 5/6 | [voice/verbatim](bench/results/voice/verbatim.md) |
 
 ## How they were measured
 

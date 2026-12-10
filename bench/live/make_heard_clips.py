@@ -1,10 +1,11 @@
-"""Make the spoken clips for Live's "is it for Nodel?" sets with macOS voices, and push them to the phone.
+"""Make the spoken clips for a set of said sentences with macOS voices, and push them to the phone.
 
-Each line of a set (testdata/maya/live_heard.jsonl or live_heard_heldout.jsonl) is said by its `voice` with `say`,
-saved as 16 kHz mono 16-bit WAV with a plain 44-byte header (what LiveHeardBench reads), and pushed to the app's
-external `files/live-heard/` folder. The folder on the phone is emptied first.
+Each line of a set (testdata/maya/live_heard.jsonl, live_heard_heldout.jsonl, voice_verbatim.jsonl…) is said by its
+`voice` with `say`, saved as 16 kHz mono 16-bit WAV with a plain 44-byte header (what the benchmarks read), and pushed
+to the app's external `files/<phone folder>/`: `live-heard` unless given (LiveHeardBench), the set's name for
+VoiceVerbatimBench (`voice_verbatim`). The folder on the phone is emptied first.
 
-Usage: python3 make_heard_clips.py <set.jsonl> <work folder>
+Usage: python3 make_heard_clips.py <set.jsonl> <work folder> [phone folder]
 """
 import json
 import os
@@ -16,7 +17,7 @@ def main():
     rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
     out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    phone = "/sdcard/Android/data/app.nodel/files/live-heard"
+    phone = "/sdcard/Android/data/app.nodel/files/" + (sys.argv[3] if len(sys.argv) > 3 else "live-heard")
     subprocess.run(["adb", "shell", f"rm -rf {phone} && mkdir -p {phone}"], check=True)
     for r in rows:
         raw = os.path.join(out, r["id"] + ".raw.wav")

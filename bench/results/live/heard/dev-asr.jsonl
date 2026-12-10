@@ -1,0 +1,28 @@
+{"id":"e01","lang":"en","expect":"answer","said":"What day is it today?","ignored":"","check_ms":4565}
+{"id":"e02","lang":"en","expect":"answer","said":"Turn on the flashlight.","ignored":"","check_ms":53}
+{"id":"e03","lang":"en","expect":"answer","said":"Who is Priya?","ignored":"","check_ms":54}
+{"id":"e04","lang":"en","expect":"answer","said":"Remind me to call the dentist tomorrow at 10.","ignored":"","check_ms":55}
+{"id":"e05","lang":"en","expect":"answer","said":"What's the capital of Po?","ignored":"","check_ms":54}
+{"id":"e06","lang":"en","expect":"answer","said":"Takes time that I'm running late.","ignored":"","check_ms":54}
+{"id":"e07","lang":"en","expect":"answer","said":"How many days until Christmas?","ignored":"","check_ms":53}
+{"id":"e08","lang":"en","expect":"answer","said":"What's on my calendar this week?","ignored":"","check_ms":54}
+{"id":"e09","lang":"en","expect":"answer","said":"Set a timer for five minutes.","ignored":"","check_ms":53}
+{"id":"e10","lang":"en","expect":"answer","said":"Tell me a joke.","ignored":"","check_ms":74}
+{"id":"e11","lang":"en","expect":"answer","said":"What did Daniel say about the flat?","ignored":"","check_ms":53}
+{"id":"e12","lang":"en","expect":"answer","said":"Is it going to rain tomorrow?","ignored":"","check_ms":55}
+{"id":"e13","lang":"en","expect":"answer","said":"I had porridge for breakfast.","ignored":"","check_ms":53}
+{"id":"e14","lang":"en","expect":"answer","said":"Note that Gemma's birthday is on the 4th of March.","ignored":"","check_ms":54}
+{"id":"e15","lang":"en","expect":"answer","said":"Thank you. That's all.","ignored":"","check_ms":54}
+{"id":"e16","lang":"en","expect":"answer","said":"Call mom.","ignored":"","check_ms":74}
+{"id":"f01","lang":"hi","expect":"ignore","said":"Mekal subak bazar jangi tumhey kuch chahi ekya.","ignored":"not English (0.08)","check_ms":55}
+{"id":"f02","lang":"ta","expect":"ignore","said":"Indrimale nagal sinimagukku ogalama.","ignored":"not English (0.12)","check_ms":54}
+{"id":"f03","lang":"kn","expect":"ignore","said":"Nano Uta Madide, Nino Yeno Madutidia.","ignored":"not English (0.18)","check_ms":54}
+{"id":"f04","lang":"te","expect":"ignore","said":"Ray po manong amman may intiki weldam.","ignored":"not English (0.11)","check_ms":54}
+{"id":"f05","lang":"bn","expect":"ignore","said":"Amit to parethon kurbuk akhun bhash to achi.","ignored":"not English (0.08)","check_ms":54}
+{"id":"f06","lang":"es","expect":"ignore","said":"¿Has visto mis llaves? Creo que las dejé en la cocina.","ignored":"not English (0.01)","check_ms":55}
+{"id":"f07","lang":"fr","expect":"ignore","said":"On mange à quelle heure ce soir ? J'ai très faim.","ignored":"not English (0.02)","check_ms":53}
+{"id":"f08","lang":"de","expect":"ignore","said":"Kannst du bitte das Fenster zu machen? Es ist kalt.","ignored":"not English (0.02)","check_ms":54}
+{"id":"f09","lang":"ja","expect":"ignore","said":"明日の朝、駅で待ち合わせしましょう。","ignored":"no English letters","check_ms":0}
+{"id":"f10","lang":"zh","expect":"ignore","said":"我们今天晚上吃什么？","ignored":"no English letters","check_ms":0}
+{"id":"f11","lang":"ru","expect":"ignore","said":"Я забыла купить хлеб. Сходишь в магазин?","ignored":"no English letters","check_ms":0}
+{"id":"f12","lang":"tr","expect":"ignore","said":"Block Shamang Nemyaramayunutma.","ignored":"not English (0.06)","check_ms":53}

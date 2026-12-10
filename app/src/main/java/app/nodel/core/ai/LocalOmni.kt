@@ -41,11 +41,24 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
      * The words spoken in [wav], written down. A long recording is sent in pieces of at most [CHUNK_SECONDS] seconds,
      * each cut at its quietest moment near the end, so a word is rarely split.
      *
+     * Each piece is sent as speech recognition (ASR), with no instruction of Nodel's beside it, so what is said is
+     * written down, not carried out: asked with an instruction, the model did what a third of the recorded requests
+     * said ("What's the capital of Peru?" came back as "Lima"). On noise, ASR writes a word or two ("Thank you."), so a
+     * text of [Listening.checkWords] words or fewer is asked once more with [LISTEN_PROMPT] and dropped if nobody spoke:
+     * a short phrase costs a second request (0.1–0.15 s more).
+     *
      * @param wav A 16 kHz mono 16-bit WAV file, as [app.nodel.capture.VoiceRecorder] records.
      * @return The words, as one text; empty if nothing was said.
      * @throws AiException MODEL_UNAVAILABLE if the model isn't on the phone or won't load; OTHER if a request fails.
      */
-    suspend fun transcribe(wav: File): String {
+    suspend fun transcribe(wav: File): String = listen(wav, LISTENING)
+
+    /**
+     * [transcribe] with another way of asking, for the benchmarks that compare them (`--es spike voice-verbatim-screen`).
+     *
+     * @param how The system message and instruction sent with each piece of the recording.
+     */
+    internal suspend fun listen(wav: File, how: Listening): String {
         val pcm = withContext(Dispatchers.IO) { wav.readBytes() }.let { if (it.size > WAV_HEADER) it.copyOfRange(WAV_HEADER, it.size) else ByteArray(0) }
         val parts = mutableListOf<String>()
         var t = 0L
@@ -55,13 +68,24 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
                 put("type", "input_audio")
                 put("input_audio", buildJsonObject { put("data", Base64.encodeToString(Wav.withHeader(piece, RATE), Base64.NO_WRAP)); put("format", "wav") })
             }
-            val (text, ms) = request(audio, LISTEN_PROMPT, null, LISTEN_TOKENS)
+            // About twice what a fast speaker says: on a fan's noise the model wrote "MMMM…" for 9 s.
+            val tokens = minOf(LISTEN_TOKENS, 16 + 8 * piece.size / (RATE * 2))
+            val (text, ms) = request(audio, how.prompt, null, tokens, how.system)
             t += ms
-            text.trim().takeIf { it.isNotEmpty() && !it.trimEnd('.').equals(NO_SPEECH, ignoreCase = true) }?.let(parts::add)
+            var heard = text.trim().takeIf { it.isNotEmpty() && !isNoSpeech(it) }
+            val check = how.check
+            if (heard != null && check != null && heard.split(Regex("\\s+")).size <= how.checkWords) {
+                val (again, ms2) = request(audio, check.prompt, null, tokens, check.system)
+                t += ms2
+                if (isNoSpeech(again.trim())) { Log.i(tag, "heard \"$heard\", but nobody spoke"); heard = null }
+            }
+            heard?.let(parts::add)
         }
         Log.i(tag, "wrote down ${"%.1f".format(pcm.size / (RATE * 2.0))} s of audio in $t ms")
         return parts.joinToString(" ")
     }
+
+    private fun isNoSpeech(text: String) = text.trimEnd('.').equals(NO_SPEECH, ignoreCase = true)
 
     /**
      * Says [text] out loud in LFM3-Omni's own voice: the engine writes the speech and [onAudio] gets it as it is made,
@@ -99,11 +123,18 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
         private const val READ_PROMPT = "Copy all the text in this image exactly as printed, line by line, keeping every " +
             "number, date and symbol. Put each row of a table on one line, with \" | \" between its cells. Output only " +
             "the text. If there is no text, answer: $NO_TEXT"
-        /** What the model answers for a recording in which nobody speaks (the listening prompt asks for exactly this). */
+        /** What the model answers for a recording in which nobody speaks ([LISTEN_PROMPT] asks for exactly this). */
         const val NO_SPEECH = "(no speech)"
+        // How Liquid's models are asked to write speech down (LFM Lab's "Transcribe" says "Perform ASR in English.": with
+        // "in English", German, Chinese, Russian and Korean came back translated, and Live answered them).
+        private const val ASR_SYSTEM = "Perform ASR."
         // Without the last sentence, a recording of room noise came back described ("The hum of machinery fills the air.").
-        private const val LISTEN_PROMPT = "Write down the words spoken in this recording, exactly, word for word. Output only " +
+        internal const val LISTEN_PROMPT = "Write down the words spoken in this recording, exactly, word for word. Output only " +
             "those words. Do not describe sounds or noise. If nobody speaks any words, answer exactly: $NO_SPEECH"
+        /** How the app wrote speech down until 10 December 2026: Nodel's system message, the recording and [LISTEN_PROMPT]. */
+        internal val INSTRUCTED = Listening(AiClient.SYSTEM, LISTEN_PROMPT)
+        /** How [transcribe] asks: ASR, and a short text checked [INSTRUCTED]'s way (`bench/results/voice/verbatim.md`). */
+        internal val LISTENING = Listening(ASR_SYSTEM, null, check = INSTRUCTED)
         private const val MIN_BYTES = 900_000_000L
         private const val MIN_MMPROJ_BYTES = 400_000_000L
         private const val CONTEXT = 8192
@@ -119,6 +150,13 @@ class LocalOmni(context: Context) : MediaModel(context, Engine.OMNI, MODEL_FILE,
         private const val SPEAK_TIME_LIMIT_MS = 60_000
     }
 }
+
+/**
+ * How a recording is asked to be written down: the system message (null for none) and the instruction after the audio
+ * (null for the audio alone). When [check] is given, a text of at most [checkWords] words is asked for again that way,
+ * and dropped if that answer is [LocalOmni.NO_SPEECH].
+ */
+internal data class Listening(val system: String?, val prompt: String?, val check: Listening? = null, val checkWords: Int = 4)
 
 /** 16 kHz mono 16-bit PCM helpers for [LocalOmni.transcribe]: cutting a recording into pieces, and WAV headers. */
 internal object Wav {

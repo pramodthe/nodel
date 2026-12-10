@@ -48,7 +48,8 @@ object DateResolver {
     /** Returns null when nothing date-like is found. Results are always in the future relative to [now]. */
     fun resolve(phrase: String?, now: LocalDateTime = LocalDateTime.now()): Resolved? {
         if (phrase.isNullOrBlank()) return null
-        val p = phrase.lowercase().replace(Regex("[,.]"), " ").replace(Regex("\\s+"), " ").trim()
+        // Spoken times first ("at ten", "10.30"), before the dots go.
+        val p = SpokenTime.digits(phrase.lowercase()).replace(Regex("[,.]"), " ").replace(Regex("\\s+"), " ").trim()
         // Bare hour without am/pm: 1–7 means afternoon/evening ("call at 6" → 18:00).
         val time = parseTime(p)?.let { t ->
             if (!Regex("(?:\\b|(?<=\\d))(am|pm|a m|p m)\\b|\\d{1,2}:\\d{2}|noon|midnight").containsMatchIn(p) && t.hour in 1..7) t.plusHours(12) else t

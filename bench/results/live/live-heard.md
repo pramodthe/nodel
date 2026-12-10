@@ -51,10 +51,13 @@ same turn anyway). Raw: [`heard/`](heard/).
 
 ## Limits
 
-- Speech LFM3-Omni translates or half-translates as it writes it down is answered (Japanese, Dutch here).
+- Speech LFM3-Omni translates or half-translates as it writes it down is answered (Japanese, Dutch here). Since speech
+  is sent as plain speech recognition ([`../voice/verbatim.md`](../voice/verbatim.md), 10 December), both are written
+  in their own language and left alone: development 12/12, held out 10/10, English still 16/16 and 12/12
+  ([`heard/dev-asr.jsonl`](heard/dev-asr.jsonl), [`heard/heldout-asr.jsonl`](heard/heldout-asr.jsonl)).
 - English said by someone else in the room is answered: telling voices apart would take a speaker check or a loudness
   rule, not tried.
-- Seen along the way, not changed: LFM3-Omni sometimes does what a clip says instead of writing it down ("Write a
-  haiku about the sea" came back as a haiku, "Waves whisper soft lullaby"), once put Nodel's system prompt into a
-  transcript ("Nodel's language model. Gem's birthday is…"), and wrote "What's the capital of Peru?" in an Indian
-  English voice as "Pue".
+- Seen along the way: LFM3-Omni sometimes did what a clip says instead of writing it down ("Write a haiku about the
+  sea" came back as a haiku, "Waves whisper soft lullaby"), once put Nodel's system prompt into a transcript ("Nodel's
+  language model. Gem's birthday is…"), and wrote "What's the capital of Peru?" in an Indian English voice as "Pue".
+  The first two are fixed ([`../voice/verbatim.md`](../voice/verbatim.md)).
