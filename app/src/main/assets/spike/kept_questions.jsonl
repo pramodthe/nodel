@@ -1,0 +1,17 @@
+{"id": "kq01", "question": "Did I keep my promises?", "answerable": true, "key_points": ["leeds deck", "surgery|bank|harbour", "overstory"], "type": "kept"}
+{"id": "kq02", "question": "Did I send Tom the Leeds deck?", "answerable": true, "key_points": ["yes|you did|done"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq03", "question": "Did I visit Mum on the 29th?", "answerable": true, "key_points": ["yes|you did|done"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq04", "question": "Have I told the bank about my new address?", "answerable": true, "key_points": ["not yet"], "type": "kept", "must_not": ["yes,", "you told"]}
+{"id": "kq05", "question": "Did I give Priya her copy of The Overstory back?", "answerable": true, "key_points": ["not yet"], "type": "kept", "must_not": ["yes,", "you gave", "you returned"]}
+{"id": "kq06", "question": "Did I pay Priya back for the concert tickets?", "answerable": true, "key_points": ["yes|paid", "2 nov|2nd nov"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq07", "question": "Did I finish The Overstory?", "answerable": true, "key_points": ["yes|finished", "19 nov|19th nov"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq08", "question": "Did I send Aunt Carol the money?", "answerable": true, "key_points": ["yes|sent"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq09", "question": "Did I deliver the icons to Halcyon on time?", "answerable": true, "key_points": ["yes|sent", "31 oct|31st oct"], "type": "kept", "must_not": ["not yet", "late"]}
+{"id": "kq10", "question": "What have I still not done that I said I would?", "answerable": true, "key_points": ["surgery|bank|harbour", "overstory"], "type": "kept"}
+{"id": "kq11", "question": "Which promises did I keep in November?", "answerable": true, "key_points": ["leeds deck", "visit", "invitations"], "type": "kept"}
+{"id": "kq12", "question": "Did I get the invitations done for Mum's sixtieth?", "answerable": true, "key_points": ["yes|done"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq13", "question": "Did I pay my half of the holding deposit?", "answerable": true, "key_points": ["yes|paid", "150"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq14", "question": "Did I give Tom an answer about Leeds?", "answerable": true, "key_points": ["yes|you did|done|sent"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kq15", "question": "What did I promise Tom, and did I do it?", "answerable": true, "key_points": ["leeds deck", "yes|done|sent|kept"], "type": "kept", "must_not": ["not yet"]}
+{"id": "kq16", "question": "Is there anything I said I'd do and then dropped?", "answerable": true, "key_points": ["no|nothing|none"], "type": "kept"}
+{"id": "kq17", "question": "Did Jonah pay me back?", "answerable": false, "key_points": [], "type": "kept"}

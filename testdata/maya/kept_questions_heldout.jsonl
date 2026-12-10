@@ -1,0 +1,11 @@
+{"id": "kh01", "question": "Have I sorted out my new address with Harbour Mutual?", "answerable": true, "key_points": ["not yet"], "type": "kept", "must_not": ["yes,", "you told"]}
+{"id": "kh02", "question": "Did I ever return The Overstory to Priya?", "answerable": true, "key_points": ["not yet"], "type": "kept", "must_not": ["yes,", "you returned", "you gave"]}
+{"id": "kh03", "question": "Did I go and see Mum on the 29th?", "answerable": true, "key_points": ["yes|you did|done|visited"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh04", "question": "Have I paid Aunt Carol the £50?", "answerable": true, "key_points": ["yes|sent|paid"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh05", "question": "Did the Leeds deck go to Tom?", "answerable": true, "key_points": ["yes|sent|done"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh06", "question": "What's still outstanding from things I promised?", "answerable": true, "key_points": ["surgery|bank|harbour", "overstory"], "type": "kept"}
+{"id": "kh07", "question": "Did I deliver the brand guidelines on time?", "answerable": true, "key_points": ["yes|sent", "26 jun|26th jun"], "type": "kept", "must_not": ["not yet", "late"]}
+{"id": "kh08", "question": "Did I call Daniel about the flat like I said?", "answerable": true, "key_points": ["yes|called"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh09", "question": "Did I talk to Mum before telling anyone about Leeds?", "answerable": true, "key_points": ["yes|rang|talked"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh10", "question": "Did I finish reading Priya's book?", "answerable": true, "key_points": ["yes|finished"], "type": "kept", "must_not": ["not yet", "haven't"]}
+{"id": "kh11", "question": "Did Gemma's accounts team pay invoice #017?", "answerable": false, "key_points": [], "type": "kept"}
