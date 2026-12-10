@@ -1,0 +1,16 @@
+battery   temperature: 362
+I/NodelLive(12711): sentence: 4.0 s made in 3185 ms, first piece after 123 ms
+I/NodelLive(12711): speech: 4.0 s made in 3185 ms; played over 3932 ms (-68 ms of gaps), speaker ran dry 0 times, buffer 30000 ms, playing 422 ms after the first piece
+I/NodelLive(12711): turn: written down in 3039 ms, answered in 6115 ms, first sound 569 ms later
+I/NodelLive(12711): sentence: 2.2 s made in 2203 ms, first piece after 358 ms
+I/NodelLive(12711): speech: 2.2 s made in 2203 ms; played over 2161 ms (-79 ms of gaps), speaker ran dry 0 times, buffer 30000 ms, playing 484 ms after the first piece
+I/NodelLive(12711): turn: written down in 379 ms, answered in 8160 ms, first sound 905 ms later
+I/NodelLive(12711): sentence: 4.2 s made in 5889 ms, first piece after 143 ms
+I/NodelLive(12711): speech: 4.2 s made in 5890 ms; played over 5910 ms (1750 ms of gaps), speaker ran dry 1 times, buffer 30000 ms, playing 516 ms after the first piece
+I/NodelLive(12711): turn: written down in 680 ms, answered in 406 ms, first sound 674 ms later
+I/NodelLive(12711): sentence: 4.3 s made in 3616 ms, first piece after 211 ms
+I/NodelLive(12711): sentence: 5.0 s made in 4521 ms, first piece after 131 ms
+I/NodelLive(12711): sentence: 2.4 s made in 1973 ms, first piece after 102 ms
+I/NodelLive(12711): sentence: 8.5 s made in 7294 ms, first piece after 125 ms
+I/NodelLive(12711): speech: 20.2 s made in 17406 ms; played over 20114 ms (-46 ms of gaps), speaker ran dry 0 times, buffer 30000 ms, playing 444 ms after the first piece
+I/NodelLive(12711): turn: written down in 676 ms, answered in 6675 ms, first sound 687 ms later

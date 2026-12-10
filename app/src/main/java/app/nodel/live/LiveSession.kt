@@ -190,7 +190,7 @@ class LiveSession(
             state = LiveState.SPEAKING
             val firstSound = speak(reply)
             Log.i(TAG, "turn: written down in ${heard - t0} ms, answered in ${answered - heard} ms" +
-                (if (picture != null) " (from the camera)" else "") + ", first sound ${firstSound - answered} ms later")
+                (if (picture != null) " (from the camera)" else "") + ", first sound " + if (firstSound > 0) "${firstSound - answered} ms later" else "never (stopped)")
         } catch (e: AiException) {
             Log.w(TAG, "turn failed: ${e.failure}", e)
             lines += LiveLine(false, "Sorry, I couldn't do that just now.")
@@ -200,33 +200,42 @@ class LiveSession(
     }
 
     // Says [text] a sentence at a time (the first sound comes sooner), then waits until the speaker has played it all.
-    // Returns when the first sound was made (elapsed realtime).
+    // The speaker's buffer holds a whole reply, so the model makes speech as fast as it can instead of waiting for room,
+    // and playing starts once [START_MS] of it is waiting. With a buffer of a fraction of a second, the next sentence
+    // was only started when the last had nearly played, so every sentence's start and every slow moment left a gap.
+    // Returns when the speaker started playing (elapsed realtime).
     private suspend fun speak(text: String): Long = withContext(Dispatchers.IO) {
+        val rate = LocalOmni.SPEECH_RATE
         val t = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(LocalOmni.SPEECH_RATE)
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setBufferSizeInBytes(AudioTrack.getMinBufferSize(LocalOmni.SPEECH_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT) * 4)
+            .setBufferSizeInBytes(rate * 2 * BUFFER_SECONDS)
             .setTransferMode(AudioTrack.MODE_STREAM).build()
+        t.setStartThresholdInFrames(rate * START_MS / 1000)   // otherwise playing waits until the whole buffer is full
         track = t
         var frames = 0L
-        var first = 0L
+        var playing = 0L
+        fun started() { if (playing == 0L && t.playbackHeadPosition > 0) playing = SystemClock.elapsedRealtime() }
         try {
             t.play()
             val start = SystemClock.elapsedRealtime()
             for (sentence in LiveReplies.sentences(text)) {
                 coroutineContext.ensureActive()
-                omni.speak(sentence) { pcm -> if (first == 0L) first = SystemClock.elapsedRealtime(); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
+                omni.speak(sentence) { pcm -> started(); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
             }
-            Log.i(TAG, "speech: ${"%.1f".format(frames / LocalOmni.SPEECH_RATE.toFloat())} s made in ${SystemClock.elapsedRealtime() - start} ms")
-            val until = SystemClock.elapsedRealtime() + frames * 1000 / LocalOmni.SPEECH_RATE + 2_000
-            while (isActive && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < until) delay(50)
+            val made = SystemClock.elapsedRealtime() - start
+            t.setStartThresholdInFrames(1)   // a reply shorter than START_MS plays too
+            val until = SystemClock.elapsedRealtime() + frames * 1000 / rate + 2_000
+            while (isActive && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < until) { started(); delay(20) }
+            if (playing != 0L) Log.i(TAG, "speech: ${"%.1f".format(frames / rate.toFloat())} s made in $made ms, played over " +
+                "${SystemClock.elapsedRealtime() - playing} ms; the speaker ran dry ${t.underrunCount} times")
         } finally {
             if (track === t) track = null
             runCatching { t.stop() }; t.release()
         }
-        first
+        playing
     }
 
     private fun stopSound() {
@@ -254,5 +263,9 @@ class LiveSession(
         const val END_SILENCE_MS = 900
         /** The longest turn; longer speech is answered in pieces. */
         const val MAX_TURN_MS = 30_000
+        /** The speaker's buffer, in seconds of speech: longer than a spoken reply. */
+        const val BUFFER_SECONDS = 30
+        /** Speech waiting before the speaker starts playing, so a slow moment in making it doesn't leave a gap. */
+        const val START_MS = 500
     }
 }

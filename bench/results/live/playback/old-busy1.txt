@@ -1,0 +1,36 @@
+battery   temperature: 335
+I/Nodel   ( 2115): [live] 9 clips
+I/NodelLive( 2115): sentence: 4.5 s made in 4524 ms, first piece after 109 ms
+I/NodelLive( 2115): speech: 4.5 s made in 4525 ms; played over 4238 ms (-242 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 515 ms after the first piece
+I/NodelLive( 2115): turn: written down in 434 ms, answered in 7153 ms, first sound 677 ms later
+I/Nodel   ( 2115):   [live] 1-what-day-is-it-today: heard "What day is it today?" → "Today is Thursday 10 December 2026." · whole turn 12506 ms
+I/NodelLive( 2115): sentence: 1.4 s made in 1400 ms, first piece after 106 ms
+I/NodelLive( 2115): speech: 1.4 s made in 1400 ms; played over 1114 ms (-246 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 513 ms after the first piece
+I/NodelLive( 2115): turn: written down in 370 ms, answered in 346 ms, first sound 632 ms later
+I/Nodel   ( 2115):   [live] 2-turn-on-the-flashlight: heard "Turn on the flashlight." → "Flashlight on" · whole turn 2465 ms
+I/NodelLive( 2115): sentence: 1.5 s made in 1397 ms, first piece after 110 ms
+I/NodelLive( 2115): speech: 1.5 s made in 1397 ms; played over 1277 ms (-243 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 506 ms after the first piece
+I/NodelLive( 2115): turn: written down in 360 ms, answered in 313 ms, first sound 626 ms later
+I/Nodel   ( 2115):   [live] 3-turn-off-the-flashlight: heard "Turn off the flashlight." → "Flashlight off" · whole turn 2580 ms
+I/NodelLive( 2115): sentence: 2.6 s made in 2508 ms, first piece after 188 ms
+I/NodelLive( 2115): speech: 2.6 s made in 2508 ms; played over 2318 ms (-242 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 500 ms after the first piece
+I/NodelLive( 2115): turn: written down in 320 ms, answered in 8453 ms, first sound 754 ms later
+I/Nodel   ( 2115):   [live] 4-who-is-priya: heard "Who is Priya?" → "I couldn't find that in your notes." · whole turn 11851 ms
+I/NodelLive( 2115): sentence: 3.8 s made in 3721 ms, first piece after 104 ms
+I/NodelLive( 2115): speech: 3.8 s made in 3721 ms; played over 3600 ms (-240 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 497 ms after the first piece
+I/NodelLive( 2115): turn: written down in 715 ms, answered in 1860 ms, first sound 615 ms later
+I/Nodel   ( 2115):   [live] 5-remind-me-to-call-the-dentist-: heard "Remind me to call the dentist tomorrow at 10." → "It's ready on the Ask screen for you to check and confirm." · whole turn 6795 ms
+I/NodelLive( 2115): turn: only filler words, not answered
+I/Nodel   ( 2115):   [live] 6-yes-yes-so: heard "(nothing heard)" → "(no reply)" · whole turn 387 ms
+I/NodelLive( 2115): turn: only filler words, not answered
+I/Nodel   ( 2115):   [live] 7-um-okay: heard "(nothing heard)" → "(no reply)" · whole turn 286 ms
+I/NodelLive( 2115): sentence: 1.6 s made in 1685 ms, first piece after 111 ms
+I/NodelLive( 2115): sentence: 2.4 s made in 2220 ms, first piece after 94 ms
+I/NodelLive( 2115): speech: 4.0 s made in 3906 ms; played over 3759 ms (-241 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 513 ms after the first piece
+I/NodelLive( 2115): turn: written down in 284 ms, answered in 1950 ms, first sound 635 ms later
+I/Nodel   ( 2115):   [live] 8-tomma-flight: heard "Tom a flight" → "Text Tom. Confirm it on the Ask screen." · whole turn 6638 ms
+I/NodelLive( 2115): sentence: 1.3 s made in 1501 ms, first piece after 108 ms
+I/NodelLive( 2115): speech: 1.3 s made in 1501 ms; played over 1035 ms (-245 ms of gaps), speaker ran dry 0 times, buffer 482 ms, playing 511 ms after the first piece
+I/NodelLive( 2115): turn: written down in 270 ms, answered in 346 ms, first sound 633 ms later
+I/Nodel   ( 2115):   [live] 9-thank-you: heard "Thank you" → "You're welcome." · whole turn 2287 ms
+I/Nodel   ( 2115): [live] done
