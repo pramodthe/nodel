@@ -149,7 +149,7 @@ class Agent(
                 }
                 Tool.COMPLETE_ACTION -> {
                     val act = db.actions().get(a.actionId!!)!!
-                    db.actions().update(act.copy(status = "done")); Undo(p.tool.id, actionId = act.id, previousStatus = act.status)
+                    reminders.tick(db, act, true); Undo(p.tool.id, actionId = act.id, previousStatus = act.status)
                 }
                 Tool.SET_DUE_DATE -> {
                     val act = db.actions().get(a.actionId!!)!!
@@ -195,7 +195,7 @@ class Agent(
         db.withTransaction {
             when (Tool.of(u.tool)) {
                 Tool.ADD_ACTION -> { reminders.cancel(u.actionId!!); db.actions().delete(u.actionId) }
-                Tool.COMPLETE_ACTION -> db.actions().get(u.actionId!!)?.let { db.actions().update(it.copy(status = u.previousStatus ?: "open")) }
+                Tool.COMPLETE_ACTION -> db.actions().get(u.actionId!!)?.let { reminders.tick(db, it, u.previousStatus == "done") }
                 Tool.SET_DUE_DATE -> db.actions().get(u.actionId!!)?.let {
                     db.actions().update(it.copy(dueAt = u.previousDue)); db.actions().deleteReminders(it.id); reminders.cancel(it.id)
                     if (u.previousDue != null) { db.actions().insertReminder(Reminder(actionId = it.id, triggerAt = epoch(u.previousDue), state = "scheduled")); reschedule = it.copy(dueAt = u.previousDue) }

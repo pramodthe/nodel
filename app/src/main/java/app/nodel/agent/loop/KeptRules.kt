@@ -34,7 +34,7 @@ object KeptRules {
      * One outcome, as Follow-ups' part of the graph keeps it.
      *
      * @property task What was to be done, e.g. "send the Leeds deck to Tom".
-     * @property answer "kept", "not_yet", "dropped" or null; [how] "checkin", "note" or "message".
+     * @property answer "kept", "not_yet", "dropped" or null; [how] "checkin", "note", "message" or "todo".
      */
     data class Kept(val task: String, val sentence: String, val written: LocalDate, val due: LocalDate?, val askOn: LocalDate,
                     val asks: Int, val answer: String?, val answeredOn: LocalDate?, val how: String?, val evidence: String?, val person: String)
@@ -97,13 +97,13 @@ object KeptRules {
     // words first ("The money's sent" → send): its sentence may be a long voice note whose first verb is another's.
     private fun taskVerb(o: Kept): String? {
         fun first(text: String?) = Regex("[a-z]+").findAll(text.orEmpty().lowercase()).map { base(it.value) }.firstOrNull { w -> GROUPS.any { w in it } }
-        return if (o.how == "note" || o.how == "message") first(o.evidence) ?: first(o.task) ?: first(o.sentence)
+        return if (o.how in SHOWN) first(o.evidence) ?: first(o.task) ?: first(o.sentence)
         else first(o.task) ?: first(o.sentence)
     }
 
     // How an outcome is named in a list: what was to be done, or for one a note or text showed done, those words
     // ("Finally finished The Overstory"), not a long sentence.
-    private fun label(o: Kept): String = if ((o.how == "note" || o.how == "message") && !o.evidence.isNullOrBlank())
+    private fun label(o: Kept): String = if (o.how in SHOWN && !o.evidence.isNullOrBlank())
         o.evidence.substringAfter(": ").trim().trimEnd('.').let { if (it.length > 70) it.take(67).trimEnd() + "…" else it } else o.task
 
     private fun base(word: String): String = IRREGULAR[word] ?: word.removeSuffix("ed").let { if (it != word && it.length >= 3) it else word }
@@ -124,7 +124,7 @@ object KeptRules {
         val month = o.due != null && o.due.dayOfMonth == 1 && !Regex("(?i)\\b(?:1st|first|1)\\b").containsMatchIn(o.sentence)
         val due = o.due?.let { if (month) "in " + it.format(DateTimeFormatter.ofPattern("MMMM", Locale.UK)) else "on " + it.format(SHORT) }
         val onTime = when {
-            o.how !in setOf("note", "message") || o.due == null || o.answeredOn == null -> ""
+            o.how !in SHOWN || o.due == null || o.answeredOn == null -> ""
             month && o.answeredOn.month == o.due.month && o.answeredOn.year == o.due.year -> ", in the month it was due"
             !month && o.answeredOn == o.due -> ", on the day it was due"
             o.answeredOn.isBefore(o.due) -> ", before it was due $due"
@@ -134,6 +134,7 @@ object KeptRules {
         val asked = quote("Did you ${o.task}?")
         return when (o.answer) {
             "kept" -> when (o.how) {
+                "todo" -> "Yes: you ticked off the to-do ${quote(o.evidence.orEmpty().trimEnd('.'))} on ${o.answeredOn?.format(SHORT)}$onTime."
                 "note" -> "Yes: your note of ${o.answeredOn?.format(SHORT)} says ${quote(o.evidence.orEmpty().trimEnd('.'))}$onTime."
                 "message" -> "Yes: your text of ${o.answeredOn?.format(SHORT)} to ${o.evidence?.substringBefore(':')} says ${quote(o.evidence.orEmpty().substringAfter(": ").trimEnd('.'))}$onTime."
                 else -> "Yes. You said Done on ${o.answeredOn?.format(DAY)} when Nodel asked $asked"
@@ -201,6 +202,9 @@ object KeptRules {
     private val PERSON_LIST = Regex("\\bwhat did i promise ([a-z][a-z ]{1,20}?),? and did i (?:do|keep) it\\b")
     private val PROMISED = Regex("\\b(?:like i said|as i said|as i promised|like i promised|i promised|i said i'd|i said i would)\\b")
     private val MONEY = Regex("\\b(?:pay|paid|payment|settle|settled|owe|owed|money|£|refund|repaid|transfer|transferred|invoice)\\b")
+    // How an outcome was shown done by something the user wrote or ticked, rather than answered in a check-in.
+    private val SHOWN = setOf("note", "message", "todo")
+
     private val CHANNELS = setOf("text", "message", "email", "call", "ring", "rang", "phone", "whatsapp")
     private val NOT_DOING = setOf("promise", "say", "said", "agree", "ask")
     private val GENERIC_VERBS = setOf("do", "did", "sort", "manage", "handle", "deal", "finish", "keep", "go", "get", "make")

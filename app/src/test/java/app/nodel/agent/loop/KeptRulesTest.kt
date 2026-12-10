@@ -70,6 +70,13 @@ class KeptRulesTest {
         assertTrue(reply, reply.startsWith("Nothing you've written says you did it"))
     }
 
+    @Test fun aTickedToDoIsSaidAsSuch() {
+        val ticked = KeptRules.Kept("send the Leeds deck to Tom", "I promised I'd send it Sunday night.", LocalDate.of(2026, 11, 17),
+            LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 23), 0, "kept", LocalDate.of(2026, 11, 21), "todo", "Send Tom the Leeds deck", "Tom")
+        assertEquals("Yes: you ticked off the to-do “Send Tom the Leeds deck” on 21 Nov, before it was due on 22 Nov.",
+            KeptRules.answer("Did I send Tom the Leeds deck?", listOf(ticked), today)!!.text)
+    }
+
     @Test fun messagesAndPaymentsAreLeftToTheirAgents() {
         val o = outcomes()
         assertNull(KeptRules.answer("Did I email Tom the Leeds deck?", o, today))

@@ -112,6 +112,8 @@ data class ActionItem(
     val status: String = "open",
     @ColumnInfo(name = "source_fact_id") val sourceFactId: Long? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** When it was ticked off (epoch ms); null while open. Check-ins count a ticked to-do as a promise done. */
+    @ColumnInfo(name = "done_at") val doneAt: Long? = null,
 )
 
 @Entity(
@@ -137,7 +139,8 @@ data class Reminder(
  * @property askOn The day Nodel first asks, yyyy-MM-dd.
  * @property asks How many times it was asked (at most 2).
  * @property answer "kept", "not_yet", "dropped", or null while unanswered.
- * @property how How the answer came: "checkin" (a button), "note" or "message" (a later note or text showed it done).
+ * @property how How the answer came: "checkin" (a button), "note" or "message" (a later note or text showed it done),
+ *     "todo" (the user ticked off a to-do about it).
  * @property evidence For "note" or "message": the words that showed it, e.g. "Paid Rosa my half of the holding deposit".
  */
 @Entity(tableName = "Outcome", indices = [Index(value = ["key"], unique = true)])

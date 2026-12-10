@@ -11,7 +11,7 @@ import androidx.room.RoomDatabase
         ActionItem::class, Reminder::class, AuditLog::class, Job::class, LedgerItem::class, NoteDoc::class,
         HealthProfile::class, FoodEntry::class, WeightEntry::class, ActivityDay::class, Outcome::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         androidx.room.AutoMigration(from = 1, to = 2),  // v2: Relation table (context graph) — keeps user data
@@ -20,6 +20,7 @@ import androidx.room.RoomDatabase
         // v5: Nodel's own fact tables are gone (long-term memory holds entities and facts now) — keeps notes and the rest
         androidx.room.AutoMigration(from = 4, to = 5, spec = NodelDatabase.DropOwnFacts::class),
         androidx.room.AutoMigration(from = 5, to = 6),  // v6: Outcome (follow-ups' answers) — keeps user data
+        androidx.room.AutoMigration(from = 6, to = 7),  // v7: Action.done_at (when a to-do was ticked) — keeps user data
     ],
 )
 abstract class NodelDatabase : RoomDatabase() {

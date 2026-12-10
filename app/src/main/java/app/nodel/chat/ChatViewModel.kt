@@ -556,7 +556,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         Log.i(ROUTER, "\"${turn.question}\" → KEPT GRAPH ${a.fn}")
         turn.found = a.text
         turn.pastReply = a.text
-        turn.pastFoot = "From what you answered check-ins and wrote in your notes, in your memory graph on this phone. Nothing was sent."
+        turn.pastFoot = "From your check-in answers, notes and to-dos, in your memory graph on this phone. Nothing was sent."
         return true
     }
 

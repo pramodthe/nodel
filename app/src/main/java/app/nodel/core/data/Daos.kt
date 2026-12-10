@@ -175,6 +175,11 @@ interface ActionDao {
     @Query("SELECT * FROM `Action`") suspend fun all(): List<ActionItem>
     @Query("DELETE FROM `Action` WHERE id = :id") suspend fun delete(id: Long)
     @Query("SELECT * FROM `Action` WHERE status = 'open' ORDER BY due_at IS NULL, due_at, created_at DESC") suspend fun open(): List<ActionItem>
+    /** Ticks a to-do off ([done]) or opens it again, keeping when it was ticked. The app ticks through its reminders, which also stop. */
+    @Query("UPDATE `Action` SET status = CASE WHEN :done THEN 'done' ELSE 'open' END, done_at = CASE WHEN :done THEN :at ELSE NULL END WHERE id = :id")
+    suspend fun setDone(id: Long, done: Boolean, at: Long)
+    /** The to-dos ticked off, with when (those ticked before this was kept have no time and aren't listed). */
+    @Query("SELECT * FROM `Action` WHERE status = 'done' AND done_at IS NOT NULL") suspend fun ticked(): List<ActionItem>
     @Query("SELECT * FROM `Action` ORDER BY status = 'done', due_at IS NULL, due_at, created_at DESC") fun observeAll(): Flow<List<ActionItem>>
     @Insert suspend fun insertReminder(r: Reminder): Long
     @Query("DELETE FROM Reminder WHERE action_id = :actionId") suspend fun deleteReminders(actionId: Long)
@@ -194,6 +199,9 @@ interface OutcomeDao {
     @Query("UPDATE Outcome SET answer = :answer, answer_at = :at, how = :how, evidence = :evidence, evidence_date = :evidenceDate WHERE `key` = :key")
     suspend fun answer(key: String, answer: String, at: Long, how: String, evidence: String?, evidenceDate: String?)
     @Query("DELETE FROM Outcome") suspend fun clear()
+    /** Undoes "done" that only a ticked to-do gave, after the to-do was opened again. */
+    @Query("UPDATE Outcome SET answer = NULL, answer_at = NULL, how = NULL, evidence = NULL, evidence_date = NULL WHERE `key` = :key AND how = 'todo'")
+    suspend fun untick(key: String)
 }
 
 @Dao

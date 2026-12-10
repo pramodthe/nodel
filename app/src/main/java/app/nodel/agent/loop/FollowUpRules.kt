@@ -35,7 +35,10 @@ object FollowUpRules {
     data class Item(val id: String, val kind: Kind, val what: String, val by: String, val person: String, val due: LocalDate?,
                     val month: Boolean, val source: String, val written: LocalDate, val sentence: String)
 
-    /** Something the user wrote: a note's sentence, or a text or email they opened ("Aunt Carol: The money's sent"). */
+    /**
+     * Something the user wrote: a note's sentence, or a text or email they opened ("Aunt Carol: The money's sent"); or,
+     * in [decide]'s `ticked`, a to-do they ticked off ([date] is the day they ticked it).
+     */
     data class Said(val source: String, val date: LocalDate, val text: String)
 
     /** What to do about an item. */
@@ -68,10 +71,12 @@ object FollowUpRules {
      * @param asOf The day the decision is for: what the user wrote up to then can show an item done, so a note written
      *     after the day Nodel would ask ("Finally finished The Overstory", 19 November, for a promise due in October)
      *     closes it too. Null decides each item as of the day Nodel would ask about it (what the benchmarks score).
+     * @param ticked The to-dos the user ticked off, e.g. "Send Tom the Leeds deck" on 22 November: one about the same
+     *     thing closes an item as a note saying it was done does. Empty by default.
      * @return For each item's id, its decision. Each group of items about the same thing has one Ask or Kept, on its
      *     primary (the one due first), and Same on the others.
      */
-    fun decide(items: List<Item>, said: List<Said>, asOf: LocalDate? = null): Map<String, Decision> {
+    fun decide(items: List<Item>, said: List<Said>, asOf: LocalDate? = null, ticked: List<Said> = emptyList()): Map<String, Decision> {
         val out = LinkedHashMap<String, Decision>()
         val open = ArrayList<Item>()
         for (item in items) {
@@ -82,7 +87,8 @@ object FollowUpRules {
             val primary = group.minWith(compareBy<Item>({ it.due == null }, { it.due }, { it.written }))
             group.filter { it !== primary }.forEach { out[it.id] = Decision.Same(primary.id) }
             val on = askOn(primary)
-            out[primary.id] = keptBy(group, said, asOf?.plusDays(1) ?: on)
+            val until = asOf?.plusDays(1) ?: on
+            out[primary.id] = keptBy(group, said, until) ?: tickedBy(group, ticked, until)
                 ?: if (group.any(::isOwn)) Decision.Ask(on, question(primary.takeIf { verb(it) != null }
                     ?: group.firstOrNull { verb(it) != null && isOwn(it) } ?: primary))
                 else Decision.Skip("not said to be the user's to do")
@@ -217,6 +223,41 @@ object FollowUpRules {
             }?.let { Decision.Kept(it.source, it.date, it.text) }
     }
 
+    // Done when the user ticked off a to-do about the same thing ("Send Tom the Leeds deck" for "send the Leeds deck to
+    // Tom"), on or after the day the item was written and before [until]. A to-do says what, not that it was done, so it
+    // is matched on its words: the item's own verb with one word of what it is about or its person ("Visit Mum"), or
+    // two words of it. A to-do with another verb is another thing ("Send Mum a birthday card" isn't "visit Mum"), and an
+    // item that lists several things ("tell the surgery, the bank and Harbour Mutual") needs all of them in the to-do.
+    // A to-do with no verb ("Invitations for Mum's 60th") does for a job whose verb says little ("get … done").
+    private fun tickedBy(group: List<Item>, ticked: List<Said>, until: LocalDate): Decision.Kept? {
+        if (ticked.isEmpty()) return null
+        val from = group.minOf { it.written }
+        val verbs = group.mapNotNull(::verb).toSet()
+        val keys = group.flatMap(::topic).toSet()
+        val people = group.map { personKey(it.person) }.filter { it.length == 3 }.toSet()
+        val lists = group.map { listed(it) }.filter { it.size > 1 }
+        return ticked.filter { it.date >= from && it.date < until }.firstOrNull { t ->
+            val low = t.text.lowercase().replace('’', '\'')
+            val verb = Regex("[a-z]+").findAll(low).map { it.value }.firstOrNull { it in DONE }?.let { if (it == "owe") "pay" else it }
+            if (verb != null && verbs.isNotEmpty() && verb !in verbs) return@firstOrNull false
+            val words = AskEngine.stems(t.text)
+            if (lists.any { parts -> parts.any { part -> (part intersect words).isEmpty() } }) return@firstOrNull false
+            val shared = words intersect keys
+            val named = people.any { p -> Regex("\\b$p").containsMatchIn(low) }
+            val same = verb != null && verb in verbs
+            // The group is one job: one of its items saying "get … done" is enough ("design the invitations" is in it too).
+            val light = verb == null && (verbs.isEmpty() || verbs.any { it in LIGHT_VERBS })
+            shared.size >= 2 || (shared.isNotEmpty() && (same || named || light)) || (same && named && keys.isEmpty())
+        }?.let { Decision.Kept(it.source, it.date, it.text) }
+    }
+
+    // The things an item lists after its verb, each as its words' forms: "tell the surgery, the bank and Harbour Mutual"
+    // → [surgery], [bank], [harbour, mutual]. One part when it lists nothing.
+    private fun listed(item: Item): List<Set<String>> {
+        val after = item.what.lowercase().let { w -> verb(item)?.let { v -> w.substringAfter(v, w) } ?: w }
+        return after.split(Regex(",\\s*(?:and\\s+)?|\\s+and\\s+")).map { AskEngine.stems(it) - GENERIC }.filter { it.isNotEmpty() }
+    }
+
     // A done word said by the user: at the start of a sentence or after "I", "and", "finally"…, or passive ("is sent").
     // "She paid for both" is someone else's doing.
     private fun firstPerson(done: Regex, low: String): Boolean = done.findAll(low).any { m ->
@@ -241,6 +282,9 @@ object FollowUpRules {
         "get" to Regex("\\b(?:got|did|done|finished|sent)\\b"), "deliver" to Regex("\\b(?:delivered|sent)\\b"),
     )
     // For a deadline that names no verb ("£1,800 fixed fee, delivery end of June").
+    // Verbs that say little about what was done ("get the invitations done").
+    private val LIGHT_VERBS = setOf("get", "do", "sort")
+
     private val ANY_DONE = Regex("\\b(?:paid|sent|delivered|submitted|finished|booked|renewed|returned|posted|handed in)\\b")
     private val FIRST_PERSON_BEFORE = setOf("i", "i've", "we", "and", "finally", "just", "already", "also", "then", "so", "is", "was", "been", "were", "are")
 

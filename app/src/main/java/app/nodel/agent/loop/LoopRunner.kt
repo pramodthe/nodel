@@ -125,16 +125,20 @@ class LoopRunner(private val graph: AppGraph) {
         val dao = graph.db.outcomes()
         var asking = 0; var kept = 0
         // As of today: a note written after an item's day can show it done too.
-        for ((key, d) in FollowUpRules.decide(read.items, read.said, asOf = java.time.LocalDate.now())) {
+        for ((key, d) in FollowUpRules.decide(read.items, read.said, asOf = java.time.LocalDate.now(), ticked = read.ticked)) {
             val item = read.items.first { it.id == key }
             val row = app.nodel.core.data.Outcome(key = key, kind = item.kind.name.lowercase(), question = "", person = item.person,
                 due = item.due?.toString(), source = item.source, sentence = item.sentence, written = item.written.toString(), askOn = "")
             when (d) {
                 is FollowUpRules.Decision.Ask -> {
-                    if (dao.insert(row.copy(question = d.question, askOn = d.on.toString())) == -1L) dao.reword(key, d.question, d.on.toString(), item.sentence) else asking++
+                    if (dao.insert(row.copy(question = d.question, askOn = d.on.toString())) == -1L) {
+                        dao.reword(key, d.question, d.on.toString(), item.sentence)
+                        // Done only because of a to-do that was opened again: not done any more.
+                        dao.untick(key)
+                    } else asking++
                 }
                 is FollowUpRules.Decision.Kept -> {
-                    val how = if (d.source.startsWith("audit-")) "message" else "note"
+                    val how = when { d.source.startsWith("audit-") -> "message"; d.source.startsWith("todo-") -> "todo"; else -> "note" }
                     val had = dao.get(key)
                     if (had == null) {
                         // Never asked, so no question: what it was is its sentence.

@@ -95,8 +95,7 @@ fun ActionsScreen(graph: AppGraph, onOpenNote: (Long) -> Unit = {}, onBack: () -
 
     fun toggle(a: ActionItem) = scope.launch {
         val nowDone = a.status != "done"
-        graph.db.actions().update(a.copy(status = if (nowDone) "done" else "open"))
-        if (nowDone) graph.reminders.cancel(a.id) else graph.reminders.schedule(a)
+        graph.reminders.tick(graph.db, a, nowDone)
     }
     fun add() {
         val text = draft.trim(); if (text.isEmpty()) return

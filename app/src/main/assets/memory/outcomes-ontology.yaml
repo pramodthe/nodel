@@ -27,7 +27,7 @@ nodes:
       asks: {type: INTEGER, must_exist: true, description: 'How many times it was asked (at most 2).'}
       answer: {type: STRING, description: 'kept, not_yet or dropped; missing while unanswered.'}
       answered_on: {type: DATE, description: 'The day of the answer, or of the note or text that showed it done.'}
-      how: {type: STRING, description: '"checkin" (the user tapped Done, Not yet or Drop it), "note" or "message" (it showed it done).'}
+      how: {type: STRING, description: '"checkin" (the user tapped Done, Not yet or Drop it), "note" or "message" (it showed it done), "todo" (a to-do about it was ticked off).'}
       evidence: {type: STRING, description: 'For note or message: the words that showed it done, e.g. "Paid Rosa my half of the holding deposit, £150."'}
       note: {type: INTEGER, description: 'The note it came from, for its link to the source.'}
       person: {type: STRING, description: 'Who it is for or to, as written, e.g. "Tom", "Aunt Carol".'}

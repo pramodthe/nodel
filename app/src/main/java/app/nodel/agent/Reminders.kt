@@ -39,6 +39,22 @@ class ReminderScheduler(private val context: Context) {
 
     fun cancel(actionId: Long) { WorkManager.getInstance(context).cancelUniqueWork(name(actionId)) }
 
+    /**
+     * Ticks a to-do off, or opens it again: what Home, the To-dos screen and Ask's "mark it done" all do.
+     *
+     * Keeps when it was ticked, stops its reminder (or sets it again), and wakes check-ins, since a ticked to-do about one
+     * of the user's promises means Nodel won't ask about it.
+     *
+     * @param done True to tick it off, false to open it again.
+     */
+    suspend fun tick(db: app.nodel.core.data.NodelDatabase, a: ActionItem, done: Boolean) {
+        db.actions().setDone(a.id, done, System.currentTimeMillis())
+        if (done) {
+            cancel(a.id)
+            runCatching { app.nodel.agent.loop.Loop.offer(context, "todo", "done:${a.id}:${System.currentTimeMillis()}", app.nodel.agent.loop.Loop.PLAN) }
+        } else schedule(a)
+    }
+
     private fun name(id: Long) = "reminder-$id"
 }
 

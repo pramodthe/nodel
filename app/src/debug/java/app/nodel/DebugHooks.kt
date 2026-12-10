@@ -25,7 +25,9 @@ import kotlinx.coroutines.launch
  *   check-in follow-up is due now / then; `--ez loop_post_now true`: post the newest queued check-in now, ignoring quiet
  *   hours and the budget; `--ez loop_reset true`: empty the loop and start it again; `--ez loop_on true|false`: check-ins
  *   on or off; `--ez outcomes_dump true`: every follow-up question's outcome; `--es loop_answer ignored|later|acted|kept|
- *   not_yet|dropped`: answer the newest sent check-in as its notification would (`ignored` is a swipe).
+ *   not_yet|dropped`: answer the newest sent check-in as its notification would (`ignored` is a swipe);
+ *   `--es todo_done "Return Priya's Overstory"`: add that to-do and tick it off as the To-dos screen does
+ *   (`--es todo_open "…"` opens it again, `--es todo_remove "…"` deletes it).
  * - `--ei model_bg_check <seconds>`: close LFM3, then try it from a background job after that many seconds (send Nodel
  *   to the background meanwhile) and log what Android allowed ([app.nodel.spike.BackgroundModelCheck]).
  */
@@ -333,6 +335,25 @@ object DebugHooks {
                     app.nodel.agent.loop.LoopNotifier.post(activity, listOf(m))?.let { dao.sent(listOf(m.id), System.currentTimeMillis(), it) }
                     // As the outbox does: a follow-up question posted is a question asked.
                     app.nodel.agent.loop.LoopRules.outcomeKey(m.key)?.let { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
+                }
+            }
+            // --es todo_done "<text>": adds a to-do and ticks it off as the app does; --es todo_open "<text>" opens it again;
+            // --es todo_remove "<text>" deletes it.
+            intent.getStringExtra("todo_remove")?.let { text ->
+                intent.removeExtra("todo_remove")
+                graph.scope.launch {
+                    graph.db.actions().all().filter { it.text == text }.forEach { graph.reminders.cancel(it.id); graph.db.actions().delete(it.id) }
+                    android.util.Log.i("NodelDebug", "todo_remove: \"$text\"")
+                }
+            }
+            for (extra in listOf("todo_done", "todo_open")) intent.getStringExtra(extra)?.let { text ->
+                intent.removeExtra(extra)
+                graph.scope.launch {
+                    val actions = graph.db.actions()
+                    val a = actions.all().firstOrNull { it.text == text }
+                        ?: actions.get(actions.insert(app.nodel.core.data.ActionItem(text = text, createdAt = System.currentTimeMillis())))!!
+                    graph.reminders.tick(graph.db, a, extra == "todo_done")
+                    android.util.Log.i("NodelDebug", "$extra: \"$text\" (to-do ${a.id})")
                 }
             }
             // --es loop_answer ignored: answers the newest sent check-in with no answer, as its notification would (tests only).

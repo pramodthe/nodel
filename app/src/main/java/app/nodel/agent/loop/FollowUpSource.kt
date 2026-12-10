@@ -19,8 +19,8 @@ import java.time.ZoneId
  * were sorted, so this runs in the background check-in loop too.
  */
 object FollowUpSource {
-    /** The items and what the user wrote. */
-    data class Read(val items: List<FollowUpRules.Item>, val said: List<FollowUpRules.Said>)
+    /** The items, what the user wrote, and the to-dos they ticked off ("todo-<id>", the day, its text). */
+    data class Read(val items: List<FollowUpRules.Item>, val said: List<FollowUpRules.Said>, val ticked: List<FollowUpRules.Said> = emptyList())
 
     /**
      * Reads the records now.
@@ -66,7 +66,10 @@ object FollowUpSource {
             n.text.split(SENTENCE).filter { it.isNotBlank() }.map { FollowUpRules.Said("note-${n.id}", LocalDate.parse(n.noteDate), it.trim()) }
         } + messages.map { (id, day, pt) -> FollowUpRules.Said(id, day, "${pt.first}: ${pt.second}") }
         val promised = messages.mapNotNull { (id, day, pt) -> FollowUpRules.message("message:$id", day, pt.first, pt.second)?.copy(source = id) }
-        return Read(records + promised, said)
+        val ticked = graph.db.actions().ticked().map { a ->
+            FollowUpRules.Said("todo-${a.id}", Instant.ofEpochMilli(a.doneAt!!).atZone(zone).toLocalDate(), a.text)
+        }
+        return Read(records + promised, said, ticked)
     }
 
     /**

@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
                                 onListen = { listenRequest.value = true }, photos = homePhotos,
                                 onOpenNote = { noteId = it; screen = "detail" },
                                 onToggleTodo = { id -> scope.launch {
-                                    graph.db.actions().get(id)?.let { a -> graph.db.actions().update(a.copy(status = "done")); graph.reminders.cancel(a.id) }
+                                    graph.db.actions().get(id)?.let { a -> graph.reminders.tick(graph.db, a, true) }
                                 } },
                                 // Home's card opens Ask exactly as the Ask button does.
                                 onPage = { p -> if (p == "health") healthStart = null; if (p == "ask") askRequest.value = null; screen = p },
