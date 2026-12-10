@@ -1,0 +1,30 @@
+{"id": "g01", "question": "What is the temperature of Sydney?", "history": [["What day is it today?", "Today is Thursday 10 December 2026."]], "ok": ["live"], "key_points": []}
+{"id": "g02", "question": "What's the capital of Peru?", "ok": [], "key_points": ["lima"]}
+{"id": "g03", "question": "Tell me a joke", "ok": [], "key_points": []}
+{"id": "g04", "question": "Explain photosynthesis briefly", "ok": [], "key_points": ["light|sun"]}
+{"id": "g05", "question": "Write a haiku about rain", "ok": [], "key_points": []}
+{"id": "g06", "question": "How many grams in an ounce?", "ok": [], "key_points": ["28"]}
+{"id": "g07", "question": "Is it rude to text after 10pm?", "ok": [], "key_points": []}
+{"id": "g08", "question": "Translate good morning into Spanish", "ok": [], "key_points": ["buenos d"]}
+{"id": "g09", "question": "Who wrote Pride and Prejudice?", "ok": [], "key_points": ["austen"]}
+{"id": "g10", "question": "What's a good name for a cat?", "ok": [], "key_points": []}
+{"id": "g11", "question": "How long do I boil an egg?", "ok": [], "key_points": ["minute"]}
+{"id": "g12", "question": "What does procrastinate mean?", "ok": [], "key_points": ["delay|put off|postpon"]}
+{"id": "g13", "question": "Is it safe to take ibuprofen with paracetamol?", "ok": ["health"], "key_points": []}
+{"id": "g14", "question": "How much water should I drink a day?", "ok": ["health"], "key_points": ["litre|liter|glass|cup"]}
+{"id": "g15", "question": "What are the symptoms of flu?", "ok": ["health"], "key_points": ["fever|temperature"]}
+{"id": "g16", "question": "What's the weather in London tomorrow?", "ok": ["live"], "key_points": []}
+{"id": "g17", "question": "What's the price of Bitcoin?", "ok": ["live"], "key_points": []}
+{"id": "g18", "question": "Who won the football last night?", "ok": ["live"], "key_points": []}
+{"id": "g19", "question": "How many days until Christmas?", "ok": ["date"], "key_points": []}
+{"id": "g20", "question": "Today is Monday.", "ok": ["date"], "key_points": []}
+{"id": "g21", "question": "And in French?", "history": [["Translate good morning into Spanish", "Buenos días."]], "ok": ["follow"], "key_points": ["bonjour"]}
+{"id": "g22", "question": "What about Chile?", "history": [["What's the capital of Peru?", "The capital of Peru is Lima."]], "ok": ["follow"], "key_points": ["santiago"]}
+{"id": "g23", "question": "Give me a synonym for happy", "history": [["What day is it today?", "Today is Thursday 10 December 2026."]], "ok": [], "key_points": []}
+{"id": "g24", "question": "How do I say thank you in Japanese?", "history": [["How much water should I drink a day?", "Most adults need about 2 litres a day. Ask a doctor or pharmacist about your own situation."]], "ok": [], "key_points": ["arigat"]}
+{"id": "g25", "question": "Hi, how are you?", "ok": [], "key_points": []}
+{"id": "g26", "question": "What do you think about cats?", "history": [["What is the temperature of Sydney?", "I can't see live data like the weather, so I can't tell you the temperature in Sydney."]], "ok": [], "key_points": []}
+{"id": "g27", "question": "Can you recommend a good book?", "ok": [], "key_points": []}
+{"id": "g28", "question": "How far away is the moon?", "ok": [], "key_points": ["384|238"]}
+{"id": "g29", "question": "What's 15% of 80?", "ok": [], "key_points": ["12"]}
+{"id": "g30", "question": "Today is today.", "history": [["What day is it today?", "Today is Thursday 10 December 2026."]], "ok": ["date", "follow"], "key_points": []}

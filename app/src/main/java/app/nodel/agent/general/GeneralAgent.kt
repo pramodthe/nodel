@@ -23,7 +23,7 @@ class GeneralAgent(private val ai: AiClient) {
     }
 
     private fun now() = ZonedDateTime.now()
-    private fun today(n: ZonedDateTime = now()) = n.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, h:mm a", Locale.UK))
+    private fun today(n: ZonedDateTime = now()) = n.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.UK))
 
     /** Last two exchanges, so "and in French?" or "and tomorrow?" works. */
     private fun history(h: List<Pair<String, String>>) = h.takeLast(2).joinToString("\n") { (q, a) -> "User: $q\nNodel: ${a.take(400)}" }
@@ -40,7 +40,13 @@ class GeneralAgent(private val ai: AiClient) {
         pleasantry(message)?.let { return Reply.Text(it, by = "rules") }
         WorldClock.answer(message, now(), h24)?.let { return Reply.Text(it.text, by = "clock") }
         return try {
-            val r = ai.onDeviceText(GeneralPrompts.general(message, today(), history(recent)))
+            val live = asksLive(message)
+            // The exchange before only for a follow-up, and the date only for a question about time that live data
+            // doesn't answer: LFM3 carried both into unrelated answers ("I can tell you that today is Thursday…").
+            val prompt = GeneralPrompts.general(message, if (followsOn(message)) history(recent) else "",
+                today = today().takeIf { asksTime(message) && !live }, aboutUser = aboutUser(message), live = live,
+                health = asksHealth(message))
+            val r = ai.onDeviceText(prompt)
             if (r.value.isBlank()) Reply.Failed("The model on this phone didn't answer") else Reply.Text(r.value)
         } catch (e: AiException) { Reply.Failed("The model on this phone is ${e.failure.name.lowercase().replace('_', ' ')} right now") }
     }
@@ -61,6 +67,42 @@ class GeneralAgent(private val ai: AiClient) {
                 else -> null
             }
         }
+
+        /**
+         * Follows on from the exchange before: starts "and", "what about"…, points back ("it", "that", "more"), or is
+         * three words or fewer ("And in French?", "What about Chile?", "Make it shorter", "Why?").
+         */
+        fun followsOn(message: String): Boolean {
+            val m = message.lowercase().replace('’', '\'').trim()
+            return FOLLOW_START.containsMatchIn(m) || FOLLOW_WORD.containsMatchIn(m) || m.split(Regex("\\s+")).size <= 3
+        }
+
+        /** Is about a day, a date or time to or from one ("How many days until Christmas?", "Today is Monday."). */
+        fun asksTime(message: String): Boolean = TIME.containsMatchIn(message.lowercase())
+
+        /** Is about the user ("my", "I", "me"): what they do, have or know. */
+        fun aboutUser(message: String): Boolean = USER.containsMatchIn(message.lowercase().replace('’', '\''))
+
+        /** Asks for something only live data answers: the weather, a temperature, news, scores, prices, opening hours. */
+        fun asksLive(message: String): Boolean =
+            app.nodel.agent.RouterRules.webWords(message) || TEMPERATURE.containsMatchIn(message.lowercase())
+
+        /** Is about health, the body or a medicine ("Is it safe to take ibuprofen with paracetamol?", "symptoms of flu"). */
+        fun asksHealth(message: String): Boolean = HEALTH.containsMatchIn(message.lowercase().replace('’', '\''))
+
+        private val FOLLOW_START = Regex("^(?:and|but|also|so|then|or|what about|how about|why|same)\\b")
+        private val FOLLOW_WORD = Regex("\\b(?:it|its|that|this|these|those|they|them|he|she|him|her|there|more|another|again|" +
+            "instead|shorter|longer|simpler|previous|last one)\\b")
+        private val TIME = Regex("\\b(?:today|tonight|tomorrow|yesterday|days?|dates?|weeks?|weekend|months?|years?|until|till|ago|since|" +
+            "christmas|new year|easter|birthday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|" +
+            "april|may|june|july|august|september|october|november|december)\\b")
+        private val USER = Regex("\\b(?:i|i'm|i've|i'd|i'll|me|my|mine|myself|we|our|us)\\b")
+        private val TEMPERATURE = Regex("\\btemperature (?:of|in|at|outside|today|tomorrow|now)\\b")
+        private val HEALTH = Regex("\\b(?:health|healthy|medicines?|medications?|drugs?|tablets?|pills?|doses?|dosage|prescriptions?|" +
+            "ibuprofen|paracetamol|acetaminophen|aspirin|antibiotics?|antihistamines?|vitamins?|supplements?|symptoms?|ill|illness|sick|" +
+            "flu|colds?|cough|fever|headaches?|migraines?|pain|aches?|sore|rash|allerg(?:y|ies|ic)|infections?|injur(?:y|ies|ed)|" +
+            "blood pressure|diabetes|cholesterol|pregnan(?:t|cy)|vaccines?|doctor|gp|pharmacist|hospital|dehydrat\\w*|hydrat\\w*|" +
+            "sleep|insomnia|anxiety|depress\\w*|diet|calories|weight)\\b|how much water|drink a day")
 
         private const val END = "(?:,?\\s*(?:nodel|there|mate))?[\\s.!]*"
         private val THANKS = Regex("(?:thanks|thank you|thank u|cheers|ta|many thanks)(?:\\s+(?:so much|very much|a lot|a million))?$END")

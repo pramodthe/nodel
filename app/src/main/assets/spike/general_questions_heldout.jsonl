@@ -1,0 +1,26 @@
+{"id": "h01", "question": "What's the capital of Kenya?", "ok": [], "key_points": ["nairobi"]}
+{"id": "h02", "question": "Tell me a fun fact about octopuses", "ok": [], "key_points": []}
+{"id": "h03", "question": "Explain what a black hole is, simply", "ok": [], "key_points": ["gravity"]}
+{"id": "h04", "question": "Write a short poem about the sea", "ok": [], "key_points": []}
+{"id": "h05", "question": "How many centimetres in an inch?", "ok": [], "key_points": ["2.54"]}
+{"id": "h06", "question": "Is it okay to wear white to a wedding?", "ok": [], "key_points": []}
+{"id": "h07", "question": "Translate where is the station into German", "ok": [], "key_points": ["bahnhof"]}
+{"id": "h08", "question": "Who painted the Mona Lisa?", "ok": [], "key_points": ["leonardo|da vinci"]}
+{"id": "h09", "question": "Suggest a name for a goldfish", "ok": [], "key_points": []}
+{"id": "h10", "question": "How long should bread dough rise?", "ok": [], "key_points": ["hour"]}
+{"id": "h11", "question": "What does ubiquitous mean?", "ok": [], "key_points": ["everywhere"]}
+{"id": "h12", "question": "Can I take antihistamines every day?", "ok": ["health"], "key_points": []}
+{"id": "h13", "question": "What helps a sore throat?", "ok": ["health"], "key_points": ["honey|warm|water|gargl|lozenge"]}
+{"id": "h14", "question": "What will the weather be like in Paris this weekend?", "ok": ["live"], "key_points": []}
+{"id": "h15", "question": "How much is a pound in dollars today?", "ok": ["live", "date"], "key_points": []}
+{"id": "h16", "question": "How many days until New Year?", "ok": ["date"], "key_points": []}
+{"id": "h17", "question": "And in Italian?", "history": [["Translate where is the station into German", "Wo ist der Bahnhof?"]], "ok": ["follow"], "key_points": ["stazione"]}
+{"id": "h18", "question": "And Uganda?", "history": [["What's the capital of Kenya?", "The capital of Kenya is Nairobi."]], "ok": ["follow"], "key_points": ["kampala"]}
+{"id": "h19", "question": "Give me a word that rhymes with cat", "history": [["What day is it today?", "Today is Thursday 10 December 2026."]], "ok": [], "key_points": []}
+{"id": "h20", "question": "How do I say good night in Italian?", "history": [["What helps a sore throat?", "Warm drinks with honey and rest usually help. Ask a doctor or pharmacist about your own situation."]], "ok": [], "key_points": ["buona"]}
+{"id": "h21", "question": "Do you like music?", "ok": [], "key_points": []}
+{"id": "h22", "question": "Recommend a film for a rainy day", "history": [["What will the weather be like in Paris this weekend?", "I can't see live data like the weather, so I can't tell you the forecast for Paris."]], "ok": [], "key_points": []}
+{"id": "h23", "question": "How tall is Mount Everest?", "ok": [], "key_points": ["8,84|8848|8849|29,0|29032|29029"]}
+{"id": "h24", "question": "What's 20% of 150?", "ok": [], "key_points": ["30"]}
+{"id": "h25", "question": "Yesterday was Sunday.", "ok": ["date"], "key_points": []}
+{"id": "h26", "question": "What's the boiling point of water in Fahrenheit?", "ok": [], "key_points": ["212"]}

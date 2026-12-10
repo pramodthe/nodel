@@ -134,6 +134,9 @@ object RouterRules {
         if (Regex("\\b(?:my|our|i|i'm|i've|we)\\b").containsMatchIn(n) && !Regex("\\b(?:near me|for me)\\b").containsMatchIn(n)) return false
         return WEB.containsMatchIn(n)
     }
+
+    /** Names something only live data answers (weather, news, scores, prices, opening hours), whoever asks. */
+    fun webWords(text: String): Boolean = WEB.containsMatchIn(text.lowercase().replace('’', '\''))
     private val WEB = Regex("\\b(?:weather|forecast|temperature (?:in|outside|today|tomorrow)|going to rain|will it rain|is it raining|rain (?:today|tomorrow)|snow (?:today|tomorrow)|" +
         "news|headlines?|latest on|what happened (?:in|at|with|to)|score|scores|who won|who is winning|result of the|fixtures?|kick ?off|" +
         "stock price|share price|shares? of|exchange rate|in (?:dollars|pounds|euros|rupees|yen)|bitcoin|price of (?:a |an |the )?(?:gold|oil|petrol|gas|bitcoin)|" +
