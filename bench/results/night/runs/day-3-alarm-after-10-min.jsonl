@@ -1,0 +1,3 @@
+{"event":"beat","due":"1796882023712","t":"2026-12-10T16:56:23","temp":31.1}
+{"event":"start","arm":"alarm","due":"1796882023712","due_local":"2026-12-10T16:53:43","started_local":"2026-12-10T16:56:23","late_s":159,"alarm_fired_late_s":159,"process_age_s":759,"llm_running":false,"d1_running":false,"ignoring_battery_optimisation":false,"exact_alarms":true,"standby_bucket":10,"locked":true,"plugged":2,"temp":31.1,"thermal":0}
+{"event":"end","arm":"alarm","due":"1796882023712","ok":"false","verdict":"LFM3 answered 1/2","llm":"ok","llm_ms":3755,"llm_unit":"npu","d1":"ok","d1_ms":255,"d1_unit":"npu","d1_answers":36,"llm_calls":1,"tps":28.09366075324372,"max_temp":31.1,"max_gap_s":0,"left_running":"LLM,D1","ms":8068}
