@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EditNote
@@ -342,7 +343,8 @@ object NodelCatalog {
 
     /**
      * The daily brief ("Nodel suggests"): each item a white card with a coloured icon circle, why it's here, a one-tap
-     * action when there is one (Remind me, Add to calendar, Log lunch, Message Daniel), and Done / Later.
+     * action when there is one (Remind me, Add to calendar, Log lunch, Message Daniel), and Done / Later. A check-in's
+     * question ("Did you send the Leeds deck to Tom?") has its answers instead: Done, Not yet, Drop it.
      */
     private object DailyBriefC : RecordComponent("DailyBrief", "Today's brief") {
         @Composable override fun A2uiComponentScope.Draw(d: Any?, title: String?, modifier: Modifier) {
@@ -362,6 +364,7 @@ object NodelCatalog {
                         "quiet" -> Icons.Outlined.People to t.violet
                         "appointment" -> Icons.Outlined.Event to t.link
                         "meal" -> Icons.Outlined.Restaurant to t.mint
+                        "question" -> Icons.AutoMirrored.Outlined.HelpOutline to t.violet
                         else -> Icons.Outlined.TaskAlt to t.link
                     }
                     // Icon, title and why on top; the buttons get the card's full width underneath, so they stay on one line.
@@ -384,6 +387,14 @@ object NodelCatalog {
                         val action = s(r, "action")
                         androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // A check-in's question: answered here as on its notification.
+                            if (kind == "question") listOf("kept" to "Done", "not_yet" to "Not yet", "dropped" to "Drop it").forEachIndexed { i, (answer, label) ->
+                                Text(label, style = MaterialTheme.typography.labelLarge, color = if (i == 0) t.inkLabel else t.text,
+                                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (i == 0) t.ink else t.fill)
+                                        .clickable(role = Role.Button) { dispatchAction(event("brief_answer", mapOf("key" to r["key"], "answer" to answer))) }
+                                        .padding(horizontal = 16.dp, vertical = 8.dp))
+                            }
+                            if (kind == "question") return@FlowRow
                             if (action != null) Text(action, style = MaterialTheme.typography.labelLarge, color = t.inkLabel,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(t.ink)
                                     .clickable(role = Role.Button) { dispatchAction(event("brief_act", mapOf("key" to r["key"], "act" to r["act"], "title" to r["title"]))) }.padding(horizontal = 16.dp, vertical = 8.dp))

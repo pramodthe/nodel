@@ -90,6 +90,32 @@ object Loop {
     fun budget(context: Context) = prefs(context).let { Budget.State(it.getInt("budget", Budget.START), it.getInt("acted", 0), it.getInt("missed", 0)) }
 
     /**
+     * The user answered a follow-up question on Home (Done, Not yet or Drop it): kept exactly as an answer from its
+     * notification is. The answer goes in Nodel's database, the question's notification (if it was sent) is answered and
+     * cleared, the daily budget counts it as acted on, and "What check-ins did" lists it. Shown on Home before its
+     * notification went, it counts as asked once, so "Not yet" is asked again 3 days later.
+     *
+     * @param outcomes Nodel's outcomes, where the answer is kept.
+     * @param key The outcome's key, e.g. "PROMISE:note-37:1a2b3c4d:2026-11-22".
+     * @param answer [KEPT], [NOT_YET] or [DROPPED].
+     */
+    suspend fun answerOnHome(context: Context, outcomes: app.nodel.core.data.OutcomeDao, key: String, answer: String) {
+        if (answer !in ANSWERS) return
+        val now = System.currentTimeMillis()
+        val dao = db(context)
+        val sent = dao.sentQuestion(key)
+        if (sent != null) {
+            dao.outcome(sent.id, answer, now)
+            sent.notification?.let { LoopNotifier.cancel(context, it) }
+        } else outcomes.asked(key, now)
+        outcomes.answer(key, answer, now, "checkin", null, null)
+        answered(context, ACTED)
+        val question = outcomes.get(key)?.question.orEmpty()
+        dao.log(LoopRun(at = now, woke = "home", job = REPLY, ms = 0, result = "You ${when (answer) { KEPT -> "said done"; NOT_YET -> "said not yet"
+            else -> "dropped" }} on Home: $question"))
+    }
+
+    /**
      * Records one answer to a nudge and moves the budget. Called by the runner for notification answers, and directly
      * by Home's Done and Later (Home's suggestions are not check-in messages, so they have no inbox event).
      * Synchronized, so the two can't overwrite each other's update.

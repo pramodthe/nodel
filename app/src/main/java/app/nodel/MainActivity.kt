@@ -257,6 +257,12 @@ class MainActivity : ComponentActivity() {
                                                     else app.nodel.chat.Attach.ofAct(act, "${c["title"]}", key)?.let { attachRequest.value = it }
                                                 }
                                                 "open_note" -> (c["noteId"] as? Number)?.toLong()?.let { noteId = it; screen = "detail" }
+                                                // Done, Not yet, Drop it on a check-in's question: kept as from its notification.
+                                                "brief_answer" -> scope.launch {
+                                                    app.nodel.agent.loop.Loop.answerOnHome(applicationContext, graph.db.outcomes(),
+                                                        "${c["key"]}".removePrefix("question:"), "${c["answer"]}")
+                                                    version++
+                                                }
                                             }
                                         })
                                     }

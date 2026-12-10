@@ -82,6 +82,11 @@ The rules now feed the check-in loop (`agent/loop/`):
 - **Answering.** **Done**, **Not yet** and **Drop it** answer from the notification and count as acting on it for the
   budget. A note that later shows it done closes it too.
 - **Settings.** "Ask whether I did what I said I'd do", under Check-ins, on by default.
+- **Home.** The question due today that has waited longest is Home's first card, with the same three answers
+  (`BriefRules.question`, `BriefQuestionTest`). An answer there is kept as one from the notification: the same answer,
+  budget and "What check-ins did" line ("You said done on Home: …"), and the notification is cleared. Checked on the
+  phone with Maya's "Did you tell the surgery, the bank and Harbour Mutual?": tapping Done removed the card, and Ask
+  then answered "Yes. You said Done on Thu 10 Dec when Nodel asked…".
 
 **Tests.** `FollowUpReplayTest` replays 30 days of Maya from 15 November, with her notes arriving on their dates and
 scripted answers. 10 notifications, never in quiet hours or over the budget:

@@ -191,6 +191,10 @@ interface LoopDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun queue(m: OutboxMessage): Long
     @Query("SELECT * FROM OutboxMessage WHERE state = 'queued' ORDER BY created_at, id") suspend fun queued(): List<OutboxMessage>
     @Query("SELECT * FROM OutboxMessage WHERE id = :id") suspend fun message(id: Long): OutboxMessage?
+    /** The question about the outcome [key] sent most recently and not answered yet; null if none is waiting. */
+    @Query("SELECT * FROM OutboxMessage WHERE `key` LIKE 'outcome:' || :key || '#%' AND state = 'sent' AND outcome IS NULL ORDER BY sent_at DESC LIMIT 1")
+    suspend fun sentQuestion(key: String): OutboxMessage?
+
     /** The message sent most recently that has no answer yet (for tests). */
     @Query("SELECT * FROM OutboxMessage WHERE state = 'sent' AND outcome IS NULL ORDER BY sent_at DESC, id DESC LIMIT 1")
     suspend fun newestUnanswered(): OutboxMessage?

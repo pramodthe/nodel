@@ -26,6 +26,25 @@ object BriefRules {
                     val action: String? = null, val act: String? = null)
     data class Appointment(val noteId: Long, val what: String, val at: LocalDateTime, val type: String?)
 
+    /**
+     * The follow-up question Home shows, if one is due: the one check-ins would ask now ("Did you send the Leeds deck to
+     * Tom?"), answered with Done / Not yet / Drop it on its card as on its notification. One at a time, the one waiting
+     * longest, so Home never lists several.
+     *
+     * @param asks Check-ins' questions with the note each came from (null for a text).
+     * @return The item, first in the brief (rank 0); null when none is due today.
+     */
+    fun question(asks: List<Pair<app.nodel.agent.loop.LoopRules.Ask, Long?>>, today: LocalDate): Item? {
+        val (a, noteId) = asks.mapNotNull { (a, note) ->
+            val n = app.nodel.agent.loop.LoopRules.nextAsking(a, today) ?: return@mapNotNull null
+            val day = app.nodel.agent.loop.LoopRules.askDay(a, n, today)
+            if (day.isAfter(today)) null else Triple(a, note, day)
+        }.minByOrNull { it.third }?.let { it.first to it.second } ?: return null
+        val wrote = a.written.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK))
+        val said = a.sentence.trim().let { if (it.length > 90) it.take(87).trimEnd() + "…" else it }
+        return Item("question:${a.key}", "question", a.question, "You wrote on $wrote: “$said”", noteId, null, 0)
+    }
+
     /** When "Remind me" on a promise rings: overdue or undated → tomorrow 9:00; due today → 18:00 (or in an hour); later → that day, 9:00. */
     fun remindAt(kind: String, due: LocalDate?, now: LocalDateTime): LocalDateTime = when {
         // Due today: this evening, or in 30–90 minutes (on the hour) if it's already evening.
@@ -106,7 +125,16 @@ class Brief(private val g: AppGraph, private val context: Context) {
         }
         val week = runCatching { db.health().foodBetween(today.minusDays(7).toString(), today.toString()) }.getOrDefault(emptyList())
         val extras = BriefRules.extras(now, appts, week.filter { it.day == today.toString() }.map { it.meal }.toSet(), week.map { it.day }.distinct().size)
-        return extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }.take(max)
+        // A follow-up question check-ins would ask now, answered here as on its notification.
+        val question = if (!app.nodel.agent.loop.Loop.outcomesOn(context)) null else runCatching {
+            val zone = java.time.ZoneId.systemDefault()
+            BriefRules.question(db.outcomes().all().filter { it.question.isNotEmpty() }.map { o ->
+                app.nodel.agent.loop.LoopRules.Ask(o.key, o.question, o.sentence, LocalDate.parse(o.written), LocalDate.parse(o.askOn), o.asks, o.answer,
+                    o.answerAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) }) to
+                    o.source.removePrefix("doc:").removePrefix("note-").toLongOrNull()
+            }, today)
+        }.getOrNull()
+        return (listOfNotNull(question) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
     }
 
     /** How many items Home shows; the rest wait for tomorrow's brief or a Done. */

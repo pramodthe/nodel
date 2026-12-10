@@ -73,9 +73,11 @@ object LoopRules {
     /** The outcome key in a follow-up's key, e.g. "PROMISE:note-37:1a2b3c4d:2026-11-22"; null if it isn't a question. */
     fun outcomeKey(followUp: String): String? = followUp.takeIf { it.startsWith("outcome:") }?.removePrefix("outcome:")?.substringBeforeLast('#')
 
-    // Which asking of [a] is due next (1 or 2), or null when none: answered done or dropped, asked twice, waiting for an
-    // answer, or too long after its day.
-    private fun nextAsking(a: Ask, today: LocalDate): Int? = when {
+    /**
+     * Returns which asking of [a] is due next (1 or 2), or null when none: answered done or dropped, asked twice,
+     * waiting for an answer, or too long after its day.
+     */
+    fun nextAsking(a: Ask, today: LocalDate): Int? = when {
         a.answer == Loop.KEPT || a.answer == Loop.DROPPED || a.asks >= MAX_ASKS -> null
         today.isAfter(a.askOn.plusDays(STALE_DAYS)) -> null
         a.asks == 0 && a.answer == null -> 1
@@ -109,11 +111,15 @@ object LoopRules {
         }
         val asks = items.asks.mapNotNull { a ->
             val n = nextAsking(a, now.toLocalDate()) ?: return@mapNotNull null
-            val day = if (n == 1) a.askOn else (a.answeredAt?.toLocalDate() ?: now.toLocalDate()).plusDays(AGAIN_DAYS)
+            val day = askDay(a, n, now.toLocalDate())
             FollowUp(key(a, n), maxOf(day.atTime(items.askHour, 0), now), a.question)
         }
         return (appointments + repeats + asks).distinctBy { it.key }.filter { job(it.key) !in items.paused }
     }
+
+    /** The day the [n]th asking of [a] is due: its day, or 3 days after "Not yet". */
+    fun askDay(a: Ask, n: Int, today: LocalDate): LocalDate =
+        if (n == 1) a.askOn else (a.answeredAt?.toLocalDate() ?: today).plusDays(AGAIN_DAYS)
 
     /**
      * Returns the message for the follow-up [key], or null when there is nothing to say any more: the appointment

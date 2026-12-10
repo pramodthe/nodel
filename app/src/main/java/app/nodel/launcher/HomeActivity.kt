@@ -219,6 +219,7 @@ private fun Header(onNodel: () -> Unit) {
 @Composable
 private fun Suggestions(graph: AppGraph, ctx: android.content.Context, resumes: Int, launch: (Intent.() -> Unit) -> Unit, onCamera: () -> Unit) {
     val briefer = remember { app.nodel.genui.Brief(graph, ctx) }
+    val scope = rememberCoroutineScope()
     var version by remember { mutableIntStateOf(0) }
     // Rebuilt each time Home comes back: something may have been confirmed in Nodel meanwhile.
     var loaded by remember { mutableStateOf(false) }
@@ -229,6 +230,11 @@ private fun Suggestions(graph: AppGraph, ctx: android.content.Context, resumes: 
             val c = e.context
             when (e.type) {
                 "brief" -> { briefer.mark("${c["key"]}", "${c["action"]}"); version++ }
+                // Done, Not yet, Drop it on a check-in's question: kept as from its notification.
+                "brief_answer" -> scope.launch {
+                    app.nodel.agent.loop.Loop.answerOnHome(ctx, graph.db.outcomes(), "${c["key"]}".removePrefix("question:"), "${c["answer"]}")
+                    version++
+                }
                 "brief_act" -> {
                     val act = "${c["act"]}"; val key = "${c["key"]}"
                     if (!app.nodel.chat.Attach.waitsForConfirm(act)) { briefer.mark(key, "later"); version++ }
