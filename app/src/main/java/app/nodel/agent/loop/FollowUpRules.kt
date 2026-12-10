@@ -96,6 +96,41 @@ object FollowUpRules {
         return items.associate { it.id to out.getValue(it.id) }
     }
 
+    /**
+     * An outcome Nodel already keeps whose sentence is no longer in its note: the note was edited, or the sentence
+     * removed. [kind] and [source] are its item's.
+     */
+    data class Prior(val key: String, val source: String, val kind: Kind, val sentence: String)
+
+    /**
+     * Which earlier outcome each new item continues after its note was edited, so an answer (or the questions already
+     * asked) carries over and Nodel doesn't ask again about a sentence only reworded ("I promised I'd send it Sunday
+     * night" → "I promised I'd send it on Sunday evening").
+     *
+     * An item continues a prior one from the same note, of the same kind, when most of the shorter sentence's words
+     * (their forms) are in the other: 60% or more. Each is matched once, the closest pairs first.
+     *
+     * @param gone Outcomes whose sentence left their note.
+     * @param fresh Items that have no outcome yet.
+     * @return For each item that continues one, its id and the prior's key. Empty if none does.
+     */
+    fun carried(gone: List<Prior>, fresh: List<Item>): Map<String, String> {
+        val pairs = fresh.flatMap { item ->
+            gone.filter { it.source == item.source && it.kind == item.kind }.map { p -> Triple(item.id, p.key, overlap(item.sentence, p.sentence)) }
+        }.filter { it.third >= CARRY }.sortedByDescending { it.third }
+        val out = LinkedHashMap<String, String>()
+        for ((id, key, _) in pairs) if (id !in out && key !in out.values) out[id] = key
+        return out
+    }
+
+    private fun overlap(a: String, b: String): Double {
+        val x = AskEngine.stems(a); val y = AskEngine.stems(b)
+        if (x.isEmpty() || y.isEmpty()) return 0.0
+        return (x intersect y).size.toDouble() / minOf(x.size, y.size)
+    }
+
+    private const val CARRY = 0.6
+
     /** The day to ask about [item]: the day after it was due (after the month, for a month), or a week after it was written. */
     fun askOn(item: Item): LocalDate = when {
         item.due == null -> item.written.plusDays(UNDATED_WAIT_DAYS)

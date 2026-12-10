@@ -105,4 +105,31 @@ class FollowUpRulesTest {
         assertNull(FollowUpRules.message("m", d("2026-10-19"), "Daniel", "Thanks, but no to the Kemp Town flat"))
         assertEquals(d("2026-11-30"), FollowUpRules.message("m", d("2026-11-08"), "Aunt Carol", "I'll send the £50 by the 30th")!!.due)
     }
+
+    // ---- edited notes
+
+    private fun item(id: String, sentence: String, source: String = "note-37", kind: FollowUpRules.Kind = FollowUpRules.Kind.PROMISE) =
+        FollowUpRules.Item(id, kind, "send the Leeds deck", "me", "Tom", LocalDate.of(2026, 11, 22), false, source, LocalDate.of(2026, 11, 17), sentence)
+
+    @Test fun anEditedSentenceKeepsItsAnswer() {
+        val old = FollowUpRules.Prior("old", "note-37", FollowUpRules.Kind.PROMISE,
+            "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.")
+        // A typo fixed, or a few words changed: the same promise.
+        assertEquals(mapOf("new" to "old"), FollowUpRules.carried(listOf(old),
+            listOf(item("new", "Tom asked for the Leeds deck by Monday — I promised I'd send it on Sunday evening."))))
+        // Another promise in the same note, a promise in another note, or a deadline: not the same.
+        assertEquals(emptyMap<String, String>(), FollowUpRules.carried(listOf(old), listOf(item("mum", "Also promised Mum I'd visit on the 29th."))))
+        assertEquals(emptyMap<String, String>(), FollowUpRules.carried(listOf(old),
+            listOf(item("elsewhere", "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.", source = "note-38"))))
+        assertEquals(emptyMap<String, String>(), FollowUpRules.carried(listOf(old),
+            listOf(item("deadline", "Tom asked for the Leeds deck by Monday — I promised I'd send it Sunday night.", kind = FollowUpRules.Kind.DEADLINE))))
+    }
+
+    @Test fun eachPriorGoesToTheClosestNewSentenceOnly() {
+        val old = FollowUpRules.Prior("old", "note-37", FollowUpRules.Kind.PROMISE, "I promised I'd send Tom the Leeds deck Sunday night.")
+        val carried = FollowUpRules.carried(listOf(old), listOf(
+            item("near", "I promised I'd send Tom the Leeds deck on Sunday night."),
+            item("far", "I promised I'd send Tom the slides.")))
+        assertEquals(mapOf("near" to "old"), carried)
+    }
 }

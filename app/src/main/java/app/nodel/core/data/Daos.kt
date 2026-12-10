@@ -199,6 +199,11 @@ interface OutcomeDao {
     @Query("UPDATE Outcome SET answer = :answer, answer_at = :at, how = :how, evidence = :evidence, evidence_date = :evidenceDate WHERE `key` = :key")
     suspend fun answer(key: String, answer: String, at: Long, how: String, evidence: String?, evidenceDate: String?)
     @Query("DELETE FROM Outcome") suspend fun clear()
+    /** Moves an outcome, with its answer and askings, to its sentence's new key after the note was edited. */
+    @Query("UPDATE Outcome SET `key` = :to, sentence = :sentence, due = :due WHERE `key` = :from")
+    suspend fun rekey(from: String, to: String, sentence: String, due: String?)
+    /** Removes an outcome whose sentence or note is gone. */
+    @Query("DELETE FROM Outcome WHERE `key` = :key") suspend fun delete(key: String)
     /** Undoes "done" that only a ticked to-do gave, after the to-do was opened again. */
     @Query("UPDATE Outcome SET answer = NULL, answer_at = NULL, how = NULL, evidence = NULL, evidence_date = NULL WHERE `key` = :key AND how = 'todo'")
     suspend fun untick(key: String)

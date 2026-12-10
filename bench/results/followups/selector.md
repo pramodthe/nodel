@@ -82,6 +82,13 @@ The rules now feed the check-in loop (`agent/loop/`):
 - **Answering.** **Done**, **Not yet** and **Drop it** answer from the notification and count as acting on it for the
   budget. A note that later shows it done closes it too.
 - **Settings.** "Ask whether I did what I said I'd do", under Check-ins, on by default.
+- **Edited notes.** An answer follows its sentence when the note is edited. The outcome is matched to the new
+  sentence that continues it (`FollowUpRules.carried`, `FollowUpRulesTest`): same note and kind, and 60% of the
+  shorter sentence's words shared. An outcome whose sentence is gone, or whose note is gone, is removed. Before this,
+  a reworded sentence was a new promise, asked about again next to the old one. This is judged against the note's
+  text in Nodel's database, so a Plans rebuild part way never removes an answer. Checked on the phone with Maya's note:
+  "send it Sunday night" → "send it on Sunday evening" kept her Done of 23 November ("1 kept its answer after its note
+  was edited"), and editing it back moved it back.
 - **Home.** The question due today that has waited longest is Home's first card, with the same three answers
   (`BriefRules.question`, `BriefQuestionTest`). An answer there is kept as one from the notification: the same answer,
   budget and "What check-ins did" line ("You said done on Home: …"), and the notification is cleared. Checked on the

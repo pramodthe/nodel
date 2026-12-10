@@ -125,7 +125,9 @@ class LoopRunner(private val graph: AppGraph) {
         val dao = graph.db.outcomes()
         var asking = 0; var kept = 0
         // As of today: a note written after an item's day can show it done too.
-        for ((key, d) in FollowUpRules.decide(read.items, read.said, asOf = java.time.LocalDate.now(), ticked = read.ticked)) {
+        val decided = FollowUpRules.decide(read.items, read.said, asOf = java.time.LocalDate.now(), ticked = read.ticked)
+        val (carried, removed) = edited(read, decided)
+        for ((key, d) in decided) {
             val item = read.items.first { it.id == key }
             val row = app.nodel.core.data.Outcome(key = key, kind = item.kind.name.lowercase(), question = "", person = item.person,
                 due = item.due?.toString(), source = item.source, sentence = item.sentence, written = item.written.toString(), askOn = "")
@@ -153,7 +155,43 @@ class LoopRunner(private val graph: AppGraph) {
             }
         }
         return (if (asking > 0) ", $asking promise${if (asking == 1) "" else "s"} to ask about" else "") +
-            (if (kept > 0) ", $kept done in a note" else "")
+            (if (kept > 0) ", $kept done in a note" else "") +
+            (if (carried > 0) ", $carried kept its answer after its note was edited" else "") +
+            (if (removed > 0) ", $removed gone from its note" else "")
+    }
+
+    /**
+     * Follows edited notes: an outcome whose sentence left its note (as the note's text is now, in Nodel's database) is
+     * moved to the new sentence that continues it ([FollowUpRules.carried]), keeping its answer and askings, or removed
+     * when nothing does or the note is gone. An outcome whose sentence is still in its note is never touched, even if
+     * Plans' records lack it for now (a rebuild part way), and nor is one from a text.
+     *
+     * @return How many were moved, and how many removed.
+     */
+    private suspend fun edited(read: FollowUpSource.Read, decided: Map<String, FollowUpRules.Decision>): Pair<Int, Int> {
+        val dao = graph.db.outcomes()
+        val rows = dao.all()
+        val have = rows.map { it.key }.toSet()
+        fun norm(s: String) = s.lowercase().replace('’', '\'').replace(Regex("\\s+"), " ").trim()
+        val gone = rows.filter { o ->
+            val note = o.source.removePrefix("doc:")
+            if (o.key in decided || !note.startsWith("note-")) return@filter false
+            val text = read.texts[note] ?: return@filter true
+            o.sentence.isNotBlank() && !norm(text).contains(norm(o.sentence))
+        }
+        if (gone.isEmpty()) return 0 to 0
+        val fresh = read.items.filter { it.id !in have && decided[it.id].let { d -> d is FollowUpRules.Decision.Ask || d is FollowUpRules.Decision.Kept } }
+        val priors = gone.mapNotNull { o ->
+            runCatching { FollowUpRules.Kind.valueOf(o.kind.uppercase()) }.getOrNull()?.let { FollowUpRules.Prior(o.key, o.source, it, o.sentence) }
+        }
+        val carry = FollowUpRules.carried(priors, fresh)
+        for ((id, from) in carry) {
+            val item = fresh.first { it.id == id }
+            dao.rekey(from, id, item.sentence, item.due?.toString())
+        }
+        val removed = gone.filter { it.key !in carry.values }
+        removed.forEach { dao.delete(it.key) }
+        return carry.size to removed.size
     }
 
     /** A follow-up is due: queue its message, or nothing if its item was done or is gone. Throws (to retry) if unreadable. */
