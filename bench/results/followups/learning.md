@@ -56,7 +56,16 @@ The other tests check one rule at a time:
 
 ## On the phone
 
-(to do)
+A quick check that the runner, its database queries and the log work, on Maya's data:
+1. `--ez loop_now true`, then `--ez loop_post_now true` and `--es loop_answer ignored`: three appointment reminders
+   swiped away.
+2. The appointment reminder still waiting was dropped: "Dropped 1: appointment reminders are paused".
+3. `--ez loop_plan true` logged "Looked at your documents and prescriptions: 4 coming up, appointment reminders paused
+   until Thu 24 Dec (you swiped away or didn't answer 3 of the last 4)", down from 8.
+4. The follow-up question waiting stayed in the queue for the next day's budget.
+5. `--ez loop_reset true` cleared it afterwards.
+
+The ask hour wasn't checked on the phone: it needs three answers on three days.
 
 ## Limits
 
