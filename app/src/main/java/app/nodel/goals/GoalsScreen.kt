@@ -123,7 +123,8 @@ fun GoalsScreen(graph: AppGraph, onBack: () -> Unit) {
         }
         item {
             Text("Counted on this phone from what Nodel already keeps: steps, your notes, ticked to-dos, your answers to check-ins, the calls and " +
-                "texts Nodel opened for you, and savings in your notes. No model, and nothing leaves the phone.",
+                "texts Nodel opened for you, and savings in your notes. No model, and nothing leaves the phone. With check-ins on, a weekly goal " +
+                "that's behind but still possible gets one nudge a week, from Thursday evening.",
                 style = MaterialTheme.typography.bodySmall, color = t.faint, modifier = Modifier.padding(start = 6.dp, top = 12.dp))
         }
     }

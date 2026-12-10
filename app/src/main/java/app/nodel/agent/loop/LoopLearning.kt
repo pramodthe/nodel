@@ -101,6 +101,7 @@ object LoopLearning {
         "appointment" -> "appointment reminders"
         "repeat" -> "repeat prescription nudges"
         Loop.OUTCOME -> "questions about what you said you'd do"
+        "goal" -> "goal nudges"
         else -> job
     }
 }

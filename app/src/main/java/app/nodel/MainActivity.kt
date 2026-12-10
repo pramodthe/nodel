@@ -353,6 +353,8 @@ class MainActivity : ComponentActivity() {
                 m.notification?.let { app.nodel.agent.loop.LoopNotifier.cancel(this@MainActivity, it) }
                 app.nodel.agent.loop.Loop.offer(this@MainActivity, "tap", "$id:acted", app.nodel.agent.loop.Loop.REPLY, "$id|${app.nodel.agent.loop.Loop.ACTED}")
                 val act = m.act ?: return@launch
+                // A page to open ("open:goals"), as Home's links do.
+                if (act.startsWith("open:")) { openRequest.value = act.removePrefix("open:"); return@launch }
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                     app.nodel.chat.Attach.ofAct(act, m.actTitle ?: m.title, null)?.let { attachRequest.value = it }
                 }

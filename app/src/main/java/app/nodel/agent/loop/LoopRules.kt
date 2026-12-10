@@ -32,13 +32,25 @@ object LoopRules {
                    val asks: Int, val answer: String?, val answeredAt: LocalDateTime?)
 
     /**
+     * A goal of the user's as it stands this week ([app.nodel.goals.GoalRules.progress]).
+     *
+     * @property line Where it stands, e.g. "1 of 3 notes so far".
+     * @property weekly True for a goal counted by the week (steps, notes, to-dos, keeping in touch): only those are
+     *     nudged, since "there's still time this week" means nothing for the share of promises kept or a saving's day.
+     */
+    data class GoalState(val id: Long, val title: String, val line: String, val met: Boolean, val behind: Boolean, val canStillMake: Boolean,
+                         val weekly: Boolean = true)
+
+    /**
      * Everything the jobs look at, read fresh for every run.
      *
      * @property paused Kinds not sent for now, e.g. "appointment" ([LoopLearning.pauses]).
      * @property askHour The hour questions are asked ([LoopLearning.askHour]), e.g. 20.
+     * @property goals The user's goals as they stand this week.
      */
     data class Items(val appointments: List<Appointment> = emptyList(), val repeats: List<Repeat> = emptyList(),
-                     val asks: List<Ask> = emptyList(), val paused: Set<String> = emptySet(), val askHour: Int = ASK_HOUR)
+                     val asks: List<Ask> = emptyList(), val paused: Set<String> = emptySet(), val askHour: Int = ASK_HOUR,
+                     val goals: List<GoalState> = emptyList())
 
     /** A follow-up to set: wake at [at] for the item [key] names. [label] says what it's for, e.g. "Blood test, Fri 4 Dec". */
     data class FollowUp(val key: String, val at: LocalDateTime, val label: String = "")
@@ -60,12 +72,29 @@ object LoopRules {
     const val AGAIN_DAYS = 3L
     /** Never asked more than this many days after its day: by then it's history, not a loop to close. */
     const val STALE_DAYS = 21L
+    /** A goal behind but still possible is nudged once a week, from Thursday at 18:00, until Saturday ends. */
+    val GOAL_DAY: java.time.DayOfWeek = java.time.DayOfWeek.THURSDAY
+    const val GOAL_HOUR = 18
 
     /** Returns the key of the follow-up for [a], e.g. "appointment:158:2026-12-04T09:15". */
     fun key(a: Appointment) = "appointment:${a.noteId}:${a.at}"
 
     /** Returns the key of the follow-up for [r], e.g. "repeat:levetiracetam:2026-12-18". */
     fun key(r: Repeat) = "repeat:${r.key}:${r.due}"
+
+    /** Returns the key of the nudge about goal [id] in the week starting [monday], e.g. "goal:3:2026-12-07". */
+    fun goalKey(id: Long, monday: LocalDate) = "goal:$id:$monday"
+
+    private fun monday(now: LocalDateTime): LocalDate = now.toLocalDate().minusDays((now.dayOfWeek.value - 1).toLong())
+
+    // The goal to nudge about this week, if any: the first one behind that can still be made, between Thursday 18:00
+    // and the end of Saturday. One a week at most, so goals never crowd out the rest.
+    private fun goalNudge(items: Items, now: LocalDateTime): Pair<GoalState, LocalDateTime>? {
+        val monday = monday(now)
+        if (now.toLocalDate().isAfter(monday.plusDays(5))) return null
+        val g = items.goals.firstOrNull { it.weekly && !it.met && it.behind && it.canStillMake } ?: return null
+        return g to maxOf(monday.plusDays((GOAL_DAY.value - 1).toLong()).atTime(GOAL_HOUR, 0), now)
+    }
 
     /** Returns the key of the [n]th asking of [a], e.g. "outcome:PROMISE:note-37:1a2b3c4d:2026-11-22#1". */
     fun key(a: Ask, n: Int) = "outcome:${a.key}#$n"
@@ -114,7 +143,8 @@ object LoopRules {
             val day = askDay(a, n, now.toLocalDate())
             FollowUp(key(a, n), maxOf(day.atTime(items.askHour, 0), now), a.question)
         }
-        return (appointments + repeats + asks).distinctBy { it.key }.filter { job(it.key) !in items.paused }
+        val goal = goalNudge(items, now)?.let { (g, at) -> FollowUp(goalKey(g.id, monday(now)), at, g.title) }
+        return (appointments + repeats + asks + listOfNotNull(goal)).distinctBy { it.key }.filter { job(it.key) !in items.paused }
     }
 
     /** The day the [n]th asking of [a] is due: its day, or 3 days after "Not yet". */
@@ -150,6 +180,11 @@ object LoopRules {
                 Message(key, Loop.OUTCOME, a.question, "You wrote ${day(a.written, now.toLocalDate())}: “${a.sentence.trim()}”",
                     "", "", a.question, "You said you would, so Nodel asks once, the day after, so you can tick it off.")
             }
+        // A goal's nudge, only while it is still this week's and still behind but possible.
+        key.startsWith("goal:") -> goalNudge(items, now)?.first?.takeIf { goalKey(it.id, monday(now)) == key }?.let { g ->
+            Message(key, "goal", g.title, "${g.line.replaceFirstChar { it.uppercase() }}. There's still time this week.", "Open goals", "open:goals", g.title,
+                "You set this goal, so Nodel looks mid-week and nudges only when you're behind but can still make it.")
+        }
         else -> null
     }
 
@@ -202,7 +237,7 @@ object Pacing {
     data class Decision(val post: List<OutboxMessage>, val retryAt: LocalDateTime?)
 
     // What goes first when several are ready.
-    private val RANK = mapOf("appointment" to 0, "repeat" to 1, Loop.OUTCOME to 2)
+    private val RANK = mapOf("appointment" to 0, "repeat" to 1, Loop.OUTCOME to 2, "goal" to 3)
 
     /** Returns true between 22:00 and 08:00. */
     fun quiet(t: LocalDateTime) = t.hour >= QUIET_FROM || t.hour < QUIET_UNTIL

@@ -298,8 +298,16 @@ class LoopRunner(private val graph: AppGraph) {
             }
             // What the answers taught: kinds paused, and the hour questions are asked.
             val history = history(LocalDateTime.now())
+            // The user's goals as they stand this week (rules over Nodel's records, no model).
+            val goals = graph.db.goals().all().takeIf { it.isNotEmpty() }?.let { all ->
+                val today = java.time.LocalDate.now()
+                val r = app.nodel.goals.GoalRecords(graph).read(today.minusDays(35), today)
+                all.map { g -> app.nodel.goals.GoalRules.progress(g, r, today).let { p ->
+                    LoopRules.GoalState(g.id, p.title, p.line, p.met, p.behind, p.canStillMake, weekly = g.kind in setOf("steps", "notes", "todos", "contact"))
+                } }
+            }.orEmpty()
             LoopRules.Items(appointments, repeats, asks, LoopLearning.pauses(history, LocalDateTime.now()).map { it.job }.toSet(),
-                LoopLearning.askHour(history))
+                LoopLearning.askHour(history), goals)
         }.onFailure { Loop.log("records unreadable: ${it.javaClass.simpleName}") }.getOrNull()
     }
 
