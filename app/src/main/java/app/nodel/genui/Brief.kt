@@ -45,6 +45,22 @@ object BriefRules {
         return Item("question:${a.key}", "question", a.question, "You wrote on $wrote: “$said”", noteId, null, 0)
     }
 
+    /**
+     * A "maybe the same" question for Home: two people, places or things memory couldn't tell apart ("Is Tom the same
+     * person as Tom Baker?"), answered Same, Different or Not sure on its card.
+     *
+     * @param what What both are, e.g. "person" ([app.nodel.chat.SameText.what]).
+     * @param why Why memory wonders, e.g. "Both are linked to Acme.".
+     * @param facts What memory knows of each, one line each, e.g. "Tom Baker works at Acme".
+     * @return The item, after a due check-in question (rank 1).
+     */
+    fun same(aId: String, bId: String, a: String, b: String, what: String, why: String, facts: List<String>): Item {
+        // A person's name reads as one; another thing's ("appointment") needs quotes to be read as a name.
+        fun name(n: String) = if (what == "person") n else "“$n”"
+        return Item("same:$aId|$bId", "same", "Is ${name(a)} the same $what as ${name(b)}?",
+            (listOf(why) + facts).joinToString("\n") { it.replaceFirstChar { c -> c.uppercase() } }, null, null, 1)
+    }
+
     /** When "Remind me" on a promise rings: overdue or undated → tomorrow 9:00; due today → 18:00 (or in an hour); later → that day, 9:00. */
     fun remindAt(kind: String, due: LocalDate?, now: LocalDateTime): LocalDateTime = when {
         // Due today: this evening, or in 30–90 minutes (on the hour) if it's already evening.
@@ -109,6 +125,21 @@ class Brief(private val g: AppGraph, private val context: Context) {
     /** Today, or the day a test set (debug `--es brief_today 2026-12-06`, to see a Sunday's review on another day). */
     fun today(): LocalDate = prefs.getString("debug_today", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
 
+    /**
+     * Answers Home's "maybe the same" question: memory merges the two ("same") or keeps them apart for good
+     * ("different"), as Ask's card does; "later" asks again another day. Either way no other such question comes today.
+     *
+     * @param key The item's key, e.g. "same:<id>|<id>".
+     * @param answer "same", "different" or "later".
+     */
+    suspend fun answerSame(key: String, answer: String, today: LocalDate = today()) {
+        prefs.edit().putString("same_day", today.toString()).apply()
+        if (answer == "later") { mark(key, "later", today); return }
+        val pair = g.memoryAgent.duplicates().firstOrNull { key == "same:${it.aId}|${it.bId}" } ?: return
+        val r = runCatching { g.memoryAgent.settle(pair, answer == "same") }
+        android.util.Log.i("NodelBrief", "maybe the same on Home: ${pair.aName} / ${pair.bName} → $answer: ${r.getOrNull()?.action ?: r.exceptionOrNull()}")
+    }
+
     /** Done = hidden for good; Later = hidden until tomorrow. */
     fun mark(key: String, action: String, today: LocalDate = LocalDate.now()) {
         prefs.edit().putString(key, if (action == "done") "done" else "until:${today.plusDays(1)}").apply()
@@ -137,7 +168,17 @@ class Brief(private val g: AppGraph, private val context: Context) {
                     o.source.removePrefix("doc:").removePrefix("note-").toLongOrNull()
             }, today)
         }.getOrNull()
-        return (listOfNotNull(question) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
+        // One "maybe the same" question a day at most, the oldest memory flagged.
+        val same = if (prefs.getString("same_day", null) == today.toString()) null else runCatching {
+            val types = g.memory.ontology?.relationshipTypes().orEmpty().toSet()
+            g.memoryAgent.duplicates().firstOrNull { !hidden("same:${it.aId}|${it.bId}", today) }?.let { p ->
+                fun line(name: String, facts: List<String>) = facts.take(2).joinToString("; ") { app.nodel.chat.SameText.readable(it, types) }.ifEmpty { "$name: nothing else known yet" }
+                BriefRules.same(p.aId, p.bId, p.aName, p.bName, app.nodel.chat.SameText.what(p.type),
+                    "Both are linked to " + p.shared.take(2).joinToString(" and ") { app.nodel.chat.SameText.readable(it, types) } + ".",
+                    listOf(line(p.aName, p.aFacts), line(p.bName, p.bFacts)))
+            }
+        }.getOrNull()
+        return (listOfNotNull(question, same) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
     }
 
     /** How many items Home shows; the rest wait for tomorrow's brief or a Done. */

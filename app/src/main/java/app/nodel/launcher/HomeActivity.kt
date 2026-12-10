@@ -230,6 +230,8 @@ private fun Suggestions(graph: AppGraph, ctx: android.content.Context, resumes: 
             val c = e.context
             when (e.type) {
                 "brief" -> { briefer.mark("${c["key"]}", "${c["action"]}"); version++ }
+                // Same, Different, Not sure on a "maybe the same" question.
+                "brief_same" -> scope.launch { briefer.answerSame("${c["key"]}", "${c["answer"]}"); version++ }
                 // Done, Not yet, Drop it on a check-in's question: kept as from its notification.
                 "brief_answer" -> scope.launch {
                     app.nodel.agent.loop.Loop.answerOnHome(ctx, graph.db.outcomes(), "${c["key"]}".removePrefix("question:"), "${c["answer"]}")
