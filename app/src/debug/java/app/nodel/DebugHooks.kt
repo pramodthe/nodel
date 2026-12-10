@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
  * - `--ez loop_plan true`: check-ins look at the records now; `--ez loop_now true` / `--ei loop_in <seconds>`: every
  *   check-in follow-up is due now / then; `--ez loop_post_now true`: post the newest queued check-in now, ignoring quiet
  *   hours and the budget; `--ez loop_reset true`: empty the loop and start it again; `--ez loop_on true|false`: check-ins
- *   on or off; `--ez outcomes_dump true`: every follow-up question's outcome.
+ *   on or off; `--ez outcomes_dump true`: every follow-up question's outcome; `--es loop_answer ignored|later|acted|kept|
+ *   not_yet|dropped`: answer the newest sent check-in as its notification would (`ignored` is a swipe).
  * - `--ei model_bg_check <seconds>`: close LFM3, then try it from a background job after that many seconds (send Nodel
  *   to the background meanwhile) and log what Android allowed ([app.nodel.spike.BackgroundModelCheck]).
  */
@@ -332,6 +333,16 @@ object DebugHooks {
                     app.nodel.agent.loop.LoopNotifier.post(activity, listOf(m))?.let { dao.sent(listOf(m.id), System.currentTimeMillis(), it) }
                     // As the outbox does: a follow-up question posted is a question asked.
                     app.nodel.agent.loop.LoopRules.outcomeKey(m.key)?.let { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
+                }
+            }
+            // --es loop_answer ignored: answers the newest sent check-in with no answer, as its notification would (tests only).
+            intent.getStringExtra("loop_answer")?.let { outcome ->
+                intent.removeExtra("loop_answer")
+                graph.scope.launch {
+                    val m = app.nodel.agent.loop.Loop.db(activity).newestUnanswered()
+                    if (m == null) { android.util.Log.i("NodelDebug", "loop_answer: nothing sent waits for an answer"); return@launch }
+                    app.nodel.agent.loop.Loop.offer(activity, "debug", "${m.id}:$outcome", app.nodel.agent.loop.Loop.REPLY, "${m.id}|$outcome")
+                    android.util.Log.i("NodelDebug", "loop_answer: ${m.job} \"${m.title}\" → $outcome")
                 }
             }
             // --ez loop_reset true: empties the loop (events, timers, messages, runs, budget) and starts it again.

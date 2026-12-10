@@ -31,9 +31,14 @@ object LoopRules {
     data class Ask(val key: String, val question: String, val sentence: String, val written: LocalDate, val askOn: LocalDate,
                    val asks: Int, val answer: String?, val answeredAt: LocalDateTime?)
 
-    /** Everything the jobs look at, read fresh for every run. */
+    /**
+     * Everything the jobs look at, read fresh for every run.
+     *
+     * @property paused Kinds not sent for now, e.g. "appointment" ([LoopLearning.pauses]).
+     * @property askHour The hour questions are asked ([LoopLearning.askHour]), e.g. 20.
+     */
     data class Items(val appointments: List<Appointment> = emptyList(), val repeats: List<Repeat> = emptyList(),
-                     val asks: List<Ask> = emptyList())
+                     val asks: List<Ask> = emptyList(), val paused: Set<String> = emptySet(), val askHour: Int = ASK_HOUR)
 
     /** A follow-up to set: wake at [at] for the item [key] names. [label] says what it's for, e.g. "Blood test, Fri 4 Dec". */
     data class FollowUp(val key: String, val at: LocalDateTime, val label: String = "")
@@ -48,7 +53,7 @@ object LoopRules {
     const val EVENING = 18
     /** How many days before a repeat is due Nodel nudges. */
     const val REPEAT_DAYS = 7L
-    /** The hour a follow-up question is asked. */
+    /** The hour a follow-up question is asked until the user's answers say another ([LoopLearning.askHour]). */
     const val ASK_HOUR = 9
     /** A follow-up question is asked at most this many times: once, and once more 3 days after "Not yet". */
     const val MAX_ASKS = 2
@@ -78,9 +83,18 @@ object LoopRules {
         else -> null
     }
 
+    /** The kind of message a follow-up's key is for, e.g. "appointment" for "appointment:158:2026-12-04T09:15". */
+    fun job(key: String): String = when {
+        key.startsWith("appointment:") -> "appointment"
+        key.startsWith("repeat:") -> "repeat"
+        key.startsWith("outcome:") -> Loop.OUTCOME
+        else -> key.substringBefore(':')
+    }
+
     /**
      * Returns the follow-ups to set for [items]: each appointment still ahead at 18:00 the day before, each repeat not
-     * yet ordered at 9:00 a week before it's due. One already past its time but whose item is still ahead is due now.
+     * yet ordered at 9:00 a week before it's due, each question at [Items.askHour] on its day. One already past its time
+     * but whose item is still ahead is due now. None of a kind that is paused ([Items.paused]).
      *
      * @param items Nodel's records, read now.
      * @param now The phone's time.
@@ -96,20 +110,21 @@ object LoopRules {
         val asks = items.asks.mapNotNull { a ->
             val n = nextAsking(a, now.toLocalDate()) ?: return@mapNotNull null
             val day = if (n == 1) a.askOn else (a.answeredAt?.toLocalDate() ?: now.toLocalDate()).plusDays(AGAIN_DAYS)
-            FollowUp(key(a, n), maxOf(day.atTime(ASK_HOUR, 0), now), a.question)
+            FollowUp(key(a, n), maxOf(day.atTime(items.askHour, 0), now), a.question)
         }
-        return (appointments + repeats + asks).distinctBy { it.key }
+        return (appointments + repeats + asks).distinctBy { it.key }.filter { job(it.key) !in items.paused }
     }
 
     /**
      * Returns the message for the follow-up [key], or null when there is nothing to say any more: the appointment
-     * passed or left Documents, or the repeat was ordered.
+     * passed or left Documents, the repeat was ordered, the question was answered, or its kind is paused.
      *
      * @param key A follow-up's key, from [followUps].
      * @param items Nodel's records, read now (not when the follow-up was set).
      * @param now The phone's time.
      */
     fun message(key: String, items: Items, now: LocalDateTime): Message? = when {
+        job(key) in items.paused -> null
         key.startsWith("appointment:") -> items.appointments.firstOrNull { key(it) == key }?.takeIf { it.at.isAfter(now) }?.let { a ->
             Message(key, "appointment", "${a.what} ${day(a.at.toLocalDate(), now.toLocalDate())}, ${clock(a.at)}",
                 "${app.nodel.genui.BriefRules.from(a.type).replaceFirstChar { it.uppercase() }}. Add it to your calendar?",

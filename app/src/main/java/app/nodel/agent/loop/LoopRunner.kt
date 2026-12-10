@@ -72,13 +72,36 @@ class LoopRunner(private val graph: AppGraph) {
         val items = items() ?: return "Couldn't read your records; nothing changed, the next check-in looks again"
         val now = LocalDateTime.now()
         val wanted = LoopRules.followUps(items, now)
+        val learned = runCatching { learned(now) }.getOrDefault("")
         var added = 0
-        for (f in wanted) if (dao.addTimer(LoopTimer(f.key, Loop.FOLLOW_UP, Loop.FIRE, Loop.ms(f.at), label = f.label)) != -1L) added++
+        // One already set keeps its key; it moves if its time changed (questions follow the hour the user answers).
+        for (f in wanted) {
+            if (dao.addTimer(LoopTimer(f.key, Loop.FOLLOW_UP, Loop.FIRE, Loop.ms(f.at), label = f.label)) != -1L) added++
+            else dao.moveUnfired(f.key, Loop.ms(f.at))
+        }
         val keys = wanted.map { it.key }.toSet()
         val gone = dao.timers().filter { it.kind == Loop.FOLLOW_UP && it.job == Loop.FIRE && it.key !in keys }.map { it.key }
         if (gone.isNotEmpty()) dao.deleteUnfired(gone)
         return "Looked at your documents and prescriptions: ${wanted.size} coming up" +
-            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "") + promises
+            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "") + promises + learned
+    }
+
+    // What the answers taught, for the log: ", appointment reminders paused until Mon 21 Dec (…)", ", questions at 20:00 (…)".
+    private suspend fun learned(now: LocalDateTime): String {
+        val history = history(now)
+        val day = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.UK)
+        val paused = LoopLearning.pauses(history, now).joinToString("") { p ->
+            ", ${LoopLearning.name(p.job)} paused until ${p.until.format(day)} (you swiped away or didn't answer 3 of the last 4)"
+        }
+        val hour = LoopLearning.askHour(history)
+        return paused + if (hour != LoopRules.ASK_HOUR && Loop.outcomesOn(context)) ", questions at $hour:00, when you usually answer them" else ""
+    }
+
+    /** What was sent in the last 90 days, and what the user did with it. */
+    private suspend fun history(now: LocalDateTime): List<LoopLearning.Sent> {
+        val zone = java.time.ZoneId.systemDefault()
+        fun time(ms: Long) = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(ms), zone)
+        return dao.sentSince(Loop.ms(now.minusDays(90))).map { LoopLearning.Sent(it.job, time(it.sentAt), it.outcome, it.outcomeAt?.let(::time)) }
     }
 
     /**
@@ -132,6 +155,7 @@ class LoopRunner(private val graph: AppGraph) {
     /** A follow-up is due: queue its message, or nothing if its item was done or is gone. Throws (to retry) if unreadable. */
     private suspend fun fire(key: String): String {
         val items = items() ?: throw IllegalStateException("records unreadable")
+        if (LoopRules.job(key) in items.paused) return "Not sent: ${LoopLearning.name(LoopRules.job(key))} are paused"
         val m = LoopRules.message(key, items, LocalDateTime.now()) ?: return "Nothing to say: done or gone since it was set"
         val id = dao.queue(OutboxMessage(key = m.key, job = m.job, title = m.title, text = m.text, actLabel = m.actLabel, act = m.act,
             actTitle = m.actTitle, why = m.why, createdAt = System.currentTimeMillis()))
@@ -172,7 +196,9 @@ class LoopRunner(private val graph: AppGraph) {
         val r = LoopRules.refresh(queued, items, now)
         if (r.stale.isNotEmpty()) {
             dao.deleteQueued(r.stale.map { it.id })
-            log("Dropped ${r.stale.size}: done or gone before it was shown")
+            val (paused, gone) = r.stale.partition { it.job in items.paused }
+            if (gone.isNotEmpty()) log("Dropped ${gone.size}: done or gone before it was shown")
+            if (paused.isNotEmpty()) log("Dropped ${paused.size}: " + paused.map { LoopLearning.name(it.job) }.distinct().joinToString(" and ") + " are paused")
         }
         if (r.current.isEmpty()) return
         if (!LoopNotifier.canNotify(context)) {
@@ -228,7 +254,10 @@ class LoopRunner(private val graph: AppGraph) {
                 LoopRules.Ask(o.key, o.question, o.sentence, java.time.LocalDate.parse(o.written), java.time.LocalDate.parse(o.askOn), o.asks,
                     o.answer, o.answerAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) })
             }
-            LoopRules.Items(appointments, repeats, asks)
+            // What the answers taught: kinds paused, and the hour questions are asked.
+            val history = history(LocalDateTime.now())
+            LoopRules.Items(appointments, repeats, asks, LoopLearning.pauses(history, LocalDateTime.now()).map { it.job }.toSet(),
+                LoopLearning.askHour(history))
         }.onFailure { Loop.log("records unreadable: ${it.javaClass.simpleName}") }.getOrNull()
     }
 

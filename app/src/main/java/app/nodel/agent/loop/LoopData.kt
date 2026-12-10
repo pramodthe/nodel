@@ -174,6 +174,9 @@ interface LoopDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addTimer(t: LoopTimer): Long
     @Upsert suspend fun putTimer(t: LoopTimer)
+    /** Moves a follow-up that hasn't fired to [at] (the hour questions are asked changed). Returns 0 if nothing moved. */
+    @Query("UPDATE LoopTimer SET at = :at WHERE `key` = :key AND active = 1 AND fired_at IS NULL AND at != :at")
+    suspend fun moveUnfired(key: String, at: Long): Int
     @Query("SELECT * FROM LoopTimer WHERE active = 1 ORDER BY at LIMIT 1") suspend fun nextTimer(): LoopTimer?
     @Query("SELECT * FROM LoopTimer WHERE active = 1 AND at <= :now ORDER BY at") suspend fun dueTimers(now: Long): List<LoopTimer>
     @Query("SELECT * FROM LoopTimer WHERE active = 1 ORDER BY at") suspend fun timers(): List<LoopTimer>
@@ -188,6 +191,9 @@ interface LoopDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun queue(m: OutboxMessage): Long
     @Query("SELECT * FROM OutboxMessage WHERE state = 'queued' ORDER BY created_at, id") suspend fun queued(): List<OutboxMessage>
     @Query("SELECT * FROM OutboxMessage WHERE id = :id") suspend fun message(id: Long): OutboxMessage?
+    /** The message sent most recently that has no answer yet (for tests). */
+    @Query("SELECT * FROM OutboxMessage WHERE state = 'sent' AND outcome IS NULL ORDER BY sent_at DESC, id DESC LIMIT 1")
+    suspend fun newestUnanswered(): OutboxMessage?
     @Query("UPDATE OutboxMessage SET state = 'sent', sent_at = :at, notification = :notification WHERE id IN (:ids)")
     suspend fun sent(ids: List<Long>, at: Long, notification: Int)
     /** Removes the queued messages of [jobs], e.g. Think ahead's when it is turned off. */
@@ -215,6 +221,12 @@ interface LoopDao {
     @Query("SELECT `key` FROM Thought") suspend fun thoughtKeys(): List<String>
     /** Titles of the reminders Think ahead offered (lower case), so it never thinks about its own suggestions. */
     @Query("SELECT lower(act_title) FROM OutboxMessage WHERE job = 'think' AND act_title IS NOT NULL") suspend fun thinkTitles(): List<String>
+
+    /** A message sent, with what the user did with it (times in epoch ms). */
+    data class SentRow(val job: String, val sentAt: Long, val outcome: String?, val outcomeAt: Long?)
+    /** The messages sent since [since] (epoch ms), for what check-ins learn from the answers ([LoopLearning]). */
+    @Query("SELECT job, sent_at AS sentAt, outcome, outcome_at AS outcomeAt FROM OutboxMessage WHERE state = 'sent' AND sent_at >= :since")
+    suspend fun sentSince(since: Long): List<SentRow>
 
     /** A question asked before, with what happened to it. */
     data class Asked(val title: String, val state: String, val outcome: String?)
