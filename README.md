@@ -392,92 +392,100 @@ Nodel is one Android app with no server of its own. Everything it knows lives in
 
 Everything is one Android app. What you capture is saved first in a Room database, then each note and document becomes
 a **source** of the context graph, a single [Relate](https://github.com/relatedb/relate) file (`memory.rl`), Neo4j's
-embedded graph database, queried in Cypher. Memory's people, places and facts and five agents' own records live side by
-side in that file, each part under its own ontology, all joined to the source they were read from. Ask sends each
-message to one agent; the graph agents answer with fixed Cypher functions, memory answers from the notes with the graph
-showing where to look.
+embedded graph database, queried in Cypher. Memory's people, places and facts and five agents' own records (Health,
+Finance, Personal, Plans, Actions) live side by side in that file, each part under its own ontology, all joined to the
+source they were read from. Learning a note: GLiNER2.5 marks the names, code lists every fact the ontology allows, d1
+answers yes or no to each, and relate-memory keeps a fact only if its quote is in your exact words. Ask's router (a route
+you corrected, then rules, then d1) sends each message to one agent: the graph agents, tried in turn (Actions, Health,
+Finance, Personal, Plans), answer with fixed Cypher functions d1 chooses among; memory answers a person with a card from
+the graph, and anything else from the notes (vectors and full text), with the graph showing where to look; the device
+agent shows what it will do and waits for you; the general agent answers the time and dates in code, the rest with LFM3.
 
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TB
   subgraph UI["What you use"]
     direction LR
-    CAP["Capture<br/>type · speak · share · photograph"]
-    ASK["Ask<br/>text · voice · a photo"]
-    LIVE["Live<br/>hands-free talk · camera"]
+    CAP["Capture<br/>type, speak,<br/>share, snap"]
+    ASK["Ask<br/>text, voice,<br/>a photo"]
+    LIVE["Live<br/>hands-free<br/>talk, camera"]
   end
 
-  CAP --> Q[("Job queue · Room<br/>survives restarts")]
-  Q --> PIPE["Read photos and PDFs · LFM3-Omni<br/>cut into pieces · embed · LFM2.5-Embedding"]
-  PIPE --> ROOM[("Room database<br/>notes · documents · pieces + vectors<br/>to-dos · health log · Activity log")]
-  ROOM --> SYNC["SourceSync<br/>each note or document is a source:<br/>save · learn a part at a time · forget"]
-  SYNC --> LX["LfmExtraction<br/>GLiNER2.5 marks names · code lists possible facts<br/>d1 answers yes or no · cue words"]
-  LX --> RM["relate-memory 0.2.0<br/>keeps a fact only if its type is in the ontology<br/>and its quote is in your exact words"]
+  CAP --> Q[("Job queue<br/>in Room")]
+  Q --> PIPE["Read photos<br/>and PDFs,<br/>embed pieces"]
+  PIPE --> ROOM[("Room<br/>notes, docs,<br/>vectors, logs")]
+  ROOM --> SYNC["SourceSync<br/>each note is<br/>a source"]
+  SYNC --> LX["Extraction<br/>GLiNER2.5<br/>names; d1<br/>says yes/no"]
+  LX --> RM["relate-memory<br/>keeps facts<br/>quoted from<br/>your words"]
   RM --> MEMB
-  ROOM --> REB["Agents' rebuilds<br/>rules find amounts, IDs, days, medicines<br/>d1 says what each is"]
+  ROOM --> REB["Rebuilds<br/>rules and d1<br/>read records"]
   REB --> AGB
 
-  LIVE -- "speech written down by LFM3-Omni<br/>not English: ignored" --> ASK
-  ASK --> RT{"Router<br/>a route you corrected → rules → d1"}
-  RT -- "a question about your records" --> GA["Graph agents, in turn<br/>Actions → Health → Finance → Personal → Plans<br/>d1 picks one of a few fixed Cypher functions"]
+  LIVE -- "speech written down;<br/>not English: ignored" --> ASK
+  ASK --> RT{"Router<br/>rules, d1"}
+  RT -- "your records" --> GA["Graph agents<br/>d1 picks a<br/>Cypher query"]
   GA <-->|Cypher| AGB
-  RT -- memory --> MEM["Memory<br/>a person card from the graph<br/>or an answer from the notes"]
-  MEM <-->|"who links to whom"| MEMB
-  MEM --> NS["Notes search · Room vectors + full text<br/>d1 quotes your sentence, or LFM3 answers with [n] citations"]
-  RT -- "phone action" --> DEV["Device agent<br/>rules · d1 chooses · LFM3 fills fields<br/>checked · you confirm · undo"]
+  RT -- memory --> MEM["Memory<br/>person card<br/>or notes"]
+  MEM <-->|"who links<br/>to whom"| MEMB
+  MEM --> NS["Notes search<br/>vectors and<br/>full text;<br/>cites notes"]
+  RT -- "phone action" --> DEV["Device agent<br/>you confirm,<br/>undo"]
   DEV --> ROOM
-  RT -- "everyday question" --> GEN["General agent<br/>clock and calendar in code · LFM3"]
+  RT -- "everyday" --> GEN["General<br/>clock, LFM3"]
 
   subgraph REL["memory.rl · Relate 1.6.0 · one embedded graph file"]
     direction LR
-    MEMB["Memory<br/>people · places · organisations<br/>facts with quotes · history · preferences"]
-    AGB["Agents' records<br/>Health · Finance · Personal · Plans · Actions<br/>each under its own ontology"]
-    AGB -- "FROM_SOURCE · links to people and places" --> MEMB
+    MEMB["Memory<br/>people,<br/>places,<br/>facts with<br/>quotes"]
+    AGB["Agents'<br/>records<br/>Health,<br/>Finance,<br/>Personal,<br/>Plans,<br/>Actions"]
+    AGB -- "FROM_SOURCE,<br/>people, places" --> MEMB
   end
-  REL -- "You → Export my memory<br/>the blocks you choose" --> RL[(".rl file<br/>on a laptop: relate CLI · Cypher · read-only MCP")]
+  REL -- "Export: the<br/>blocks you choose" --> RL[(".rl file<br/>on a laptop")]
 
   subgraph ENG["Models: llama.cpp, one app process each, on the NPU"]
     direction LR
     LFM["LFM3-1.7B<br/>writes"]
     D1["d1-2B<br/>decides"]
-    EMB["LFM2.5-Embedding<br/>finds"]
-    OMNI["LFM3-Omni-2B<br/>reads · hears · speaks"]
-    VL["LFM3-VL-2B<br/>meal photos · optional"]
+    EMB["LFM2.5-<br/>Embedding<br/>finds"]
+    OMNI["LFM3-Omni<br/>reads, hears,<br/>speaks"]
+    VL["LFM3-VL<br/>meal photos"]
   end
 ```
 
 ### How the app talks to Relate
 
 Nodel has no graph server: Relate runs inside the app's own process. relate-memory (the author's memory library, pure
-Kotlin) and the agents' code both reach the same file through Relate's Java client and its native engine, built for
-arm64. One writer holds the file at a time (`memory/NodelMemory`).
+Kotlin) and the agents' code (`HealthGraph`, `FinanceGraph`, `PersonalGraph`, `PlansGraph`, `ActionsGraph` write;
+`HealthAsk`, `FinanceAsk`, … read) both reach the same file through Relate's Java client
+(`ai.relatedb:relate-android` 1.6.0) and its native engine, built for arm64. One writer holds the file at a time
+(`memory/NodelMemory`). Each agent's ontology (a YAML file in the Neo4j Ontology Graph Spec format) is translated in a
+scratch file and added to the graph type; the Memory screen is relate-memory's own graph viewer; an export is a fresh
+`.rl` file with the blocks you choose, which a laptop's `relate` tool or Relate's read-only MCP server opens.
 
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   subgraph APP["Nodel's process · Kotlin"]
     direction TB
-    NM["NodelMemory<br/>opens memory.rl, one writer"]
-    LIB["relate-memory-core 0.2.0<br/>sources · extraction checks · facts · merges · search"]
-    AG["Agents' graphs<br/>HealthGraph · FinanceGraph · PersonalGraph<br/>PlansGraph · ActionsGraph · SourceLinks"]
-    ONT["OntologyRules<br/>each agent's ontology YAML<br/>(Neo4j Ontology Graph Spec)"]
-    ASKS["Agents' answers<br/>HealthAsk · FinanceAsk · PersonalAsk<br/>PlansAsk · ActionsAsk"]
-    VIEW["Memory screen<br/>relate-memory's graph viewer<br/>+ AgentLayer, in a WebView"]
-    EXP["MemoryExport<br/>copies the live graph, block by block"]
+    NM["NodelMemory<br/>one writer"]
+    LIB["relate-memory<br/>0.2.0"]
+    AG["Agents'<br/>graphs"]
+    ONT["Ontology<br/>rules, one<br/>per agent"]
+    ASKS["Agents'<br/>answers"]
+    VIEW["Memory<br/>screen"]
+    EXP["Export"]
   end
-  JAVA["Relate Java client<br/>ai.relatedb:relate-android 1.6.0"]
-  ENGINE["Relate engine<br/>native · JNI · arm64-v8a"]
-  FILE[("files/memory.rl")]
+  JAVA["Relate Java<br/>client 1.6.0"]
+  ENGINE["Relate<br/>engine<br/>native, arm64"]
+  FILE[("memory.rl")]
   OUT[("export.rl")]
-  LAPTOP["A laptop<br/>relate CLI · Cypher<br/>read-only MCP for an assistant"]
+  LAPTOP["A laptop<br/>relate CLI,<br/>MCP"]
 
   NM --> LIB --> JAVA
-  AG -- "MERGE / CREATE in Cypher" --> JAVA
-  ASKS -- "fixed Cypher functions" --> JAVA
-  ONT -- "translated in a scratch file,<br/>then ALTER CURRENT GRAPH TYPE ADD" --> JAVA
+  AG -- "MERGE, CREATE" --> JAVA
+  ASKS -- "fixed queries" --> JAVA
+  ONT -- "ALTER CURRENT<br/>GRAPH TYPE ADD" --> JAVA
   VIEW --> LIB
   EXP --> JAVA
-  JAVA --> ENGINE --> FILE
+  JAVA -- JNI --> ENGINE --> FILE
   EXP --> OUT --> LAPTOP
 ```
 
@@ -493,29 +501,33 @@ read from, and the people, places and organisations memory already knows.
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-  U(("User")) -- HAS_CONVERSATION --> S["Source<br/>a note or a document<br/>(Ask's chat is a Conversation)"]
+  U(("User")) -- HAS_CONVERSATION --> S["Source<br/>a note or<br/>a document"]
   U -- HAS_PREFERENCE --> P["Preference"]
-  S -- HAS_MESSAGE --> M["Message<br/>one part of the source"]
-  M -- HAS_CHUNK --> C["Chunk<br/>+ its vector"]
-  M -- MENTIONS --> E["Entity<br/>Person · Organization · Location<br/>Event · Object"]
-  M -- STATES --> F["Fact<br/>type · exact quote<br/>valid from · ended"]
+  S -- HAS_MESSAGE --> M["Message<br/>one part"]
+  M -- HAS_CHUNK --> C["Chunk<br/>+ vector"]
+  M -- MENTIONS --> E["Entity<br/>a person,<br/>place, thing"]
+  M -- STATES --> F["Fact<br/>type, quote,<br/>valid, ended"]
   E -- SUBJECT_OF --> F
   F -- OBJECT --> E2["Entity"]
-  F -- SUPERSEDED_BY --> F2["Fact · what replaced it"]
+  F -- SUPERSEDED_BY --> F2["Newer fact"]
 
   subgraph AGENTS["The agents' records"]
     direction TB
-    H["Health<br/>Medicine · Prescription · LabReport · LabResult"]
-    FI["Finance<br/>Spending · Bill · Income · Payment<br/>Loan · Regular · Saving · Warranty"]
-    PE["Personal<br/>Identifier · Secret · ContactPoint<br/>Address · Expiry · MedicalDetail"]
-    PL["Plans<br/>Plan · Promise · Deadline"]
-    AC["Actions<br/>Action → USED → Tool (40 phone tools)"]
+    H["Health<br/>Medicine,<br/>LabResult …"]
+    FI["Finance<br/>Spending,<br/>Bill, Loan …"]
+    PE["Personal<br/>Identifier,<br/>Secret …"]
+    PL["Plans<br/>Plan,<br/>Promise …"]
+    AC["Actions<br/>Action, Tool"]
   end
   AGENTS -- FROM_SOURCE --> S
-  AGENTS -- "DISPENSED_BY · FROM_LAB · AT · WITH · BETWEEN<br/>ISSUED_BY · CONTACT_OF · PROMISED_TO · INVOLVES …" --> E2
+  AGENTS -- "AT, WITH,<br/>INVOLVES …" --> E2
 ```
 
-So a note, what memory learned from it and what each agent read in it are one path apart: "which notes did Finance read
+Ask's chat is a conversation of its own beside the sources. The agents' labels in full: Health `Medicine`,
+`Prescription`, `LabReport`, `LabResult`; Finance `Spending`, `Bill`, `Income`, `Payment`, `Loan`, `Regular`, `Saving`,
+`Warranty`; Personal `Identifier`, `Secret`, `ContactPoint`, `Address`, `Expiry`, `MedicalDetail`; Plans `Plan`,
+`Promise`, `Deadline`; Actions `Action` and its `Tool` (the 40 phone tools). So a note, what memory learned from it and
+what each agent read in it are one path apart: "which notes did Finance read
 Halcyon's invoices from, and who else do they mention?" is one Cypher query.
 
 ### How one question is answered
