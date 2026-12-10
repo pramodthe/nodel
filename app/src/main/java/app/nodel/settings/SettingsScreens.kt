@@ -222,7 +222,7 @@ private fun SetupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, onLedger: () -> Unit = {}, onActions: () -> Unit = {}, onHealth: () -> Unit = {},
-                   onDemo: () -> Unit = {}, onLab: () -> Unit = {}, onGraph: () -> Unit = {}) {
+                   onDemo: () -> Unit = {}, onLab: () -> Unit = {}, onGraph: () -> Unit = {}, onGoals: () -> Unit = {}) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -256,6 +256,10 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 Text("Your notes and health log stay in this app's private storage. Backups are off. Nodel's models run on this phone, so nothing you write leaves it.",
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
             }
+        }
+        YouGroup {
+            YouRow(Icons.Outlined.TaskAlt, t.amber, "Goals", "Steps, notes, to-dos, keeping in touch, promises, saving: counted from what Nodel keeps",
+                onGoals, last = true)
         }
         Text("Your memory", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
         YouGroup {

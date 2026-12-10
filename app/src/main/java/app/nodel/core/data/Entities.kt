@@ -164,6 +164,27 @@ data class Outcome(
     @ColumnInfo(name = "evidence_date") val evidenceDate: String? = null,
 )
 
+/**
+ * A goal the user set, e.g. 8,000 steps on 5 days a week. Its progress is worked out from Nodel's records each time
+ * (`goals/GoalRules`), never stored.
+ *
+ * @property kind "steps", "notes", "promises", "todos", "contact" or "save".
+ * @property target Steps a day, notes or to-dos a week, the share of promises kept (e.g. 80), or pounds to save.
+ * @property days For steps: on how many days a week, e.g. 5.
+ * @property about For notes: words a note must have, e.g. "gym"; for contact: the person, e.g. "Mum".
+ * @property until For save: the day, e.g. "2027-03-31".
+ */
+@Entity(tableName = "Goal")
+data class Goal(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val target: Double,
+    val days: Int? = null,
+    val about: String? = null,
+    val until: String? = null,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
 @Entity(tableName = "AuditLog")
 data class AuditLog(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

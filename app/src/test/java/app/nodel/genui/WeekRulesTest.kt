@@ -38,6 +38,14 @@ class WeekRulesTest {
         assertEquals("You kept 5 promises: thing 1, thing 2, thing 3 and 2 more.", r.lines.single().text)
     }
 
+    @Test fun goalsComeFirst() {
+        val r = WeekRules.review(monday, emptyList(), emptyList(), emptyList(), emptyList(), 0, 0, 0,
+            goals = listOf(WeekRules.GoalWeek("Write 3 notes a week", true), WeekRules.GoalWeek("Call or text Mum every week", false)))!!
+        assertEquals("goals" to "Goals: 1 of 2 met; missed: call or text Mum every week.", r.lines.single().let { it.kind to it.text })
+        assertEquals("Goals: all 1 met.", WeekRules.review(monday, emptyList(), emptyList(), emptyList(), emptyList(), 0, 0, 0,
+            goals = listOf(WeekRules.GoalWeek("Write 3 notes a week", true)))!!.lines.single().text)
+    }
+
     @Test fun shownOnSundayAndMonday() {
         assertEquals(monday, WeekRules.weekShown(d(6, 12)))   // Sunday: this week
         assertEquals(monday, WeekRules.weekShown(d(7, 12)))   // Monday: last week

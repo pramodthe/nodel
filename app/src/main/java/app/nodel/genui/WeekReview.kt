@@ -34,7 +34,10 @@ object WeekRules {
     /** A plan, appointment or promise of the user's on [on], e.g. "Blood test". [at] is its time, e.g. "09:15". */
     data class Ahead(val what: String, val on: LocalDate, val at: String?)
 
-    /** One line of the review. [kind] is "kept", "todo", "money", "next" or "notes", for its icon. */
+    /** A goal and whether it was met that week, e.g. "Write 3 notes a week" and true. */
+    data class GoalWeek(val title: String, val met: Boolean)
+
+    /** One line of the review. [kind] is "goals", "kept", "todo", "money", "next" or "notes", for its icon. */
     data class Line(val kind: String, val text: String)
 
     /**
@@ -65,13 +68,20 @@ object WeekRules {
      * @param ahead Plans, appointments and the user's promises: those in the 7 days after the week.
      * @param notes How many notes were written in the week.
      * @param asked How many questions and reminders check-ins sent in the week; [answered] how many the user answered.
-     * @return The lines, in this order: kept, still to do, spent, next week, notes and check-ins. Each list is cut at
+     * @param goals The user's goals and whether each was met that week.
+     * @return The lines, in this order: goals, kept, still to do, spent, next week, notes and check-ins. Each list is cut at
      *     three, with how many more.
      */
-    fun review(start: LocalDate, kept: List<Done>, open: List<Open>, spent: List<Spend>, ahead: List<Ahead>, notes: Int, asked: Int, answered: Int): Review? {
+    fun review(start: LocalDate, kept: List<Done>, open: List<Open>, spent: List<Spend>, ahead: List<Ahead>, notes: Int, asked: Int, answered: Int,
+               goals: List<GoalWeek> = emptyList()): Review? {
         val end = start.plusDays(6)
         fun inWeek(d: LocalDate) = !d.isBefore(start) && !d.isAfter(end)
         val lines = mutableListOf<Line>()
+        if (goals.isNotEmpty()) {
+            val met = goals.filter { it.met }
+            lines += Line("goals", "Goals: ${if (met.size == goals.size) "all ${goals.size} met" else "${met.size} of ${goals.size} met"}" +
+                (goals.filterNot { it.met }.takeIf { it.isNotEmpty() }?.let { "; missed: " + some(it.map { g -> g.title.replaceFirstChar { c -> c.lowercase() } }) } ?: "") + ".")
+        }
         val done = kept.filter { inWeek(it.on) }.sortedBy { it.on }
         if (done.isNotEmpty()) lines += Line("kept", "You kept ${count(done.size, "promise")}: ${some(done.map { it.label })}.")
         val todo = open.filter { !it.since.isAfter(end) }.sortedBy { it.since }
@@ -140,7 +150,15 @@ class WeekReview(private val g: AppGraph) {
         val sent = runCatching { Loop.db(g.context).sentSince(Loop.ms(start.atStartOfDay())) }.getOrDefault(emptyList())
             .filter { !day(it.sentAt).isAfter(end) }
         val answered = sent.count { it.outcome != null && it.outcome != Loop.IGNORED }
-        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered)
+        // Each goal set by the week's end, as it stood then.
+        val goals = runCatching {
+            val all = g.db.goals().all().filter { !day(it.createdAt).isAfter(end) }
+            if (all.isEmpty()) emptyList() else {
+                val r = app.nodel.goals.GoalRecords(g).read(start.minusDays(30), end)
+                all.map { goal -> app.nodel.goals.GoalRules.progress(goal, r, end).let { WeekRules.GoalWeek(it.title, it.met) } }
+            }
+        }.getOrDefault(emptyList())
+        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered, goals)
     }
 
     // Finance's purchases: not a price someone else paid, not cancelled.

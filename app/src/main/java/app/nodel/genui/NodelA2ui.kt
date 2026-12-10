@@ -441,6 +441,7 @@ object NodelCatalog {
                             "todo" -> Icons.Outlined.TaskAlt to t.amber
                             "money" -> Icons.Outlined.AccountBalanceWallet to t.mint
                             "next" -> Icons.Outlined.CalendarMonth to t.link
+                            "goals" -> Icons.Outlined.TaskAlt to t.violet
                             else -> Icons.Outlined.EditNote to t.violet
                         }
                         Row(verticalAlignment = Alignment.Top) {

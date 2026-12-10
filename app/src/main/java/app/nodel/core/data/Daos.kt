@@ -186,6 +186,14 @@ interface ActionDao {
 }
 
 @Dao
+interface GoalDao {
+    @Query("SELECT * FROM Goal ORDER BY created_at") suspend fun all(): List<Goal>
+    @Query("SELECT * FROM Goal ORDER BY created_at") fun observe(): Flow<List<Goal>>
+    @Insert suspend fun insert(g: Goal): Long
+    @Query("DELETE FROM Goal WHERE id = :id") suspend fun delete(id: Long)
+}
+
+@Dao
 interface OutcomeDao {
     @Query("SELECT * FROM Outcome") suspend fun all(): List<Outcome>
     @Query("SELECT * FROM Outcome") fun observe(): Flow<List<Outcome>>
