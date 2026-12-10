@@ -337,6 +337,23 @@ object DebugHooks {
                     app.nodel.agent.loop.LoopRules.outcomeKey(m.key)?.let { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
                 }
             }
+            // --es brief_today 2026-12-06: Home's brief as on that day (a Sunday shows that week's review); "" for today.
+            // --es week_review 2026-11-30: logs the review of the week starting that Monday.
+            intent.getStringExtra("brief_today")?.let { day ->
+                intent.removeExtra("brief_today")
+                activity.getSharedPreferences("brief", android.content.Context.MODE_PRIVATE).edit().apply {
+                    if (day.isBlank()) remove("debug_today") else putString("debug_today", day)
+                }.apply()
+                android.util.Log.i("NodelDebug", "brief_today: ${day.ifBlank { "today" }}")
+            }
+            intent.getStringExtra("week_review")?.let { day ->
+                intent.removeExtra("week_review")
+                graph.scope.launch {
+                    val r = app.nodel.genui.WeekReview(graph).review(java.time.LocalDate.parse(day))
+                    android.util.Log.i("NodelDebug", "week_review ${r?.title ?: "(nothing that week)"}")
+                    r?.lines?.forEach { android.util.Log.i("NodelDebug", "  ${it.kind}: ${it.text}") }
+                }
+            }
             // --es todo_done "<text>": adds a to-do and ticks it off as the app does; --es todo_open "<text>" opens it again;
             // --es todo_remove "<text>" deletes it.
             intent.getStringExtra("todo_remove")?.let { text ->

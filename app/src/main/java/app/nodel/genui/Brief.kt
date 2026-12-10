@@ -106,6 +106,9 @@ object BriefRules {
 class Brief(private val g: AppGraph, private val context: Context) {
     private val prefs get() = context.getSharedPreferences("brief", Context.MODE_PRIVATE)
 
+    /** Today, or the day a test set (debug `--es brief_today 2026-12-06`, to see a Sunday's review on another day). */
+    fun today(): LocalDate = prefs.getString("debug_today", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+
     /** Done = hidden for good; Later = hidden until tomorrow. */
     fun mark(key: String, action: String, today: LocalDate = LocalDate.now()) {
         prefs.edit().putString(key, if (action == "done") "done" else "until:${today.plusDays(1)}").apply()
@@ -140,9 +143,11 @@ class Brief(private val g: AppGraph, private val context: Context) {
     /** How many items Home shows; the rest wait for tomorrow's brief or a Done. */
     var max = 3
 
-    suspend fun messages(today: LocalDate = LocalDate.now()): List<String> {
+    suspend fun messages(today: LocalDate = today()): List<String> {
         val items = items(today)
-        if (items.isEmpty()) return emptyList()
+        // On Sunday and Monday, the week's review, after the suggestions, until "Got it".
+        val week = WeekRules.weekShown(today)?.takeIf { !hidden("week:$it", today) }?.let { runCatching { WeekReview(g).review(it) }.getOrNull() }
+        if (items.isEmpty() && week == null) return emptyList()
         val record = buildJsonObject {
             put("kind", "brief"); put("about", "today"); put("date", today.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)))
             put("items", JsonArray(items.map { i ->
@@ -153,7 +158,18 @@ class Brief(private val g: AppGraph, private val context: Context) {
                 }
             }))
         }
-        val d = Dataset(buildJsonObject { put("brief", record) })
-        return GenUiEngine.compile(listOf(Part("brief", "DailyBrief", "d.brief", "Nodel suggests")), d)
+        val d = Dataset(buildJsonObject {
+            if (items.isNotEmpty()) put("brief", record)
+            week?.let { w ->
+                put("week", buildJsonObject {
+                    put("kind", "week"); put("key", w.key); put("title", w.title)
+                    put("lines", JsonArray(w.lines.map { l -> buildJsonObject { put("kind", l.kind); put("text", l.text) } }))
+                })
+            }
+        })
+        return GenUiEngine.compile(listOfNotNull(
+            items.takeIf { it.isNotEmpty() }?.let { Part("brief", "DailyBrief", "d.brief", "Nodel suggests") },
+            week?.let { Part("week", "WeekReview", "d.week", "Your week") },
+        ), d)
     }
 }

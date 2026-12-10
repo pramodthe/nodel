@@ -413,6 +413,45 @@ object NodelCatalog {
         }
     }
 
+    /**
+     * The weekly review on Home ([WeekRules]): one card, a line per part (promises kept, still to do, spent, next week,
+     * notes and check-ins), each with its icon, and "Got it", which hides it until next week.
+     */
+    private object WeekReviewC : RecordComponent("WeekReview", "Your week") {
+        @Composable override fun A2uiComponentScope.Draw(d: Any?, title: String?, modifier: Modifier) {
+            val m = obj(d); val t = app.nodel.core.ui.LocalTokens.current
+            Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title ?: "Your week", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(s(m, "title")?.substringAfter(", ") ?: "", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                }
+                Column(Modifier.fillMaxWidth().shadow(18.dp, K.radius, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
+                    .clip(K.radius).background(t.card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    list(m["lines"]).forEach { l ->
+                        val (icon, tint) = when (s(l, "kind")) {
+                            "kept" -> Icons.Outlined.Check to t.ok
+                            "todo" -> Icons.Outlined.TaskAlt to t.amber
+                            "money" -> Icons.Outlined.AccountBalanceWallet to t.mint
+                            "next" -> Icons.Outlined.CalendarMonth to t.link
+                            else -> Icons.Outlined.EditNote to t.violet
+                        }
+                        Row(verticalAlignment = Alignment.Top) {
+                            Box(Modifier.size(32.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                                Icon(icon, null, tint = tint, modifier = Modifier.size(17.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(s(l, "text") ?: "", style = MaterialTheme.typography.bodyMedium, color = t.text, modifier = Modifier.padding(top = 5.dp))
+                        }
+                    }
+                    Text("Got it", style = MaterialTheme.typography.labelLarge, color = t.text,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
+                            .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to m["key"], "action" to "done"))) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp))
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ health (laid out on the phone only; see HealthScreen)
     private fun num(m: Map<String, Any?>, k: String) = (m[k] as? Number)?.toDouble()
     private fun kcal(v: Double) = "%,d".format(Locale.UK, v.roundToInt())
@@ -1254,7 +1293,7 @@ object NodelCatalog {
 
     val components: List<A2uiComponent> = listOf(
         ColumnC, HeadingC, PersonCardC, PersonHeaderC, RelationChipsC, PeopleTableC, PathViewC, StatTilesC, FactListC, TimelineC,
-        QuoteCardC, PromiseListC, DecisionCardC, DailyBriefC, MoneySummaryC, PurchaseListC, BarChartC, ReminderFormC, EventFormC, NoteFormC, ExpenseFormC, HealthTodayC, MealListC, MacrosC, HealthWeekC, WeightTrendC, LabReportC, LabTestC, MedicineListC,
+        QuoteCardC, PromiseListC, DecisionCardC, DailyBriefC, WeekReviewC, MoneySummaryC, PurchaseListC, BarChartC, ReminderFormC, EventFormC, NoteFormC, ExpenseFormC, HealthTodayC, MealListC, MacrosC, HealthWeekC, WeightTrendC, LabReportC, LabTestC, MedicineListC,
     )
 
     /** The names a screen may use, e.g. "LabReport". A saved screen that uses any other name can no longer be drawn. */
