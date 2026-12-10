@@ -1,0 +1,14 @@
+{"id": "x01", "question": "How many days until Boxing Day?", "ok": ["date"], "key_points": ["16"], "today": "2026-12-10"}
+{"id": "x02", "question": "How many days till New Year's Eve?", "ok": ["date"], "key_points": ["21"], "today": "2026-12-10"}
+{"id": "x03", "question": "How long is it until Valentine's Day?", "ok": ["date"], "key_points": ["66"], "today": "2026-12-10"}
+{"id": "x04", "question": "How many days has it been since Halloween?", "ok": ["date"], "key_points": ["40"], "today": "2026-12-10"}
+{"id": "x05", "question": "What day does Christmas fall on this year?", "ok": ["date"], "key_points": ["friday"], "today": "2026-12-10"}
+{"id": "x06", "question": "What day is Boxing Day?", "ok": ["date"], "key_points": ["saturday"], "today": "2026-12-10"}
+{"id": "x07", "question": "When is Easter?", "ok": ["date"], "key_points": ["28 march|march 28"], "today": "2026-12-10"}
+{"id": "x08", "question": "What's tomorrow's date?", "ok": ["date"], "key_points": ["11 december|december 11"], "today": "2026-12-10"}
+{"id": "x09", "question": "What was the date yesterday?", "ok": ["date"], "key_points": ["9 december|december 9"], "today": "2026-12-10"}
+{"id": "x10", "question": "What's the date this Saturday?", "ok": ["date"], "key_points": ["12 december|december 12"], "today": "2026-12-10"}
+{"id": "x11", "question": "How many days until 1 April?", "ok": ["date"], "key_points": ["112"], "today": "2026-12-10"}
+{"id": "x12", "question": "How many days until March 17th?", "ok": ["date"], "key_points": ["97"], "today": "2026-12-10"}
+{"id": "x13", "question": "What day of the week is the 1st of January?", "ok": ["date"], "key_points": ["friday"], "today": "2026-12-10"}
+{"id": "x14", "question": "How many weeks until New Year?", "ok": ["date"], "key_points": ["3 weeks|three weeks"], "today": "2026-12-10"}

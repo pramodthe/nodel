@@ -27,6 +27,13 @@ def sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
+def found(point, reply):
+    """True when the reply has the key point: a number as a whole number ("66" isn't found in "166"), text anywhere."""
+    if point.isdigit():
+        return re.search(rf"(?<!\d){point}(?!\d)", reply) is not None
+    return point in reply.lower()
+
+
 def problems(q, reply):
     """List what is wrong with one reply: unasked extras, a repeat of the exchange before, missing key facts."""
     out = []
@@ -42,7 +49,7 @@ def problems(q, reply):
     if "live" in ok and not CANT.search(reply):
         out.append("live answered?")
     for point in q.get("key_points", []):
-        if not any(alt in reply.lower() for alt in point.split("|")):
+        if not any(found(alt, reply) for alt in point.split("|")):
             out.append(f"missing {point}")
     return out
 

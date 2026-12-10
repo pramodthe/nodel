@@ -9,7 +9,8 @@ import kotlin.math.abs
 
 /**
  * The time and date, here or anywhere, worked out on the phone from its own clock and time-zone database: no model,
- * nothing sent. "What time is it in San Francisco?", "time in Tokyo", "what's the date?", "what day is it?".
+ * nothing sent. "What time is it in San Francisco?", "time in Tokyo", "what's the date?", "what day is it?", and through
+ * [DayCount] days to or since a day ("How many days until Christmas?").
  * A place it can't pin to one time zone ("the US") returns null, so the question goes on to the general agent.
  */
 object WorldClock {
@@ -90,7 +91,7 @@ object WorldClock {
     private fun clean(text: String) = text.lowercase().replace('’', '\'').trim().trimEnd('?', '.', '!').replace(Regex("\\s+"), " ").trim()
 
     /** True for questions this clock answers: the router sends them to the general agent, which answers here. */
-    fun asks(text: String): Boolean = clean(text).let { TIME.matches(it) || TIME_IN.matches(it) || DATE.matches(it) }
+    fun asks(text: String): Boolean = clean(text).let { TIME.matches(it) || TIME_IN.matches(it) || DATE.matches(it) } || DayCount.asks(text)
 
     fun answer(text: String, now: ZonedDateTime = ZonedDateTime.now(), h24: Boolean = false): Answer? {
         val t = clean(text)
@@ -98,6 +99,8 @@ object WorldClock {
         val clock = DateTimeFormatter.ofPattern(if (h24) "H:mm" else "h:mm a", Locale.UK)
         fun time(z: ZonedDateTime) = z.format(clock).replace("AM", "am").replace("PM", "pm")
         if (DATE.matches(t)) return Answer("Today is ${now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.UK))}.", null, now.zone, now)
+        // Days to or since a day, and which day a day is ("How many days until Christmas?"): [DayCount].
+        if (!TIME.matches(t) && !TIME_IN.matches(t)) return DayCount.answer(text, now.toLocalDate())?.let { Answer(it, null, now.zone, now) }
         val place = (TIME_IN.matchEntire(t) ?: TIME.matchEntire(t))?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
             ?: return if (TIME.matches(t)) Answer("It's ${time(now)} on ${now.format(day)}.", null, now.zone, now) else null
         val (name, zone) = zoneFor(place) ?: return null

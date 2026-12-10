@@ -1,0 +1,16 @@
+{"id": "d01", "question": "How many days until Christmas?", "ok": ["date"], "key_points": ["15"], "today": "2026-12-10"}
+{"id": "d02", "question": "How many days until New Year?", "ok": ["date"], "key_points": ["22"], "today": "2026-12-10"}
+{"id": "d03", "question": "How many days are left until Christmas Eve?", "ok": ["date"], "key_points": ["14"], "today": "2026-12-10"}
+{"id": "d04", "question": "How long until Halloween?", "ok": ["date"], "key_points": ["325"], "today": "2026-12-10"}
+{"id": "d05", "question": "How many days until Valentine's Day?", "ok": ["date"], "key_points": ["66"], "today": "2026-12-10"}
+{"id": "d06", "question": "How many days since New Year's Day?", "ok": ["date"], "key_points": ["343"], "today": "2026-12-10"}
+{"id": "d07", "question": "What day of the week is Christmas this year?", "ok": ["date"], "key_points": ["friday"], "today": "2026-12-10"}
+{"id": "d08", "question": "What day is New Year's Eve?", "ok": ["date"], "key_points": ["thursday"], "today": "2026-12-10"}
+{"id": "d09", "question": "When is Easter next year?", "ok": ["date"], "key_points": ["28 march|march 28"], "today": "2026-12-10"}
+{"id": "d10", "question": "What's the date tomorrow?", "ok": ["date"], "key_points": ["11 december|december 11"], "today": "2026-12-10"}
+{"id": "d11", "question": "What day was yesterday?", "ok": ["date"], "key_points": ["wednesday"], "today": "2026-12-10"}
+{"id": "d12", "question": "What's the date next Friday?", "ok": ["date"], "key_points": ["11 december|december 11|18 december|december 18"], "today": "2026-12-10"}
+{"id": "d13", "question": "How many days until 14 February?", "ok": ["date"], "key_points": ["66"], "today": "2026-12-10"}
+{"id": "d14", "question": "How many days until the 1st of March?", "ok": ["date"], "key_points": ["81"], "today": "2026-12-10"}
+{"id": "d15", "question": "What day of the week is 25 December?", "ok": ["date"], "key_points": ["friday"], "today": "2026-12-10"}
+{"id": "d16", "question": "How many weeks until Christmas?", "ok": ["date"], "key_points": ["2 weeks|two weeks"], "today": "2026-12-10"}

@@ -130,6 +130,8 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "notes-heldout5" -> app.nodel.spike.HealthBench(context, log, "notes_heldout5").run()
                 "general" -> app.nodel.spike.GeneralBench(context, log).run()
                 "general-heldout" -> app.nodel.spike.GeneralBench(context, log, "general_heldout").run()
+                "general-dates" -> app.nodel.spike.GeneralBench(context, log, "general_dates").run()
+                "general-dates-heldout" -> app.nodel.spike.GeneralBench(context, log, "general_dates_heldout").run()
                 "plans" -> app.nodel.spike.HealthBench(context, log, "plans").run()
                 "plans-probe" -> app.nodel.spike.PlansProbe(context, log).run()
                 "plans-heldout" -> app.nodel.spike.HealthBench(context, log, "plans_heldout").run()
