@@ -176,6 +176,18 @@ object DebugHooks {
             intent.removeExtra("forget_source")
             graph.scope.launch { runCatching { graph.sources.remove(id) }.onFailure { android.util.Log.w("NodelDebug", "forget_source failed", it) } }
         }
+        // --es source_break "note-42:parts" (or ":marks"): leaves a source as a kill mid-save would, to test that the next
+        // start saves it again: "parts" removes its parts, "marks" clears whether each part waits to be learned.
+        intent.getStringExtra("source_break")?.let { arg ->
+            intent.removeExtra("source_break")
+            val (id, how) = arg.split(':').let { it[0] to it.getOrElse(1) { "parts" } }
+            graph.scope.launch {
+                val cy = if (how == "marks") "MATCH (c:Source {source_id: \$id})-[:HAS_MESSAGE]->(m:Message) SET m.extracted = null RETURN count(m) AS n"
+                    else "MATCH (c:Source {source_id: \$id})-[:HAS_MESSAGE]->(m:Message) DETACH DELETE m RETURN count(*) AS n"
+                val r = runCatching { graph.memory.use { m -> m.client.db.runRaw(cy, mapOf("id" to id)) } }
+                android.util.Log.i("NodelDebug", "source_break $id ($how): ${r.getOrNull()?.firstOrNull()?.get("n") ?: r.exceptionOrNull()}")
+            }
+        }
         // --es notes_add <file>: adds the notes in <external files>/<file>, one JSON object a line ({"date", "kind", "text"}),
         // that aren't in Nodel yet, as typed notes on their dates (e.g. a held-out set's synthetic notes).
         intent.getStringExtra("notes_add")?.let { name ->

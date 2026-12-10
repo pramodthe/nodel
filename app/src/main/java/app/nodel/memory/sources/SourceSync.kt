@@ -87,17 +87,25 @@ class SourceSync(
     /**
      * Brings every connector's sources up to date: saves each item (unchanged ones cost nothing) and forgets the
      * sources of items that are gone, or of a connector that is switched off. A connector that can't be read right now
-     * (no permission) is left as it is.
+     * (no permission) is left as it is. A source saved only in part, because Nodel was stopped while saving it, is
+     * saved again from scratch ([halfSaved]).
      *
      * @return How many sources were saved new or changed, and how many were forgotten.
      */
     suspend fun sync(): Pair<Int, Int> {
         var saved = 0; var forgotten = 0
         val have = sources()
+        val half = runCatching { halfSaved() }.onFailure { Log.w(TAG, "couldn't look for half-saved sources", it) }.getOrDefault(emptySet())
         for (c in connectors) {
             val mine = have.filter { it.id.startsWith(c.prefix) }.map { it.id }.toSet()
             val items = if (enabled(c)) c.items() ?: continue else emptyList()
-            for (item in items) if (put(item)) saved++
+            for (item in items) {
+                if (item.id in half) {
+                    Log.w(TAG, "source ${item.id} was saved only in part (Nodel was stopped while saving it): saving it again")
+                    remove(item.id)
+                }
+                if (put(item)) saved++
+            }
             for (gone in mine - items.map { it.id }.toSet()) { remove(gone); forgotten++ }
         }
         Log.i(TAG, "sync: $saved source(s) saved, $forgotten forgotten")
@@ -176,6 +184,18 @@ class SourceSync(
         GIVE_UP,
     }
 
+    /**
+     * The sources saved only in part. Memory saves a source in steps (the source with its text's fingerprint, then each
+     * part, then marks the parts as waiting to be learned), not at once; stopped in between, a source has no part, or
+     * parts marked neither waiting nor learned. Either way the same text saved again counts as unchanged, so it would
+     * never be learned. Nothing was learned from such a source, so saving it again from scratch loses nothing.
+     *
+     * @return Their ids, e.g. "note-42"; empty if every source is whole.
+     */
+    private suspend fun halfSaved(): Set<String> = memory.use { m ->
+        m.client.db.runRaw(HALF_SAVED, mapOf("user" to NodelMemory.USER)).mapNotNull { it["id"] as? String }.toSet()
+    }
+
     /** Every source in memory, newest first, with how many parts wait to be learned. */
     suspend fun sources(): List<Source> = memory.use { m -> m.sources(NodelMemory.USER) }
 
@@ -184,6 +204,14 @@ class SourceSync(
 
     companion object {
         const val TAG = "NodelMemory"
+        // A source with no part, or with a part neither waiting (extracted = false) nor learned (true).
+        private val HALF_SAVED = """
+            MATCH (:User {id: ${'$'}user})-[:HAS_CONVERSATION]->(c:Source)
+            OPTIONAL MATCH (c)-[:HAS_MESSAGE]->(m:Message)
+            WITH c, count(m) AS parts, sum(CASE WHEN m IS NOT NULL AND m.extracted IS NULL THEN 1 ELSE 0 END) AS unmarked
+            WHERE parts = 0 OR unmarked > 0
+            RETURN c.source_id AS id
+        """.trimIndent()
         const val MAX_ATTEMPTS = 6
         /** How long learning waits before looking again while captured notes are being sorted. */
         private const val YIELD_MS = 2_000L
