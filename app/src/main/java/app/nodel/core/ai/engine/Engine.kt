@@ -1,8 +1,11 @@
 package app.nodel.core.ai.engine
 
 import android.app.ActivityManager
+import android.app.ServiceStartNotAllowedException
 import android.content.Context
 import android.content.Intent
+import app.nodel.core.ai.AiException
+import app.nodel.core.ai.AiFailure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -40,18 +43,34 @@ enum class Engine(val process: String, val port: Int, private val service: Class
      * Starts the engine with [args] (the server's command line without host, port or key, e.g. the model and device)
      * and a fresh key. Returns at once; wait with [awaitReady]. An engine already running is left as it is: [stop] it
      * first to change its arguments.
+     *
+     * @throws AiException BACKGROUND_BLOCKED if Android won't start it now: with Nodel in the background (the phone
+     *     locked, Nodel closed), it refuses to start a foreground service.
      */
     fun start(context: Context, args: List<String>) {
         key = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         val all = args + listOf("--api-key", key, "--no-slots", "--no-webui")
-        context.startForegroundService(Intent(context, service).setAction(EngineService.ACTION_START)
-            .putStringArrayListExtra(EngineService.EXTRA_ARGS, ArrayList(all)))
+        try {
+            context.startForegroundService(Intent(context, service).setAction(EngineService.ACTION_START)
+                .putStringArrayListExtra(EngineService.EXTRA_ARGS, ArrayList(all)))
+        } catch (e: ServiceStartNotAllowedException) {
+            // Not a fault of the model or the request: callers wait for Nodel to be opened (see AiFailure).
+            throw AiException(AiFailure.BACKGROUND_BLOCKED, e)
+        }
     }
 
-    /** Stops the engine if it runs, and waits (up to 10 s) for its process to end, so its memory is free. */
+    /**
+     * Stops the engine if it runs, and waits (up to 10 s) for its process to end, so its memory is free. If Android
+     * won't let Nodel ask now (Nodel in the background), the engine is left running.
+     */
     suspend fun stop(context: Context) {
         if (!isRunning(context)) return
-        context.startService(Intent(context, service).setAction(EngineService.ACTION_STOP))
+        try {
+            context.startService(Intent(context, service).setAction(EngineService.ACTION_STOP))
+        } catch (e: ServiceStartNotAllowedException) {
+            android.util.Log.w("NodelEngine", "$name: can't be stopped with Nodel in the background")
+            return
+        }
         val t0 = System.currentTimeMillis()
         while (isRunning(context) && System.currentTimeMillis() - t0 < 10_000) delay(100)
     }
@@ -138,6 +157,7 @@ enum class Engine(val process: String, val port: Int, private val service: Class
      *     ("npu", ["--device", "HTP0", "-ngl", "99"]).
      * @param tag The log tag for what happened, e.g. "NodelLlm".
      * @return The unit it loaded on, e.g. "npu"; null if it loaded on none.
+     * @throws AiException BACKGROUND_BLOCKED if Android won't start the engine now (see [start]); no other unit is tried.
      */
     suspend fun load(context: Context, args: List<String>, units: List<Pair<String, List<String>>>, timeoutMs: Long, tag: String): String? {
         stop(context)

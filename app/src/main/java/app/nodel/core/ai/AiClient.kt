@@ -7,7 +7,10 @@ enum class Source { ON_DEVICE }
 
 data class AiResult<T>(val value: T, val source: Source, val latencyMs: Long)
 
-/** Failure classes the pipeline reacts to differently. */
+/**
+ * Failure classes the pipeline reacts to differently. BACKGROUND_BLOCKED: Android won't start a model's engine while
+ * Nodel is in the background (the phone locked, Nodel closed); the work waits, untried, for Nodel to be opened.
+ */
 enum class AiFailure { BUSY, QUOTA, BACKGROUND_BLOCKED, MODEL_UNAVAILABLE, POLICY, OTHER }
 
 class AiException(val failure: AiFailure, cause: Throwable) : Exception("${failure.name}: ${cause.message}", cause)

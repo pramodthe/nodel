@@ -10,6 +10,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.nodel.AppGraph
+import app.nodel.core.ai.AiException
+import app.nodel.core.ai.AiFailure
 import app.nodel.core.data.Job
 import app.nodel.core.data.Note
 import java.io.File
@@ -17,7 +19,9 @@ import java.io.File
 /**
  * Photo and document notes (R13): LFM3-Omni reads the text in each photo or PDF page on the phone, in WorkManager. The
  * text becomes the note text, then the note joins the normal queue (the language model then reads that text to sort
- * receipts, letters and tickets). Without LFM3-Omni on the phone the notes wait, unread, until it arrives.
+ * receipts, letters and tickets). Without LFM3-Omni on the phone the notes wait, unread, until it arrives. If its
+ * engine isn't running, Android won't start it with Nodel in the background: the notes then wait, untried, and are
+ * read when Nodel is next opened (AppGraph starts this worker then).
  */
 class OcrWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -35,13 +39,22 @@ class OcrWorker(context: Context, params: WorkerParameters) : CoroutineWorker(co
                 g.notes.updateText(note.id, text.ifBlank { "(photo with no readable text)" })
                 g.queue.done(job)
                 Log.i(TAG, "note ${note.id}: OCR ${text.length} chars")
+            } catch (e: AiException) {
+                if (e.failure != AiFailure.BACKGROUND_BLOCKED) { retryOrFail(g, job, note, e); continue }
+                g.queue.putBack(job, e.message)
+                Log.i(TAG, "reading waits for Nodel to be opened: the phone won't start LFM3-Omni in the background")
+                break
             } catch (e: Exception) {
-                Log.e(TAG, "OCR failed for note ${note.id}", e)
-                if (job.attempts >= 3) { g.queue.fail(job, e.message ?: "ocr failed"); g.db.notes().setStatus(note.id, Note.Status.FAILED) }
-                else g.queue.retryAt(job, ProcessingQueue.now() + 10_000L * job.attempts, e.message)
+                retryOrFail(g, job, note, e)
             }
         }
         return Result.success()
+    }
+
+    private suspend fun retryOrFail(g: AppGraph, job: Job, note: Note, e: Exception) {
+        Log.e(TAG, "OCR failed for note ${note.id}", e)
+        if (job.attempts >= 3) { g.queue.fail(job, e.message ?: "ocr failed"); g.db.notes().setStatus(note.id, Note.Status.FAILED) }
+        else g.queue.retryAt(job, ProcessingQueue.now() + 10_000L * job.attempts, e.message)
     }
 
     companion object {

@@ -43,6 +43,15 @@ class SourceRulesTest {
         assertEquals(60_000L, SourceSync.backoff(AiFailure.OTHER, 2))
     }
 
+    @Test fun aModelAndroidWontStartInTheBackgroundIsNoFailedTry() {
+        // Even at the last try: the part waits for Nodel to be opened, untouched (it was given up before this fix).
+        assertEquals(SourceSync.AfterFailure.WAIT_FOR_NODEL, SourceSync.afterFailure(AiFailure.BACKGROUND_BLOCKED, SourceSync.MAX_ATTEMPTS))
+        assertEquals(SourceSync.AfterFailure.REST, SourceSync.afterFailure(AiFailure.BUSY, 1))
+        assertEquals(SourceSync.AfterFailure.TRY_AGAIN, SourceSync.afterFailure(AiFailure.OTHER, 1))
+        assertEquals(SourceSync.AfterFailure.GIVE_UP, SourceSync.afterFailure(AiFailure.OTHER, SourceSync.MAX_ATTEMPTS))
+        assertEquals(SourceSync.AfterFailure.GIVE_UP, SourceSync.afterFailure(AiFailure.POLICY, 1))
+    }
+
     @Test fun aNoteDatedTheDayItWasMadeKeepsItsMoment() {
         val zone = ZoneId.of("Europe/London")
         val made = ZonedDateTime.of(2026, 11, 28, 16, 40, 0, 0, zone)

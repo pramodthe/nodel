@@ -52,6 +52,8 @@ class ProcessingQueue(private val db: NodelDatabase) {
     suspend fun done(job: Job) = db.jobs().finish(job.id, Job.State.DONE, null, 0, now())
     suspend fun retryAt(job: Job, at: Long, error: String?) = db.jobs().finish(job.id, Job.State.PENDING, error, at, now())
     suspend fun fail(job: Job, error: String) = db.jobs().finish(job.id, Job.State.FAILED, error, 0, now())
+    /** Puts [job] back as if it hadn't been tried, e.g. when Android wouldn't start the model it needs. */
+    suspend fun putBack(job: Job, error: String?) = db.jobs().release(job.id, error, now())
 
     /** Called once at start-up. */
     suspend fun recover(): Int = db.jobs().resetRunning()

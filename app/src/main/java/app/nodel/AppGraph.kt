@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -181,17 +182,15 @@ class AppGraph private constructor(val context: Context) {
                 notes.filter { "£" in it.text }.map { it.id to it.text.hashCode() } to docs.map { Triple(it.noteId, it.type, it.total) }
             }.distinctUntilChanged().debounce(8_000).collect {
                 personalGraph.sync()
-                // A sync that couldn't read every amount changed nothing: try again a minute later, a few times.
-                var tries = 0
-                while (financeGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+                // A sync that couldn't read every amount changed nothing: try again (see syncUntilDone).
+                syncUntilDone { financeGraph.sync() }
             }
         }
         // Actions' graph follows the Activity log.
         @OptIn(kotlinx.coroutines.FlowPreview::class)
         scope.launch {
             db.audit().observe().map { log -> log.map { it.id to it.state } }.distinctUntilChanged().debounce(5_000).collect {
-                var tries = 0
-                while (actionsGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+                syncUntilDone { actionsGraph.sync() }
             }
         }
         // Plans' graph follows every note and document: a plan or a promise needs no £.
@@ -200,8 +199,7 @@ class AppGraph private constructor(val context: Context) {
             kotlinx.coroutines.flow.combine(db.notes().timeline(), db.docs().observeDocuments()) { notes, docs ->
                 notes.map { it.id to it.text.hashCode() } to docs.map { it.noteId to it.text.hashCode() }
             }.distinctUntilChanged().debounce(10_000).collect {
-                var tries = 0
-                while (plansGraph.sync() == null && ++tries < 6) kotlinx.coroutines.delay(60_000)
+                syncUntilDone { plansGraph.sync() }
             }
         }
         scope.launch {
@@ -229,6 +227,9 @@ class AppGraph private constructor(val context: Context) {
                         memory.onForeground()
                         // Check-in work that needs the phone's model waits for the foreground: this is it.
                         if (app.nodel.agent.loop.Loop.enabled(context)) app.nodel.agent.loop.Loop.kick(context)
+                        // So do pages and pieces Android wouldn't start a model for in the background.
+                        EmbedWorker.kick(context)
+                        app.nodel.pipeline.OcrWorker.kick(context)
                     }
                     override fun onStop(owner: androidx.lifecycle.LifecycleOwner) { scope.launch { memory.onBackground() } }
                 })
@@ -236,6 +237,24 @@ class AppGraph private constructor(val context: Context) {
             EmbedWorker.kick(context)
             app.nodel.pipeline.OcrWorker.kick(context)
             queue.wake.filter { it == "embed" }.collect { EmbedWorker.kick(context) }
+        }
+    }
+
+    /**
+     * Runs [sync] (an agent graph's rebuild) until it finishes: one that couldn't (it returned null, e.g. d1 couldn't
+     * read every sentence) is tried again a minute later, up to 6 times. With Nodel in the background, Android won't
+     * start the models, so it waits for Nodel to be opened instead of using up its tries.
+     */
+    private suspend fun syncUntilDone(sync: suspend () -> Any?) {
+        val state = ProcessLifecycleOwner.get().lifecycle.currentStateFlow
+        var tries = 0
+        while (sync() == null) {
+            if (!state.value.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                state.first { it.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) }
+                continue
+            }
+            if (++tries >= 6) return
+            kotlinx.coroutines.delay(60_000)
         }
     }
 

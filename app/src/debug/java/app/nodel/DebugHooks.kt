@@ -20,7 +20,10 @@ import kotlinx.coroutines.launch
  * - `--es memory_export only|all`: exports the memory as one `.rl` file (memories only, or with the notes' text) and
  *   copies it to the app's external files folder, as You → Export my memory does before the share sheet.
  * - `--ez loop_plan true`: check-ins look at the records now; `--ez loop_now true` / `--ei loop_in <seconds>`: every
- *   check-in follow-up is due now / then; `--ez loop_reset true`: empty the loop and start it again.
+ *   check-in follow-up is due now / then; `--ez loop_post_now true`: post the newest queued check-in now, ignoring quiet
+ *   hours and the budget; `--ez loop_reset true`: empty the loop and start it again.
+ * - `--ei model_bg_check <seconds>`: close LFM3, then try it from a background job after that many seconds (send Nodel
+ *   to the background meanwhile) and log what Android allowed ([app.nodel.spike.BackgroundModelCheck]).
  */
 object DebugHooks {
     /** This build has the model lab: benchmarks and model checks (Settings → Model lab, or adb `--es spike <name>`). */
@@ -218,6 +221,11 @@ object DebugHooks {
                 val text = intent.getStringExtra("note_text").orEmpty()
                 listOf("note_edit", "note_text").forEach(intent::removeExtra)
                 if (text.isNotBlank()) graph.scope.launch { graph.notes.updateText(id, text); android.util.Log.i("NodelDebug", "edited note $id") }
+            }
+            // --ei model_bg_check <seconds>: can a background job start LFM3? (see BackgroundModelCheck)
+            intent.getIntExtra("model_bg_check", -1).takeIf { it >= 0 }?.let { s ->
+                intent.removeExtra("model_bg_check")
+                graph.scope.launch { app.nodel.spike.BackgroundModelCheck.schedule(activity.applicationContext, s) }
             }
             // --ez loop_plan true: check-ins look at the records now. --ez loop_now true: every follow-up is due now.
             if (intent.getBooleanExtra("loop_plan", false)) {

@@ -109,11 +109,12 @@ class SourceSync(
      *
      * Call it again and again from one place: the background job ([SourceLearnWorker]) and, while Nodel is open, the
      * foreground drainer; a lock keeps them to one part at a time. A failed part waits and is tried again (minutes for a busy or rate-limited model); after [MAX_ATTEMPTS] tries, or a refusal that would
-     * repeat, its source is skipped until the app starts again or its text changes.
+     * repeat, its source is skipped until the app starts again or its text changes. A part Android won't let the model
+     * start for (Nodel in the background) isn't a failed try: it waits for Nodel to be opened.
      *
      * @param now The current time, epoch milliseconds.
      * @return 0 if a part was handled (call again), otherwise when the next one is due (epoch milliseconds), or
-     *     [Long.MAX_VALUE] if nothing waits.
+     *     [Long.MAX_VALUE] if nothing waits or the model can't start until Nodel is opened.
      */
     suspend fun step(now: Long = System.currentTimeMillis()): Long = learning.withLock {
         if (now < restUntil) return@withLock restUntil
@@ -136,25 +137,43 @@ class SourceSync(
         }
         if (errors.isEmpty()) { rests = 0; attempts -= source.id; retryAt -= source.id; afterLearned(); return@withLock 0 }
         val failure = model.lastFailure ?: AiFailure.OTHER
-        if (failure in RESTING) {
-            // Nothing wrong with this part: leave it waiting and rest the queue.
-            val rest = (60_000L shl rests.coerceAtMost(4)).coerceAtMost(15 * 60_000L); rests++
-            restUntil = now + rest
-            Log.w(TAG, "learning resting ${rest / 1000} s: ${failure.name.lowercase().replace('_', ' ')}")
-            return@withLock restUntil
-        }
         val tries = (attempts[source.id] ?: 0) + 1
-        attempts[source.id] = tries
         val error = errors.joinToString("; ").take(300)
-        // A safety refusal comes back the same every time (the model runs at temperature 0): don't retry it.
-        if (failure == AiFailure.POLICY || tries >= MAX_ATTEMPTS) {
-            givenUp += source.id
-            Log.w(TAG, "source ${source.id}: learning given up after $tries tries: $error")
-        } else {
-            retryAt[source.id] = now + backoff(failure, tries)
-            Log.w(TAG, "source ${source.id}: $error; trying again in ${backoff(failure, tries) / 1000} s")
+        when (afterFailure(failure, tries)) {
+            AfterFailure.WAIT_FOR_NODEL -> {
+                Log.i(TAG, "learning waits for Nodel to be opened: the phone won't start the model in the background")
+                return@withLock Long.MAX_VALUE
+            }
+            AfterFailure.REST -> {
+                val rest = (60_000L shl rests.coerceAtMost(4)).coerceAtMost(15 * 60_000L); rests++
+                restUntil = now + rest
+                Log.w(TAG, "learning resting ${rest / 1000} s: ${failure.name.lowercase().replace('_', ' ')}")
+                return@withLock restUntil
+            }
+            AfterFailure.GIVE_UP -> {
+                attempts[source.id] = tries
+                givenUp += source.id
+                Log.w(TAG, "source ${source.id}: learning given up after $tries tries: $error")
+            }
+            AfterFailure.TRY_AGAIN -> {
+                attempts[source.id] = tries
+                retryAt[source.id] = now + backoff(failure, tries)
+                Log.w(TAG, "source ${source.id}: $error; trying again in ${backoff(failure, tries) / 1000} s")
+            }
         }
         0
+    }
+
+    /** What learning does after a part failed (see [afterFailure]). */
+    enum class AfterFailure {
+        /** Android won't start the model with Nodel in the background: no try counted, no rest; the background job stops. */
+        WAIT_FOR_NODEL,
+        /** The model is busy, rate-limited or not ready: nothing wrong with this part; the whole queue rests. */
+        REST,
+        /** The part failed: try it again later. */
+        TRY_AGAIN,
+        /** Skip its source until the app starts again or its text changes. */
+        GIVE_UP,
     }
 
     /** Every source in memory, newest first, with how many parts wait to be learned. */
@@ -169,7 +188,20 @@ class SourceSync(
         /** How long learning waits before looking again while captured notes are being sorted. */
         private const val YIELD_MS = 2_000L
         /** Failures of the model's availability, not of a part. */
-        private val RESTING = setOf(AiFailure.BUSY, AiFailure.QUOTA, AiFailure.MODEL_UNAVAILABLE, AiFailure.BACKGROUND_BLOCKED)
+        private val RESTING = setOf(AiFailure.BUSY, AiFailure.QUOTA, AiFailure.MODEL_UNAVAILABLE)
+
+        /**
+         * What learning does after a part failed.
+         *
+         * @param tries How many times this part has failed, counting this one, e.g. 1.
+         */
+        fun afterFailure(failure: AiFailure, tries: Int): AfterFailure = when {
+            failure == AiFailure.BACKGROUND_BLOCKED -> AfterFailure.WAIT_FOR_NODEL
+            failure in RESTING -> AfterFailure.REST
+            // A safety refusal comes back the same every time (the model runs at temperature 0): don't retry it.
+            failure == AiFailure.POLICY || tries >= MAX_ATTEMPTS -> AfterFailure.GIVE_UP
+            else -> AfterFailure.TRY_AGAIN
+        }
 
         /**
          * How long to wait before trying a failed part again, in milliseconds.

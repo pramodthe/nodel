@@ -102,6 +102,10 @@ interface JobDao {
     @Query("UPDATE Job SET state = :state, last_error = :error, next_attempt_at = :nextAt, updated_at = :now WHERE id = :id")
     suspend fun finish(id: Long, state: String, error: String?, nextAt: Long, now: Long)
 
+    /** Puts a claimed job back, untried: its claim's attempt is taken back and it may run again at once. */
+    @Query("UPDATE Job SET state = 'pending', attempts = MAX(attempts - 1, 0), last_error = :error, next_attempt_at = 0, updated_at = :now WHERE id = :id")
+    suspend fun release(id: Long, error: String?, now: Long)
+
     /** Process-death recovery: anything left running is retried. */
     @Query("UPDATE Job SET state = 'pending' WHERE state = 'running'") suspend fun resetRunning(): Int
 

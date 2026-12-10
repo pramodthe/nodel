@@ -24,7 +24,9 @@ import app.nodel.AppGraph
  * work started while the app is visible. A run started in the background (or where the phone refuses) is ordinary
  * background work: about eight minutes (WorkManager stops a run at ten), then it schedules the next run itself.
  * Phones with aggressive battery managers (e.g. ColorOS) may still freeze ordinary background work; the foreground
- * run is what makes a long backlog reliable there. No network is required: learning runs on the phone.
+ * run is what makes a long backlog reliable there. No network is required: learning runs on the phone. If the model's
+ * engine isn't running, Android won't start it with Nodel in the background: the run then stops without scheduling
+ * another, and learning carries on when Nodel is next opened.
  */
 class SourceLearnWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
