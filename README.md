@@ -28,7 +28,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 
 Nodel then brings things back to you. **Nodel suggests** what's due, what a letter says is coming and the meal you haven't logged, each with one tap: *Remind me*, *Add to calendar*, *Log lunch*. Ask anything and get a cited answer. When you want something done (a reminder, a to-do), Nodel shows exactly what it will do and waits for you to confirm.
 
-Turn on **Check-ins** and Nodel also wakes by itself, the way an always-on agent does: it sleeps, wakes for a short run when a timer is due, a note arrives or you answer it, and then sends one nudge, nothing, or a question. The evening before an appointment in a letter, or a week before a repeat prescription is due, a notification asks *Add to calendar?* or *Remind me?*. Its button opens the usual preview, so nothing happens until you confirm. The day after something you said you'd do was due ("I promised I'd send it Sunday night"), it asks once: *Did you send the Leeds deck to Tom?*, with **Done**, **Not yet** and **Drop it** on the notification, and on Home's first card until you answer. It asks again only once, three days after *Not yet*, and not at all if a later note says you did it ("Paid Rosa my half of the holding deposit") or you tick off a to-do about it ("Send Tom the Leeds deck"). Ask then answers *Did I keep my promises?* from those answers ("Yes. You said Done on Mon 23 Nov when Nodel asked…", "Not yet: …"), and never says yes to a promise that was only made. It starts at one nudge a day and only sends more if you act on them, never between 22:00 and 08:00, and drops a nudge if you already did the thing. Nodel also holds a goal of its own, as a persistent agent does: **no promise you write down slips by**. Every week it scores how many promises were closed within a week of their day (aim: 80%) and, when it falls short, changes one thing in how it asks, for the way they slipped most: questions before other check-ins, an unanswered question asked once more, or asking again the next day after "Not yet". After two weeks it keeps the change if it helped and undoes it if not; *You → Nodel's goal* shows the score, every change with why, Undo, and a switch to stop it ([agent-goal](bench/results/followups/agent-goal.md)). It learns from what you do with them: a kind of message you swipe away or leave unanswered 3 times out of 4 (appointment reminders, say) pauses for two weeks, and questions move to the hour you usually answer them. In the background it uses rules only. *You → What check-ins did* lists what's coming up and every time it woke. When memory can't tell two people, places or events apart, Home asks about one pair a day, *Is Tom the same person as Tom Baker?*, with why it wonders (both are linked to Acme): **Same** merges them, **Different** keeps them apart for good, **Not sure** asks another day. **Goals** (You → Goals): 8,000 steps on 5 days a week, 3 notes a week (or about a word, "gym"), 5 to-dos ticked a week, calling or texting someone every week, keeping 80% of your promises, or saving £500 by a day. Nodel counts each from what it already keeps on the phone, by rules, and shows where it stands ("2 of 5 days so far · behind, still possible"); calls and texts count only when Nodel opened them for you. With check-ins on, a weekly goal that's behind but still possible gets one nudge a week, from Thursday evening (*Write 3 notes a week: 0 of 3 notes so far. There's still time this week.*), after the other check-ins and inside the same daily budget. On Sunday and Monday, Home also shows **Your week**: your goals met and missed, the promises you kept and those still to do, what you spent, what's coming up next week, and how many notes you wrote, each line from a record Nodel keeps, none from a model.
+Turn on **Check-ins** and Nodel also works by itself, as a persistent agent does. It wakes on events, reminds you the evening before an appointment and a week before a repeat prescription, and the day after something you said you'd do was due it asks: *Did you send the Leeds deck to Tom?*, with **Done**, **Not yet** and **Drop it**. It holds a goal of its own, **no promise you write down slips by**, measures it every week and changes how it asks when it falls short, and it learns from what you do with its nudges. In the background it uses rules only, never between 22:00 and 08:00, at most one to three a day. How it works, and what it may and may not do: [Nodel as a persistent agent](#nodel-as-a-persistent-agent).
 
 Nodel also **controls the phone** when you talk to it: "turn on the flashlight", "set an alarm for 6:30", "what's on my calendar tomorrow?", "text Daniel I'm running late". A router on the phone sends each message to the right agent: device, memory, notes and to-dos, **health**, or general questions; and five agents answer from their own part of the graph: health records, money, personal details, plans and promises, and what you asked Nodel to do.
 
@@ -68,6 +68,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 ## Contents
 
 - [Why](#why)
+- [Nodel as a persistent agent](#nodel-as-a-persistent-agent): always on, a goal of its own, better from past runs, many surfaces, and its limits
 - [A tour of the app](#a-tour-of-the-app)
 - [Talking to Nodel: eleven agents, one assistant](#talking-to-nodel-eleven-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
@@ -97,6 +98,157 @@ Second-brain templates make you the librarian: you file, tag and link every page
 | **Organise** | Turns notes into a memory graph automatically | Long-term memory ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file): entities, facts between them and your preferences. GLiNER2.5 marks the names (LFM3 lists them without it), d1 decides which facts the note states; the library keeps a fact only if its quote is found in the note. Queryable in Cypher |
 | **Distil** | Knows what's true now and what changed | A changed or corrected fact ends the old one and keeps it as history; Nodel suggests what a document says is coming |
 | **Express** | Answers and acts | Cited answers; health, lab-report and medicine cards (A2UI); reminders and calendar events you confirm; everything audited and undoable |
+
+## Nodel as a persistent agent
+
+LangChain's [Building persistent agents](https://www.langchain.com/blog/building-persistent-agents) describes agents that
+keep working when nobody is talking to them. Such an agent:
+- works toward a goal that outlasts any single run;
+- is always on;
+- gets better by learning from past runs;
+- reaches people on more than one surface.
+
+Nodel does all four on the phone, with no server.
+
+**The constraint.** With the phone locked, its operating system (ColorOS) freezes Nodel within about a minute and gives
+a background job a few seconds ([night spike](bench/results/night/spike.md)). So the part that runs by itself uses rules
+and graph queries only. Anything that needs a model waits until you open Nodel.
+
+```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart LR
+  EV["Events<br/>Nodel opens, a note is ready,<br/>a reminder is set,<br/>a timer is due, you answer"] --> IN[("Inbox<br/>loop.db")]
+  IN --> RUN["Runner<br/>rules and Cypher,<br/>no model"]
+  RUN --> TM["Timers<br/>its next wake-up"]
+  TM --> IN
+  RUN --> OUT[("Outbox")]
+  OUT --> PACE{"Pacing<br/>quiet hours,<br/>1 to 3 a day"}
+  PACE --> SURF["Notification,<br/>Home, Ask"]
+  SURF -- "Done, Not yet, Drop it,<br/>a tap, a swipe" --> IN
+  GOAL["Nodel's goal<br/>scored weekly,<br/>one change at a time"] -.-> RUN
+```
+
+| The post's property | In Nodel | Code |
+|---|---|---|
+| Always on | Check-ins wake on events and schedule their own next run | `agent/loop/` (`Loop`, `LoopRunner`, `LoopRules`) |
+| Works toward a goal | Nodel's own goal: no promise you write down slips by, scored every week | `agent/loop/LoopGoal.kt` |
+| Gets better from past runs | The daily budget, kinds that pause, the hour it asks, and the changes its goal keeps or undoes, all learned from your answers | `LoopLearning`, `Budget`, `LoopGoal` |
+| Many surfaces | The same question and answers on a notification, on Home and in Ask | `LoopNotifier`, `genui/Brief`, `agent/loop/KeptAsk` |
+
+### Always on, by events
+
+**What starts a run.** Nodel doesn't poll. A run starts when something happens:
+- Nodel opens;
+- a note or document is ready;
+- a reminder is set;
+- a timer it set comes due;
+- you answer a notification;
+- you change a setting.
+
+**What a run does.** Each event goes into a small inbox (`loop.db`). The runner takes events one at a time and reads
+your records fresh, so it never acts on stale data. It decides by rules what is due and sets its own timers for what
+comes next:
+- an appointment in a letter: the evening before;
+- a repeat prescription: a week before it is due;
+- a promise in your notes: the day after it was due;
+- a weekly goal of yours that's behind: Thursday evening.
+
+**What goes out.** Messages wait in an outbox. Pacing posts them:
+- never between 22:00 and 08:00;
+- at most the day's budget (one to start);
+- appointments first, then repeats, then questions, then goal nudges.
+
+Just before a message is posted, it's worked out again. One whose item is done or gone is dropped, and one held
+overnight says "today", not "tomorrow".
+
+**What closes a promise.** A promise is closed when you answer Done or Drop it. It also closes when a later note says it
+was done ("Paid Rosa my half of the holding deposit"), when you tick off a to-do about it ("Send Tom the Leeds deck"), or
+when you text that it's done ("The money's sent"). Editing the note keeps its answer
+([follow-ups](bench/results/followups/selector.md), [to-dos](bench/results/followups/todos.md)).
+
+### A goal of its own
+
+**The goal.** Nodel's goal is about you, but it is Nodel's to keep: **no promise you write down slips by**.
+
+**The score.** Every week Nodel counts, of the promises that came due, how many were closed within a week of their day.
+The aim is 80%.
+
+**What it changes.** When it falls short, it looks at how promises slipped and changes one thing in how it asks:
+
+| How promises slipped | What Nodel changes |
+|---|---|
+| Never asked: the day's budget went to other check-ins | Questions go before other check-ins |
+| Asked, never answered | Asked once more, 2 days later |
+| "Not yet", then nothing | Asked again the next day, not 3 days later |
+
+**Judging the change.** After two weeks it keeps the change if the score improved, and undoes it if not. Only one change
+is ever on trial. None sends more than the day's budget or posts in quiet hours.
+
+**Seeing and stopping it.** *You → Check-ins → Nodel's goal* shows the score, what it may change, each change it made
+with why, **Undo**, and a switch that stops it altogether ([agent goal](bench/results/followups/agent-goal.md)).
+
+### Better from past runs
+
+- **The budget.** It starts at one notification a day. It goes up after you act on three in a row, and down after two
+  are put off or ignored, between one and three.
+- **A kind you don't want pauses.** Swipe away or leave unanswered 3 of the last 4 of one kind (appointment reminders,
+  say) and it stops for two weeks; the others go on.
+- **Questions move to your hour.** They are asked at the hour you usually answer them, between 08:00 and 21:00
+  ([learning](bench/results/followups/learning.md)).
+- **Its goal learns which change helps you,** keeping it or undoing it.
+- **Ask remembers a route you corrected** ("I was asking…"), so the same question goes to the right agent next time.
+
+### Many surfaces
+
+- **A notification.** A question carries **Done**, **Not yet** and **Drop it**, answered without opening Nodel.
+- **Home.** Its first card is the question due today, with the same three answers. When memory can't tell two people,
+  places or events apart, Home asks about one pair a day: *Is Tom the same person as Tom Baker?*, with **Same**,
+  **Different** and **Not sure**. On Sunday and Monday **Your week** sums up the week, every line from a dated record and
+  none from a model:
+  - your goals met and missed;
+  - promises kept and still to do;
+  - what you spent;
+  - what's coming up;
+  - how many notes you wrote;
+  - Nodel's own score.
+- **Ask.** It answers *Did I keep my promises?*, *What have I still not done that I said I would?* and *Did I send Tom
+  the Leeds deck?* from your answers, in Nodel's own words. It never says yes to a promise that was only made
+  ([kept](bench/results/followups/kept.md)).
+
+### Who it acts for, what it may do, how to stop it, what it did
+
+The post asks five things of any agent that runs by itself. Nodel's answers:
+
+| Question | Nodel's answer |
+|---|---|
+| Which agents exist? | The check-in loop, and the eleven agents in Ask ([the table](#talking-to-nodel-eleven-agents-one-assistant)) |
+| Who do they act for? | You alone. Everything runs on your phone, and nothing is sent: the privacy ledger stays at zero |
+| What may they do? | Post at most the day's budget, never 22:00–08:00, with rules only while Nodel is closed. In Ask, harmless actions (the flashlight, the volume) run at once with Undo, alarms and calendar events wait for one tap, and calls and texts open prefilled for you to send: Nodel never sends on its own ([three tiers](#talking-to-nodel-eleven-agents-one-assistant)). Nodel's goal may only reorder or re-time its questions |
+| How do you stop them? | The **Check-ins** switch, **Ask whether I did what I said I'd do**, and **Let Nodel change how it asks**. Each kind also pauses itself when you keep swiping it away |
+| What did they do? | *You → What check-ins did* (each run and why), *Nodel's goal* (each change and why), *What Nodel did for you* (every phone action, with Undo where Android allows) |
+
+### Your goals are a different thing
+
+*You → Goals* is for goals you set yourself, counted from what Nodel already keeps:
+- 8,000 steps on 5 days a week;
+- 3 notes a week;
+- 5 to-dos ticked off;
+- calling or texting Mum every week;
+- keeping 80% of your promises;
+- saving £500 by a day.
+
+Each shows where it stands ("2 of 5 days so far · behind, still possible"). A weekly goal that's behind but still
+possible gets one nudge a week, from Thursday evening. These help you; Nodel's goal, above, steers Nodel.
+
+### Limits
+
+- **No model runs in the background.** Learning a note, reading a photo or answering in Ask waits until you open Nodel.
+- **A few promises a month make a noisy score.** A change can be kept or undone by chance. Nodel's goal has three
+  changes, all about when and how it asks.
+- **Nodel only sees what you tell it.** Calls and texts count only when Nodel opened them. A promise done without a
+  note, a tick or an answer looks like one that slipped.
+- **Tested on synthetic data only.** All of this was measured on Maya's data and on replays with a fake clock, never on a
+  real person's weeks.
 
 ## A tour of the app
 
