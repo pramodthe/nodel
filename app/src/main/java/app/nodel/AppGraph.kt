@@ -156,6 +156,10 @@ class AppGraph private constructor(val context: Context) {
     /** Actions' part of the graph: what the user asked Nodel to do on the phone, from the Activity log. */
     val actionsGraph = app.nodel.actions.ActionsGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     val actionsAsk = app.nodel.actions.ActionsAsk(memory, actionsGraph)
+    /** Follow-ups' part of the graph: the user's promises and deadlines check-ins follow up, and what became of them. */
+    val outcomesGraph = app.nodel.agent.loop.OutcomesGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
+    /** "Did I keep my promises?" answered from that graph. */
+    val keptAsk = app.nodel.agent.loop.KeptAsk(memory, outcomesGraph)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {
@@ -192,6 +196,11 @@ class AppGraph private constructor(val context: Context) {
             db.audit().observe().map { log -> log.map { it.id to it.state } }.distinctUntilChanged().debounce(5_000).collect {
                 syncUntilDone { actionsGraph.sync() }
             }
+        }
+        // Follow-ups' graph follows the outcomes check-ins keep (answers, and notes that showed something done).
+        @OptIn(kotlinx.coroutines.FlowPreview::class)
+        scope.launch {
+            db.outcomes().observe().distinctUntilChanged().debounce(5_000).collect { syncUntilDone { outcomesGraph.sync() } }
         }
         // Plans' graph follows every note and document: a plan or a promise needs no £.
         @OptIn(kotlinx.coroutines.FlowPreview::class)

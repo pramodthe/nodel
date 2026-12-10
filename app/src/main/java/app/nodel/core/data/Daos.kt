@@ -183,6 +183,7 @@ interface ActionDao {
 @Dao
 interface OutcomeDao {
     @Query("SELECT * FROM Outcome") suspend fun all(): List<Outcome>
+    @Query("SELECT * FROM Outcome") fun observe(): Flow<List<Outcome>>
     @Query("SELECT * FROM Outcome WHERE `key` = :key") suspend fun get(key: String): Outcome?
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(o: Outcome): Long
     /** Updates what may change when Plans is rebuilt (the wording), never the answer. */

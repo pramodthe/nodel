@@ -65,10 +65,13 @@ object FollowUpRules {
     /**
      * What to do about each of [items], given everything the user wrote ([said]).
      *
+     * @param asOf The day the decision is for: what the user wrote up to then can show an item done, so a note written
+     *     after the day Nodel would ask ("Finally finished The Overstory", 19 November, for a promise due in October)
+     *     closes it too. Null decides each item as of the day Nodel would ask about it (what the benchmarks score).
      * @return For each item's id, its decision. Each group of items about the same thing has one Ask or Kept, on its
      *     primary (the one due first), and Same on the others.
      */
-    fun decide(items: List<Item>, said: List<Said>): Map<String, Decision> {
+    fun decide(items: List<Item>, said: List<Said>, asOf: LocalDate? = null): Map<String, Decision> {
         val out = LinkedHashMap<String, Decision>()
         val open = ArrayList<Item>()
         for (item in items) {
@@ -79,7 +82,7 @@ object FollowUpRules {
             val primary = group.minWith(compareBy<Item>({ it.due == null }, { it.due }, { it.written }))
             group.filter { it !== primary }.forEach { out[it.id] = Decision.Same(primary.id) }
             val on = askOn(primary)
-            out[primary.id] = keptBy(group, said, on)
+            out[primary.id] = keptBy(group, said, asOf?.plusDays(1) ?: on)
                 ?: if (group.any(::isOwn)) Decision.Ask(on, question(primary.takeIf { verb(it) != null }
                     ?: group.firstOrNull { verb(it) != null && isOwn(it) } ?: primary))
                 else Decision.Skip("not said to be the user's to do")
@@ -189,7 +192,8 @@ object FollowUpRules {
     // Done when a later note or text says so in the first person ("Paid Rosa my half of the holding deposit", "The
     // money's sent") about the same thing, before the day Nodel would ask; or when the item's own sentence says it was
     // done ("Called Daniel about the flat like I said I would").
-    private fun keptBy(group: List<Item>, said: List<Said>, askOn: LocalDate): Decision.Kept? {
+    // [until]: what was written before this day counts.
+    private fun keptBy(group: List<Item>, said: List<Said>, until: LocalDate): Decision.Kept? {
         group.firstOrNull { DONE_IN_SENTENCE.containsMatchIn(it.sentence.lowercase()) }?.let { return Decision.Kept(it.source, it.written, it.sentence) }
         val from = group.minOf { it.written }
         val verbs = group.mapNotNull(::verb).distinct()
@@ -199,7 +203,7 @@ object FollowUpRules {
         val people = group.map { personKey(it.person) }.filter { it.length == 3 }.toSet()
         val personVerb = verbs.any { it in PERSON_VERBS }
         val amounts = group.flatMap { amounts(it.what) }.toSet()
-        return said.filter { s -> s.date >= from && s.date < askOn && group.none { it.sentence == s.text } }
+        return said.filter { s -> s.date >= from && s.date < until && group.none { it.sentence == s.text } }
             .firstOrNull { s ->
                 val low = s.text.lowercase().replace('’', '\'')
                 if (done.none { firstPerson(it, low) }) return@firstOrNull false

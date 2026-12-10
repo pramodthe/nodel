@@ -101,7 +101,8 @@ class LoopRunner(private val graph: AppGraph) {
         if (read == null) return null
         val dao = graph.db.outcomes()
         var asking = 0; var kept = 0
-        for ((key, d) in FollowUpRules.decide(read.items, read.said)) {
+        // As of today: a note written after an item's day can show it done too.
+        for ((key, d) in FollowUpRules.decide(read.items, read.said, asOf = java.time.LocalDate.now())) {
             val item = read.items.first { it.id == key }
             val row = app.nodel.core.data.Outcome(key = key, kind = item.kind.name.lowercase(), question = "", person = item.person,
                 due = item.due?.toString(), source = item.source, sentence = item.sentence, written = item.written.toString(), askOn = "")

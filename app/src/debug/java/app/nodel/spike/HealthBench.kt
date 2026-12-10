@@ -48,6 +48,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
         // Finance's graph is built from the notes by d1; build it now, in front, so the questions meet all of it.
         if (tag == "personal" || tag == "two" || tag == "route") log("[$tag] Personal's graph: ${g.personalGraph.sync() ?: "couldn't be built"}")
         if (tag == "plans") log("[$tag] Plans' graph: ${g.plansGraph.sync() ?: "couldn't be built"}")
+        if (tag == "kept") log("[$tag] Outcomes' graph: ${g.outcomesGraph.sync() ?: "couldn't be built"}")
         if (tag == "actions") {
             log("[$tag] Maya's demo actions added to the Activity log: ${app.nodel.demo.DemoActions.load(context, g.db)}")
             log("[$tag] Actions' graph: ${g.actionsGraph.sync() ?: "couldn't be built"}")

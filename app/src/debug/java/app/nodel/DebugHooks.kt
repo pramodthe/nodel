@@ -266,6 +266,33 @@ object DebugHooks {
                 val on = intent.getBooleanExtra("loop_on", false); intent.removeExtra("loop_on")
                 graph.scope.launch { app.nodel.agent.loop.Loop.setEnabled(activity, on); android.util.Log.i("NodelDebug", "check-ins ${if (on) "on" else "off"}") }
             }
+            // --es outcomes_load <file>: answers follow-ups as <external files>/<file> says (one {"sentence", "what", "answer",
+            // "how", "answer_at"} a line, e.g. testdata/maya/outcomes.jsonl), for the kept-question sets. Run --ez loop_plan
+            // true first, so the outcomes exist.
+            intent.getStringExtra("outcomes_load")?.let { name ->
+                intent.removeExtra("outcomes_load")
+                graph.scope.launch {
+                    val read = app.nodel.agent.loop.FollowUpSource.read(graph)
+                    val decided = app.nodel.agent.loop.FollowUpRules.decide(read.items, read.said, java.time.LocalDate.now())
+                    fun norm(s: String) = s.lowercase().replace('’', '\'').replace(Regex("\\s+"), " ").trim()
+                    var loaded = 0
+                    java.io.File(activity.getExternalFilesDir(null), name).takeIf { it.exists() }?.readLines().orEmpty().filter { it.isNotBlank() }.forEach { line ->
+                        val o = kotlinx.serialization.json.Json.parseToJsonElement(line) as kotlinx.serialization.json.JsonObject
+                        fun f(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                        val words = Regex("[a-z]+").findAll(f("what").lowercase()).map { it.value }.toSet()
+                        val item = read.items.filter { norm(it.sentence) == norm(f("sentence")) }
+                            .maxByOrNull { (Regex("[a-z]+").findAll(it.what.lowercase()).map { m -> m.value }.toSet() intersect words).size }
+                        val key = item?.let { (decided[it.id] as? app.nodel.agent.loop.FollowUpRules.Decision.Same)?.primary ?: it.id }
+                        val row = key?.let { graph.db.outcomes().get(it) }
+                        if (row == null) { android.util.Log.w("NodelDebug", "outcomes_load: no outcome for \"${f("what")}\" (run --ez loop_plan true first)"); return@forEach }
+                        val at = java.time.LocalDateTime.parse(f("answer_at")).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                        if (row.asks == 0) graph.db.outcomes().asked(row.key, at)
+                        graph.db.outcomes().answer(row.key, f("answer"), at, f("how"), null, null)
+                        loaded++
+                    }
+                    android.util.Log.i("NodelDebug", "outcomes_load: $loaded answer(s) loaded from $name")
+                }
+            }
             // --ez outcomes_clear true: forgets every follow-up's outcome (tests only; the next check-in works them out again).
             if (intent.getBooleanExtra("outcomes_clear", false)) {
                 intent.removeExtra("outcomes_clear")

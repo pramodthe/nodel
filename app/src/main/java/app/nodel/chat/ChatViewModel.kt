@@ -173,7 +173,11 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 // A question about what the user asked Nodel to do is about them, whoever it names ("How long was the timer
                 // for the eggs?" names no one, and went to the device agent, which opened the alarms).
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
-                val handled = forced == null && (aboutActions && actionsRecords(turn) || records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || personalRecords(turn) || plansRecords(turn)) ||
+                // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
+                // paying waits for Finance, which answers it from its own records, and gets a turn after it).
+                val handled = forced == null && (keptRecords(turn, money = false) || aboutActions && actionsRecords(turn) ||
+                    records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
+                        personalRecords(turn) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -539,6 +543,20 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.facts = a.facts
         turn.pastReply = a.text
         turn.pastFoot = "From Actions' part of your memory graph (what you asked me to do), on this phone. Nothing was sent."
+        return true
+    }
+
+    // Whether the user did what they said they'd do (agent/loop/KeptAsk), from Follow-ups' part of the memory graph: what
+    // check-ins asked and the user answered, or the note that showed it done. Its own sentences; only questions about
+    // one of those outcomes.
+    private suspend fun keptRecords(turn: Turn, money: Boolean): Boolean {
+        if (!app.nodel.agent.RouterRules.isQuestion(turn.question)) return false
+        val a = runCatching { graph.keptAsk.answer(turn.question, money) }.onFailure { Log.w(TAG, "Outcomes' graph couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → KEPT GRAPH ${a.fn}")
+        turn.found = a.text
+        turn.pastReply = a.text
+        turn.pastFoot = "From what you answered check-ins and wrote in your notes, in your memory graph on this phone. Nothing was sent."
         return true
     }
 

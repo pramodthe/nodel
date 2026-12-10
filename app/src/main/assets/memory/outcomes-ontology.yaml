@@ -1,0 +1,39 @@
+# Nodel's follow-ups: what it keeps in the memory graph, in the Neo4j Ontology Graph Specification format.
+# https://neo4j.com/docs/ontology-graph-spec/
+#
+# One node per promise or deadline of the user's that check-ins follow up (agent/loop/FollowUpRules): what Nodel asks
+# ("Did you send the Leeds deck to Tom?"), what the user answered (Done, Not yet, Drop it) or the note or text that
+# showed it done, linked to the person it concerns and to its note's source. Copied from Nodel's database, where the
+# answers are kept; no model writes them. Relate enforces this file.
+
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: '1'
+id: outcomes
+name: Outcomes
+description: The user's promises and deadlines that check-ins follow up, and whether each was done.
+nodes:
+  outcome:
+    labels:
+      identifier: Outcome
+    description: One promise or deadline of the user's, and what became of it.
+    properties:
+      key: {type: STRING, must_exist: true, description: 'Its key in Nodel, stable across Plans rebuilds.'}
+      kind: {type: STRING, must_exist: true, description: 'promise, deadline or message (a promise in a text the user sent).'}
+      task: {type: STRING, must_exist: true, description: 'What was to be done, e.g. "send the Leeds deck to Tom".'}
+      sentence: {type: STRING, must_exist: true, description: 'The sentence it was read from.'}
+      written: {type: DATE, must_exist: true, description: 'The day that sentence was written.'}
+      due: {type: DATE, description: 'The day it was due, if one was said.'}
+      ask_on: {type: DATE, must_exist: true, description: 'The day check-ins ask about it.'}
+      asks: {type: INTEGER, must_exist: true, description: 'How many times it was asked (at most 2).'}
+      answer: {type: STRING, description: 'kept, not_yet or dropped; missing while unanswered.'}
+      answered_on: {type: DATE, description: 'The day of the answer, or of the note or text that showed it done.'}
+      how: {type: STRING, description: '"checkin" (the user tapped Done, Not yet or Drop it), "note" or "message" (it showed it done).'}
+      evidence: {type: STRING, description: 'For note or message: the words that showed it done, e.g. "Paid Rosa my half of the holding deposit, £150."'}
+      note: {type: INTEGER, description: 'The note it came from, for its link to the source.'}
+      person: {type: STRING, description: 'Who it is for or to, as written, e.g. "Tom", "Aunt Carol".'}
+relationships:
+  concerns:
+    type: CONCERNS
+    from: {node: outcome}
+    to: {label: Entity}
+    description: The person it was promised to or is for, as memory knows them.

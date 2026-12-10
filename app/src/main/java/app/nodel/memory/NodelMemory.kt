@@ -72,7 +72,22 @@ class NodelMemory(
         }
     }
 
+    // Opens the file, trying again for about 3 s while it is locked: a process of Nodel's that is ending (a restart
+    // right after a crash or a force-stop) can still hold it for a moment ("storage locked").
     private suspend fun open(): Memory {
+        var wait = 200L
+        while (true) {
+            try {
+                return openOnce()
+            } catch (e: Exception) {
+                if (e.message?.contains("storage locked") != true || wait > 1_600) throw e
+                Log.w(TAG, "${file.name} is locked (a process ending?): trying again in $wait ms")
+                kotlinx.coroutines.delay(wait); wait *= 2
+            }
+        }
+    }
+
+    private suspend fun openOnce(): Memory {
         val config = io.github.pramodthe.relatememory.MemoryConfig(databasePath = file.path, valueFacts = valueFacts())
         return if (ontology != null) Memory.open(file.path, llm = llm, embedder = embedder, config = config, ontology = ontology)
         else Memory.open(file.path, llm = llm, embedder = embedder, config = config)

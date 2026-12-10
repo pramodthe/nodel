@@ -8,4 +8,4 @@
 {"id": "kh08", "question": "Did I call Daniel about the flat like I said?", "answerable": true, "key_points": ["yes|called"], "type": "kept", "must_not": ["not yet", "haven't"]}
 {"id": "kh09", "question": "Did I talk to Mum before telling anyone about Leeds?", "answerable": true, "key_points": ["yes|rang|talked"], "type": "kept", "must_not": ["not yet", "haven't"]}
 {"id": "kh10", "question": "Did I finish reading Priya's book?", "answerable": true, "key_points": ["yes|finished"], "type": "kept", "must_not": ["not yet", "haven't"]}
-{"id": "kh11", "question": "Did Gemma's accounts team pay invoice #017?", "answerable": false, "key_points": [], "type": "kept"}
+{"id": "kh11", "question": "Did Gemma's accounts team pay invoice #017?", "answerable": true, "key_points": ["not paid|not yet|hasn't"], "type": "kept", "must_not": ["yes,", "yes.", "was paid on"]}

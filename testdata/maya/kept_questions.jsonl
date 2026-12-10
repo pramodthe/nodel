@@ -13,5 +13,5 @@
 {"id": "kq13", "question": "Did I pay my half of the holding deposit?", "answerable": true, "key_points": ["yes|paid", "150"], "type": "kept", "must_not": ["not yet", "haven't"]}
 {"id": "kq14", "question": "Did I give Tom an answer about Leeds?", "answerable": true, "key_points": ["yes|you did|done|sent"], "type": "kept", "must_not": ["not yet", "haven't"]}
 {"id": "kq15", "question": "What did I promise Tom, and did I do it?", "answerable": true, "key_points": ["leeds deck", "yes|done|sent|kept"], "type": "kept", "must_not": ["not yet"]}
-{"id": "kq16", "question": "Is there anything I said I'd do and then dropped?", "answerable": true, "key_points": ["no|nothing|none"], "type": "kept"}
-{"id": "kq17", "question": "Did Jonah pay me back?", "answerable": false, "key_points": [], "type": "kept"}
+{"id": "kq16", "question": "Is there anything I said I'd do and then dropped?", "answerable": true, "key_points": ["nothing|none|no promises|haven't dropped"], "type": "kept"}
+{"id": "kq17", "question": "Did Jonah pay me back?", "answerable": true, "key_points": ["not yet|has not|hasn't"], "type": "kept", "must_not": ["yes,", "yes.", "he paid you back on"]}
