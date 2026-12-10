@@ -69,7 +69,7 @@ internal fun ChatWithVisor(graph: AppGraph, chat: ChatViewModel, live: Boolean, 
                 look = { said, picture ->
                     if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) }
                 },
-                frame = { withContext(Dispatchers.Main) { preview?.bitmap } })
+                frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider)
         }
     } else null
 

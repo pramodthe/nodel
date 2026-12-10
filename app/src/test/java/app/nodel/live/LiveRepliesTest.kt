@@ -2,6 +2,7 @@ package app.nodel.live
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,6 +42,18 @@ class LiveRepliesTest {
         assertFalse(LiveReplies.onlyFiller("Yes, remind me at six"))
         assertFalse(LiveReplies.onlyFiller("Thank you"))
         assertFalse(LiveReplies.onlyFiller("Who is Priya?"))
+    }
+
+    @Test fun whatLiveLeavesUnansweredBeforeAskingD1() {
+        assertEquals("no words", LiveReplies.ignored("  ", asked = false))
+        // Hindi, Chinese, Russian written in their own script: no word in English letters.
+        assertEquals("no English letters", LiveReplies.ignored("我们今天晚上吃什么？", asked = false))
+        assertEquals("no English letters", LiveReplies.ignored("Я забыла купить хлеб.", asked = false))
+        assertEquals("only filler words", LiveReplies.ignored("Yes. Yes. So", asked = false))
+        assertNull(LiveReplies.ignored("Yes", asked = true))
+        assertNull(LiveReplies.ignored("Who is Priya?", asked = false))
+        assertEquals(2, LiveReplies.wordCount("Call mom"))
+        assertEquals(0, LiveReplies.wordCount("我们今天"))
     }
 
     @Test fun aFewWordsThatAreNeitherAQuestionNorARequestWereHeardWrong() {

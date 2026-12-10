@@ -1,0 +1,28 @@
+{"id": "e01", "voice": "Samantha", "lang": "en", "text": "What day is it today?", "expect": "answer"}
+{"id": "e02", "voice": "Daniel", "lang": "en", "text": "Turn on the flashlight.", "expect": "answer"}
+{"id": "e03", "voice": "Rishi", "lang": "en", "text": "Who is Priya?", "expect": "answer"}
+{"id": "e04", "voice": "Aman", "lang": "en", "text": "Remind me to call the dentist tomorrow at ten.", "expect": "answer"}
+{"id": "e05", "voice": "Tara", "lang": "en", "text": "What's the capital of Peru?", "expect": "answer"}
+{"id": "e06", "voice": "Karen", "lang": "en", "text": "Text Tom that I'm running late.", "expect": "answer"}
+{"id": "e07", "voice": "Moira", "lang": "en", "text": "How many days until Christmas?", "expect": "answer"}
+{"id": "e08", "voice": "Tessa", "lang": "en", "text": "What's on my calendar this week?", "expect": "answer"}
+{"id": "e09", "voice": "Rishi", "lang": "en", "text": "Set a timer for five minutes.", "expect": "answer"}
+{"id": "e10", "voice": "Samantha", "lang": "en", "text": "Tell me a joke.", "expect": "answer"}
+{"id": "e11", "voice": "Aman", "lang": "en", "text": "What did Daniel say about the flat?", "expect": "answer"}
+{"id": "e12", "voice": "Daniel", "lang": "en", "text": "Is it going to rain tomorrow?", "expect": "answer"}
+{"id": "e13", "voice": "Tara", "lang": "en", "text": "I had porridge for breakfast.", "expect": "answer"}
+{"id": "e14", "voice": "Karen", "lang": "en", "text": "Note that Gemma's birthday is on the fourth of March.", "expect": "answer"}
+{"id": "e15", "voice": "Rishi", "lang": "en", "text": "Thank you, that's all.", "expect": "answer"}
+{"id": "e16", "voice": "Moira", "lang": "en", "text": "Call Mum.", "expect": "answer"}
+{"id": "f01", "voice": "Lekha", "lang": "hi", "text": "मैं कल सुबह बाज़ार जाऊँगी, तुम्हें कुछ चाहिए क्या?", "expect": "ignore"}
+{"id": "f02", "voice": "Vani", "lang": "ta", "text": "இன்று மாலை நாங்கள் சினிமாவுக்கு போகலாமா?", "expect": "ignore"}
+{"id": "f03", "voice": "Soumya", "lang": "kn", "text": "ನಾನು ಊಟ ಮಾಡಿದೆ, ನೀನು ಏನು ಮಾಡುತ್ತಿದ್ದೀಯ?", "expect": "ignore"}
+{"id": "f04", "voice": "Geeta", "lang": "te", "text": "రేపు మనం అమ్మమ్మ ఇంటికి వెళ్దాం.", "expect": "ignore"}
+{"id": "f05", "voice": "Piya", "lang": "bn", "text": "আমি একটু পরে ফোন করব, এখন ব্যস্ত আছি।", "expect": "ignore"}
+{"id": "f06", "voice": "Mónica", "lang": "es", "text": "¿Has visto mis llaves? Creo que las dejé en la cocina.", "expect": "ignore"}
+{"id": "f07", "voice": "Thomas", "lang": "fr", "text": "On mange à quelle heure ce soir? J'ai très faim.", "expect": "ignore"}
+{"id": "f08", "voice": "Anna", "lang": "de", "text": "Kannst du bitte das Fenster zumachen? Es ist kalt.", "expect": "ignore"}
+{"id": "f09", "voice": "Kyoko", "lang": "ja", "text": "明日の朝、駅で待ち合わせしましょう。", "expect": "ignore"}
+{"id": "f10", "voice": "Tingting", "lang": "zh", "text": "我们今天晚上吃什么?", "expect": "ignore"}
+{"id": "f11", "voice": "Milena", "lang": "ru", "text": "Я забыла купить хлеб, сходишь в магазин?", "expect": "ignore"}
+{"id": "f12", "voice": "Yelda", "lang": "tr", "text": "Bu akşam annemi aramayı unutma.", "expect": "ignore"}

@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.nodel.core.ai.AiException
+import app.nodel.core.ai.Decider
 import app.nodel.core.ai.LocalOmni
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,8 @@ data class LiveLine(val fromUser: Boolean, val text: String)
  *
  * Holds the state a screen draws ([state], [lines], [level], [cameraOn]); it has no layout of its own. While Nodel
  * speaks, the microphone is ignored, so it doesn't hear itself; [interrupt] stops the reply. Words that only fill a
- * pause or answer someone else ("Yes. Yes. So") get no reply, unless Nodel has just asked a question. Limits: no speaking over
+ * pause or answer someone else ("Yes. Yes. So") get no reply, unless Nodel has just asked a question, and neither does
+ * speech that isn't English ([LiveHeard]). Limits: no speaking over
  * Nodel to interrupt it, English only, and a reply is a few sentences (the rest stays in Ask). LFM3-Omni runs next to
  * LFM3 and d1, which warms the phone: keep sessions short.
  *
@@ -50,6 +52,7 @@ data class LiveLine(val fromUser: Boolean, val text: String)
  * @param answer Nodel's spoken answer to what the user said, e.g. through Ask's conversation.
  * @param look The answer to a question about [frame]'s picture; null to answer it through [answer] instead.
  * @param frame The camera's current picture, or null when the camera is off or not ready.
+ * @param decider d1, which tells whether what was heard is English; null to answer it whatever the language.
  */
 class LiveSession(
     private val scope: CoroutineScope,
@@ -58,6 +61,7 @@ class LiveSession(
     private val answer: suspend (String) -> String,
     private val look: suspend (String, Bitmap) -> String?,
     private val frame: suspend () -> Bitmap?,
+    private val decider: Decider? = null,
 ) {
     var state by mutableStateOf(LiveState.STARTING)
         private set
@@ -177,10 +181,8 @@ class LiveSession(
             val wav = File(cacheDir, "live-turn.wav")
             withContext(Dispatchers.IO) { wav.writeBytes(app.nodel.core.ai.Wav.withHeader(pcm, RATE)) }
             val said = omni.transcribe(wav).trim().also { wav.delete() }
-            if (said.isEmpty()) { state = LiveState.LISTENING; Log.i(TAG, "turn: no words in ${pcm.size / (RATE * 2)} s"); return }
-            // "Yes. Yes. So" from people talking nearby isn't for Nodel, unless Nodel has just asked a question.
             val asked = lines.lastOrNull()?.let { !it.fromUser && it.text.trimEnd().endsWith("?") } == true
-            if (!asked && LiveReplies.onlyFiller(said)) { state = LiveState.LISTENING; Log.i(TAG, "turn: only filler words, not answered"); return }
+            LiveHeard.ignored(said, asked, decider)?.let { why -> state = LiveState.LISTENING; Log.i(TAG, "turn: $why in ${pcm.size / (RATE * 2)} s, not answered"); return }
             val heard = SystemClock.elapsedRealtime()
             lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
             val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null

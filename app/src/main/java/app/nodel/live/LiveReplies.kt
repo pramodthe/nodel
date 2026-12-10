@@ -127,6 +127,25 @@ object LiveReplies {
     const val DIDNT_CATCH = "Sorry, I didn't catch that. Could you say it again?"
 
     /**
+     * Why Live leaves what it heard unanswered, or null to answer it: no words, no word in English letters (Hindi,
+     * Chinese, Russian written in their own script), or only words people say to each other or to fill a pause ("Yes.
+     * Yes. So", from people talking nearby) when Nodel hasn't just asked a question. [LiveHeard] adds d1's check.
+     *
+     * @param said What LFM3-Omni wrote down, e.g. "Who is Priya?".
+     * @param asked True when Nodel's last line was a question, so "Yes" is an answer to it.
+     * @return E.g. "no words", "only filler words"; null when Live should answer.
+     */
+    fun ignored(said: String, asked: Boolean): String? = when {
+        said.isBlank() -> "no words"
+        words(said).isEmpty() -> "no English letters"
+        !asked && onlyFiller(said) -> "only filler words"
+        else -> null
+    }
+
+    /** How many words [text] has in English letters and digits ("Call mom" has 2; "我们今天" has none). */
+    fun wordCount(text: String): Int = words(text).size
+
+    /**
      * True when [said] is only words people say to each other or to fill a pause ("Yes. Yes. So", "Um, okay"): Live
      * doesn't answer it, unless Nodel has just asked a question. Empty text counts too.
      */

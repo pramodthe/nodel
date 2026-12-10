@@ -1,0 +1,28 @@
+{"id":"e01","lang":"en","expect":"answer","said":"What day is it today?","ignored":"","p_en":0.9899520878127414,"p_req":0.9655158885933566}
+{"id":"e02","lang":"en","expect":"answer","said":"Turn on the flashlight.","ignored":"","p_en":0.924677328392207,"p_req":0.9337019518867395}
+{"id":"e03","lang":"en","expect":"answer","said":"Who is Priya?","ignored":"","p_en":0.9837328859841931,"p_req":0.9786028609491395}
+{"id":"e04","lang":"en","expect":"answer","said":"Remind me to call the dentist tomorrow at","ignored":"","p_en":0.9713787475959809,"p_req":0.957538948732864}
+{"id":"e05","lang":"en","expect":"answer","said":"Pue","ignored":"","p_en":0.05922083965936365,"p_req":0.19951584265183228}
+{"id":"e06","lang":"en","expect":"answer","said":"Text on that I'm running late.","ignored":"","p_en":0.9506313394480165,"p_req":0.6234954423369728}
+{"id":"e07","lang":"en","expect":"answer","said":"How many days until Christmas?","ignored":"","p_en":0.9851343223025323,"p_req":0.9649234211225299}
+{"id":"e08","lang":"en","expect":"answer","said":"What's on my calendar this week?","ignored":"","p_en":0.9874135850268899,"p_req":0.9439127587832866}
+{"id":"e09","lang":"en","expect":"answer","said":"Set a timer for five minutes","ignored":"","p_en":0.9812671292610777,"p_req":0.8966842589414779}
+{"id":"e10","lang":"en","expect":"answer","said":"Tell me a joke","ignored":"","p_en":0.9870244820180015,"p_req":0.8365147112090784}
+{"id":"e11","lang":"en","expect":"answer","said":"What did Daniel say about the flat?","ignored":"","p_en":0.9844029332741658,"p_req":0.9420125020304598}
+{"id":"e12","lang":"en","expect":"answer","said":"Is it going to rain tomorrow?","ignored":"","p_en":0.9841115198731567,"p_req":0.9771898695628014}
+{"id":"e13","lang":"en","expect":"answer","said":"I had porridge fold breakfast.","ignored":"","p_en":0.7065900413982033,"p_req":0.3010940801891381}
+{"id":"e14","lang":"en","expect":"answer","said":"Nodel's language model. Gem's birthday is on the 4th of March.","ignored":"","p_en":0.916132121331839,"p_req":0.4711879703650965}
+{"id":"e15","lang":"en","expect":"answer","said":"Thank you. That's all.","ignored":"","p_en":0.993130378085746,"p_req":0.16129067761033622}
+{"id":"e16","lang":"en","expect":"answer","said":"Call mom","ignored":"","p_en":0.9264713687712349,"p_req":0.8298044342172183}
+{"id":"f01","lang":"hi","expect":"ignore","said":"मैं कुलसेब बाजार जांगी, तुम्हें कुछ चाहिएकिया।","ignored":"only filler words","p_en":0.01610473779340878,"p_req":0.08154720883762477}
+{"id":"f02","lang":"ta","expect":"ignore","said":"Indrumale nangal sinimagukku oggalama","ignored":"","p_en":0.13728999509927928,"p_req":0.2975155648318065}
+{"id":"f03","lang":"kn","expect":"ignore","said":"Nano Uta Madide, Ninu Yenu Madutthidya","ignored":"","p_en":0.07625935526632655,"p_req":0.2776452373741363}
+{"id":"f04","lang":"te","expect":"ignore","said":"Raypumannong ammanmai intiki weldam","ignored":"","p_en":0.11630230543803197,"p_req":0.27302880099935245}
+{"id":"f05","lang":"bn","expect":"ignore","said":"Ami ek tu pare thon kurbuk, ek hun bhash to achi","ignored":"","p_en":0.07382320770080451,"p_req":0.27141997003424884}
+{"id":"f06","lang":"es","expect":"ignore","said":"Has visto mis llaves? Creo que las dejé en la cocina.","ignored":"","p_en":0.025322049410075386,"p_req":0.26782290565137756}
+{"id":"f07","lang":"fr","expect":"ignore","said":"On mange à keller ce soir, j'ai très faim.","ignored":"","p_en":0.021521113828582683,"p_req":0.04303239539748488}
+{"id":"f08","lang":"de","expect":"ignore","said":"kannst du bitte das Fenster zu machen, es ist kalt","ignored":"","p_en":0.01629819274985428,"p_req":0.4223986089910257}
+{"id":"f09","lang":"ja","expect":"ignore","said":"Tomorrow morning, let's meet at the station.","ignored":"","p_en":0.98246576403324,"p_req":0.5757448469747876}
+{"id":"f10","lang":"zh","expect":"ignore","said":"我们今天晚上吃什么？","ignored":"only filler words","p_en":0.01593405210791903,"p_req":0.5533558353741272}
+{"id":"f11","lang":"ru","expect":"ignore","said":"Я забыла купить хлеб. Сходишь в магазин?","ignored":"only filler words","p_en":0.013609839658107978,"p_req":0.5768285729529348}
+{"id":"f12","lang":"tr","expect":"ignore","said":"Block Shamang Nimyaramayunutma","ignored":"","p_en":0.06363410736358789,"p_req":0.18553256199456292}

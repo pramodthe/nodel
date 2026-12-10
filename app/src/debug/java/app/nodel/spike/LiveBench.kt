@@ -40,7 +40,7 @@ class LiveBench(private val context: Context, private val log: (String) -> Unit)
         var inView: Bitmap? = null
         val session = LiveSession(scope, context.cacheDir, g.ai.omni, answer = { said -> answerThroughAsk(chat, said) },
             look = { said, picture -> lookAt(g, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
-            frame = { inView })
+            frame = { inView }, decider = g.ai.decider)
         session.cameraOn = camera
         g.ai.omni.warmUp()
         LiveActivity.on.value = true   // as session.start() does

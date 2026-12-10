@@ -1,0 +1,9 @@
+{"id":"1-what-day-is-it-today","lang":"en","expect":"answer","said":"What day is it today?","ignored":"","check_ms":3798}
+{"id":"2-turn-on-the-flashlight","lang":"en","expect":"answer","said":"Turn on the flashlight.","ignored":"","check_ms":51}
+{"id":"3-turn-off-the-flashlight","lang":"en","expect":"answer","said":"Turn off the flashlight.","ignored":"","check_ms":50}
+{"id":"4-who-is-priya","lang":"en","expect":"answer","said":"Who is Priya?","ignored":"","check_ms":56}
+{"id":"5-remind-me-to-call-the-dentist-","lang":"en","expect":"answer","said":"Remind me to call the dentist tomorrow at 10.","ignored":"","check_ms":52}
+{"id":"6-yes-yes-so","lang":"en","expect":"ignore","said":"Yes. Yes. So.","ignored":"only filler words","check_ms":0}
+{"id":"7-um-okay","lang":"en","expect":"ignore","said":"Um, okay.","ignored":"only filler words","check_ms":1}
+{"id":"8-tomma-flight","lang":"en","expect":"answer","said":"Tom a flight","ignored":"","check_ms":71}
+{"id":"9-thank-you","lang":"en","expect":"answer","said":"Thank you","ignored":"","check_ms":70}

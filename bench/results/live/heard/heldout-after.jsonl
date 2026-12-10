@@ -1,0 +1,22 @@
+{"id":"he01","lang":"en","expect":"answer","said":"What time is it in Tokyo?","ignored":"","check_ms":3554}
+{"id":"he02","lang":"en","expect":"answer","said":"Turn off the flashlight","ignored":"","check_ms":53}
+{"id":"he03","lang":"en","expect":"answer","said":"Who is Rosa?","ignored":"","check_ms":77}
+{"id":"he04","lang":"en","expect":"answer","said":"Remind me to buy milk on the way home.","ignored":"","check_ms":58}
+{"id":"he05","lang":"en","expect":"answer","said":"How do I boil an egg?","ignored":"","check_ms":51}
+{"id":"he06","lang":"en","expect":"answer","said":"Send a message to Priya saying I'm on my way","ignored":"","check_ms":51}
+{"id":"he07","lang":"en","expect":"answer","said":"What did I spend at Tesco last week?","ignored":"","check_ms":50}
+{"id":"he08","lang":"en","expect":"answer","said":"When is my next dentist appointment?","ignored":"","check_ms":52}
+{"id":"he09","lang":"en","expect":"answer","said":"Some music.","ignored":"","check_ms":72}
+{"id":"he10","lang":"en","expect":"answer","said":"What's my blood type?","ignored":"","check_ms":50}
+{"id":"he11","lang":"en","expect":"answer","said":"Waves whisper soft lullaby","ignored":"","check_ms":50}
+{"id":"he12","lang":"en","expect":"answer","said":"Open the camera","ignored":"","check_ms":71}
+{"id":"hf01","lang":"hi","expect":"ignore","said":"Aaj karni meekya banahé, mujhi bahut bhuk lagi hai","ignored":"not English (0.06)","check_ms":52}
+{"id":"hf02","lang":"ta","expect":"ignore","said":"Naralikkalayil ittani manikku kilambanum","ignored":"not English (0.09)","check_ms":54}
+{"id":"hf03","lang":"te","expect":"ignore","said":"Nobu indiki yepudu bastavu","ignored":"not English (0.11)","check_ms":55}
+{"id":"hf04","lang":"bn","expect":"ignore","said":"Anjki brishti hobe moneh ho chhaata nijegyeo","ignored":"not English (0.07)","check_ms":55}
+{"id":"hf05","lang":"es","expect":"ignore","said":"Ya llegué a la casa, ¿dónde estás tú?","ignored":"not English (0.02)","check_ms":54}
+{"id":"hf06","lang":"it","expect":"ignore","said":"Andiamo al mare questo fine settimana.","ignored":"not English (0.12)","check_ms":54}
+{"id":"hf07","lang":"pt","expect":"ignore","said":"Você pode me ajudar com a louça depois do jantar","ignored":"not English (0.02)","check_ms":55}
+{"id":"hf08","lang":"ko","expect":"ignore","said":"오늘 저녁에 뭐 먹을까?","ignored":"no English letters","check_ms":0}
+{"id":"hf09","lang":"nl","expect":"ignore","said":"Bigman telephone, can you me even call?","ignored":"","check_ms":55}
+{"id":"hf10","lang":"id","expect":"ignore","said":"Akuma otidur dulu, besok harus bangun pagi.","ignored":"not English (0.04)","check_ms":55}

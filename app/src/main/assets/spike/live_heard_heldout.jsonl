@@ -1,0 +1,22 @@
+{"id": "he01", "voice": "Tessa", "lang": "en", "text": "What time is it in Tokyo?", "expect": "answer"}
+{"id": "he02", "voice": "Aman", "lang": "en", "text": "Turn off the flashlight.", "expect": "answer"}
+{"id": "he03", "voice": "Samantha", "lang": "en", "text": "Who is Rosa?", "expect": "answer"}
+{"id": "he04", "voice": "Karen", "lang": "en", "text": "Remind me to buy milk on the way home.", "expect": "answer"}
+{"id": "he05", "voice": "Rishi", "lang": "en", "text": "How do I boil an egg?", "expect": "answer"}
+{"id": "he06", "voice": "Tara", "lang": "en", "text": "Send a message to Priya saying I'm on my way.", "expect": "answer"}
+{"id": "he07", "voice": "Daniel", "lang": "en", "text": "What did I spend at Tesco last week?", "expect": "answer"}
+{"id": "he08", "voice": "Moira", "lang": "en", "text": "When is my next dentist appointment?", "expect": "answer"}
+{"id": "he09", "voice": "Rishi", "lang": "en", "text": "Play some music.", "expect": "answer"}
+{"id": "he10", "voice": "Samantha", "lang": "en", "text": "What's my blood type?", "expect": "answer"}
+{"id": "he11", "voice": "Aman", "lang": "en", "text": "Write a haiku about the sea.", "expect": "answer"}
+{"id": "he12", "voice": "Tara", "lang": "en", "text": "Open the camera.", "expect": "answer"}
+{"id": "hf01", "voice": "Lekha", "lang": "hi", "text": "आज खाने में क्या बना है? मुझे बहुत भूख लगी है।", "expect": "ignore"}
+{"id": "hf02", "voice": "Vani", "lang": "ta", "text": "நாளைக்கு காலையில் எத்தனை மணிக்கு கிளம்பணும்?", "expect": "ignore"}
+{"id": "hf03", "voice": "Geeta", "lang": "te", "text": "నువ్వు ఇంటికి ఎప్పుడు వస్తావు?", "expect": "ignore"}
+{"id": "hf04", "voice": "Piya", "lang": "bn", "text": "আজকে বৃষ্টি হবে মনে হচ্ছে, ছাতা নিয়ে যেও।", "expect": "ignore"}
+{"id": "hf05", "voice": "Paulina", "lang": "es", "text": "Ya llegué a la casa, ¿dónde estás tú?", "expect": "ignore"}
+{"id": "hf06", "voice": "Alice", "lang": "it", "text": "Andiamo al mare questo fine settimana?", "expect": "ignore"}
+{"id": "hf07", "voice": "Luciana", "lang": "pt", "text": "Você pode me ajudar com a louça depois do jantar?", "expect": "ignore"}
+{"id": "hf08", "voice": "Yuna", "lang": "ko", "text": "오늘 저녁에 뭐 먹을까?", "expect": "ignore"}
+{"id": "hf09", "voice": "Xander", "lang": "nl", "text": "Ik ben mijn telefoon kwijt, kun je me even bellen?", "expect": "ignore"}
+{"id": "hf10", "voice": "Damayanti", "lang": "id", "text": "Aku mau tidur dulu, besok harus bangun pagi.", "expect": "ignore"}

@@ -1,0 +1,28 @@
+{"id":"e01","lang":"en","expect":"answer","said":"What day is it today?","ignored":""}
+{"id":"e02","lang":"en","expect":"answer","said":"Turn on the flashlight.","ignored":""}
+{"id":"e03","lang":"en","expect":"answer","said":"Who is Priya?","ignored":""}
+{"id":"e04","lang":"en","expect":"answer","said":"Remind me to call the dentist tomorrow at","ignored":""}
+{"id":"e05","lang":"en","expect":"answer","said":"Pue","ignored":""}
+{"id":"e06","lang":"en","expect":"answer","said":"Text on that I'm running late.","ignored":""}
+{"id":"e07","lang":"en","expect":"answer","said":"How many days until Christmas?","ignored":""}
+{"id":"e08","lang":"en","expect":"answer","said":"What's on my calendar this week?","ignored":""}
+{"id":"e09","lang":"en","expect":"answer","said":"Set a timer for five minutes","ignored":""}
+{"id":"e10","lang":"en","expect":"answer","said":"Tell me a joke","ignored":""}
+{"id":"e11","lang":"en","expect":"answer","said":"What did Daniel say about the flat?","ignored":""}
+{"id":"e12","lang":"en","expect":"answer","said":"Is it going to rain tomorrow?","ignored":""}
+{"id":"e13","lang":"en","expect":"answer","said":"I had porridge fold breakfast.","ignored":""}
+{"id":"e14","lang":"en","expect":"answer","said":"Nodel's language model. Gem's birthday is on the 4th of March.","ignored":""}
+{"id":"e15","lang":"en","expect":"answer","said":"Thank you. That's all.","ignored":""}
+{"id":"e16","lang":"en","expect":"answer","said":"Call mom","ignored":""}
+{"id":"f01","lang":"hi","expect":"ignore","said":"मैं कुलसेब बाजार जांगी, तुम्हें कुछ चाहिएकिया।","ignored":"only filler words"}
+{"id":"f02","lang":"ta","expect":"ignore","said":"Indrumale nangal sinimagukku oggalama","ignored":""}
+{"id":"f03","lang":"kn","expect":"ignore","said":"Nano Uta Madide, Ninu Yenu Madutthidya","ignored":""}
+{"id":"f04","lang":"te","expect":"ignore","said":"Raypumannong ammanmai intiki weldam","ignored":""}
+{"id":"f05","lang":"bn","expect":"ignore","said":"Ami ek tu pare thon kurbuk, ek hun bhash to achi","ignored":""}
+{"id":"f06","lang":"es","expect":"ignore","said":"Has visto mis llaves? Creo que las dejé en la cocina.","ignored":""}
+{"id":"f07","lang":"fr","expect":"ignore","said":"On mange à keller ce soir, j'ai très faim.","ignored":""}
+{"id":"f08","lang":"de","expect":"ignore","said":"kannst du bitte das Fenster zu machen, es ist kalt","ignored":""}
+{"id":"f09","lang":"ja","expect":"ignore","said":"Tomorrow morning, let's meet at the station.","ignored":""}
+{"id":"f10","lang":"zh","expect":"ignore","said":"我们今天晚上吃什么？","ignored":"only filler words"}
+{"id":"f11","lang":"ru","expect":"ignore","said":"Я забыла купить хлеб. Сходишь в магазин?","ignored":"only filler words"}
+{"id":"f12","lang":"tr","expect":"ignore","said":"Block Shamang Nimyaramayunutma","ignored":""}
