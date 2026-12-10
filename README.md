@@ -398,6 +398,7 @@ message to one agent; the graph agents answer with fixed Cypher functions, memor
 showing where to look.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TB
   subgraph UI["What you use"]
     direction LR
@@ -452,6 +453,7 @@ Kotlin) and the agents' code both reach the same file through Relate's Java clie
 arm64. One writer holds the file at a time (`memory/NodelMemory`).
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   subgraph APP["Nodel's process · Kotlin"]
     direction TB
@@ -489,6 +491,7 @@ Memory's part is relate-memory's schema; the agents' records are joined to it by
 read from, and the people, places and organisations memory already knows.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   U(("User")) -- HAS_CONVERSATION --> S["Source<br/>a note or a document<br/>(Ask's chat is a Conversation)"]
   U -- HAS_PREFERENCE --> P["Preference"]
