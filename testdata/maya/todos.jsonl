@@ -1,0 +1,11 @@
+{"id": "t01", "text": "Send Tom the Leeds deck", "created": "2026-11-17", "done": "2026-11-22", "closes": "f14", "why": "the promise itself, ticked the day before it is asked"}
+{"id": "t02", "text": "Return Priya's Overstory", "created": "2026-11-01", "done": "2026-11-08", "closes": "f20", "why": "same verb and book"}
+{"id": "t03", "text": "Invitations for Mum's 60th", "created": "2026-11-08", "done": "2026-11-14", "closes": "f05", "why": "no verb, but the same invitations"}
+{"id": "t04", "text": "Tell the bank my new address", "created": "2026-11-21", "done": "2026-11-25", "closes": null, "why": "only one of the three she has to tell: still ask"}
+{"id": "t05", "text": "Visit Mum", "created": "2026-11-20", "done": "2026-11-29", "closes": "f16", "why": "the promise itself"}
+{"id": "t06", "text": "Buy milk", "created": "2026-11-21", "done": "2026-11-22", "closes": null, "why": "unrelated"}
+{"id": "t07", "text": "Call the surgery about the blood test results", "created": "2026-11-23", "done": "2026-11-24", "closes": null, "why": "the surgery, but calling about results is not telling them the new address"}
+{"id": "t08", "text": "Send Mum a birthday card", "created": "2026-12-01", "done": "2026-12-10", "closes": null, "why": "Mum, but a card is not a visit"}
+{"id": "t09", "text": "Read the Overstory before book club", "created": "2026-09-20", "done": null, "closes": null, "why": "never ticked"}
+{"id": "t10", "text": "Pay Priya back for the tickets", "created": "2026-04-12", "done": "2026-04-15", "closes": "a03", "why": "the promise in her text, ticked before it is asked"}
+{"id": "t11", "text": "Finish The Overstory", "created": "2026-10-01", "done": "2026-11-19", "closes": "f11", "why": "ticked after the day it was due: still done"}
