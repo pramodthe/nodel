@@ -73,6 +73,7 @@ class LoopRunner(private val graph: AppGraph) {
         val now = LocalDateTime.now()
         val wanted = LoopRules.followUps(items, now)
         val learned = runCatching { learned(now) }.getOrDefault("")
+        val goal = runCatching { goalWeek() }.onFailure { Loop.log("goal: ${it.javaClass.simpleName}") }.getOrDefault("")
         var added = 0
         // One already set keeps its key; it moves if its time changed (questions follow the hour the user answers).
         for (f in wanted) {
@@ -83,7 +84,23 @@ class LoopRunner(private val graph: AppGraph) {
         val gone = dao.timers().filter { it.kind == Loop.FOLLOW_UP && it.job == Loop.FIRE && it.key !in keys }.map { it.key }
         if (gone.isNotEmpty()) dao.deleteUnfired(gone)
         return "Looked at your documents and prescriptions: ${wanted.size} coming up" +
-            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "") + promises + learned
+            (if (added > 0) ", $added new" else "") + (if (gone.isNotEmpty()) ", ${gone.size} no longer needed" else "") + promises + learned + goal
+    }
+
+    /**
+     * Nodel's weekly look at its own goal ([LoopGoal]): on the first plan of a week, it scores how many promises were
+     * closed in time and, below the aim, changes one thing in how it asks, or keeps or undoes the change it was trying.
+     * Nothing while the user has stopped it.
+     *
+     * @return What changed, for the log ("; Nodel's goal: …"); "" when nothing did.
+     */
+    private suspend fun goalWeek(): String {
+        if (!LoopGoalStore.on(context) || !Loop.outcomesOn(context)) return ""
+        val (s, change) = LoopGoal.weekly(LoopGoalStore.load(context), LoopGoalStore.promises(graph.db.outcomes().all()), java.time.LocalDate.now())
+        LoopGoalStore.save(context, s)
+        change ?: return ""
+        return "; Nodel's goal: " + when (change.action) { "on" -> "from today, ${change.lever.says} (${change.why})"
+            "kept" -> "keeps \"${change.lever.says}\" (${change.why})"; else -> "undid \"${change.lever.says}\" (${change.why})" }
     }
 
     // What the answers taught, for the log: ", appointment reminders paused until Mon 21 Dec (…)", ", questions at 20:00 (…)".
@@ -247,7 +264,8 @@ class LoopRunner(private val graph: AppGraph) {
             logOnce("Not sent: notifications are off for Nodel")
             return
         }
-        val d = Pacing.decide(r.current, now, System.currentTimeMillis(), dao.notificationsSince(Loop.startOfToday()), Loop.budget(context).budget)
+        val d = Pacing.decide(r.current, now, System.currentTimeMillis(), dao.notificationsSince(Loop.startOfToday()), Loop.budget(context).budget,
+            questionsFirst = LoopGoal.Lever.QUESTIONS_FIRST in items.levers)
         if (d.post.isNotEmpty()) {
             d.post.forEach { m -> dao.update(m) }
             val notification = LoopNotifier.post(context, d.post) ?: return logOnce("Not sent: notifications are off for Nodel")
@@ -294,7 +312,8 @@ class LoopRunner(private val graph: AppGraph) {
             val zone = java.time.ZoneId.systemDefault()
             val asks = if (!Loop.outcomesOn(context)) emptyList() else graph.db.outcomes().all().filter { it.question.isNotEmpty() }.map { o ->
                 LoopRules.Ask(o.key, o.question, o.sentence, java.time.LocalDate.parse(o.written), java.time.LocalDate.parse(o.askOn), o.asks,
-                    o.answer, o.answerAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) })
+                    o.answer, o.answerAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) },
+                    o.askedAt?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), zone) })
             }
             // What the answers taught: kinds paused, and the hour questions are asked.
             val history = history(LocalDateTime.now())
@@ -307,7 +326,7 @@ class LoopRunner(private val graph: AppGraph) {
                 } }
             }.orEmpty()
             LoopRules.Items(appointments, repeats, asks, LoopLearning.pauses(history, LocalDateTime.now()).map { it.job }.toSet(),
-                LoopLearning.askHour(history), goals)
+                LoopLearning.askHour(history), goals, LoopGoalStore.levers(context))
         }.onFailure { Loop.log("records unreadable: ${it.javaClass.simpleName}") }.getOrNull()
     }
 

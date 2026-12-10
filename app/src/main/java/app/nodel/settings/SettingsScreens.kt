@@ -278,6 +278,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var checkins by remember { mutableStateOf(app.nodel.agent.loop.Loop.enabled(ctx)) }
         var outcomes by remember { mutableStateOf(app.nodel.agent.loop.Loop.outcomesOn(ctx)) }
         var showLoop by remember { mutableStateOf(false) }
+        var showGoal by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
             if (ok) { checkins = true; loopScope.launch { app.nodel.agent.loop.Loop.setEnabled(ctx, true) } }
@@ -346,6 +347,9 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 outcomes = on; app.nodel.agent.loop.Loop.setOutcomes(ctx, on)
                 loopScope.launch { app.nodel.agent.loop.Loop.offer(ctx, "settings", "outcomes:$on:${System.currentTimeMillis()}", app.nodel.agent.loop.Loop.PLAN) }
             }
+            if (checkins && outcomes) YouRow(Icons.Outlined.TaskAlt, t.violet, "Nodel's goal",
+                "No promise you write down slips by: how it's doing, and what it changed to get there", { showGoal = true })
+            if (showGoal) app.nodel.agent.loop.LoopGoalDialog(graph.db.outcomes(), onDismiss = { showGoal = false })
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
             if (showLoop) app.nodel.agent.loop.LoopLogDialog(onDismiss = { showLoop = false })
             val widgets = ctx.getSystemService(android.appwidget.AppWidgetManager::class.java)

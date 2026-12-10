@@ -26,10 +26,10 @@ object LoopRules {
      *
      * @property key The item's key (an [app.nodel.core.data.Outcome]'s).
      * @property askOn The day the rules chose to ask; [asks] how many times it was asked; [answer] "kept", "not_yet",
-     *     "dropped" or null; [answeredAt] when.
+     *     "dropped" or null; [answeredAt] when; [askedAt] when it was last asked.
      */
     data class Ask(val key: String, val question: String, val sentence: String, val written: LocalDate, val askOn: LocalDate,
-                   val asks: Int, val answer: String?, val answeredAt: LocalDateTime?)
+                   val asks: Int, val answer: String?, val answeredAt: LocalDateTime?, val askedAt: LocalDateTime? = null)
 
     /**
      * A goal of the user's as it stands this week ([app.nodel.goals.GoalRules.progress]).
@@ -47,10 +47,11 @@ object LoopRules {
      * @property paused Kinds not sent for now, e.g. "appointment" ([LoopLearning.pauses]).
      * @property askHour The hour questions are asked ([LoopLearning.askHour]), e.g. 20.
      * @property goals The user's goals as they stand this week.
+     * @property levers What Nodel changed in how it asks, to keep its own goal ([LoopGoal]).
      */
     data class Items(val appointments: List<Appointment> = emptyList(), val repeats: List<Repeat> = emptyList(),
                      val asks: List<Ask> = emptyList(), val paused: Set<String> = emptySet(), val askHour: Int = ASK_HOUR,
-                     val goals: List<GoalState> = emptyList())
+                     val goals: List<GoalState> = emptyList(), val levers: Set<LoopGoal.Lever> = emptySet())
 
     /** A follow-up to set: wake at [at] for the item [key] names. [label] says what it's for, e.g. "Blood test, Fri 4 Dec". */
     data class FollowUp(val key: String, val at: LocalDateTime, val label: String = "")
@@ -105,12 +106,16 @@ object LoopRules {
     /**
      * Returns which asking of [a] is due next (1 or 2), or null when none: answered done or dropped, asked twice,
      * waiting for an answer, or too long after its day.
+     *
+     * @param levers What Nodel's goal turned on: with [LoopGoal.Lever.ASK_AGAIN], a question asked once and never
+     *     answered is asked a second time.
      */
-    fun nextAsking(a: Ask, today: LocalDate): Int? = when {
+    fun nextAsking(a: Ask, today: LocalDate, levers: Set<LoopGoal.Lever> = emptySet()): Int? = when {
         a.answer == Loop.KEPT || a.answer == Loop.DROPPED || a.asks >= MAX_ASKS -> null
         today.isAfter(a.askOn.plusDays(STALE_DAYS)) -> null
         a.asks == 0 && a.answer == null -> 1
         a.asks == 1 && a.answer == Loop.NOT_YET -> 2
+        a.asks == 1 && a.answer == null && LoopGoal.Lever.ASK_AGAIN in levers && a.askedAt != null -> 2
         else -> null
     }
 
@@ -139,17 +144,23 @@ object LoopRules {
             FollowUp(key(r), maxOf(r.due.minusDays(REPEAT_DAYS).atTime(9, 0), now), "${r.name} repeat, due ${r.due.format(DAY)}")
         }
         val asks = items.asks.mapNotNull { a ->
-            val n = nextAsking(a, now.toLocalDate()) ?: return@mapNotNull null
-            val day = askDay(a, n, now.toLocalDate())
+            val n = nextAsking(a, now.toLocalDate(), items.levers) ?: return@mapNotNull null
+            val day = askDay(a, n, now.toLocalDate(), items.levers)
             FollowUp(key(a, n), maxOf(day.atTime(items.askHour, 0), now), a.question)
         }
         val goal = goalNudge(items, now)?.let { (g, at) -> FollowUp(goalKey(g.id, monday(now)), at, g.title) }
         return (appointments + repeats + asks + listOfNotNull(goal)).distinctBy { it.key }.filter { job(it.key) !in items.paused }
     }
 
-    /** The day the [n]th asking of [a] is due: its day, or 3 days after "Not yet". */
-    fun askDay(a: Ask, n: Int, today: LocalDate): LocalDate =
-        if (n == 1) a.askOn else (a.answeredAt?.toLocalDate() ?: today).plusDays(AGAIN_DAYS)
+    /**
+     * The day the [n]th asking of [a] is due: its day; 3 days after "Not yet" (the next day with
+     * [LoopGoal.Lever.SOONER_AGAIN]); 2 days after an unanswered asking ([LoopGoal.Lever.ASK_AGAIN]).
+     */
+    fun askDay(a: Ask, n: Int, today: LocalDate, levers: Set<LoopGoal.Lever> = emptySet()): LocalDate = when {
+        n == 1 -> a.askOn
+        a.answer == null -> (a.askedAt?.toLocalDate() ?: today).plusDays(2)
+        else -> (a.answeredAt?.toLocalDate() ?: today).plusDays(if (LoopGoal.Lever.SOONER_AGAIN in levers) 1 else AGAIN_DAYS)
+    }
 
     /**
      * Returns the message for the follow-up [key], or null when there is nothing to say any more: the appointment
@@ -176,7 +187,7 @@ object LoopRules {
                 "Your prescription says when the repeat is due, so Nodel nudges you a week before.")
         }
         key.startsWith("outcome:") -> items.asks.firstOrNull { it.key == outcomeKey(key) }
-            ?.takeIf { nextAsking(it, now.toLocalDate()) == key.substringAfterLast('#').toIntOrNull() }?.let { a ->
+            ?.takeIf { nextAsking(it, now.toLocalDate(), items.levers) == key.substringAfterLast('#').toIntOrNull() }?.let { a ->
                 Message(key, Loop.OUTCOME, a.question, "You wrote ${day(a.written, now.toLocalDate())}: “${a.sentence.trim()}”",
                     "", "", a.question, "You said you would, so Nodel asks once, the day after, so you can tick it off.")
             }
@@ -253,12 +264,14 @@ object Pacing {
      * @param now The phone's time; [nowMs] the same instant in epoch ms (for [OutboxMessage.notBefore]).
      * @param sentToday Notifications the loop already posted today.
      * @param budget Today's budget of notifications (D8), 1 to 3.
+     * @param questionsFirst True when Nodel's goal put follow-up questions before the other check-ins
+     *     ([LoopGoal.Lever.QUESTIONS_FIRST]).
      * @return Alerts always; otherwise up to [MAX_MERGED] messages if outside quiet hours and under budget,
      *   appointments first, then repeats, then follow-up questions. A follow-up question goes on its own, so its
      *   Done, Not yet and Drop it buttons fit. Empty [Decision.post] when nothing may go now, with when to look again.
      */
-    fun decide(queued: List<OutboxMessage>, now: LocalDateTime, nowMs: Long, sentToday: Int, budget: Int): Decision {
-        val ready = queued.filter { it.notBefore <= nowMs }.sortedBy { RANK[it.job] ?: RANK.size }
+    fun decide(queued: List<OutboxMessage>, now: LocalDateTime, nowMs: Long, sentToday: Int, budget: Int, questionsFirst: Boolean = false): Decision {
+        val ready = queued.filter { it.notBefore <= nowMs }.sortedBy { if (questionsFirst && it.job == Loop.OUTCOME) -1 else RANK[it.job] ?: RANK.size }
         val later = queued.filter { it.notBefore > nowMs }.minOfOrNull { it.notBefore }
             ?.let { LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it), java.time.ZoneId.systemDefault()) }
         val alerts = ready.filter { it.level == Loop.ALERT }

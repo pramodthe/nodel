@@ -69,11 +69,12 @@ object WeekRules {
      * @param notes How many notes were written in the week.
      * @param asked How many questions and reminders check-ins sent in the week; [answered] how many the user answered.
      * @param goals The user's goals and whether each was met that week.
+     * @param agent Nodel's own goal that week: promises closed in time, of all those due ([app.nodel.agent.loop.LoopGoal]).
      * @return The lines, in this order: goals, kept, still to do, spent, next week, notes and check-ins. Each list is cut at
      *     three, with how many more.
      */
     fun review(start: LocalDate, kept: List<Done>, open: List<Open>, spent: List<Spend>, ahead: List<Ahead>, notes: Int, asked: Int, answered: Int,
-               goals: List<GoalWeek> = emptyList()): Review? {
+               goals: List<GoalWeek> = emptyList(), agent: Pair<Int, Int>? = null): Review? {
         val end = start.plusDays(6)
         fun inWeek(d: LocalDate) = !d.isBefore(start) && !d.isAfter(end)
         val lines = mutableListOf<Line>()
@@ -101,6 +102,9 @@ object WeekRules {
                 if (answered == 0) "none" else if (answered == it) "all of them" else "$answered" },
         )
         if (activity.isNotEmpty()) lines += Line("notes", activity.joinToString("; ").replaceFirstChar { it.uppercase() } + ".")
+        agent?.let { (closed, total) ->
+            lines += Line("agent", "Nodel's goal, no promise slips by: $closed of $total closed in time (aim ${app.nodel.agent.loop.LoopGoal.TARGET}%).")
+        }
         if (lines.isEmpty()) return null
         return Review("week:$start", "Your week, ${start.format(SHORT)} – ${end.format(SHORT)}", lines)
     }
@@ -158,7 +162,12 @@ class WeekReview(private val g: AppGraph) {
                 all.map { goal -> app.nodel.goals.GoalRules.progress(goal, r, end).let { WeekRules.GoalWeek(it.title, it.met) } }
             }
         }.getOrDefault(emptyList())
-        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered, goals)
+        // Nodel's own goal, scored as at the week's end.
+        val agent = runCatching {
+            if (!Loop.outcomesOn(g.context)) null
+            else app.nodel.agent.loop.LoopGoal.current(app.nodel.agent.loop.LoopGoalStore.promises(outcomes), end).takeIf { it.total > 0 }
+        }.getOrNull()
+        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered, goals, agent?.let { it.closed to it.total })
     }
 
     // Finance's purchases: not a price someone else paid, not cancelled.

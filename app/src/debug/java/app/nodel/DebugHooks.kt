@@ -337,6 +337,25 @@ object DebugHooks {
                     app.nodel.agent.loop.LoopRules.outcomeKey(m.key)?.let { graph.db.outcomes().asked(it, System.currentTimeMillis()) }
                 }
             }
+            // --es goal_week 2026-12-14: Nodel's weekly look at its own goal as on that day (its score, and the change it
+            // makes); --ez goal_reset true forgets every change.
+            intent.getStringExtra("goal_week")?.let { day ->
+                intent.removeExtra("goal_week")
+                graph.scope.launch {
+                    val today = java.time.LocalDate.parse(day)
+                    val promises = app.nodel.agent.loop.LoopGoalStore.promises(graph.db.outcomes().all())
+                    val s = app.nodel.agent.loop.LoopGoal.current(promises, today)
+                    val (state, change) = app.nodel.agent.loop.LoopGoal.weekly(app.nodel.agent.loop.LoopGoalStore.load(activity).copy(lastWeek = null), promises, today)
+                    app.nodel.agent.loop.LoopGoalStore.save(activity, state)
+                    android.util.Log.i("NodelDebug", "goal_week $day: ${s.closed} of ${s.total} closed in time (${s.pct}%), misses ${s.misses} → " +
+                        (change?.let { "${it.action} ${it.lever}: ${it.why}" } ?: "no change") + "; in force: ${state.on}")
+                }
+            }
+            if (intent.getBooleanExtra("goal_reset", false)) {
+                intent.removeExtra("goal_reset")
+                app.nodel.agent.loop.LoopGoalStore.save(activity, app.nodel.agent.loop.LoopGoal.State())
+                android.util.Log.i("NodelDebug", "goal_reset: done")
+            }
             // --es brief_today 2026-12-06: Home's brief as on that day (a Sunday shows that week's review); "" for today.
             // --es week_review 2026-11-30: logs the review of the week starting that Monday.
             intent.getStringExtra("brief_today")?.let { day ->
