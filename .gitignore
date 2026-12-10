@@ -50,3 +50,10 @@ __pycache__/
 
 # The GLiNER bridge's Rust build output (scripts/build-gliner-android.sh)
 native/nodel-gliner/target/
+
+# The mascot's renders: only its README and stills are in git (the app has the files it uses in res/drawable-nodpi).
+art/mascot/gif_black/
+art/mascot/gif_white/
+art/mascot/preview/
+art/mascot/webp/
+art/mascot/site/
