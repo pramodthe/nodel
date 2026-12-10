@@ -1,4 +1,4 @@
-<img src="app/src/main/res/drawable-nodpi/mascot.png" width="120" alt="Nodel, a teal plush mascot with a white belly">
+<img src="app/src/main/res/drawable-nodpi/mascot.png" width="120" alt="Nodel's mascot, a small robot astronaut with a white helmet and big blue eyes">
 
 # Nodel — Remembers for you. Tells no one.
 
@@ -71,7 +71,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 - [Talking to Nodel: ten agents, one assistant](#talking-to-nodel-ten-agents-one-assistant)
 - [Health: meals, movement and goals](#health-meals-movement-and-goals)
 - [Cards: the component catalog](#cards-the-component-catalog)
-- [Architecture](#architecture): the big picture, one question end to end, the context graph, how a message becomes facts, running on a phone
+- [Architecture](#architecture): the big picture, how the app talks to Relate, what the graph holds, one question end to end, the context graph, how a message becomes facts, running on a phone
 - [The models: what runs where, and why](#the-models-what-runs-where-and-why)
 - [Design system](#design-system)
 - [What we learned about small models on a phone](#what-we-learned-about-small-models-on-a-phone)
@@ -390,36 +390,130 @@ Nodel is one Android app with no server of its own. Everything it knows lives in
 
 ### The big picture
 
+Everything is one Android app. What you capture is saved first in a Room database, then each note and document becomes
+a **source** of the context graph, a single [Relate](https://github.com/relatedb/relate) file (`memory.rl`), Neo4j's
+embedded graph database, queried in Cypher. Memory's people, places and facts and five agents' own records live side by
+side in that file, each part under its own ontology, all joined to the source they were read from. Ask sends each
+message to one agent; the graph agents answer with fixed Cypher functions, memory answers from the notes with the graph
+showing where to look.
+
 ```mermaid
 flowchart TB
-  subgraph Phone["On the phone: nothing leaves it"]
-    direction TB
-    CAP["Capture<br/>text · voice · share · photos · PDFs"] --> Q[("Durable job queue<br/>Room")]
-    Q --> OCR["Reading photos (LFM3-Omni), sorting, embeddings"]
-    OCR --> SRC["Sources<br/>notes and documents · calendar · starred contacts"]
-    SRC --> SYNC["SourceSync<br/>save · learn a part at a time · forget"]
-    SYNC --> LX["LfmExtraction<br/>GLiNER2.5 marks the names · code lists the possible facts · d1 says yes or no"]
-    GL["GLiNER2.5 base<br/>gliner-rs on the CPU · optional"] -.-> LX
-    LX --> CG[("Context graph<br/>relate-memory · one graph file · Cypher<br/>sources · facts with quotes · history · preferences")]
-    ASK["Ask<br/>text, voice or a photo"] --> RT{"Router<br/>rules, then d1"}
-    RT -->|memory| MA["Memory agent<br/>relate-memory + LFM3"]
-    RT -->|find a document| DOC["Document finder<br/>typed fields + hybrid search"]
-    RT -->|phone action| DEV["Device agent<br/>rules · d1 chooses · LFM3 fills in<br/>validator · tiers · undo"]
-    RT -->|health| HL["Health agent<br/>code + LFM3 · meal photos: LFM3-VL"]
-    RT -->|records · money · personal · plans · actions| GA["Graph agents<br/>Health records · Finance · Personal · Plans · Actions<br/>their own ontology · rules and d1 choose a query"]
-    GA <--> CG
-    RT -->|general| GEN["General agent<br/>clock · LFM3"]
-    CG <--> MA
-    MA -.->|nothing found| NOTES["Notes search<br/>answers with citations"]
-    subgraph ENG["llama.cpp engines, one app process each, on the NPU"]
-      LFM["LFM3-1.7B<br/>writes"]
-      D1["d1-2B<br/>decides"]
-      EMB["LFM2.5-Embedding<br/>finds"]
-      OMNI["LFM3-Omni-2B<br/>reads photos · hears voice"]
-      VL["LFM3-VL-2B<br/>sees meals (optional)"]
-    end
+  subgraph UI["What you use"]
+    direction LR
+    CAP["Capture<br/>type · speak · share · photograph"]
+    ASK["Ask<br/>text · voice · a photo"]
+    LIVE["Live<br/>hands-free talk · camera"]
+  end
+
+  CAP --> Q[("Job queue · Room<br/>survives restarts")]
+  Q --> PIPE["Read photos and PDFs · LFM3-Omni<br/>cut into pieces · embed · LFM2.5-Embedding"]
+  PIPE --> ROOM[("Room database<br/>notes · documents · pieces + vectors<br/>to-dos · health log · Activity log")]
+  ROOM --> SYNC["SourceSync<br/>each note or document is a source:<br/>save · learn a part at a time · forget"]
+  SYNC --> LX["LfmExtraction<br/>GLiNER2.5 marks names · code lists possible facts<br/>d1 answers yes or no · cue words"]
+  LX --> RM["relate-memory 0.2.0<br/>keeps a fact only if its type is in the ontology<br/>and its quote is in your exact words"]
+  RM --> MEMB
+  ROOM --> REB["Agents' rebuilds<br/>rules find amounts, IDs, days, medicines<br/>d1 says what each is"]
+  REB --> AGB
+
+  LIVE -- "speech written down by LFM3-Omni<br/>not English: ignored" --> ASK
+  ASK --> RT{"Router<br/>a route you corrected → rules → d1"}
+  RT -- "a question about your records" --> GA["Graph agents, in turn<br/>Actions → Health → Finance → Personal → Plans<br/>d1 picks one of a few fixed Cypher functions"]
+  GA <-->|Cypher| AGB
+  RT -- memory --> MEM["Memory<br/>a person card from the graph<br/>or an answer from the notes"]
+  MEM <-->|"who links to whom"| MEMB
+  MEM --> NS["Notes search · Room vectors + full text<br/>d1 quotes your sentence, or LFM3 answers with [n] citations"]
+  RT -- "phone action" --> DEV["Device agent<br/>rules · d1 chooses · LFM3 fills fields<br/>checked · you confirm · undo"]
+  DEV --> ROOM
+  RT -- "everyday question" --> GEN["General agent<br/>clock and calendar in code · LFM3"]
+
+  subgraph REL["memory.rl · Relate 1.6.0 · one embedded graph file"]
+    direction LR
+    MEMB["Memory<br/>people · places · organisations<br/>facts with quotes · history · preferences"]
+    AGB["Agents' records<br/>Health · Finance · Personal · Plans · Actions<br/>each under its own ontology"]
+    AGB -- "FROM_SOURCE · links to people and places" --> MEMB
+  end
+  REL -- "You → Export my memory<br/>the blocks you choose" --> RL[(".rl file<br/>on a laptop: relate CLI · Cypher · read-only MCP")]
+
+  subgraph ENG["Models: llama.cpp, one app process each, on the NPU"]
+    direction LR
+    LFM["LFM3-1.7B<br/>writes"]
+    D1["d1-2B<br/>decides"]
+    EMB["LFM2.5-Embedding<br/>finds"]
+    OMNI["LFM3-Omni-2B<br/>reads · hears · speaks"]
+    VL["LFM3-VL-2B<br/>meal photos · optional"]
   end
 ```
+
+### How the app talks to Relate
+
+Nodel has no graph server: Relate runs inside the app's own process. relate-memory (the author's memory library, pure
+Kotlin) and the agents' code both reach the same file through Relate's Java client and its native engine, built for
+arm64. One writer holds the file at a time (`memory/NodelMemory`).
+
+```mermaid
+flowchart LR
+  subgraph APP["Nodel's process · Kotlin"]
+    direction TB
+    NM["NodelMemory<br/>opens memory.rl, one writer"]
+    LIB["relate-memory-core 0.2.0<br/>sources · extraction checks · facts · merges · search"]
+    AG["Agents' graphs<br/>HealthGraph · FinanceGraph · PersonalGraph<br/>PlansGraph · ActionsGraph · SourceLinks"]
+    ONT["OntologyRules<br/>each agent's ontology YAML<br/>(Neo4j Ontology Graph Spec)"]
+    ASKS["Agents' answers<br/>HealthAsk · FinanceAsk · PersonalAsk<br/>PlansAsk · ActionsAsk"]
+    VIEW["Memory screen<br/>relate-memory's graph viewer<br/>+ AgentLayer, in a WebView"]
+    EXP["MemoryExport<br/>copies the live graph, block by block"]
+  end
+  JAVA["Relate Java client<br/>ai.relatedb:relate-android 1.6.0"]
+  ENGINE["Relate engine<br/>native · JNI · arm64-v8a"]
+  FILE[("files/memory.rl")]
+  OUT[("export.rl")]
+  LAPTOP["A laptop<br/>relate CLI · Cypher<br/>read-only MCP for an assistant"]
+
+  NM --> LIB --> JAVA
+  AG -- "MERGE / CREATE in Cypher" --> JAVA
+  ASKS -- "fixed Cypher functions" --> JAVA
+  ONT -- "translated in a scratch file,<br/>then ALTER CURRENT GRAPH TYPE ADD" --> JAVA
+  VIEW --> LIB
+  EXP --> JAVA
+  JAVA --> ENGINE --> FILE
+  EXP --> OUT --> LAPTOP
+```
+
+Relate enforces each ontology: a medicine without a name, a lab result that isn't a number, or a `PRESCRIBES` that
+doesn't end at a medicine is refused. Adding an agent's ontology to the graph type, rather than applying it, keeps
+relate-memory's own uniqueness rules.
+
+### What the graph holds
+
+Memory's part is relate-memory's schema; the agents' records are joined to it by two kinds of link: the source they were
+read from, and the people, places and organisations memory already knows.
+
+```mermaid
+flowchart LR
+  U(("User")) -- HAS_CONVERSATION --> S["Source<br/>a note or a document<br/>(Ask's chat is a Conversation)"]
+  U -- HAS_PREFERENCE --> P["Preference"]
+  S -- HAS_MESSAGE --> M["Message<br/>one part of the source"]
+  M -- HAS_CHUNK --> C["Chunk<br/>+ its vector"]
+  M -- MENTIONS --> E["Entity<br/>Person · Organization · Location<br/>Event · Object"]
+  M -- STATES --> F["Fact<br/>type · exact quote<br/>valid from · ended"]
+  E -- SUBJECT_OF --> F
+  F -- OBJECT --> E2["Entity"]
+  F -- SUPERSEDED_BY --> F2["Fact · what replaced it"]
+
+  subgraph AGENTS["The agents' records"]
+    direction TB
+    H["Health<br/>Medicine · Prescription · LabReport · LabResult"]
+    FI["Finance<br/>Spending · Bill · Income · Payment<br/>Loan · Regular · Saving · Warranty"]
+    PE["Personal<br/>Identifier · Secret · ContactPoint<br/>Address · Expiry · MedicalDetail"]
+    PL["Plans<br/>Plan · Promise · Deadline"]
+    AC["Actions<br/>Action → USED → Tool (40 phone tools)"]
+  end
+  AGENTS -- FROM_SOURCE --> S
+  AGENTS -- "DISPENSED_BY · FROM_LAB · AT · WITH · BETWEEN<br/>ISSUED_BY · CONTACT_OF · PROMISED_TO · INVOLVES …" --> E2
+```
+
+So a note, what memory learned from it and what each agent read in it are one path apart: "which notes did Finance read
+Halcyon's invoices from, and who else do they mention?" is one Cypher query.
 
 ### How one question is answered
 
@@ -846,7 +940,7 @@ testdata/maya/           the synthetic golden set
   - Jetpack A2UI (`androidx.a2ui`), Jetpack Compose / Material 3, Room, WorkManager;
   - kotlinx.serialization.
 - Font: Inter (SIL Open Font License 1.1), bundled in `app/src/main/res/font`.
-- The mascot is a teal plush character. Its picture in the app (`app/src/main/res/drawable-nodpi/mascot.png`) was made by the author with an AI image generator, and a 3D version was modelled in Blender from it with a procedural build script. The picture is also the one at the top of this README. The app icon (`app/src/main/res/drawable/ic_launcher_*.xml`) is a teal lowercase n with a dot for a memory node, on midnight navy, one drawing for the standard, round and themed icons; it was proposed in pull request #1 and developed from an AI-generated sketch. The 3D model, its script and renders are kept out of the repository.
+- The mascot is a small robot astronaut, modelled in Blender with a build script and rendered from one fixed camera (version XI). The app has its head (`mascot_avatar.png`), one still (`mascot.png`, also the picture at the top of this README) and two of its animations, idle and thinking (`mascot_anim_*.webp`), in `app/src/main/res/drawable-nodpi/`. The app icon (`app/src/main/res/drawable/ic_launcher_*.xml`) is its head on a sky-blue-to-pink background, with a one-colour helmet outline for themed icons. The 3D model, its script and the full set of renders are kept out of the repository. Until December 2026 the mascot was a teal plush character made with an AI image generator, and the icon a teal lowercase n.
 - Design references: the graph explorer follows the Neo4j Browser and FalkorDB Browser conventions (start from a node, expand neighbours, the ring of node actions, captioned nodes, labelled relationships, label overview with counts); the catalog started from the A2UI / Lynx GenUI catalogs.
 - All demo and benchmark data (Maya's notes, questions, receipts) is synthetic. Phone numbers use the UK reserved drama range (07700 900xxx); emails use `example.com`. The meal photos used to test the vision model are public-domain or freely licensed pictures from Wikimedia Commons and are not in the repository.
 

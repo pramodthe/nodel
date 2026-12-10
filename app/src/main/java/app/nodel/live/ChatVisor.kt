@@ -195,7 +195,7 @@ private class Fit(w: Float, val h: Float) {
 private val ShellShape = GenericShape { size, _ -> addPath(Fit(size.width, size.height).outline(Svg.SHELL)) }
 private val LensShape = GenericShape { size, _ -> addPath(Fit(size.width, size.height).outline(Svg.LENS)) }
 
-/** The eyes' colours: white, so they read against the black glass and don't echo Nodel's teal fur. */
+/** The eyes' colours: white, so they read against the black glass. */
 private object Eye {
     val Core = Color.White
     val Shade = Color(0xFFD5DEE8)

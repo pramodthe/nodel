@@ -36,8 +36,6 @@ import androidx.compose.ui.unit.dp
 import app.nodel.AppGraph
 import app.nodel.core.data.Note
 import app.nodel.core.ui.LocalTokens
-import app.nodel.core.ui.softCard
-import app.nodel.home.Mascot
 import app.nodel.home.TellChip
 import app.nodel.memory.FactWords
 import kotlinx.coroutines.launch
@@ -60,9 +58,9 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
     val working = (note != null && note?.status != Note.Status.PROCESSED && note?.status != Note.Status.FAILED) ||
         learned.state == app.nodel.memory.NoteMemory.WAITING || learned.state == app.nodel.memory.NoteMemory.NONE
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(22.dp).clip(CircleShape).background(if (s.undone) t.fill else t.ok), contentAlignment = Alignment.Center) {
                     Icon(if (s.undone) Icons.AutoMirrored.Outlined.Undo else Icons.Outlined.Check, null, tint = if (s.undone) t.muted else t.inkLabel, modifier = Modifier.size(14.dp))
@@ -120,9 +118,9 @@ fun PhotoChoiceCard(c: PhotoChoice, onMeal: () -> Unit, onKeep: () -> Unit) {
     val t = LocalTokens.current
     if (c.picked) return
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("What is this photo?", style = MaterialTheme.typography.bodyLarge)
             Text("The model on this phone couldn't look just now.", style = MaterialTheme.typography.bodySmall, color = t.muted)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -153,10 +153,10 @@ fun rememberPhotoTaker(onPhoto: (File) -> Unit, onFile: (Uri, String?) -> Unit):
 private fun newPhoto(ctx: android.content.Context) = File(File(ctx.filesDir, "photos").apply { mkdirs() }, "photo-${System.currentTimeMillis()}.jpg")
 
 @Composable
-fun AttachButton(photos: PhotoTaker, size: Dp = 40.dp, onDark: Boolean = false) {
+fun AttachButton(photos: PhotoTaker, size: Dp = 40.dp, onDark: Boolean = false, icon: ImageVector = Icons.Outlined.PhotoCamera) {
     var menu by remember { mutableStateOf(false) }
     Box {
-        RoundTool(Icons.Outlined.PhotoCamera, "Add a photo", size, onDark = onDark) { menu = true }
+        RoundTool(icon, "Add a photo", size, onDark = onDark) { menu = true }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text("Take a photo") }, leadingIcon = { Icon(Icons.Outlined.PhotoCamera, null) }, onClick = { menu = false; photos.camera() })
             DropdownMenuItem(text = { Text("Choose a photo") }, leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, null) }, onClick = { menu = false; photos.gallery() })

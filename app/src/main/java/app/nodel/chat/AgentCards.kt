@@ -87,7 +87,6 @@ import app.nodel.core.ui.IconDisc
 import app.nodel.core.ui.NodelTokens
 import app.nodel.core.ui.LocalTokens
 import app.nodel.core.ui.softCard
-import app.nodel.home.Mascot
 import app.nodel.notes.DocNames
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -213,9 +212,9 @@ fun DeviceCard(
     val t = LocalTokens.current
     val u = d.understanding ?: return
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             d.step?.let { Meta(it) }
             when (u) {
                 is Understanding.Clarify -> {
@@ -324,9 +323,9 @@ fun GeneralCard(g: GeneralTurn, onSearchNotes: () -> Unit) {
     val t = LocalTokens.current
     val r = g.reply ?: return
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (r) {
                 is GeneralAgent.Reply.Text -> {
                     Text(r.text, style = MaterialTheme.typography.bodyLarge)

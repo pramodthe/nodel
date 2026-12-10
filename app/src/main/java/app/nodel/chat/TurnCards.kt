@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.LinkAnnotation
@@ -51,15 +55,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import app.nodel.AppGraph
+import app.nodel.R
 import app.nodel.agent.tasks.AgentOutcome
 import app.nodel.core.ai.Source
 import app.nodel.core.ui.HighlightedWords
 import app.nodel.core.ui.LocalTokens
 import app.nodel.core.ui.ReplyIndent
-import app.nodel.core.ui.softCard
 import app.nodel.health.HealthAnswers.n
 import app.nodel.health.ui.HealthCard
-import app.nodel.home.Mascot
 import app.nodel.memory.FactWords
 import app.nodel.notes.PhotoView
 import app.nodel.notes.dayLabel
@@ -108,6 +111,15 @@ internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite
 
 private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.UK)
 
+/** Nodel's mark beside what it says: the logo, the mascot's head on its sky-blue-to-pink disc. */
+@Composable
+internal fun NodelMark() {
+    app.nodel.home.MascotHead(30.dp, Modifier.padding(top = 2.dp))
+}
+
+/** What Nodel says sits straight on the page beside its mark, with no bubble behind it: only things to act on are cards. */
+internal fun Modifier.said() = this.padding(top = 6.dp, end = 4.dp)
+
 @Composable
 internal fun Marker(text: String) {
     val t = LocalTokens.current
@@ -129,9 +141,9 @@ private fun TaskCard(tt: TaskTurn) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${tt.request.label}, from ${tt.of}", style = MaterialTheme.typography.labelMedium, color = t.muted)
             when (val r = tt.result) {
                 is app.nodel.agent.tasks.TextTaskAgent.Result.Done -> {
@@ -158,10 +170,9 @@ private fun TaskCard(tt: TaskTurn) {
 private fun PastReply(text: String, foot: String?) {
     val t = LocalTokens.current
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+        NodelMark()
         Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false).softCard(t).padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(text, style = MaterialTheme.typography.bodyLarge)
             foot?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = t.faint) }
         }
@@ -173,8 +184,8 @@ internal fun Mine(turn: Turn) {
     val t = LocalTokens.current
     Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.End) {
         turn.photo?.let { p -> Box(Modifier.widthIn(max = 220.dp).clip(RoundedCornerShape(24.dp))) { PhotoView(p, maxHeight = 220.dp, maxSide = 640) } }
-        if (turn.question.isNotBlank()) Text(turn.question, style = MaterialTheme.typography.bodyLarge, color = t.inkLabel, modifier = Modifier.widthIn(max = 300.dp)
-            .clip(RoundedCornerShape(24.dp)).background(t.mine).padding(horizontal = 18.dp, vertical = 12.dp))
+        if (turn.question.isNotBlank()) Text(turn.question, style = MaterialTheme.typography.bodyLarge, color = t.text, modifier = Modifier.widthIn(max = 300.dp)
+            .clip(RoundedCornerShape(24.dp)).background(Color.White.copy(alpha = 0.85f)).padding(horizontal = 18.dp, vertical = 12.dp))
         Text(Instant.ofEpochMilli(turn.at).atZone(ZoneId.systemDefault()).format(TIME).lowercase(), style = MaterialTheme.typography.labelSmall,
             color = t.faint, modifier = Modifier.padding(top = 3.dp, end = 8.dp))
     }
@@ -327,7 +338,7 @@ private fun AnswerFeedback(turn: Turn, onVerdict: (String) -> Unit) {
 /** What Nodel says when neither memory nor the notes had an answer; also saved to memory as that turn's reply. */
 internal const val NOT_FOUND_REPLY = "I couldn't find that in your notes. I only answer from what you've written or said."
 
-/** Nodel's reply bubble; [n] citations are tappable. */
+/** Nodel's reply, straight on the page; [n] citations are tappable. */
 @Composable
 private fun Reply(o: AskOutcome, onCite: (Citation) -> Unit) {
     val t = LocalTokens.current
@@ -358,10 +369,9 @@ private fun Reply(o: AskOutcome, onCite: (Citation) -> Unit) {
         with(app.nodel.core.ui.Markdown) { appendMarkdown(text.substring(last)) }
     }
     Row(verticalAlignment = Alignment.Top) {
-    Box(Modifier.padding(top = 2.dp).size(30.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) { Mascot(30.dp, glow = false) }
+    NodelMark()
     Spacer(Modifier.width(8.dp))
-    Column(Modifier.weight(1f, fill = false).softCard(t).let { if (bad) it.background(t.dangerBg) else it }
-        .padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(annotated, style = MaterialTheme.typography.bodyLarge, color = if (bad) t.danger else t.text)
         if (o is AskOutcome.Answer && o.unverified.isNotEmpty())
             Text("I couldn't check ${o.unverified.joinToString()} against the notes I cited. Look at the sources.", style = MaterialTheme.typography.bodySmall, color = t.danger)
@@ -377,7 +387,7 @@ private fun Dots() {
     // Respect "Remove animations": the dots stay still when the system animation scale is off.
     val reduce = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
     val tr = rememberInfiniteTransition(label = "dots")
-    Row(Modifier.padding(start = ReplyIndent).softCard(t).padding(horizontal = 18.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.padding(start = ReplyIndent, top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         repeat(3) { i ->
             val y by tr.animateFloat(0f, -5f, infiniteRepeatable(tween(650, delayMillis = i * 160), RepeatMode.Reverse), label = "d$i")
             Box(Modifier.offset(y = if (reduce) 0.dp else y.dp).size(7.dp).clip(CircleShape).background(t.faint))

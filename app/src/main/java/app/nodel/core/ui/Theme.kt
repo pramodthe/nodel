@@ -44,8 +44,8 @@ data class NodelTokens(
     val line: Color = Color(0xFFE1E4E9),         // hairlines: card edges and dividers, visible against the canvas
     val fill: Color = Color(0xFFF2F3F5),         // tiles and chips inside white cards
     val fill2: Color = Color(0xFFE6E8EC),
-    val theirs: Color = Color(0xFFFFFFFF),       // Nodel's bubbles are white cards
-    val mine: Color = Color(0xFF16181D),         // your bubbles are ink
+    val theirs: Color = Color(0xFFFFFFFF),       // the card for something Nodel asks you to check before it acts
+    val mine: Color = Color(0xFF16181D),         // your lines in Live are ink
     val ink: Color = Color(0xFF16181D),          // solid pills, current tab
     val inkLabel: Color = Color.White,
     val link: Color = Color(0xFF2F5BEA),         // the accent: assistant, links, focus (4.9:1 on the canvas)
@@ -59,10 +59,24 @@ data class NodelTokens(
 )
 
 /**
- * Where everything Nodel says in Ask starts: right of its 30 dp face and an 8 dp gap. Cards without the face (screens,
+ * Where everything Nodel says in Ask starts: right of its 30 dp mark and an 8 dp gap. Cards without the mark (screens,
  * to-dos, documents) are indented by this, so Nodel's whole reply reads as one column with one left and one right edge.
  */
 val ReplyIndent = 38.dp
+
+/**
+ * Ask's page: pink and lavender washed soft across the top, fading down into a warm white, so replies can sit on it
+ * with nothing behind them.
+ */
+fun Modifier.askWash() = this.drawBehind {
+    val base = Color(0xFFFAF9F8)
+    drawRect(base)
+    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFECE6F3), base), endY = size.height * 0.48f))
+    drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF3CFE2), Color(0x00F3CFE2)),
+        center = androidx.compose.ui.geometry.Offset(0f, size.height * 0.14f), radius = size.width * 0.9f))
+    drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFD6DDF7), Color(0x00D6DDF7)),
+        center = androidx.compose.ui.geometry.Offset(size.width, 0f), radius = size.width * 0.95f))
+}
 
 /** Corner radius for cards ("Apple-round"), and the soft card shadow. */
 val CardRadius = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)

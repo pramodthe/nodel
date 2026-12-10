@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nodel launcher icon in one colour, for themed icons: the helmet's outline with the face cut out and the eyes left in. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.6" android:scaleY="0.6" android:translateX="18" android:translateY="18">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M60,14c-27,0 -44,18 -44,44v10c0,20 16,34 44,34s44,-14 44,-34V58c0,-26 -17,-44 -44,-44z M49,42h22a22,22 0 0,1 22,22v2a22,22 0 0,1 -22,22h-22a22,22 0 0,1 -22,-22v-2a22,22 0 0,1 22,-22z M37,65a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z M65,65a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" />
+    </group>
+</vector>

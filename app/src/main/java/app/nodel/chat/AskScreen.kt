@@ -30,19 +30,20 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -74,6 +76,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.nodel.AppGraph
 import app.nodel.core.ui.IconDisc
 import app.nodel.core.ui.LocalTokens
+import app.nodel.core.ui.askWash
 import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.UndoBar
 import app.nodel.core.ui.softCard
@@ -90,8 +93,8 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * The assistant: a conversation with Nodel (the mascot). The user's messages on the right in ink bubbles; Nodel's
- * answers on the left as cards. The conversation itself lives in [ChatViewModel]; this screen lays it out and does
+ * The assistant: a conversation with Nodel. The user's messages on the right in light pills; Nodel's answers on the
+ * left, straight on the page beside its mark. The conversation itself lives in [ChatViewModel]; this screen lays it out and does
  * what needs an Activity (permissions, the camera, the microphone, other pages).
  *
  * @param initial A question to ask on opening, e.g. from the Home box; null for none.
@@ -194,7 +197,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
         if (!live && last != null && !last.busy) { kotlinx.coroutines.delay(120); list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
     }
 
-    Box(Modifier.fillMaxSize().background(t.canvas)) {
+    Box(Modifier.fillMaxSize().askWash()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
             ChatWithVisor(graph, chat, live, status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
                 header = { ChatHeader(live = live, canClear = !live && turns.isNotEmpty(), onBack = onBack, onClear = { chat.clear()?.let { cleared = it } }) },
@@ -256,7 +259,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
 internal fun ChatHeader(live: Boolean, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
     // The middle is Nodel's visor, drawn over this row; in Live the row is empty, under the grown visor.
     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!live) RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
+        if (!live) RoundButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Back", onBack)
         Spacer(Modifier.weight(1f))
         if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear)
     }
@@ -279,31 +282,35 @@ private fun PinnedNote(label: String, onClear: () -> Unit) {
     }
 }
 
-/** The composer: a white card, the user's words on top, attach and mic on the left, an ink send button on the right. */
+/** The composer: a black panel, the user's words on top, a plus to add a photo or file, then Voice and a white send button. */
 @Composable
 internal fun Composer(draft: String, onDraft: (String) -> Unit, hint: String, listening: Boolean, canSend: Boolean, photos: PhotoTaker,
                      inputFocus: androidx.compose.ui.focus.FocusRequester, onSend: () -> Unit, onMic: () -> Unit) {
-    val t = LocalTokens.current
-    Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().softCard(t).padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)) {
+    val panel = Color(0xFF0B0B0C)
+    val chip = Color.White.copy(alpha = 0.14f)   // the same translucent disc as the attach button on a dark box
+    Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(panel)
+        .padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 12.dp)) {
         Box(Modifier.fillMaxWidth().heightIn(min = 28.dp)) {
-            if (draft.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = if (listening) t.link else t.faint)
-            BasicTextField(draft, onDraft, Modifier.fillMaxWidth().focusRequester(inputFocus), textStyle = MaterialTheme.typography.bodyLarge.copy(color = t.text),
-                cursorBrush = SolidColor(t.link), maxLines = 5,
+            if (draft.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = if (listening) 1f else 0.78f))
+            BasicTextField(draft, onDraft, Modifier.fillMaxWidth().focusRequester(inputFocus), textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                cursorBrush = SolidColor(Color.White), maxLines = 5,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { onSend() }))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            AttachButton(photos)
-            Spacer(Modifier.width(8.dp))
-            // The mic talks to Nodel (on-device speech recognition); "Speak a note" on Home records a voice note.
-            val micLabel = if (listening) "Stop listening" else "Speak to Nodel"
-            Box(Modifier.size(40.dp).clip(CircleShape).background(if (listening) t.link else t.fill)
-                .clickable(role = Role.Button, onClickLabel = micLabel, onClick = onMic), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Mic, micLabel, tint = if (listening) t.inkLabel else t.text, modifier = Modifier.size(20.dp))
-            }
+        Row(Modifier.fillMaxWidth().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            AttachButton(photos, size = 44.dp, onDark = true, icon = Icons.Outlined.Add)
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clip(CircleShape).background(if (canSend) t.ink else t.fill).clickable(role = Role.Button, enabled = canSend, onClick = onSend),
+            // Voice talks to Nodel (speech is written down on the phone); "Speak a note" on Home records a voice note.
+            val micLabel = if (listening) "Stop listening" else "Speak to Nodel"
+            Row(Modifier.height(44.dp).clip(RoundedCornerShape(50)).background(if (listening) Color.White else chip)
+                .clickable(role = Role.Button, onClickLabel = micLabel, onClick = onMic).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (listening) Icons.Outlined.Stop else Icons.Outlined.GraphicEq, null, tint = if (listening) panel else Color.White, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (listening) "Stop" else "Voice", style = MaterialTheme.typography.labelLarge, color = if (listening) panel else Color.White)
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(46.dp).clip(CircleShape).background(if (canSend) Color.White else chip).clickable(role = Role.Button, enabled = canSend, onClick = onSend),
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.ArrowUpward, "Send", tint = if (canSend) t.inkLabel else t.faint, modifier = Modifier.size(22.dp))
+                Icon(Icons.AutoMirrored.Outlined.Send, "Send", tint = if (canSend) panel else Color.White.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
             }
         }
     }

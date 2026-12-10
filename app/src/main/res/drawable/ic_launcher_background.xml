@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nodel launcher icon background: midnight navy. -->
+<!-- Nodel launcher icon background: sky blue into pink, the logo's colours. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108"
-                android:startColor="#FF151A33" android:endColor="#FF0A0C18" />
+            <gradient android:type="linear" android:startX="20" android:startY="8" android:endX="88" android:endY="100"
+                android:startColor="#FF63AEF5" android:endColor="#FFF2A9BE" />
         </aapt:attr>
     </path>
 </vector>

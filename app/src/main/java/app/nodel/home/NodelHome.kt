@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,36 +75,63 @@ val TABS_MAIN = listOf("timeline", "notes", "health", "settings")
 
 // ---------------------------------------------------------------- mascot
 
-/** Nodel's face: the furry mascot, floating gently with a soft glow; still when the system turns animations off. */
+/**
+ * Nodel's mascot, a small robot astronaut (`art/mascot/`). Larger than 40 dp: the whole mascot, breathing and blinking
+ * (its looping idle animation, or "think" while [thinking]) over a soft glow; the still picture when the system turns
+ * animations off. 40 dp or less (beside a reply, in a pill): its head on the logo's disc ([MascotHead]), which reads at
+ * that size where the whole mascot would be a smudge.
+ */
 @Composable
 fun Mascot(size: Dp, modifier: Modifier = Modifier, glow: Boolean = true, thinking: Boolean = false) {
+    if (size <= 40.dp) { MascotHead(size, modifier); return }
     val ctx = LocalContext.current
     val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    val tr = rememberInfiniteTransition(label = "mascot")
-    val bob by tr.animateFloat(-1f, 1f, infiniteRepeatable(tween(if (thinking) 700 else 2200), RepeatMode.Reverse), label = "bob")
-    val pulse by tr.animateFloat(0.85f, 1.1f, infiniteRepeatable(tween(if (thinking) 600 else 2600), RepeatMode.Reverse), label = "glow")
-    // Small (an avatar beside a reply, in a pill, in the header): the face close-up in a gradient circle, which reads at
-    // that size; the whole mascot is a smudge there.
-    if (size <= 40.dp && !thinking) {
-        Box(modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFF5B8CFF), Color(0xFF8B5CF6)))),
-            contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.mascot), "Nodel", modifier = Modifier.requiredSize(size * 1.6f).offset(y = size * 0.18f))
-        }
-        return
-    }
+    val pulse by rememberInfiniteTransition(label = "mascot")
+        .animateFloat(0.85f, 1.1f, infiniteRepeatable(tween(2600), RepeatMode.Reverse), label = "glow")
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         if (glow) Box(Modifier.size(size * (if (still) 1f else pulse)).background(
-            Brush.radialGradient(listOf(Color(0x553D6BFF), Color(0x338B5CF6), Color.Transparent)), CircleShape))
-        Image(painterResource(R.drawable.mascot), "Nodel", contentScale = ContentScale.Fit,
-            modifier = Modifier.size(size * 0.82f).offset(y = if (still) 0.dp else (size.value * 0.03f * bob).dp))
+            Brush.radialGradient(listOf(Color(0x553D6BFF), Color(0x33F2A9BE), Color.Transparent)), CircleShape))
+        val body = Modifier.size(size * 0.86f)
+        if (still) Image(painterResource(R.drawable.mascot), "Nodel", contentScale = ContentScale.Fit, modifier = body)
+        else MascotClip(if (thinking) R.drawable.mascot_anim_think else R.drawable.mascot_anim_idle, body)
     }
+}
+
+/** Nodel's head on the logo's disc, as on the app icon: Ask's mark beside a reply, the Ask button, small avatars. */
+@Composable
+fun MascotHead(size: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(size).clip(CircleShape).background(LogoDisc), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.mascot_avatar), "Nodel", contentScale = ContentScale.Fit, modifier = Modifier.size(size * 0.86f))
+    }
+}
+
+/** The disc behind Nodel's head: sky blue into pink, the app icon's background. */
+private val LogoDisc = Brush.linearGradient(listOf(Color(0xFF63AEF5), Color(0xFFF2A9BE)))
+
+// One of the mascot's animated WebPs, looping. ImageDecoder gives an AnimatedImageDrawable, which decodes a frame at a
+// time; it is stopped when it leaves the screen.
+@Composable
+private fun MascotClip(@androidx.annotation.DrawableRes clip: Int, modifier: Modifier) {
+    val resources = LocalContext.current.resources
+    val drawable = remember(clip) {
+        android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(resources, clip))
+    }
+    DisposableEffect(drawable) {
+        val animated = drawable as? android.graphics.drawable.AnimatedImageDrawable
+        animated?.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+        animated?.start()
+        onDispose { animated?.stop() }
+    }
+    androidx.compose.ui.viewinterop.AndroidView(
+        factory = { android.widget.ImageView(it).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; contentDescription = "Nodel" } },
+        update = { it.setImageDrawable(drawable) }, modifier = modifier)
 }
 
 // ---------------------------------------------------------------- nav
 
 /**
- * The bottom bar: four tabs in a white pill, each with its name under its icon, and Ask beside it on the right — Nodel's mascot on the assistant
- * gradient, ringed in white. Ask opens its own page, so it sits apart from the tabs.
+ * The bottom bar: four tabs in a white pill, each with its name under its icon, and Ask beside it on the right — Nodel's head on
+ * the logo's disc, ringed in white. Ask opens its own page, so it sits apart from the tabs.
  */
 @Composable
 fun NodelNavBar(current: String, onTab: (String) -> Unit, onAssistant: () -> Unit) {
@@ -121,10 +149,8 @@ fun NodelNavBar(current: String, onTab: (String) -> Unit, onAssistant: () -> Uni
         Spacer(Modifier.width(10.dp))
         Column(Modifier.clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAssistant), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.shadow(16.dp, CircleShape, ambientColor = Color(0x223D6BFF), spotColor = Color(0x553D6BFF)).size(56.dp).clip(CircleShape)
-                .background(Color.White).padding(3.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(Color(0xFF5B8CFF), Color(0xFF8B5CF6)))), contentAlignment = Alignment.Center) {
-                // The face, close up: eyes and smile fill the circle, so it reads at this small size.
-                Image(painterResource(R.drawable.mascot), null, modifier = Modifier.requiredSize(80.dp).offset(y = 9.dp))
+                .background(Color.White).padding(3.dp), contentAlignment = Alignment.Center) {
+                MascotHead(50.dp)
             }
             Text("Ask", style = MaterialTheme.typography.labelSmall, color = t.text, modifier = Modifier.padding(top = 2.dp))
         }
