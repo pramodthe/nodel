@@ -64,6 +64,9 @@ object MemoryDebug {
             if (ids.isNotEmpty()) {
                 // A trace's tool calls and steps first, then the trace (the Tool nodes are shared and stay).
                 for (q in listOf(TRACE_CALLS, TRACE_STEPS, TRACES)) m.client.db.run(q, "ids" to ids)
+                // What only these messages taught goes too: dropping a test's chat undoes the test (deleting a chat in the
+                // app keeps what it taught, by relate-memory's choice).
+                m.client.db.run(TAUGHT_ONLY_BY, "ids" to ids)
                 ids.forEach { m.client.shortTerm.deleteMessage(NodelMemory.USER, it) }
             }
             ids
@@ -76,6 +79,8 @@ object MemoryDebug {
     private const val TRACE_CALLS = TRACE_START + "MATCH (t)-[:HAS_STEP]->(:ReasoningStep)-[:USES_TOOL]->(c:ToolCall) DETACH DELETE c"
     private const val TRACE_STEPS = TRACE_START + "MATCH (t)-[:HAS_STEP]->(s:ReasoningStep) DETACH DELETE s"
     private const val TRACES = TRACE_START + "DETACH DELETE t"
+    private const val TAUGHT_ONLY_BY = "UNWIND ${'$'}ids AS id MATCH (:Message {id: id})-[:STATES]->(f:Fact) WITH DISTINCT f " +
+        "WHERE NOT EXISTS { MATCH (m:Message)-[:STATES]->(f) WHERE NOT m.id IN ${'$'}ids } DETACH DELETE f"
 
     /** Deletes everything in the memory file and Nodel's bookkeeping for it. Only for cleaning up after a check. */
     suspend fun forget(empty: suspend () -> Unit) = report("forget") {

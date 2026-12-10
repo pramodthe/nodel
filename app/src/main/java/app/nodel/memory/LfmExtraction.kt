@@ -180,10 +180,14 @@ object LfmExtraction {
         }
         val answers = models.yesNo(text, questions + endedQ + prefQ)
         val scored = withCues(text, byRole(entities, text, candidates.mapIndexed { i, c -> Scored(c.first, c.second, c.third, answers["f$i"] ?: 0.0) }))
-        val ended = req.facts.filterIndexed { i, _ -> (answers["e$i"] ?: 0.0) >= 0.5 }
-        val corrections = if (ended.isEmpty()) emptyMap() else models.yesNo(text, ended.withIndex().associate { (i, f) ->
+        // d1's "no longer true" ends a fact only when the message names both its sides, and a lasting one only as a
+        // correction (endable): it ended "Sam KNOWS user" for "her breakup with Sam", and "user WANTS_TO_WORK_AT Halcyon"
+        // for a note about a flat.
+        val maybeEnded = req.facts.filterIndexed { i, f -> (answers["e$i"] ?: 0.0) >= 0.5 && endable(f, text, correction = true) }
+        val corrections = if (maybeEnded.isEmpty()) emptyMap() else models.yesNo(text, maybeEnded.withIndex().associate { (i, f) ->
             "c$i" to "Does the message say that it was never true (a mistake being corrected) that ${say(f.second, f.first, f.third)}?"
         })
+        val ended = maybeEnded.withIndex().filter { (i, f) -> endable(f, text, correction = (corrections["c$i"] ?: 0.0) >= 0.5) }
         val (keptEntities, facts) = keep(entities, scored, req.known, req.knownPeople)
         return buildJsonObject {
             put("entities", buildJsonArray {
@@ -199,7 +203,7 @@ object LfmExtraction {
                 }) }
             })
             put("ended", buildJsonArray {
-                ended.forEachIndexed { i, f -> add(buildJsonObject {
+                ended.forEach { (i, f) -> add(buildJsonObject {
                     put("source", f.first); put("type", f.second); put("target", f.third)
                     put("correction", (corrections["c$i"] ?: 0.0) >= 0.5); put("evidence", sentenceFor(text, f.third, f.first))
                 }) }
@@ -520,6 +524,25 @@ object LfmExtraction {
             sentences.firstOrNull { w.lowercase() != "user" && it.contains(w, ignoreCase = true) }?.let { return it }
         return sentences.firstOrNull() ?: text
     }
+
+    /**
+     * Returns whether d1's "it is no longer true" may end [fact]: the message must name both its sides (the user by the
+     * writer's own words, "I", "my"), since d1 also said yes for facts about things the message doesn't mention; and a
+     * lasting fact ([LASTING]: knowing someone, family, other names, a past event) doesn't stop being true, so it ends
+     * only as a correction ("Tom was never my brother").
+     *
+     * @param fact (source, type, target), e.g. ("user", "RESIDES_AT", "Hove").
+     * @param correction Whether d1 said the message corrects a mistake (never true).
+     */
+    internal fun endable(fact: Triple<String, String, String>, text: String, correction: Boolean): Boolean {
+        fun named(name: String) = if (name.equals("user", ignoreCase = true)) FIRST_PERSON.containsMatchIn(text)
+            else (listOf(name) + name.split(" ").filter { it.length > 3 }).any { it.isNotBlank() && text.contains(it, ignoreCase = true) }
+        return named(fact.first) && named(fact.third) && (fact.second !in LASTING || correction)
+    }
+
+    // Facts that don't stop being true: knowing someone, family, another name for the same thing, and past events.
+    private val LASTING = setOf("KNOWS", "PARENT_OF", "SIBLING_OF", "RELATIVE_OF", "ALIAS_OF", "STUDIED_AT", "VISITED", "GAVE",
+        "RECOMMENDED", "PARTICIPATED_IN", "HAPPENED_ON", "OCCURRED_AT", "INVOLVED")
 
     // True if the message names the entity (by name, alias or a distinctive word of its name).
     private fun mentioned(e: Entity, text: String): Boolean =

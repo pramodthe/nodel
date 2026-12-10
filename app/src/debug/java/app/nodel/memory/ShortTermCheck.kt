@@ -167,6 +167,23 @@ object ShortTermCheck {
      *
      * @param apply False lists what would go; true removes it.
      */
+    /**
+     * Lists the facts no message states any more, or removes them with [apply]. Deleting chat messages keeps what they
+     * taught (relate-memory's choice), so a test that deletes its chat leaves such facts, dated by its test notes (Maya's
+     * "Daniel booked a gig" from 13 December, after the note that said it was removed).
+     */
+    suspend fun dropUnstated(graph: AppGraph, apply: Boolean) = graph.memory.use { m ->
+        val db = m.client.db
+        val facts = db.run("""
+            MATCH (s:Entity)-[:SUBJECT_OF]->(f:Fact {user_id: ${'$'}user}) WHERE NOT ()-[:STATES]->(f)
+            OPTIONAL MATCH (f)-[:OBJECT]->(o:Entity)
+            RETURN f.id AS id, s.name AS s, f.type AS type, coalesce(o.name, f.value_text) AS o, toString(f.valid_from) AS from
+        """.trimIndent(), "user" to app.nodel.memory.NodelMemory.USER)
+        facts.forEach { log("unstated: ${it["s"]} ${it["type"]} ${it["o"]} from ${it["from"]}") }
+        if (apply && facts.isNotEmpty()) db.run("UNWIND ${'$'}ids AS id MATCH (f:Fact {id: id}) DETACH DELETE f", "ids" to facts.map { it["id"] })
+        log("${facts.size} fact(s) no message states${if (apply) ", removed" else " (listing only)"}")
+    }
+
     suspend fun dropQuestionFacts(graph: AppGraph, apply: Boolean) = graph.memory.use { m ->
         val db = m.client.db
         val user = app.nodel.memory.NodelMemory.USER

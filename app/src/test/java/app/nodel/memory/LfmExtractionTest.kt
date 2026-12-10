@@ -135,6 +135,7 @@ class LfmExtractionTest {
         assertEquals(listOf("Tom SIBLING_OF user", "Tom RESIDES_AT Manchester"), facts)
         assertEquals("My brother Tom lives in Manchester.", out["relations"]!!.jsonArray[0].jsonObject["evidence"]!!.jsonPrimitive.content)
         assertEquals(listOf("brother"), out["entities"]!!.jsonArray[0].jsonObject["aliases"]!!.jsonArray.map { it.jsonPrimitive.content })
-        assertEquals("user RESIDES_AT Hotel Granvia", out["ended"]!!.jsonArray.single().jsonObject.let { "${it["source"]!!.jsonPrimitive.content} ${it["type"]!!.jsonPrimitive.content} ${it["target"]!!.jsonPrimitive.content}" })
+        // d1 said the message ends "user RESIDES_AT Hotel Granvia", but it never names the hotel: no ending (endable).
+        assertTrue(out["ended"]!!.jsonArray.isEmpty())
     }
 }

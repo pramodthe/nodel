@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
  *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`.
  * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
+ * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
+ * - `--ez memory_drop_unstated true [--ez apply true]`: list (or remove) facts no message states.
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
  *   notes_remove <file>` deletes them again, with what was learned only from them.
@@ -141,6 +143,15 @@ object DebugHooks {
                 runCatching { app.nodel.memory.ShortTermCheck.dropQuestionFacts(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
             }
         }
+        // --ez memory_drop_unstated true [--ez apply true]: facts no message states (left by deleted test chats); listed,
+        // or removed with apply (see ShortTermCheck.dropUnstated).
+        if (intent.getBooleanExtra("memory_drop_unstated", false)) {
+            val apply = intent.getBooleanExtra("apply", false)
+            intent.removeExtra("memory_drop_unstated"); intent.removeExtra("apply")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.nodel.memory.ShortTermCheck.dropUnstated(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
+            }
+        }
         // --ez memory_cue_check true [--ez apply true]: current facts their own messages don't support (FactCues);
         // listed, or removed with apply (see CueCheck). Back up memory first.
         if (intent.getBooleanExtra("memory_cue_check", false)) {
@@ -186,6 +197,17 @@ object DebugHooks {
                     else "MATCH (c:Source {source_id: \$id})-[:HAS_MESSAGE]->(m:Message) DETACH DELETE m RETURN count(*) AS n"
                 val r = runCatching { graph.memory.use { m -> m.client.db.runRaw(cy, mapOf("id" to id)) } }
                 android.util.Log.i("NodelDebug", "source_break $id ($how): ${r.getOrNull()?.firstOrNull()?.get("n") ?: r.exceptionOrNull()}")
+            }
+        }
+        // --es source_relearn "note-66,note-67": forgets what those sources taught and learns them again (as if new), e.g.
+        // after a change to how memory learns; the sync puts them back and the drainer learns them.
+        intent.getStringExtra("source_relearn")?.let { arg ->
+            intent.removeExtra("source_relearn")
+            graph.scope.launch {
+                val ids = arg.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                ids.forEach { id -> runCatching { graph.sources.remove(id) } }
+                val (saved, _) = graph.sources.sync()
+                android.util.Log.i("NodelDebug", "source_relearn: ${ids.size} forgotten, $saved saved again to learn")
             }
         }
         // --es notes_add <file>: adds the notes in <external files>/<file>, one JSON object a line ({"date", "kind", "text"}),
