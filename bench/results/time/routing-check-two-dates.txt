@@ -1,0 +1,3 @@
+route-chain: History answered 0; one agent wanted: right in 214/229; more than one graph agent answered in 1. Two wanted: both agents chosen in 12/15.
+route-chain-heldout: History answered 0; one agent wanted: right in 36/40; more than one graph agent answered in 0. Two wanted: both agents chosen in 5/5.
+route-chain-heldout2: History answered 0; one agent wanted: right in 25/26; more than one graph agent answered in 0. Two wanted: both agents chosen in 4/4.

@@ -19,9 +19,15 @@ class HistoryAsk(private val memory: NodelMemory, private val db: NodelDatabase)
     /** Someone or something memory knows, by all its names. */
     private data class Known(val id: String, val name: String, val type: String, val names: List<String>)
 
-    /** Returns the answer to [question], or null when it isn't a time question about someone or something memory knows. */
-    suspend fun answer(question: String, today: LocalDate = LocalDate.now()): HistoryRules.Answer? {
+    /**
+     * Returns the answer to [question], or null when it isn't a time question about someone or something memory knows.
+     *
+     * @param live Answer only where the user lives (true: Personal, which answers address questions from its records,
+     *   has had its turn) or only the others (false).
+     */
+    suspend fun answer(question: String, live: Boolean = false, today: LocalDate = LocalDate.now()): HistoryRules.Answer? {
         val ask = HistoryRules.parse(question, today) ?: return null
+        if ((ask is HistoryRules.Ask.Live) != live) return null
         val known = known()
         val notes = db.notes().written().mapNotNull { n -> runCatching { LocalDate.parse(n.noteDate) }.getOrNull()?.let { HistoryRules.Mention(it, n.text) } }
         fun mentions(names: List<String>) = notes.filter { m -> names.any { HistoryRules.mentions(m.text, it) } }
@@ -60,6 +66,7 @@ class HistoryAsk(private val memory: NodelMemory, private val db: NodelDatabase)
                 val people = linked(place.id, ask.from ?: today, ask.to ?: today, known).map { p -> p.name to mentions(p.names).firstOrNull() }
                 HistoryRules.Answer(HistoryRules.staff(ask.role, place.name, ask.label, people, today), "staff")
             }
+            is HistoryRules.Ask.Live -> HistoryRules.live(ask, places(), today)?.let { HistoryRules.Answer(it, "live") }
             is HistoryRules.Ask.Period ->
                 HistoryRules.Answer(HistoryRules.written(ask.label, notes.filter { !it.day.isBefore(ask.from) && !it.day.isAfter(ask.to) }, today), "period")
         }
@@ -83,6 +90,21 @@ class HistoryAsk(private val memory: NodelMemory, private val db: NodelDatabase)
             """.trimIndent(), mapOf("id" to k.id, "types" to types))
         }.mapNotNull { it["id"] as? String }
         return known.firstOrNull { it.id in linked }?.let { Result.success(it) } ?: Result.failure(NoSuchElementException(phrase))
+    }
+
+    // Where the user lives, lived or will live: memory's RESIDES_AT facts with their own days (a start the note gave,
+    // "From 9 January …", or the day it was said), each with the words that said it (the dating message's first).
+    private suspend fun places(): List<HistoryRules.Place> = memory.use { m ->
+        m.client.db.runRaw("""
+            MATCH (:Entity {user_id: ${'$'}u, name: 'user'})-[:SUBJECT_OF]->(f:Fact {type: 'RESIDES_AT'})-[:OBJECT]->(p:Entity)
+            OPTIONAL MATCH (msg:Message)-[st:STATES]->(f)
+            WITH p, f, msg, st ORDER BY CASE WHEN msg.id = f.dated_by THEN 0 ELSE 1 END, msg.created_at
+            RETURN p.name AS place, toString(f.valid_from) AS from, toString(f.valid_until) AS until,
+                   collect(st.evidence)[0] AS said, collect(toString(msg.created_at))[0] AS saidOn
+        """.trimIndent(), mapOf("u" to NodelMemory.USER))
+    }.mapNotNull { r ->
+        fun day(k: String) = (r[k] as? String)?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
+        HistoryRules.Place(r["place"] as? String ?: return@mapNotNull null, day("from"), day("until"), r["said"] as? String, day("saidOn"))
     }
 
     // People with an EMPLOYED_BY or MEMBER_OF link to the place that held at some time between [from] and [to]: begun by

@@ -35,6 +35,7 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 23 | the memory tidy moved the 6 documents kept twice to the trash ([tidy](../night/tidy.md)): q21's total is £52.49, as it should be (£80.98 in run 22); q17 still quotes the drawn letter's 20 March | 90% | 17/20 | 10/20 | 3/5 | 3.3 s |
 | 24 | the demo's clinic letter drawn with Maya's own letter's dates (next review 12 March), and the tidy took the copy for one: one letter left, so q17 says 12 March and what she wants to ask | **95%** | **18/20** | 10/20 | 3/5 | 3.3 s |
 | 25 | History in Ask's chain ([time questions](../time/history.md)), answering none of these; Maya's "About me" note dated after her diary (22 Nov, not 1 March) | 95% | 18/20 | 10/20 | **4/5** | 2.7 s |
+| 26 | facts start when their note says (relate-memory 0.3.0 built locally); addresses as places; documents dated by their printed day | 95% | 18/20 | 10/20 | 4/5 | 2.7 s |
 
 **Runs 17–18.** Four money questions now come from Finance's part of the graph ([finance](../finance/finance.md)) in
 about 0.2 s, with the note's sentence quoted, so they no longer count as citing it: "cites the evidence" fell from 16 to

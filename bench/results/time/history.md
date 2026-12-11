@@ -48,6 +48,7 @@ diary note.
 | 1 | History: first, last, new, story, before, event (start/leave) | 56% | 13/25 | 2/5 | 0.8 s |
 | 2 | decisions, who-when and periods; scoring takes "don't mention", any hyphen, month abbreviations | **76%** | **18/25** | **5/5** | 0.6 s |
 | 3 | names matched whatever their dots and initials (after the held-out run) | 76% | 18/25 | 5/5 | 1.0 s |
+| 4 | step 2, two dates per fact: a start the note gives ("From 9 January …"), addresses as places, documents dated by the day printed on them; History answers where the user lives (after Personal) | **84%** | **20/25** | **5/5** | 0.6 s |
 
 Runs 0 and 1 are as the bench scored them then (run 0 re-scored with every date format: 39%, 9/25). Run 1 understates
 History: its 3 correct refusals said "don't mention" or "don't say", which the scorer didn't count yet.
@@ -68,9 +69,29 @@ it passes on to Health because no note names ferritin (`HistorySweepTest`). On t
 294 routing questions (`routing-check.txt`: 214/229, 36/40, 25/26 right). Maya's 25 memory questions after the "About
 me" note was re-dated: 95% of key points, 18 of 20, 4 of 5 declined (run 25).
 
+## Step 2: two dates per fact
+
+Memory kept "From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton" as "you live in Brighton", current
+from 20 November, and "Rosa lives in Brighton". The address wasn't a place (its commas cut the entity finder's span),
+and nothing kept a fact's own start.
+- relate-memory (0.3.0, `feat/two-dates`): a relation can carry the start its message gives (`valid_from`); a new
+  fact takes it, a known fact only moves its start earlier, and forgetting the note that gave it takes it back. A fact
+  that hasn't started isn't current: listing facts, the graph view and a trace's "current" leave it out. Each fact
+  already keeps when memory learned it (`created_at`).
+- Nodel: `FactDates.start` reads the start from the fact's sentence, against the note's day ("From 9 January",
+  written 20 November 2026, is 9 January 2027). An address the user gives for themselves is a place (Personal's rules
+  find it). A document is dated by the day printed on it (`NotesConnector.printedOn`), unless that day is later than
+  when it was added (a ticket's travel day).
+- History answers "Where will I live from January?" and "Where am I moving from?" from those facts, after Personal,
+  which answers address questions from its own records.
+
+On the phone, after relearning the notes and documents that give Maya's addresses: "Flat 2, 14 Marlow Terrace,
+Brighton" from 9 January 2027 (dated by the note), "Flat 3, 41 Ditchling Rise, Brighton" from 3 June (the insurance
+letter's printed day; it was 10 December, the day the copy was added). Run 4 answers both move questions. History took
+0 of the 294 routing questions (`routing-check-two-dates.txt`); memory questions 95%, 18/20 (run 26). Left: d1 also
+said Rosa will live at Maya's new address.
+
 Still missed on the development set:
-- "Where am I moving from in January?" and "Where will I live from January?": memory has no fact that starts in the
-  future. Step 2 (two dates per fact) is for this.
 - "How has my Keppra dose changed?": the note about the dose change never names Keppra.
 - "What did I know about Rosa before November?" and the Leeds story are half right. The quoted sentence names Rosa or
   Leeds; the missing point is in the next sentence.

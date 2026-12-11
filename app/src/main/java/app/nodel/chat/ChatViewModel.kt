@@ -177,7 +177,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
                 val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
-                        personalRecords(turn) || plansRecords(turn)) ||
+                        personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
@@ -562,9 +562,10 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     // Time questions about people and things (history/HistoryAsk): when someone first or last came up in the notes, who
     // was new in a month, a thing's story, from the dated notes the memory graph says name them. Its own sentences.
-    private suspend fun historyRecords(turn: Turn): Boolean {
+    private suspend fun historyRecords(turn: Turn, live: Boolean = false): Boolean {
         if (!app.nodel.agent.RouterRules.isQuestion(turn.question)) return false
-        val a = runCatching { graph.historyAsk.answer(turn.question) }.onFailure { Log.w(TAG, "History couldn't answer", it) }.getOrNull()
+        // Where the user lives comes after Personal, which answers address questions from its own records.
+        val a = runCatching { graph.historyAsk.answer(turn.question, live) }.onFailure { Log.w(TAG, "History couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → TIME ${a.fn}")
         turn.found = a.text

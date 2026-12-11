@@ -97,4 +97,25 @@ class HistoryRulesTest {
         assertEquals(d(10, 12), HistoryRules.date("12 October", today))
         assertEquals(d(10, 12), HistoryRules.date("October 12th", today))
     }
+
+    @Test fun whereTheUserLivesByMemorysDates() {
+        val now = HistoryRules.Place("Flat 3, 41 Ditchling Rise, Brighton", d(6, 3), null, null, null)
+        val town = HistoryRules.Place("Brighton", d(3, 1), null, null, null)
+        val next = HistoryRules.Place("Flat 2, 14 Marlow Terrace, Brighton", LocalDate.of(2027, 1, 9), null,
+            "From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.", d(11, 20))
+        val places = listOf(now, town, next)
+        assertEquals(Ask.Live(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31), "January 2027"), HistoryRules.parse("Where will I live from January?", today))
+        assertEquals("From Sat 9 Jan 2027 you'll live at Flat 2, 14 Marlow Terrace, Brighton (your note of Fri 20 Nov: " +
+            "“From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.”).",
+            HistoryRules.live(HistoryRules.parse("Where will I live from January?", today) as Ask.Live, places, today))
+        assertEquals("You're moving from Flat 3, 41 Ditchling Rise, Brighton to Flat 2, 14 Marlow Terrace, Brighton on Sat 9 Jan 2027 " +
+            "(your note of Fri 20 Nov: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.”).",
+            HistoryRules.live(HistoryRules.parse("Where am I moving from in January?", today) as Ask.Live, places, today))
+        assertEquals("You live at Flat 3, 41 Ditchling Rise, Brighton. From Sat 9 Jan 2027: Flat 2, 14 Marlow Terrace, Brighton " +
+            "(your note of Fri 20 Nov: “From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton.”).",
+            HistoryRules.live(HistoryRules.parse("Where do I live?", today) as Ask.Live, places, today))
+        assertEquals("You lived at Brighton in April.", HistoryRules.live(HistoryRules.parse("Where did I live in April?", today) as Ask.Live, places, today))
+        // Nothing known for then: another step may know.
+        assertNull(HistoryRules.live(HistoryRules.parse("Where did I live in January?", today) as Ask.Live, places, today))
+    }
 }

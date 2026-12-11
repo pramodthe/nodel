@@ -9,8 +9,9 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * Which questions of Maya's other sets [HistoryRules] would take: only one, a lab trend that [HistoryAsk] passes on to
- * Health when no note names it. A new pattern that takes another set's question fails here.
+ * Which questions of Maya's other sets [HistoryRules] would take: a lab trend that [HistoryAsk] passes on to Health when
+ * no note names it, and "Where will I be living from January?", asked of History only after Personal (which answers it).
+ * A new pattern that takes another set's question fails here.
  */
 class HistorySweepTest {
     @Test fun sweep() {
@@ -23,6 +24,7 @@ class HistorySweepTest {
                     HistoryRules.parse(q, LocalDate.of(2026, 12, 11))?.let { "${f.name}: \"$q\" → $it" }
                 }
             }
-        assertEquals(listOf("health_questions_heldout.jsonl: \"How has my ferritin changed?\" → Story(phrase=my ferritin)"), taken)
+        assertEquals(listOf("health_questions_heldout.jsonl: \"How has my ferritin changed?\" → Story(phrase=my ferritin)",
+            "personal_questions_heldout.jsonl: \"Where will I be living from January?\" → Live(from=2027-01-01, to=2027-01-31, label=January 2027, move=null)"), taken)
     }
 }

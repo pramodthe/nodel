@@ -36,7 +36,7 @@ class NotesConnector(private val db: NodelDatabase) : Connector {
             kind = if (document) "document" else "note",
             title = doc?.title?.takeIf { it.isNotBlank() } ?: note.title?.takeIf { it.isNotBlank() }
                 ?: note.mediaPath?.substringAfterLast('/')?.takeIf { document } ?: firstLine(text),
-            createdAt = writtenAt(note),
+            createdAt = printedOn(doc, note) ?: writtenAt(note),
             docType = doc?.type,
         )
     }
@@ -64,6 +64,17 @@ class NotesConnector(private val db: NodelDatabase) : Connector {
          * When a note was written: the moment it was made, or noon of the day it is dated if the user dated it
          * another day (a note back-dated to Monday tells memory about Monday).
          */
+        /**
+         * A document's own day, as printed on it (a receipt of 14 November photographed on the 20th): its facts are true
+         * from then, not from the day it was added. Null without one, or when it is after the day the document was added
+         * (a ticket's travel day, an appointment's day: not when the document was made).
+         */
+        fun printedOn(doc: app.nodel.core.data.NoteDoc?, note: Note, zone: ZoneId = ZoneId.systemDefault()): OffsetDateTime? {
+            val printed = doc?.docDate?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() } ?: return null
+            val added = runCatching { LocalDate.parse(note.noteDate.take(10)) }.getOrNull() ?: return null
+            return printed.takeIf { !it.isAfter(added) }?.atTime(12, 0)?.atZone(zone)?.toOffsetDateTime()
+        }
+
         fun writtenAt(note: Note, zone: ZoneId = ZoneId.systemDefault()): OffsetDateTime {
             val made = Instant.ofEpochMilli(note.createdAt).atZone(zone)
             val day = runCatching { LocalDate.parse(note.noteDate.take(10)) }.getOrNull()

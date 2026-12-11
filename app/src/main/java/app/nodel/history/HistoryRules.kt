@@ -35,6 +35,20 @@ object HistoryRules {
         data class Staff(val phrase: String, val role: String, val from: LocalDate?, val to: LocalDate?, val label: String?) : Ask
         /** What the user wrote in a period: "What happened in the week of 12 October?", "What did I write in May?". */
         data class Period(val from: LocalDate, val to: LocalDate, val label: String) : Ask
+        /**
+         * Where the user lives, lived or will live: "Where will I live from January?" ([from]..[to] the period, null for
+         * now), or a move: "Where am I moving from in January?" ([move] "from" or "to").
+         */
+        data class Live(val from: LocalDate?, val to: LocalDate?, val label: String?, val move: String? = null) : Ask
+    }
+
+    /**
+     * A place the user lives, lived or will live, by memory's dated facts: from [from] (null if unknown) until [until]
+     * (null if it hasn't ended), with the words that said it and their day.
+     */
+    data class Place(val name: String, val from: LocalDate?, val until: LocalDate?, val said: String?, val saidOn: LocalDate?) {
+        /** Whether it is an address ("Flat 2, 14 Marlow Terrace, Brighton") rather than a town. */
+        val address: Boolean get() = name.any { it.isDigit() }
     }
 
     /** A note naming someone or something: its day and its words. */
@@ -82,6 +96,20 @@ object HistoryRules {
             val p = m.groups[3]?.let { g -> period(g.value, today) ?: return null }
             return Ask.Staff(subject(m, 2), m.groupValues[1], p?.first, p?.second, p?.third)
         }
+        Regex("^where (?:will|shall) i (?:be )?liv(?:e|ing)(?: (?:from|in|after|by|on) (.+))?$").find(l)?.let { m ->
+            val p = m.groups[1]?.let { g -> period(g.value, today, ahead = true) ?: return null }
+            return Ask.Live(p?.first ?: today.plusDays(1), p?.second ?: today.plusYears(5), p?.third)
+        }
+        Regex("^where (?:do|am) i (?:live|living)(?: now)?$").find(l)?.let { return Ask.Live(null, null, null) }
+        Regex("^where did i live (?:in|during) (.+)$").find(l)?.let { m ->
+            val (from, to, label) = period(m.groupValues[1], today) ?: return null
+            return Ask.Live(from, to, label)
+        }
+        Regex("^where am i moving(?: (to|from))?(?: (?:in|on) (.+))?$").find(l)?.let { m ->
+            val p = m.groups[2]?.let { g -> period(g.value, today, ahead = true) ?: return null }
+            return Ask.Live(p?.first ?: today, p?.second ?: today.plusYears(5), p?.third, move = m.groups[1]?.value ?: "to")
+        }
+        Regex("^when am i moving(?: house)?$").find(l)?.let { return Ask.Live(today, today.plusYears(5), null, move = "to") }
         Regex("^what happened (?:in|during) the week of (.+)$").find(l)?.let { m ->
             val monday = (date(m.groupValues[1], today) ?: return null).with(DayOfWeek.MONDAY)
             return Ask.Period(monday, monday.plusDays(6), "the week of ${day(monday, today)}")
@@ -121,6 +149,33 @@ object HistoryRules {
     /** Returns whether [text] has [name] as a whole word or words, in any case (a phrase such as "changed my mind" too). */
     fun named(text: String, name: String): Boolean =
         name.length >= 2 && Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(name) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).containsMatchIn(text)
+
+    /**
+     * Where the user lives, lived or will live, from memory's dated facts about it ([places]): a move that starts in the
+     * asked period first ("From Sat 9 Jan 2027 you'll live at …, your note of Fri 20 Nov: “…”"), else what held then; an
+     * address before a town when both do. Null when memory has nothing for it (another step may know).
+     */
+    fun live(ask: Ask.Live, places: List<Place>, today: LocalDate): String? {
+        fun holds(p: Place, d: LocalDate) = (p.from == null || !p.from.isAfter(d)) && (p.until == null || p.until.isAfter(d))
+        fun best(ps: List<Place>) = ps.filter { it.address }.ifEmpty { ps }
+        fun said(p: Place) = p.said?.let { s -> " (" + (p.saidOn?.let { "your note of ${day(it, today)}: " } ?: "") + "“$s”)" }.orEmpty()
+        val upcoming = best(places.filter { p -> p.from != null && p.from.isAfter(today) && (ask.from == null || !p.from.isBefore(ask.from)) &&
+            (ask.to == null || !p.from.isAfter(ask.to)) }).sortedBy { it.from }
+        if (ask.move != null) {
+            val next = upcoming.firstOrNull() ?: return null
+            val before = best(places.filter { holds(it, next.from!!.minusDays(1)) && it != next })
+            return if (ask.move == "from") (if (before.isEmpty()) null else "You're moving from ${before.joinToString(" and ") { it.name }} to ${next.name} on ${day(next.from!!, today)}${said(next)}.")
+            else "You're moving to ${next.name} on ${day(next.from!!, today)}${said(next)}."
+        }
+        if (ask.from != null && upcoming.isNotEmpty()) return "From ${day(upcoming.first().from!!, today)} you'll live at ${upcoming.first().name}${said(upcoming.first())}."
+        val at = ask.to?.takeIf { !it.isAfter(today) } ?: ask.from?.takeIf { it.isAfter(today) } ?: today
+        val now = best(places.filter { holds(it, at) })
+        if (now.isEmpty()) return null
+        val verb = if (at.isBefore(today.minusDays(1))) "lived" else "live"
+        val then = ask.label?.let { " in $it" } ?: ""
+        val next = if (ask.from == null) upcoming.firstOrNull()?.let { " From ${day(it.from!!, today)}: ${it.name}${said(it)}." }.orEmpty() else ""
+        return "You $verb at ${now.joinToString(" and ") { it.name }}$then.$next"
+    }
 
     /** "Your notes first mention Daniel on Mon 12 Oct: “…”", or that they don't mention them. */
     fun first(name: String, m: Mention?, names: Collection<String>, today: LocalDate): String =
@@ -232,10 +287,13 @@ object HistoryRules {
      * Returns the period [text] names ("October", "in October 2026", "December"): its first and last day and how to
      * say it; the latest such month not after [today] when no year is given. Null if it names no month.
      */
-    fun period(text: String, today: LocalDate): Triple<LocalDate, LocalDate, String>? {
+    fun period(text: String, today: LocalDate, ahead: Boolean = false): Triple<LocalDate, LocalDate, String>? {
         val m = Regex("\\b(${MONTHS.joinToString("|")})(?:\\s+(\\d{4}))?\\b").find(text.lowercase()) ?: return null
         val month = MONTHS.indexOf(m.groupValues[1]) + 1
-        val year = m.groupValues[2].toIntOrNull() ?: if (month <= today.monthValue) today.year else today.year - 1
+        // Looking back (what happened), the latest such month not after today; looking ahead (where will I live), the
+        // first not before today's.
+        val year = m.groupValues[2].toIntOrNull() ?: if (ahead) (if (month >= today.monthValue) today.year else today.year + 1)
+            else if (month <= today.monthValue) today.year else today.year - 1
         val first = LocalDate.of(year, month, 1)
         val label = m.groupValues[1].replaceFirstChar { it.uppercase() } + if (m.groupValues[2].isNotEmpty() || year != today.year) " $year" else ""
         return Triple(first, first.withDayOfMonth(first.lengthOfMonth()), label)

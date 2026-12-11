@@ -156,6 +156,8 @@ object LfmExtraction {
      */
     suspend fun extract(system: String, text: String, models: MemoryModels): String {
         val req = parse(system)
+        // The day the message was written, as relate-memory's prompt says it ("… on Monday 2026-11-20").
+        val written = Regex("\\b(\\d{4}-\\d{2}-\\d{2})\\b").find(req.intro)?.let { runCatching { java.time.LocalDate.parse(it.groupValues[1]) }.getOrNull() }
         if (req.assistant) return EMPTY
         val spans = models.entities(text, LABELS)
         val (found, prefs) = if (spans == null) {
@@ -168,7 +170,12 @@ object LfmExtraction {
                 readThings(models.textWithGrammar(thingsPrompt(req, text), thingsGrammar(req, text, withEntities = false), maxTokens = 400)).second
             retype(fromSpans(spans, text), text, models) to prefs
         }
-        val entities = found.filter { it.name.lowercase() != "user" && mentioned(it, text) }.map(::capitalised).distinctBy { it.name.lowercase() }
+        // An address the user gives for themselves ("my address will be Flat 2, 14 Marlow Terrace, Brighton") is a place
+        // memory can hold: GLiNER's span stops at its commas. Personal's rules find it (PersonalText).
+        val addresses = runCatching { app.nodel.personal.PersonalText.details(text) }.getOrDefault(emptyList())
+            .filter { it.kind == app.nodel.personal.PersonalText.Kind.ADDRESS && it.whose == app.nodel.personal.PersonalText.ME }
+            .map { Entity(it.value.trim().trimEnd('.'), "LOCATION", emptyList()) }
+        val entities = (found + addresses).filter { it.name.lowercase() != "user" && mentioned(it, text) }.map(::capitalised).distinctBy { it.name.lowercase() }
         val nodes = (if (FIRST_PERSON.containsMatchIn(text)) listOf("user" to "PERSON") else emptyList()) + entities.map { it.name to it.type }
         val candidates = candidates(nodes, req.factTypes)
         val questions = candidates.withIndex().associate { (i, c) -> "f$i" to "Does the message say that ${say(c.second, c.first, c.third)}?" }
@@ -198,8 +205,12 @@ object LfmExtraction {
             })
             put("relations", buildJsonArray {
                 facts.forEach { f -> add(buildJsonObject {
+                    val evidence = sentenceFor(text, f.target, f.source)
                     put("source", f.source); put("type", f.type); put("target", f.target)
-                    put("confidence", Math.round(f.probability * 100) / 100.0); put("evidence", sentenceFor(text, f.target, f.source))
+                    put("confidence", Math.round(f.probability * 100) / 100.0); put("evidence", evidence)
+                    // The start its sentence gives ("From 9 January my address will be …"): memory keeps the fact from
+                    // then, not from the day it was written (FactDates).
+                    written?.let { FactDates.start(evidence, it) }?.let { put("valid_from", it.toString()) }
                 }) }
             })
             put("ended", buildJsonArray {
