@@ -264,7 +264,9 @@ class Brief(private val g: AppGraph, private val context: Context) {
         val items = items(today)
         // On Sunday and Monday, the week's review, after the suggestions, until "Got it".
         val week = WeekRules.weekShown(today)?.takeIf { !hidden("week:$it", today) }?.let { runCatching { WeekReview(g).review(it) }.getOrNull() }
-        if (items.isEmpty() && week == null) return emptyList()
+        // What the user wrote this day a month or more ago, and what came of it, until "Got it".
+        val otd = runCatching { OnThisDay(g).review(today) }.getOrNull()?.takeIf { !hidden(it.key, today) }
+        if (items.isEmpty() && week == null && otd == null) return emptyList()
         val record = buildJsonObject {
             put("kind", "brief"); put("about", "today"); put("date", today.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)))
             put("items", JsonArray(items.map { i ->
@@ -283,10 +285,17 @@ class Brief(private val g: AppGraph, private val context: Context) {
                     put("lines", JsonArray(w.lines.map { l -> buildJsonObject { put("kind", l.kind); put("text", l.text) } }))
                 })
             }
+            otd?.let { o ->
+                put("otd", buildJsonObject {
+                    put("kind", "week"); put("key", o.key); put("title", o.title)
+                    put("lines", JsonArray(o.lines.map { l -> buildJsonObject { put("kind", l.kind); put("text", l.text) } }))
+                })
+            }
         })
         return GenUiEngine.compile(listOfNotNull(
             items.takeIf { it.isNotEmpty() }?.let { Part("brief", "DailyBrief", "d.brief", "Nodel suggests") },
             week?.let { Part("week", "WeekReview", "d.week", "Your week") },
+            otd?.let { Part("otd", "WeekReview", "d.otd", "On this day") },
         ), d)
     }
 }
