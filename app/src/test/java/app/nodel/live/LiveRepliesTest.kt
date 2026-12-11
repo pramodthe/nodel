@@ -25,6 +25,13 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun aBulletedListIsSaidAsASentence() {
+        assertEquals("Coming up: Tue 15 Dec, 8:12am, Departure; Tue 19 Jan, 10:40am, Check-up; and Fri 12 Mar, 10:30am, Review.",
+            LiveReplies.forSpeech("Coming up:\n• Tue 15 Dec, 8:12am · Departure (from a document)\n• Tue 19 Jan, 10:40am · Check-up (from a document)\n" +
+                "• Fri 12 Mar, 10:30am · Review (from a document)"))
+        assertEquals("Priya is your friend.", LiveReplies.forSpeech("Priya is your friend."))
+    }
+
     @Test fun theCalendarIsSaidWithItsTimes() {
         val now = java.time.LocalDateTime.of(2026, 12, 12, 10, 0)
         val dinner = app.nodel.agent.device.CalEvent("Dinner with Priya", java.time.LocalDateTime.of(2026, 12, 17, 19, 30),

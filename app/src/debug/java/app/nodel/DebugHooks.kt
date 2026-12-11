@@ -249,7 +249,12 @@ object DebugHooks {
         // --ez web_export true: Maya's memory graph as JSON for the web demo, and its graph page (memory/WebExport), to <external files>.
         if (intent.getBooleanExtra("web_export", false)) {
             intent.removeExtra("web_export")
-            graph.scope.launch {
+            // The web demo is Maya's made-up memory: with Nodel learning from the phone's calendar or starred contacts,
+            // memory holds the owner's real events and people, so the export would publish them. Refused until both are off.
+            if (app.nodel.memory.MemoryPrefs.calendar(activity) || app.nodel.memory.MemoryPrefs.contacts(activity)) {
+                android.util.Log.w("NodelDebug", "web export refused: turn off Learn from my calendar and Learn from my starred contacts first, " +
+                    "or the owner's real events and contacts would be in the published demo")
+            } else graph.scope.launch {
                 runCatching { app.nodel.memory.WebExport.export(activity.applicationContext, graph.memory) }
                     .onSuccess { (f, n, r) -> android.util.Log.i("NodelDebug", "web export: $n nodes, $r relationships, ${f.length()} bytes → $f") }
                     .onFailure { android.util.Log.w("NodelDebug", "web export failed", it) }

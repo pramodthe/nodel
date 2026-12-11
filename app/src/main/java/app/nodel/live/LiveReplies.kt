@@ -113,12 +113,25 @@ object LiveReplies {
      * pointer to the rest.
      */
     fun forSpeech(text: String): String {
-        val clean = text.replace(Regex("\\s*\\[\\d+(?:,\\s*\\d+)*]"), "").replace(Regex("https?://\\S+"), "")
+        val clean = spokenList(text.replace(Regex("\\s*\\[\\d+(?:,\\s*\\d+)*]"), "").replace(Regex("https?://\\S+"), "")
+            .replace(Regex("\\s*\\((?:from|in) (?:a |your |the )?(?:document|documents|notes?|calendar)\\)"), ""))
             .replace(Regex("[*_#`>|]"), "").replace(Regex("\\s+"), " ").trim()
         val all = sentences(clean)
         if (clean.length <= MAX_CHARS && all.size <= MAX_SENTENCES) return clean.ifEmpty { "Done." }
         val cut = all.take(MAX_SENTENCES).fold("") { acc, s -> if ((acc + " " + s).trim().length <= MAX_CHARS) (acc + " " + s).trim() else return@fold acc }
         return cut.ifEmpty { clause(all.first()) } + " The rest is on the Ask screen."
+    }
+
+    // A bulleted list said as a sentence: "Coming up: • a • b • c" → "Coming up: a; b; and c." (the bullets were read out).
+    private fun spokenList(text: String): String {
+        val parts = text.replace(Regex("\\s+·\\s+"), ", ")   // "8:12am · Departure" is said "8:12am, Departure"
+            .split(Regex("\\s*(?:^|\\n)\\s*[•▪-]\\s+|\\s+•\\s+")).map { it.trim().trimEnd(';', ',') }.filter { it.isNotEmpty() }
+        if (!text.contains('•') && !text.contains('▪') && !Regex("(?m)^\\s*-\\s").containsMatchIn(text)) return text.replace(Regex("\\s+·\\s+"), ", ")
+        val head = if (text.trimStart().startsWith("•")) "" else parts.first()
+        val items = (if (head.isEmpty()) parts else parts.drop(1)).map { it.trimEnd('.') }
+        if (items.isEmpty()) return text
+        val list = if (items.size == 1) items[0] else items.dropLast(1).joinToString("; ") + "; and " + items.last()
+        return (if (head.isEmpty()) "" else "${head.trimEnd(':')}: ") + list + "."
     }
 
     // A first sentence too long to say whole: up to its last comma, semicolon or "and" that fits, ended as a sentence.
