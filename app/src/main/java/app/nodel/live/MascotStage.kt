@@ -47,19 +47,21 @@ enum class MascotMood {
     SPEAK,
     /** Microphone muted: sleepy eyes. */
     SLEEPY,
+    /** Nothing has happened for a while: it nods off, until something happens or it's touched. */
+    ASLEEP,
 }
 
 /**
  * Nodel's mascot, alive in voice mode: a clip for each [mood], a mouth that follows its own voice ([speech], 0..1, with
  * five frames rendered from the mascot's 3D file: closed, three steps of open, and an "o"), and reactions to touch. A tap
  * plays a quick face (a wink, a laugh, surprise), a burst of taps makes it dizzy, a long press squeezes it until let go,
- * and a swipe pushes it sideways. [greet] waves once on first showing; a new [cue] (a count, and the move) dances or
- * waves. [watching]: it sits below and right of the camera's view and looks up at it while idle or listening (a still
+ * and a swipe pushes it sideways. [greet] waves once on first showing; a new [cue] (a count, and the move) plays that
+ * move once (a dance, a wave, a giggle…). [onPoke] is told of every touch, so a sleeping mascot can be woken. [watching]: it sits below and right of the camera's view and looks up at it while idle or listening (a still
  * rendered with that gaze, `art/mascot/talk/mascot_look_ring.png`). With animations off in the system, it holds still.
  */
 @Composable
 fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modifier, greet: Boolean = false,
-                cue: Pair<Int, LiveReplies.Move?> = 0 to null, watching: Boolean = false) {
+                cue: Pair<Int, LiveReplies.Move?> = 0 to null, watching: Boolean = false, onPoke: () -> Unit = {}) {
     val ctx = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
@@ -72,7 +74,7 @@ fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modi
     // Asked to dance or wave: it does.
     var lastCue by remember { mutableIntStateOf(cue.first) }   // a mascot drawn again (the camera turned on) doesn't repeat it
     LaunchedEffect(cue.first) {
-        if (cue.first > lastCue && !still) reaction = if (cue.second == LiveReplies.Move.WAVE) R.drawable.mascot_anim_wave else R.drawable.mascot_anim_cheer
+        if (cue.first > lastCue && !still) cue.second?.let { reaction = clipFor(it) }
         lastCue = cue.first
     }
 
@@ -97,6 +99,7 @@ fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modi
         mood == MascotMood.THINK -> Clip.Loop(R.drawable.mascot_anim_think)
         mood == MascotMood.LISTEN -> Clip.Once(R.drawable.mascot_anim_listen)
         mood == MascotMood.SLEEPY -> Clip.Loop(R.drawable.mascot_anim_face_sleepy)
+        mood == MascotMood.ASLEEP -> Clip.Loop(R.drawable.mascot_anim_sleep)
         else -> Clip.Loop(R.drawable.mascot_anim_idle)
     }
     val density = LocalDensity.current
@@ -109,7 +112,7 @@ fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modi
         .pointerInput(still) {
             if (still) return@pointerInput
             detectTapGestures(
-                onPress = { tryAwaitRelease(); squeezing = false },
+                onPress = { onPoke(); tryAwaitRelease(); squeezing = false },
                 onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); squeezing = true },
                 onTap = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -140,6 +143,19 @@ internal fun mouthFor(level: Float, tick: Int): Int = when {
     level < 0.16f -> 1
     level < 0.32f -> if (tick % 5 == 0) 4 else 2
     else -> 3
+}
+
+/** The clip for a [LiveReplies.Move] (`art/mascot/README.md`). */
+private fun clipFor(m: LiveReplies.Move): Int = when (m) {
+    LiveReplies.Move.DANCE -> R.drawable.mascot_anim_cheer
+    LiveReplies.Move.SWAY -> R.drawable.mascot_anim_lean
+    LiveReplies.Move.WAVE -> R.drawable.mascot_anim_wave
+    LiveReplies.Move.GIGGLE -> R.drawable.mascot_anim_giggle
+    LiveReplies.Move.HAPPY -> R.drawable.mascot_anim_face_happy
+    LiveReplies.Move.SURPRISED -> R.drawable.mascot_anim_face_surprised
+    LiveReplies.Move.SAD -> R.drawable.mascot_anim_face_sad
+    LiveReplies.Move.DIZZY -> R.drawable.mascot_anim_dizzy
+    LiveReplies.Move.LOOK -> R.drawable.mascot_anim_look
 }
 
 /** The mouth frames, closed to wide, then "o" (`art/mascot/talk/`). */

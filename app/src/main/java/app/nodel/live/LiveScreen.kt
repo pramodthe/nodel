@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +75,7 @@ import app.nodel.core.ui.LocalTokens
 import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.pageWash
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -101,13 +103,19 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
     val t = LocalTokens.current
     val scope = rememberCoroutineScope()
     var preview by remember { mutableStateOf<PreviewView?>(null) }
-    // "Dance for me": the mascot dances, and says so; not a request for the phone ("What should I play?").
+    // The mascot's moves: asked for ("Dance for me", not a request for the phone, which asked "What should I play?"), or
+    // reactions to what happens (below).
     var cue by remember { mutableStateOf<Pair<Int, LiveReplies.Move?>>(0 to null) }
+    fun play(m: LiveReplies.Move) { cue = (cue.first + 1) to m }
+    var danced by remember { mutableIntStateOf(0) }
     val session = remember(graph, chat) {
         LiveSession(scope, ctx.cacheDir, graph.ai.omni,
             answer = { said ->
-                LiveReplies.move(said)?.let { m -> cue = (cue.first + 1) to m; if (m == LiveReplies.Move.WAVE) "Hello!" else "Here's my best move!" }
-                    ?: answerThroughAsk(chat, said)
+                LiveReplies.move(said)?.let { m ->
+                    // A dance is the cheer and the sway in turn.
+                    play(if (m == LiveReplies.Move.DANCE && danced++ % 2 == 1) LiveReplies.Move.SWAY else m)
+                    if (m == LiveReplies.Move.WAVE) "Hello!" else "Here's my best move!"
+                } ?: answerThroughAsk(chat, said)
             },
             look = { said, picture -> if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
             frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider,
@@ -127,10 +135,51 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
     // (on this screen's scope it was cancelled, "warm-up failed", and started again next time).
     LaunchedEffect(Unit) { graph.scope.launch(Dispatchers.IO) { runCatching { graph.ai.omni.warmUp() } } }
     LaunchedEffect(session) { if (granted(mic)) session.start() else micStart.launch(mic) }
-    LaunchedEffect(session.cameraOn) { if (!session.cameraOn) preview = null }
+    LaunchedEffect(session.cameraOn) { if (!session.cameraOn) preview = null else play(LiveReplies.Move.SURPRISED) }
     DisposableEffect(session) { onDispose { session.stop() } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onEnd() }
     BackHandler { onEnd() }
+
+    // Who the user is close to, from the memory graph (the people with the most facts): the mascot looks pleased when one
+    // comes up. A thank-you gets a giggle, what it didn't catch makes it dizzy, a problem makes it sad.
+    var close by remember { mutableStateOf<List<List<String>>>(emptyList()) }
+    LaunchedEffect(Unit) { close = graph.noteMemory.closePeople() }
+    LaunchedEffect(session.lines.size) {
+        val line = session.lines.lastOrNull() ?: return@LaunchedEffect
+        when {
+            line.fromUser && LiveReplies.thanks(line.text) -> play(LiveReplies.Move.GIGGLE)
+            line.fromUser && close.any { names -> names.any { n -> Regex("(?i)\\b${Regex.escape(n)}\\b").containsMatchIn(line.text) } } ->
+                play(LiveReplies.Move.HAPPY)
+            !line.fromUser && line.text == LiveReplies.DIDNT_CATCH -> play(LiveReplies.Move.DIZZY)
+        }
+    }
+    LaunchedEffect(session.problem) { if (session.problem != null) play(LiveReplies.Move.SAD) }
+    // Quiet for a while: it looks around, then dozes off; the user's voice, a turn or a touch wakes it.
+    var asleep by remember { mutableStateOf(false) }
+    var poked by remember { mutableIntStateOf(0) }
+    LaunchedEffect(session.state, session.lines.size, poked) {
+        asleep = false
+        if (session.state == LiveState.LISTENING) { delay(22_000); play(LiveReplies.Move.LOOK); delay(38_000); asleep = true }
+    }
+    // A shake of the phone makes it dizzy.
+    DisposableEffect(Unit) {
+        val sensors = ctx.getSystemService(android.content.Context.SENSOR_SERVICE) as android.hardware.SensorManager
+        var shook = 0L
+        val listener = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                val g = kotlin.math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / android.hardware.SensorManager.GRAVITY_EARTH
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (g > 2.6f && now - shook > 2_500) { shook = now; play(LiveReplies.Move.DIZZY) }
+            }
+            override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) {}
+        }
+        sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.let { sensors.registerListener(listener, it, android.hardware.SensorManager.SENSOR_DELAY_UI) }
+        onDispose { sensors.unregisterListener(listener) }
+    }
+    // End: a wave goodbye, then away.
+    var leaving by remember { mutableStateOf(false) }
+    fun goodbye() { if (leaving) return; leaving = true; play(LiveReplies.Move.WAVE); scope.launch { delay(1_100); onEnd() } }
+    val name = remember { app.nodel.memory.MemoryPrefs.yourName(ctx)?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() } }
 
     val state = session.state
     val mood = when (state) {
@@ -138,7 +187,7 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
         LiveState.THINKING -> MascotMood.THINK
         LiveState.SPEAKING -> MascotMood.SPEAK
         LiveState.MUTED -> MascotMood.SLEEPY
-        else -> MascotMood.IDLE
+        else -> if (asleep) MascotMood.ASLEEP else MascotMood.IDLE
     }
     val (status, dot) = when (state) {
         LiveState.STARTING -> "Starting…" to t.amber
@@ -177,11 +226,12 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                     session.cameraOn = false
                     Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
                 })
-                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp), cue = cue, watching = true)
+                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp), cue = cue,
+                    watching = true, onPoke = { poked++ })
             } else {
                 Box(Modifier.size(248.dp).shadow(24.dp, CircleShape, ambientColor = Fur.blue.copy(alpha = 0.10f), spotColor = Fur.blue.copy(alpha = 0.18f))
                     .clip(CircleShape).background(Brush.radialGradient(listOf(t.card, Fur.sky.copy(alpha = 0.14f), Fur.pink.copy(alpha = 0.10f)))))
-                MascotStage(mood, { session.speech }, Modifier.size(196.dp, 240.dp), greet = true, cue = cue)
+                MascotStage(mood, { session.speech }, Modifier.size(196.dp, 240.dp), greet = true, cue = cue, onPoke = { poked++ })
             }
         }
         // What was said: the user's words large, Nodel's answer under them.
@@ -193,7 +243,8 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                     state == LiveState.STOPPED -> "Voice mode has stopped."
                     session.cameraOn -> "Show me, and ask."
                     state == LiveState.STARTING -> "Getting ready…"
-                    else -> "I'm listening."
+                    asleep -> "Say something to wake me."
+                    else -> name?.let { "Hi $it, I'm listening." } ?: "I'm listening."
                 },
                 style = MaterialTheme.typography.headlineSmall.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading),
                 color = if (said == null) t.muted else t.text, textAlign = TextAlign.Center,
@@ -215,7 +266,7 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
             }
             MainPill(icon, label, action)
             Spacer(Modifier.weight(1f))
-            RoundButton(Icons.Outlined.Close, "End voice mode", onEnd)
+            RoundButton(Icons.Outlined.Close, "End voice mode", ::goodbye)
         }
     }
 }

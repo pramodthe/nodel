@@ -28,7 +28,11 @@ class LiveCameraRequestTest {
         assertEquals(LiveReplies.Move.DANCE, LiveReplies.move("Dance for me."))
         assertEquals(LiveReplies.Move.DANCE, LiveReplies.move("Can you do a dance?"))
         assertEquals(LiveReplies.Move.WAVE, LiveReplies.move("Wave!"))
+        assertEquals(LiveReplies.Move.SWAY, LiveReplies.move("Sway for me"))
         assertEquals(null, LiveReplies.move("Play some dance music"))
+        assertTrue(LiveReplies.thanks("Thank you."))
+        assertTrue(LiveReplies.thanks("Thanks a lot"))
+        assertFalse(LiveReplies.thanks("Thomas called"))
         assertEquals(null, LiveReplies.move("When is the dance class?"))
     }
 

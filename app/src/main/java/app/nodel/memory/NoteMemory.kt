@@ -126,11 +126,24 @@ class NoteMemory(private val memory: NodelMemory, private val sources: SourceSyn
      * The person memory knows best, by how many facts are about them, for Ask's starters ("Who is Priya?"); null when
      * it knows no one. The newest person isn't used: a festival taken for a name ("Guru Nanak Jayanti") was the starter.
      */
-    suspend fun bestKnownPerson(): String? = runCatching {
+    suspend fun bestKnownPerson(): String? = closePeople(1).firstOrNull()?.firstOrNull()
+
+    /**
+     * The people memory knows best, most facts first, with their other names ("Priya", "Pri"): who the user is close to,
+     * so voice mode's mascot can look pleased when one comes up.
+     *
+     * @param limit How many people, e.g. 5.
+     * @return Each person's names, the main one first; empty when memory knows no one or can't be read.
+     */
+    suspend fun closePeople(limit: Int = 5): List<List<String>> = runCatching {
         memory.use { m -> m.client.db.run("MATCH (e:Entity {user_id: ${'$'}user}) WHERE e.type = 'PERSON' AND e.key <> 'user' " +
-            "OPTIONAL MATCH (e)-[r]-() RETURN e.name AS name, count(r) AS n ORDER BY n DESC LIMIT 5", "user" to NodelMemory.USER) }
-            .firstNotNullOfOrNull { it["name"]?.toString()?.let { n -> app.nodel.core.privacy.NameSpotter.tidy(n, "person") } }
-    }.getOrNull()
+            "OPTIONAL MATCH (e)-[r]-() WITH e, count(r) AS n ORDER BY n DESC LIMIT ${'$'}limit RETURN e.name AS name, e.aliases AS aliases, n",
+            "user" to NodelMemory.USER, "limit" to limit.toLong()) }
+            .mapNotNull { r ->
+                val name = r["name"]?.toString()?.let { n -> app.nodel.core.privacy.NameSpotter.tidy(n, "person") } ?: return@mapNotNull null
+                listOf(name) + (r["aliases"] as? List<*>).orEmpty().mapNotNull { it?.toString()?.takeIf { a -> a.length >= 3 } }
+            }
+    }.getOrDefault(emptyList())
 
     /**
      * Where the user lives, as memory knows it: the place of their current "lives in" fact, e.g. "Brighton".

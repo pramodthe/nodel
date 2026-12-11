@@ -192,14 +192,20 @@ object LiveReplies {
     private val ACT = Regex("(?i)\\b(add|save|note|notes|remember|remind|keep|log|write (?:it|this|that) down|put|track|set|text|send|share|call|" +
         "book|schedule|buy|order|list)\\b")
 
-    /** A move the mascot can make when asked in voice mode ("Dance for me!", "Wave"). */
-    enum class Move { DANCE, WAVE }
+    /**
+     * A move the mascot makes in voice mode: asked for ("Dance for me!", "Wave"), or as a reaction (a giggle at "thank
+     * you", a happy face when someone the user is close to comes up, dizzy at what it didn't catch).
+     */
+    enum class Move { DANCE, SWAY, WAVE, GIGGLE, HAPPY, SURPRISED, SAD, DIZZY, LOOK }
+
+    /** True when [said] thanks Nodel ("Thank you", "Thanks a lot", "Cheers"). */
+    fun thanks(said: String): Boolean = Regex("(?i)^(?:thank you|thanks|thank u|cheers|ta)\\b").containsMatchIn(said.trim())
 
     /** Returns the move [said] asks the mascot for, or null when it asks for none. */
     fun move(said: String): Move? {
-        val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a )?(dance|cheer|jump|spin|wave)(?: for (?:me|us))?(?: please)?[.!?]*$")
+        val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a )?(dance|cheer|jump|spin|wave|sway|groove)(?: for (?:me|us))?(?: please)?[.!?]*$")
             .matchEntire(said.trim()) ?: return null
-        return if (m.groupValues[1].lowercase() == "wave") Move.WAVE else Move.DANCE
+        return when (m.groupValues[1].lowercase()) { "wave" -> Move.WAVE; "sway", "groove" -> Move.SWAY; else -> Move.DANCE }
     }
 
     /** True when [said] asks Nodel to do something ("add this to my note", "remind me to buy this"), not just to describe. */
