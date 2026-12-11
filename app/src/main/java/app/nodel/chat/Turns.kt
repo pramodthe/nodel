@@ -30,6 +30,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     var saved by mutableStateOf<SavedTurn?>(null)
     var choice by mutableStateOf<PhotoChoice?>(null)
     var busy by mutableStateOf(true)
+    /** How long the answer took on the phone, in milliseconds; null while working, and for a turn from the saved conversation. */
+    var took by mutableStateOf<Long?>(null)
     var status by mutableStateOf("Searching your notes on this phone")
     var outcome by mutableStateOf<AskOutcome?>(null)
     var screen by mutableStateOf<app.nodel.genui.GenUiEngine.Screen?>(null)

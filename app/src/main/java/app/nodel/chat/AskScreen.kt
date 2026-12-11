@@ -6,6 +6,19 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,10 +94,7 @@ import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.UndoBar
 import app.nodel.core.ui.softCard
 import app.nodel.home.AttachButton
-import app.nodel.live.ChatWithVisor
-import app.nodel.live.LiveMessage
-import app.nodel.live.LiveState
-import app.nodel.live.fadeTopEdge
+import app.nodel.live.VoiceScreen
 import app.nodel.home.PhotoTaker
 import app.nodel.home.rememberPhotoTaker
 import app.nodel.notes.dayLabel
@@ -169,83 +179,74 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
             null -> {}
         }
     }
-    LaunchedEffect(listen, live) {
-        if (listen) {
-            if (live) liveSince = null else { onConsumed(); listenNow() }
-        }
+    // Home's microphone, the Quick Settings tile and the assist gesture: voice mode.
+    LaunchedEffect(listen) {
+        if (listen) { onConsumed(); voice.release(); liveSince = System.currentTimeMillis() }
     }
     val inputFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     // Focus first, then mark it handled: clearing the request changes this effect's key and would cancel the delay.
-    LaunchedEffect(type, live) {
-        if (type) {
+    var typeAfterVoice by remember { mutableStateOf(false) }
+    LaunchedEffect(type, live, typeAfterVoice) {
+        if (type || typeAfterVoice) {
             if (live) liveSince = null else {
                 kotlinx.coroutines.delay(250)
                 runCatching { inputFocus.requestFocus(); keyboard?.show() }
-                onConsumed()
+                if (type) onConsumed()
+                typeAfterVoice = false
             }
         }
     }
     LaunchedEffect(voiceError) { voiceError?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_SHORT).show(); voiceError = null } }
     LaunchedEffect(initial) { if (!initial.isNullOrBlank() && turns.lastOrNull()?.question != initial) chat.ask(initial) }
     // Each turn is several list items (day header, question, answer): scroll to the last item, not to the turn's number.
-    LaunchedEffect(turns.size, live) { if (!live && turns.isNotEmpty()) { kotlinx.coroutines.delay(50); list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) } }
+    LaunchedEffect(turns.size, live) { if (!live && turns.isNotEmpty()) { kotlinx.coroutines.delay(80); list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) } }
     // And again when the newest answer lands, so it isn't left below the fold.
     val last = turns.lastOrNull()
     LaunchedEffect(live, last, last?.busy, last?.agent != null, last?.screen != null, last?.saved != null, last?.factsUsed != null) {
         if (!live && last != null && !last.busy) { kotlinx.coroutines.delay(120); list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
     }
 
+    // Voice mode is a screen of its own (live/LiveScreen.VoiceScreen); what is said there lands in this conversation.
+    if (live) {
+        VoiceScreen(graph, chat, onEnd = { liveSince = null }, onKeyboard = { liveSince = null; typeAfterVoice = true })
+        return
+    }
+    fun startVoice() {
+        voice.release()
+        focusManager.clearFocus()
+        keyboard?.hide()
+        liveSince = System.currentTimeMillis()
+    }
     Box(Modifier.fillMaxSize().pageWash(t)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
-            ChatWithVisor(graph, chat, live, status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
-                header = { ChatHeader(live = live, canClear = !live && turns.isNotEmpty(), onBack = onBack, onClear = { chat.clear()?.let { cleared = it } }) },
-                onStart = {
-                voice.release()
-                focusManager.clearFocus()
-                keyboard?.hide()
-                liveSince = System.currentTimeMillis()
-            }, onEnd = { liveSince = null }, typing = draft.isNotBlank(), busy = last?.busy == true,
-                answered = last?.takeIf { !it.busy && it.question.isNotBlank() }?.at, empty = turns.isEmpty()) { session, visorHeight ->
-                val since = liveSince
-                val priorTurns = if (since == null) turns else turns.filter { it.at < since }
-                LaunchedEffect(session, session?.lines?.size, itemCount) {
-                    if (session != null && session.lines.isNotEmpty() && itemCount > 0)
-                        list.animateScrollToItem(itemCount - 1)
-                }
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().fadeTopEdge(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = visorHeight + 8.dp, bottom = 12.dp)) {
-                    if (turns.isEmpty() && session == null) item { Welcome(chat.starters) { send(it) } }
-                    if (priorTurns.isEmpty() && session != null && session.lines.isEmpty() && session.state == LiveState.LISTENING) item {
-                        Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(if (session.cameraOn) "What would you like to look at?" else "What's on your mind?",
-                                style = MaterialTheme.typography.headlineSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        }
+            ChatHeader(status = last?.takeIf { it.busy }?.let { "Thinking" } ?: "On this phone", canClear = turns.isNotEmpty(),
+                onBack = onBack, onClear = { chat.clear()?.let { cleared = it } })
+            LazyColumn(Modifier.weight(1f).fillMaxWidth().fadeTopEdge(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
+                if (turns.isEmpty()) item { Welcome(chat.starters) { send(it) } }
+                var day: String? = null
+                turns.forEach { turn ->
+                    val d = Instant.ofEpochMilli(turn.at).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                    if (d != day) { day = d; item { DayLabel(dayLabel(d)) } }
+                    if (turn.marker != null) { item(key = "m-${turn.at}") { Marker(turn.marker!!) }; return@forEach }
+                    item(key = "q-${turn.at}") { Mine(turn) }
+                    item(key = "a-${turn.at}") {
+                        TurnAnswer(chat, graph, turn, onCite = { c -> if (!turn.restored) trace = c else if (c.result.noteId > 0) onOpenNote(c.result.noteId) },
+                            onOpenNote = onOpenNote, onOpenActions = onOpenActions, onOpenHealth = onOpenHealth, onLedger = onLedger, onAllow = ::allow,
+                            onOpenMap = onOpenMap)
                     }
-                    var day: String? = null
-                    priorTurns.forEach { turn ->
-                        val d = Instant.ofEpochMilli(turn.at).atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                        if (d != day) { day = d; item { Text(dayLabel(d), style = MaterialTheme.typography.bodySmall, color = t.faint,
-                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
-                        if (turn.marker != null) { item(key = "m-${turn.at}") { Marker(turn.marker!!) }; return@forEach }
-                        item(key = "q-${turn.at}") { Mine(turn) }
-                        item(key = "a-${turn.at}") {
-                            TurnAnswer(chat, graph, turn, onCite = { c -> if (!turn.restored) trace = c else if (c.result.noteId > 0) onOpenNote(c.result.noteId) },
-                                onOpenNote = onOpenNote, onOpenActions = onOpenActions, onOpenHealth = onOpenHealth, onLedger = onLedger, onAllow = ::allow,
-                                onOpenMap = onOpenMap)
-                        }
-                    }
-                    if (session != null) items(session.lines.size, key = { "live-$it" }) { i -> LiveMessage(session.lines[i]) }
-                }
-                if (session == null) {
-                    // Just cleared: the whole conversation can come back for a few seconds.
-                    cleared?.let { past -> UndoBar("Conversation cleared", Modifier) { chat.restore(past); cleared = null } }
-                    chat.focus?.let { f -> PinnedNote(f.label, onClear = chat::unpin) }
-                    Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; voice.writing -> "Writing down what you said…"; chat.focus != null -> "Ask about it…"; else -> "Ask or tell Nodel anything…" },
-                        listening = voice.listening, canSend = draft.isNotBlank() && !chat.busy, photos = photos, inputFocus = inputFocus,
-                        onSend = { send(draft) }, onMic = ::listenNow)
                 }
             }
+            // Just cleared: the whole conversation can come back for a few seconds.
+            cleared?.let { past -> UndoBar("Conversation cleared", Modifier) { chat.restore(past); cleared = null } }
+            chat.focus?.let { f -> PinnedNote(f.label, onClear = chat::unpin) }
+            // What can be asked next about the last answer, so the follow-ups can be found.
+            val chips = last?.takeIf { !it.busy }?.let { FollowChips.after(it.places, it.plansAsked) }.orEmpty()
+            if (chips.isNotEmpty() && draft.isBlank()) Chips(chips) { send(it) }
+            Composer(draft, onDraft = { draft = it }, hint = when { voice.listening -> "Listening…"; voice.writing -> "Writing down what you said…"; chat.focus != null -> "Ask about it…"; else -> "Ask Nodel anything…" },
+                listening = voice.listening, canSend = draft.isNotBlank() && !chat.busy, photos = photos, inputFocus = inputFocus,
+                onSend = { send(draft) }, onMic = ::listenNow, onVoice = ::startVoice)
         }
     }
 
@@ -256,13 +257,51 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
     }
 }
 
+/** Ask's header: Back, Nodel's name with what it's doing, and a menu (Clear conversation): one button each side. */
 @Composable
-internal fun ChatHeader(live: Boolean, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
-    // The middle is Nodel's visor, drawn over this row; in Live the row is empty, under the grown visor.
+internal fun ChatHeader(status: String, canClear: Boolean, onBack: () -> Unit, onClear: () -> Unit) {
+    val t = LocalTokens.current
+    var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!live) RoundButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Back", onBack)
-        Spacer(Modifier.weight(1f))
-        if (canClear) RoundButton(Icons.Outlined.DeleteOutline, "Clear conversation", onClear)
+        RoundButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Back", onBack)
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Nodel", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(if (status == "Thinking") t.link else t.ok)); Spacer(Modifier.width(6.dp))
+                Text(status, style = MaterialTheme.typography.labelMedium, color = t.muted)
+            }
+        }
+        Box {
+            RoundButton(Icons.Outlined.MoreHoriz, "More") { menu = true }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("Clear conversation") }, leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null) }, enabled = canClear,
+                    onClick = { menu = false; onClear() })
+            }
+        }
+    }
+}
+
+/** The date over a day's turns. */
+@Composable
+private fun DayLabel(text: String) {
+    val t = LocalTokens.current
+    Box(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = t.muted,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(t.card).padding(horizontal = 12.dp, vertical = 5.dp))
+    }
+}
+
+/** Follow-up questions over the box, in a row that scrolls sideways; a tap asks one. */
+@Composable
+private fun Chips(questions: List<String>, onAsk: (String) -> Unit) {
+    val t = LocalTokens.current
+    androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        items(questions.size) { i ->
+            Text(questions[i], style = MaterialTheme.typography.labelLarge, color = t.text,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(t.card).border(1.dp, t.line, RoundedCornerShape(50))
+                    .clickable(role = Role.Button) { onAsk(questions[i]) }.padding(horizontal = 16.dp, vertical = 10.dp))
+        }
     }
 }
 
@@ -283,36 +322,38 @@ private fun PinnedNote(label: String, onClear: () -> Unit) {
     }
 }
 
-/** The composer: a black panel, the user's words on top, a plus to add a photo or file, then Voice and a white send button. */
+/**
+ * The box: one white row, as light as the page. A plus (photo or file), the words, the microphone (speech written into
+ * the box, on the phone), and one ink button on the right: voice mode while the box is empty, Send once there are words.
+ */
 @Composable
 internal fun Composer(draft: String, onDraft: (String) -> Unit, hint: String, listening: Boolean, canSend: Boolean, photos: PhotoTaker,
-                     inputFocus: androidx.compose.ui.focus.FocusRequester, onSend: () -> Unit, onMic: () -> Unit) {
-    val panel = Color(0xFF0B0B0C)
-    val chip = Color.White.copy(alpha = 0.14f)   // the same translucent disc as the attach button on a dark box
-    Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(panel)
-        .padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 12.dp)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 28.dp)) {
-            if (draft.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = if (listening) 1f else 0.78f))
-            BasicTextField(draft, onDraft, Modifier.fillMaxWidth().focusRequester(inputFocus), textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
-                cursorBrush = SolidColor(Color.White), maxLines = 5,
+                     inputFocus: androidx.compose.ui.focus.FocusRequester, onSend: () -> Unit, onMic: () -> Unit, onVoice: () -> Unit) {
+    val t = LocalTokens.current
+    val shape = RoundedCornerShape(28.dp)
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()
+        .shadow(14.dp, shape, ambientColor = Color(0x14000000), spotColor = Color(0x1F16181D)).clip(shape).background(t.card)
+        .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        AttachButton(photos, size = 40.dp, icon = Icons.Outlined.Add)
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {
+            if (draft.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = if (listening) t.text else t.faint, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            BasicTextField(draft, onDraft, Modifier.fillMaxWidth().focusRequester(inputFocus), textStyle = MaterialTheme.typography.bodyLarge.copy(color = t.text),
+                cursorBrush = SolidColor(t.text), maxLines = 5,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { onSend() }))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            AttachButton(photos, size = 44.dp, onDark = true, icon = Icons.Outlined.Add)
-            Spacer(Modifier.weight(1f))
-            // Voice talks to Nodel (speech is written down on the phone); "Speak a note" on Home records a voice note.
-            val micLabel = if (listening) "Stop listening" else "Speak to Nodel"
-            Row(Modifier.height(44.dp).clip(RoundedCornerShape(50)).background(if (listening) Color.White else chip)
-                .clickable(role = Role.Button, onClickLabel = micLabel, onClick = onMic).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (listening) Icons.Outlined.Stop else Icons.Outlined.GraphicEq, null, tint = if (listening) panel else Color.White, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (listening) "Stop" else "Voice", style = MaterialTheme.typography.labelLarge, color = if (listening) panel else Color.White)
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(46.dp).clip(CircleShape).background(if (canSend) Color.White else chip).clickable(role = Role.Button, enabled = canSend, onClick = onSend),
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Outlined.Send, "Send", tint = if (canSend) panel else Color.White.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
-            }
+        // The microphone writes speech into the box; voice mode (the ink button) is a conversation out loud.
+        Box(Modifier.size(40.dp).clip(CircleShape).background(if (listening) t.ink else Color.Transparent)
+            .clickable(role = Role.Button, onClickLabel = if (listening) "Stop listening" else "Speak into the box", onClick = onMic), contentAlignment = Alignment.Center) {
+            Icon(if (listening) Icons.Outlined.Stop else Icons.Outlined.Mic, null, tint = if (listening) t.inkLabel else t.muted, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(4.dp))
+        val send = draft.isNotBlank()
+        Box(Modifier.size(44.dp).clip(CircleShape).background(if (send && !canSend) t.fill2 else t.ink)
+            .clickable(role = Role.Button, enabled = !send || canSend, onClickLabel = if (send) "Send" else "Talk to Nodel",
+                onClick = if (send) onSend else onVoice), contentAlignment = Alignment.Center) {
+            Icon(if (send) Icons.Outlined.ArrowUpward else Icons.Outlined.GraphicEq, null, tint = if (send && !canSend) t.faint else t.inkLabel,
+                modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -342,3 +383,12 @@ internal fun Welcome(starters: List<String>, onPick: (String) -> Unit) {
         }
     }
 }
+
+/** Fades the top [height] of a scrolling list into the page, so text slides under the header instead of being cut. */
+fun Modifier.fadeTopEdge(height: Dp = 24.dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val stop = (height.toPx() / size.height).coerceIn(0f, 1f)
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, stop to Color.Black), blendMode = BlendMode.DstIn)
+    }

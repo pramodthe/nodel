@@ -83,7 +83,8 @@ internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite
                         onOpenActions: () -> Unit, onOpenHealth: () -> Unit, onLedger: () -> Unit,
                         onAllow: (DeviceTurn, app.nodel.agent.device.DevicePlan, List<String>) -> Unit, onOpenMap: () -> Unit = {}) {
     val ctx = LocalContext.current
-    turn.pastReply?.let { r -> Box(Modifier.padding(top = 8.dp)) { PastReply(r, turn.pastFoot) } }
+    NodelName(turn)
+    turn.pastReply?.let { r -> Box(Modifier.padding(top = 4.dp)) { PastReply(r, turn.pastFoot) } }
     turn.nearby?.let { f -> Box(Modifier.padding(top = 10.dp, start = ReplyIndent)) { app.nodel.maps.NearbyCard(f, graph, onOpenMap) } }
     (listOfNotNull(turn.device) + turn.moreDevices).forEach { d ->
         Box(Modifier.padding(top = 8.dp)) {
@@ -112,14 +113,34 @@ internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite
 
 private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.UK)
 
-/** Nodel's mark beside what it says: the logo, the mascot's head on its sky-blue-to-pink disc. */
+/**
+ * Nodel's name over its answer, once a turn: its head on the logo's disc, "Nodel", and what it is doing or how long the
+ * answer took on the phone. Everything Nodel says sits under it at the full width of the page, so the conversation has
+ * one left edge, not a column of avatars.
+ */
 @Composable
-internal fun NodelMark() {
-    app.nodel.home.MascotHead(30.dp, Modifier.padding(top = 2.dp))
+internal fun NodelName(turn: Turn) {
+    val t = LocalTokens.current
+    Row(Modifier.padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        app.nodel.home.MascotHead(22.dp)
+        Spacer(Modifier.width(8.dp))
+        Text("Nodel", style = MaterialTheme.typography.labelLarge, color = t.text)
+        Spacer(Modifier.width(8.dp))
+        val took = turn.took
+        Text(when { turn.busy -> turn.status; took != null -> "answered on this phone in ${seconds(took)}"; else -> "on this phone" },
+            style = MaterialTheme.typography.labelMedium, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
-/** What Nodel says sits straight on the page beside its mark, with no bubble behind it: only things to act on are cards. */
-internal fun Modifier.said() = this.padding(top = 6.dp, end = 4.dp)
+// "0.8 s", "1.2 s", "12 s", "1 min 4 s".
+internal fun seconds(ms: Long): String = when {
+    ms < 10_000 -> "%.1f s".format(Locale.UK, ms / 1000.0)
+    ms < 60_000 -> "${ms / 1000} s"
+    else -> "${ms / 60_000} min ${ms % 60_000 / 1000} s"
+}
+
+/** What Nodel says sits straight on the page under its name, with no bubble behind it: only things to act on are cards. */
+internal fun Modifier.said() = this.padding(top = 2.dp, end = 4.dp)
 
 @Composable
 internal fun Marker(text: String) {
@@ -142,8 +163,6 @@ private fun TaskCard(tt: TaskTurn) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${tt.request.label}, from ${tt.of}", style = MaterialTheme.typography.labelMedium, color = t.muted)
             when (val r = tt.result) {
@@ -171,8 +190,6 @@ private fun TaskCard(tt: TaskTurn) {
 private fun PastReply(text: String, foot: String?) {
     val t = LocalTokens.current
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(text, style = MaterialTheme.typography.bodyLarge)
             foot?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = t.faint) }
@@ -185,8 +202,8 @@ internal fun Mine(turn: Turn) {
     val t = LocalTokens.current
     Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.End) {
         turn.photo?.let { p -> Box(Modifier.widthIn(max = 220.dp).clip(RoundedCornerShape(28.dp))) { PhotoView(p, maxHeight = 220.dp, maxSide = 640) } }
-        if (turn.question.isNotBlank()) Text(turn.question, style = MaterialTheme.typography.bodyLarge, color = t.text, modifier = Modifier.widthIn(max = 300.dp)
-            .clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = 0.85f)).padding(horizontal = 18.dp, vertical = 12.dp))
+        if (turn.question.isNotBlank()) Text(turn.question, style = MaterialTheme.typography.bodyLarge, color = t.inkLabel, modifier = Modifier.widthIn(max = 300.dp)
+            .clip(RoundedCornerShape(22.dp)).background(t.ink).padding(horizontal = 18.dp, vertical = 12.dp))
         Text(Instant.ofEpochMilli(turn.at).atZone(ZoneId.systemDefault()).format(TIME).lowercase(), style = MaterialTheme.typography.labelSmall,
             color = t.faint, modifier = Modifier.padding(top = 3.dp, end = 8.dp))
     }
@@ -319,7 +336,7 @@ private fun AnswerFeedback(turn: Turn, onVerdict: (String) -> Unit) {
             Icon(icon, label, tint = if (on) tint else t.muted, modifier = Modifier.size(18.dp))
         }
     }
-    Column(Modifier.padding(start = ReplyIndent - 6.dp, end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Thumb(Icons.Outlined.ThumbUp, "Right answer", turn.feedback == "up", t.ok) { send("up") }
             Thumb(Icons.Outlined.ThumbDown, "Wrong answer", turn.feedback == "down", t.danger) { send("down") }
@@ -370,8 +387,6 @@ private fun Reply(o: AskOutcome, onCite: (Citation) -> Unit) {
         with(app.nodel.core.ui.Markdown) { appendMarkdown(text.substring(last)) }
     }
     Row(verticalAlignment = Alignment.Top) {
-    NodelMark()
-    Spacer(Modifier.width(8.dp))
     Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(annotated, style = MaterialTheme.typography.bodyLarge, color = if (bad) t.danger else t.text)
         if (o is AskOutcome.Answer && o.unverified.isNotEmpty())

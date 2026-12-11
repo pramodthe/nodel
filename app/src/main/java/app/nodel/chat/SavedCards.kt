@@ -58,8 +58,6 @@ fun SavedCard(s: SavedTurn, graph: AppGraph, onOpenNote: (Long) -> Unit, onAskIn
     val working = (note != null && note?.status != Note.Status.PROCESSED && note?.status != Note.Status.FAILED) ||
         learned.state == app.nodel.memory.NoteMemory.WAITING || learned.state == app.nodel.memory.NoteMemory.NONE
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(22.dp).clip(CircleShape).background(if (s.undone) t.fill else t.ok), contentAlignment = Alignment.Center) {
@@ -118,8 +116,6 @@ fun PhotoChoiceCard(c: PhotoChoice, onMeal: () -> Unit, onKeep: () -> Unit) {
     val t = LocalTokens.current
     if (c.picked) return
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("What is this photo?", style = MaterialTheme.typography.bodyLarge)
             Text("The model on this phone couldn't look just now.", style = MaterialTheme.typography.bodySmall, color = t.muted)

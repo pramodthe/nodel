@@ -59,10 +59,10 @@ data class NodelTokens(
 )
 
 /**
- * Where everything Nodel says in Ask starts: right of its 30 dp mark and an 8 dp gap. Cards without the mark (screens,
- * to-dos, documents) are indented by this, so Nodel's whole reply reads as one column with one left and one right edge.
+ * Where everything Nodel says in Ask starts: the page's own left edge, under Nodel's name ([app.nodel.chat.NodelName]),
+ * so its reply and its cards share one left and one right edge with the user's messages.
  */
-val ReplyIndent = 38.dp
+val ReplyIndent = 0.dp
 
 /** Corner radius for cards ("Apple-round"), and the soft card shadow. */
 val CardRadius = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)

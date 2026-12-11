@@ -212,8 +212,6 @@ fun DeviceCard(
     val t = LocalTokens.current
     val u = d.understanding ?: return
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             d.step?.let { Meta(it) }
             when (u) {
@@ -323,8 +321,6 @@ fun GeneralCard(g: GeneralTurn, onSearchNotes: () -> Unit) {
     val t = LocalTokens.current
     val r = g.reply ?: return
     Row(verticalAlignment = Alignment.Top) {
-        NodelMark()
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).said(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (r) {
                 is GeneralAgent.Reply.Text -> {

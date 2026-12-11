@@ -1209,6 +1209,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         try {
             block()
         } finally {
+            if (!turn.restored) turn.took = System.currentTimeMillis() - turn.at
             turn.busy = false
         }
     }
