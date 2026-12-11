@@ -195,7 +195,11 @@ object LfmExtraction {
             "c$i" to "Does the message say that it was never true (a mistake being corrected) that ${say(f.second, f.first, f.third)}?"
         })
         val ended = maybeEnded.withIndex().filter { (i, f) -> endable(f, text, correction = (corrections["c$i"] ?: 0.0) >= 0.5) }
-        val (keptEntities, facts) = keep(entities, scored, req.known, req.knownPeople)
+        val (keptEntities, kept) = keep(entities, scored, req.known, req.knownPeople)
+        // The writer's own address ("my address will be Flat 2, 14 Marlow Terrace") is where the writer lives, not anyone
+        // else the sentence names: d1 also said Rosa would live there.
+        val own = addresses.map { it.name.lowercase() }.toSet()
+        val facts = kept.filterNot { it.type == "RESIDES_AT" && it.target.lowercase() in own && it.source != "user" }
         return buildJsonObject {
             put("entities", buildJsonArray {
                 keptEntities.forEach { e -> add(buildJsonObject {
