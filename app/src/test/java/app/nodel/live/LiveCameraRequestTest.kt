@@ -31,4 +31,16 @@ class LiveCameraRequestTest {
         assertEquals(null, LiveReplies.move("Play some dance music"))
         assertEquals(null, LiveReplies.move("When is the dance class?"))
     }
+
+    @Test fun `half heard is said so, and what is understood is answered`() {
+        assertTrue(LiveReplies.fragment("Mid Friday and Thursday evening."))
+        assertTrue(LiveReplies.fragment("Table for the list"))
+        listOf("Thank you.", "Hello.", "I'm tired", "Pharmacies near me", "Turn off the light", "When am I seeing Priya?", "And Tom?",
+            "Tom called about the deck", "Remind me to call Mum", "What is on my to-do list")
+            .forEach { assertFalse(it, LiveReplies.fragment(it)) }
+        assertTrue(LiveReplies.wantsRepeat("What?"))
+        assertTrue(LiveReplies.wantsRepeat("Sorry?"))
+        assertTrue(LiveReplies.wantsRepeat("Say that again"))
+        assertFalse(LiveReplies.wantsRepeat("What is this?"))
+    }
 }

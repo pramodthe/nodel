@@ -259,6 +259,34 @@ object LiveReplies {
         return w.isNotEmpty() && w.size <= SHORT_WORDS && '?' !in said && w.first() !in STARTS
     }
 
+    /**
+     * True when [said] is a fragment Nodel can't act on, most likely half heard ("Mid Friday and Thursday evening."):
+     * no question or request, nothing a step reads by rule (a phone action, places near, a meal), no "I", "you" or verb
+     * that makes it something told, and not a greeting or thanks. Voice mode says it didn't catch it, instead of an answer
+     * from the notes about something else (the notes once answered that with a missed medicine).
+     */
+    fun fragment(said: String): Boolean {
+        val t = said.trim()
+        val w = words(t)
+        if (w.isEmpty() || w.size > 9 || t.endsWith("?")) return false
+        if (SOCIAL.containsMatchIn(t) || FOLLOW.containsMatchIn(t) || SAYS_SOMETHING.containsMatchIn(t)) return false
+        if (app.nodel.agent.RouterRules.asksOrRequests(t) || app.nodel.agent.RouterRules.tells(t)) return false
+        if (app.nodel.agent.device.DeviceRules.parse(t) != null || app.nodel.maps.NearbyRules.parse(t) != null || app.nodel.health.HealthRules.parse(t) != null) return false
+        return true
+    }
+
+    /** True when [said] only asks Nodel to say its last answer again ("What?", "Sorry?", "Say that again"). */
+    fun wantsRepeat(said: String): Boolean = REPEAT.matches(said.trim().lowercase())
+
+    private val SOCIAL = Regex("(?i)^(?:hi|hello|hey|thanks|thank you|cheers|bye|goodbye|good (?:morning|afternoon|evening|night)|how are you|nice|great|cool|ok|okay|yes|no|sure|sorry)\\b")
+    private val FOLLOW = Regex("(?i)^(?:and|what about|how about|also)\\b")
+    // A subject or a verb: something told, even when the rules don't keep it ("I'm tired", "Tom called").
+    private val SAYS_SOMETHING = Regex("(?i)\\b(?:i|i'm|i've|i'll|i'd|me|my|we|we're|you|you're|it's|he|she|they|is|are|was|were|am|be|been|have|has|had|" +
+        "do|does|did|go|goes|went|need|needs|want|wants|like|likes|love|feel|feels|think|know|knows|can|could|will|would|should|" +
+        "get|got|make|made|take|took|see|saw|tell|told|say|said|call|called|send|sent|buy|bought|meet|met|give|gave|let|put|keep|" +
+        "come|came|leave|left|pay|paid|eat|ate|drink|drank)\\b|\\b[a-z]{3,}ed\\b")
+    private val REPEAT = Regex("^(?:what|sorry|pardon|pardon me|come again|say (?:that|it) again|repeat (?:that|it)|what did you say)[?.!]*$")
+
     private fun words(text: String): List<String> =
         text.lowercase().replace('’', '\'').split(Regex("[^a-z0-9'-]+")).map { it.trim('\'', '-') }.filter { it.isNotEmpty() }
 

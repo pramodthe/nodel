@@ -196,15 +196,21 @@ class LiveSession(
             val asked = lines.lastOrNull()?.let { !it.fromUser && it.text.trimEnd().endsWith("?") } == true
             LiveHeard.ignored(said, asked, decider)?.let { why -> state = LiveState.LISTENING; Log.i(TAG, "turn: $why in ${pcm.size / (RATE * 2)} s, not answered"); return }
             val heard = SystemClock.elapsedRealtime()
+            val lastReply = lines.lastOrNull { !it.fromUser }?.text
             lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
             val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null
             val reply = when {
+                // "What?", "Sorry?": the last answer again.
+                lastReply != null && LiveReplies.wantsRepeat(said) -> lastReply
                 // A request about what's in view ("add this to my note", "remind me to buy this"): the picture is named,
                 // and the request goes through Ask, which can do it. LFM3-Omni alone only talks: asked to add a note, it
                 // said "I've added a note" and none was saved.
                 picture != null && LiveReplies.asksToAct(said) ->
                     answer(name?.invoke(picture)?.let { LiveReplies.withSeen(said, it) } ?: said)
                 picture != null -> look(said, picture) ?: answer(said)
+                // Half heard, most likely: said so, not answered from the notes about something else. After Nodel's own
+                // question, a short reply is an answer to it.
+                !asked && LiveReplies.fragment(said) -> LiveReplies.DIDNT_CATCH
                 else -> answer(said)
             }.let(LiveReplies::forSpeech)
             val answered = SystemClock.elapsedRealtime()
