@@ -83,6 +83,13 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 }
                 return@launch
             }
+            // Never the phone's real calendar in a check: Plans reads the calendar for any question that reaches it, so
+            // Maya's made-up one stands in unless one is already set (`--es calendar`).
+            val calendar = app.nodel.AppGraph.get(context).plansCalendar
+            if (calendar.debugEvents == null) {
+                calendar.debugEvents = context.assets.open("maya_calendar.jsonl").bufferedReader().use { it.readText() }
+                log("[calendar] Maya's made-up calendar stands in for the phone's (testdata/maya/calendar.jsonl)")
+            }
             when (spike) {
                 "status" -> runner.status()
                 "download" -> runner.download()

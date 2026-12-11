@@ -593,8 +593,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val a = runCatching { graph.nearbyAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Nearby couldn't answer", it) }.getOrNull() ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → NEARBY")
         turn.found = a
-        // With places found, a card shows them (a small map, each place with its walk) under a one-line reply; the full
-        // list stays the turn's saved reply.
+        // With places found, a card shows them (a small map, each place with its walk) under a one-line reply, which is the
+        // turn's saved reply; the places stay on the turn for follow-ups (nearbyFollow) while the app runs.
         val focus = graph.maps.focus?.takeIf { it.at >= asked && it.places.isNotEmpty() }
         turn.nearby = focus
         turn.places = focus?.let { f -> app.nodel.maps.NearbyRules.parse(turn.question)?.let { app.nodel.maps.PlacesContext(f, it) } }
@@ -641,7 +641,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → PLANS GRAPH ${a.fn}")
         turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PLANS, a.facts, a.text)
-        turn.pastFoot = "From Plans' part of your memory graph, on this phone. Nothing was sent."
+        turn.pastFoot = if (a.fromCalendar) "From your calendar and Plans' part of your memory graph, on this phone. Nothing was sent."
+            else "From Plans' part of your memory graph, on this phone. Nothing was sent."
         return true
     }
 

@@ -19,10 +19,15 @@ import java.util.Locale
  * something a model reads from a diary sentence. Null when the question isn't about plans or nothing fits: the notes
  * answer it. Limits: a record's "what" is the note's own clause, trimmed by rule; English.
  *
+ * The phone's calendar is read too, when the user lets Nodel read it ([PlansCalendar]): its events in the month before
+ * and the four after today join the graph's records, with the calendar's exact day and time ("When am I seeing Priya?":
+ * "Dinner with Priya, Thursday 17 December at 19:30"). They are read for the question and not kept.
+ *
+ * @param calendar The phone's calendar; null leaves it out.
  * @param today For "coming up"; the phone's date.
  */
 class PlansAsk(private val memory: NodelMemory, private val decider: Decider, private val graph: PlansGraph,
-               private val today: () -> LocalDate = { LocalDate.now() }) {
+               private val calendar: PlansCalendar? = null, private val today: () -> LocalDate = { LocalDate.now() }) {
     /** Plans' functions, each with what it answers (d1 reads these). */
     enum class Fn(val means: String) {
         WHEN("When something happens or is due: the day and time of a lunch, an appointment, a viewing, an opening, a visit, a promise."),
@@ -38,8 +43,9 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
      *
      * @property text The agent's own reply, the facts as sentences.
      * @property facts The same, one labelled fact a line, for the reply model ([app.nodel.agent.AgentReplyModel]).
+     * @property fromCalendar True when an event in the phone's calendar is among them.
      */
-    data class Answer(val text: String, val fn: Fn, val facts: String)
+    data class Answer(val text: String, val fn: Fn, val facts: String, val fromCalendar: Boolean = false)
 
     internal data class Rec(val label: String, val what: String, val on: LocalDate?, val at: String?, val month: Boolean, val by: String?,
                             val to: String?, val people: List<String>, val written: LocalDate, val sentence: String,
@@ -56,7 +62,9 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         if (!ASKS.containsMatchIn(q)) return null
         // Whether a promise was kept, or a thing done, isn't in the records: the notes say ("I'm keeping my promise to her").
         if (KEPT.containsMatchIn(q)) return null
-        val recs = load()
+        val noted = load()
+        val events = runCatching { calendar?.events(today().minusDays(31), today().plusDays(123)) }.getOrNull().orEmpty()
+        val recs = noted + events.map { event(it, noted) }
         if (recs.isEmpty()) return null
         // The names the question gives, as the records have them: whole, or one the short form of the other ("Pri", "Priya").
         val capitals = Regex("\\b[A-Z][\\p{L}'’]+").findAll(question).map { it.value.lowercase().removeSuffix("'s").removeSuffix("’s") }.toList()
@@ -67,13 +75,18 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
                     capitals.any { c -> low.length >= 3 && c.length >= 3 && (c.startsWith(low) || low.startsWith(c)) }
             }
         val days = PlanText.dates(q, today())
-        val topic = stems(q) - names.flatMap { stems(it.lowercase()) }.toSet() - days.flatMap { stems(it.second) }.toSet()
+        // "When am I seeing Priya?" asks about Priya, not about seeing: the verb isn't the topic, or nothing matched it.
+        val seeing = names.isNotEmpty() && Regex("\\b(?:see|seeing|meet|meeting|catch(?:ing)? up with|visit|visiting|hang(?:ing)? out with)\\s+(?:" +
+            names.joinToString("|") { Regex.escape(it.lowercase()) } + ")\\b").containsMatchIn(q)
+        val topic = stems(q) - names.flatMap { stems(it.lowercase()) }.toSet() - days.flatMap { stems(it.second) }.toSet() -
+            (if (seeing) SEEING else emptySet())
         val fn = choose(question, q, days.isNotEmpty()) ?: return null
         Log.i(TAG, "\"$question\" → $fn names=$names days=${days.map { it.first }} topic=$topic")
         fun involves(r: Rec) = names.isEmpty() || names.any { n -> (r.people + listOfNotNull(r.by, r.to)).any { it.equals(n, true) } || n.lowercase() in r.what.lowercase() }
         fun score(r: Rec) = (stems(listOfNotNull(r.what, r.sentence, r.context).joinToString(" ").lowercase()) intersect topic).size
-        // "my next dentist appointment": from today on.
+        // "my next dentist appointment": from today on. "When am I seeing Priya?": from today on if anything is coming up.
         val next = NEXT.containsMatchIn(q)
+        val ahead = next || FUTURE.containsMatchIn(q)
         fun onDays(r: Rec) = r.on != null && days.any { (d, _, month) -> if (month) r.on.year == d.year && r.on.month == d.month else r.on == d }
         // The records about the question's words: those with the most of them, and at least half. One shared word isn't
         // enough ("When is Priya moving out of her flat?" found the flat viewing), and then the notes answer.
@@ -84,22 +97,30 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         }
         val promises = recs.filter { it.label == "Promise" }
         val chosen = when (fn) {
-            Fn.WHEN -> topical(recs.filter(::involves).filter { !next || (it.on != null && it.on >= today()) }).sortedBy { it.on ?: LocalDate.MAX }
+            Fn.WHEN -> {
+                val theirs = recs.filter(::involves)
+                val coming = topical(theirs.filter { it.on != null && it.on >= today() })
+                (if (next || ahead && coming.isNotEmpty()) coming else topical(theirs)).sortedBy { it.on ?: LocalDate.MAX }
+            }
             Fn.ON_DAY -> if (days.isNotEmpty()) recs.filter(::onDays) else recs.filter { it.on != null && it.on >= today() && it.on <= today().plusDays(31) }
             Fn.MY_PROMISES -> topical(promises.filter { it.by == PlanWords.ME && (names.isEmpty() || names.any { n -> it.to.equals(n, true) || n.lowercase() in it.what.lowercase() }) })
             Fn.THEIR_PROMISES -> topical(promises.filter { it.by != PlanWords.ME && involves(it) })
             Fn.TO_DO -> (recs.filter { it.label == "Deadline" } + promises.filter { it.by == PlanWords.ME && it.on != null })
                 .filter(::involves).filter { days.isEmpty() || (it.on != null && days.any { d -> it.on <= d.first }) }.let { topical(it) }
             Fn.WHO -> topical(recs).filter { r -> r.people.isNotEmpty() || (r.to != null && r.to != PlanWords.ME) || (r.by != null && r.by != PlanWords.ME) }
-        }.distinctBy { listOf(it.label, it.what, it.on) }.take(6)
+        }.distinctBy { listOf(it.label, it.what, it.on) }
+            // A note's plan the calendar also has, on the same day at the same time, is said once, as the calendar has it.
+            .let { rs -> rs.filter { r -> r.label == EVENT || rs.none { e -> e.label == EVENT && e.on == r.on && e.at != null && e.at == r.at?.take(5) } } }
+            .take(6)
         if (chosen.isEmpty()) return null
         val facts = chosen.map(::fact)
+        val fromCalendar = chosen.any { it.label == EVENT }
         // "What time does the Leeds opening start?" with no time noted: say so, rather than give the day as the answer
         // (said plainly, it stopped the agents' replies claiming what wasn't found).
         if (TIME_ASKED.containsMatchIn(q) && chosen.none { it.at != null })
             return Answer("I don't have the time in your notes. " + facts.joinToString(" "), fn,
-                (facts + "No time is noted for it.").joinToString("\n") { "- $it" })
-        return Answer(facts.joinToString(" "), fn, facts.joinToString("\n") { "- $it" })
+                (facts + "No time is noted for it.").joinToString("\n") { "- $it" }, fromCalendar)
+        return Answer(facts.joinToString(" "), fn, facts.joinToString("\n") { "- $it" }, fromCalendar)
     }
 
     // The question's words allow the functions that can answer it; d1 chooses among them.
@@ -127,6 +148,8 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         val with = others.takeIf { it.isNotEmpty() }?.let { "; with ${it.joinToString(", ")}" }.orEmpty() +
             r.places.takeIf { it.isNotEmpty() }?.let { "; at ${it.joinToString(", ") { p -> p.replaceFirstChar(Char::uppercaseChar) }}" }.orEmpty()
         val noted = "; noted ${r.written.format(DAY)}"
+        if (r.label == EVENT) return "In your calendar: ${r.what}, ${r.on!!.format(DAY)}${time.ifEmpty { " (all day)" }}" +
+            r.places.firstOrNull()?.let { "; at $it" }.orEmpty() + "."
         return when {
             r.label == "Plan" -> "Plan: ${r.what}$day$time$with$noted."
             r.label == "Deadline" -> "You need to: ${r.what}$day$noted."
@@ -155,6 +178,23 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
 
     companion object {
         const val TAG = "NodelPlansAsk"
+        /** A calendar event's record label; it isn't in the graph. */
+        internal const val EVENT = "Event"
+
+        /**
+         * Returns [e] as a record: its title is what, its day and time are the calendar's, and the people in it are the
+         * names other records have that its title says, or a capitalised name after "with" ("Dinner with Priya").
+         */
+        internal fun event(e: CalendarEvent, others: List<Rec>): Rec {
+            val known = others.flatMap { it.people + listOfNotNull(it.by, it.to) }.filter { it != PlanWords.ME }.distinct()
+            val title = e.title
+            val named = known.filter { n -> Regex("(?<![\\p{L}])" + Regex.escape(n) + "(?:'s|’s)?(?![\\p{L}])", RegexOption.IGNORE_CASE).containsMatchIn(title) }
+            val withWho = Regex("\\bwith ((?:[A-Z][\\p{L}'’-]+)(?:(?:,| and| &) [A-Z][\\p{L}'’-]+)*)").find(title)?.groupValues?.get(1)
+                ?.split(Regex(",| and | & ")).orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
+            val people = (named + withWho).distinctBy { it.lowercase() }
+            return Rec(EVENT, title, e.start.toLocalDate(), if (e.allDay) null else e.start.toLocalTime().toString().take(5), false, null, null,
+                people, e.start.toLocalDate(), title, null, listOfNotNull(e.location))
+        }
         private const val QUESTION = "Which of these answers the question?"
         private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.UK)
         private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.UK)
@@ -170,6 +210,8 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         private val KEPT = Regex("\\b(?:did i keep|have i kept|did i do|have i done|did i finish|have i finished|did i send|have i sent)\\b")
         private val TIME_ASKED = Regex("\\bwhat time\\b|\\bat what time\\b|\\bhow late\\b")
         private val NEXT = Regex("\\b(?:next|upcoming|coming)\\b")
+        private val FUTURE = Regex("\\b(?:am i|are we|will i|will we|shall we|i'll|we'll|going to)\\b")
+        private val SEEING = setOf("see", "meet", "catch", "visit", "hang", "out")
         private val TO_DO = Regex("\\b(?:need to|have to|must|to do|deadline|before the|by when)\\b")
         private val STOP = setOf("when", "what", "time", "date", "day", "until", "the", "and", "did", "does", "do", "is", "are", "was", "were", "my", "me", "you",
             "your", "for", "with", "about", "promise", "promised", "agreed", "said", "say", "need", "have", "next", "coming", "up", "planned", "happening",

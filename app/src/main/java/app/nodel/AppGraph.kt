@@ -153,7 +153,9 @@ class AppGraph private constructor(val context: Context) {
     /** Plans' part of the memory graph (plans, promises, deadlines), from the notes and documents. */
     val plansGraph = app.nodel.plans.PlansGraph(context, memory, db, ai.decider, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** Plans' questions answered from that graph: when, what's on, who promised what, what to do. */
-    val plansAsk = app.nodel.plans.PlansAsk(memory, ai.decider, plansGraph)
+    /** The phone's calendar for Plans' answers, read only when a question needs it (a debug stand-in replaces it in tests). */
+    val plansCalendar = app.nodel.plans.PlansCalendar(context)
+    val plansAsk = app.nodel.plans.PlansAsk(memory, ai.decider, plansGraph, plansCalendar)
     /** Actions' part of the graph: what the user asked Nodel to do on the phone, from the Activity log. */
     val actionsGraph = app.nodel.actions.ActionsGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     val actionsAsk = app.nodel.actions.ActionsAsk(memory, actionsGraph)
