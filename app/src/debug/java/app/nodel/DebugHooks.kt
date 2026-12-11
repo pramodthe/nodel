@@ -176,13 +176,16 @@ object DebugHooks {
                 android.util.Log.i("NodelPlaces", "places on=${app.nodel.places.PlaceFences.on(activity.applicationContext)} permitted=${app.nodel.places.PlaceFences.permitted(activity.applicationContext)}")
             }
         }
-        // --ez web_export true: Maya's memory graph as JSON for the web demo (memory/WebExport), to <external files>.
+        // --ez web_export true: Maya's memory graph as JSON for the web demo, and its graph page (memory/WebExport), to <external files>.
         if (intent.getBooleanExtra("web_export", false)) {
             intent.removeExtra("web_export")
             graph.scope.launch {
                 runCatching { app.nodel.memory.WebExport.export(activity.applicationContext, graph.memory) }
                     .onSuccess { (f, n, r) -> android.util.Log.i("NodelDebug", "web export: $n nodes, $r relationships, ${f.length()} bytes → $f") }
                     .onFailure { android.util.Log.w("NodelDebug", "web export failed", it) }
+                runCatching { app.nodel.memory.WebExport.graphPage(activity.applicationContext, graph) }
+                    .onSuccess { (f, n) -> android.util.Log.i("NodelDebug", "web graph: $n shown, ${f.length()} bytes → $f") }
+                    .onFailure { android.util.Log.w("NodelDebug", "web graph failed", it) }
             }
         }
         // --ez tidy_now true [--ez dry_run true]: runs the memory tidy now (see MemoryTidy), or only says what it would do.

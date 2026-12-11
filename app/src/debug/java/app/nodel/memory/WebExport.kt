@@ -9,6 +9,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 
@@ -55,6 +59,37 @@ object WebExport {
         val out = File(context.getExternalFilesDir(null), "nodel-memory-web.json")
         out.writeText(json.toString())
         Triple(out, nodes.size, rels.size)
+    }
+
+    /**
+     * Writes the Memory screen's graph page with Maya's graph, for the web demo: built as [app.nodel.graph.viewerPage]
+     * builds it, with Nodel's look, but without Personal's records (by name only on the phone) and without the Ask chat
+     * (its answers, and conversations that aren't notes). Written to `<external files>/nodel-graph-web.html`.
+     *
+     * @return The file, and how many people, places, things and records it shows.
+     */
+    suspend fun graphPage(context: Context, graph: app.nodel.AppGraph): Pair<File, Int> = withContext(Dispatchers.IO) {
+        val (html, shown) = graph.memory.use { m ->
+            val personal = MemoryExport.Part.PERSONAL.labels.toSet()
+            val records = app.nodel.graph.AgentLayer.read(m.client.db).filter { it.label !in personal }
+            val data = m.graphData(NodelMemory.USER)
+            // The chat's conversations have no source; whatever they taught goes with them.
+            val chats = data["chats"]?.jsonArray.orEmpty()
+            val chat = chats.filter { it.jsonObject["source"] is JsonNull }.mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }.toSet()
+            fun fromChat(e: JsonElement) = (e.jsonObject["chat"] as? JsonPrimitive)?.contentOrNull in chat
+            val clean = JsonObject(data + mapOf(
+                "chats" to JsonArray(chats.filterNot { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull in chat }),
+                "answers" to JsonArray(emptyList()),
+                "facts" to JsonArray(data["facts"]?.jsonArray.orEmpty().filterNot(::fromChat)),
+                "preferences" to JsonArray(data["preferences"]?.jsonArray.orEmpty().filterNot(::fromChat)),
+            ))
+            val withRecords = app.nodel.graph.AgentLayer.add(clean, records)
+            app.nodel.graph.AgentLayer.page(io.github.pramodthe.relatememory.memory.graphPage(withRecords, "Maya's memory", "light", true)) to
+                (withRecords["entities"]?.jsonArray?.size ?: 0)
+        }
+        val out = File(context.getExternalFilesDir(null), "nodel-graph-web.html")
+        out.writeText(app.nodel.graph.GraphSkin.apply(html))
+        out to shown
     }
 
     // "props": the plain properties; "dates": the names of those that are date-times.
