@@ -33,8 +33,10 @@
     <section aria-labelledby="map-h">
       <h2 id="map-h">The map</h2>
       <p class="hint">Nodel's own map of Maya's places, from OpenStreetMap, as the phone downloads and keeps it: the streets are
-        drawn from its street graph, with no map service. Tap a place, then “Walk from home”. Drag to move; pinch, or
-        Ctrl + scroll, to zoom.</p>
+        drawn from its street graph, with no map service. Pick a chip to find places around the middle of the map (a Cypher
+        query on Relate's point index), then Walk to draw the way; tap one of Maya's places for its card. Drag to move;
+        pinch, or Ctrl + scroll, to zoom.</p>
+      <div id="map-chips" class="chips map-chips" aria-label="Find places around the middle of the map"></div>
       <div class="map-wrap">
         <canvas id="map" aria-label="Map of Maya's places on Brighton's streets"></canvas>
         <div class="map-tools">
@@ -44,6 +46,11 @@
         </div>
         <a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
       </div>
+      <div id="map-results" class="map-results" hidden></div>
+      <details id="map-cypher-box" hidden>
+        <summary>The Cypher it ran</summary>
+        <pre id="map-cypher"></pre>
+      </details>
       <div id="map-card" class="card map-card" hidden></div>
       <p id="map-status" class="status">Loading the map…</p>
     </section>

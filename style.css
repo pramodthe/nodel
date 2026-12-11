@@ -63,6 +63,21 @@ pre { margin: 8px 0 0; padding: 12px; background: var(--card); border-radius: 10
 .map-tools button { padding: 6px 10px; min-width: 38px; background: var(--card); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
 .map-credit { position: absolute; left: 8px; bottom: 8px; font-size: 0.75rem; color: var(--muted); background: var(--card); padding: 1px 6px; border-radius: 6px; text-decoration: none; }
 .map-card p { margin: 4px 0; }
+.map-chips { margin: 0 0 10px; }
+.map-chips .chip span { margin-right: 2px; }
+.map-results { margin-top: 12px; }
+.map-results .hint { margin: 0 0 8px; }
+.places { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; }
+.place { flex: 0 0 250px; scroll-snap-align: start; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto auto; gap: 4px 10px;
+  align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; cursor: pointer; }
+.place.on { border-color: #D93025; box-shadow: 0 0 0 1px #D93025; }
+.place .sign { grid-row: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.place .text { display: flex; flex-direction: column; min-width: 0; }
+.place .text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place .text span { color: var(--muted); font-size: 0.85rem; }
+.place button { grid-column: 1 / span 2; justify-self: start; padding: 7px 16px; background: #1A73E8; font-size: 0.9rem; }
+.place .drawn { grid-column: 1 / span 2; color: #1A73E8; font-size: 0.85rem; font-weight: 600; }
+.place .drawn:empty { display: none; }
 .pattern { padding: 14px 16px; background: var(--accent-soft); border-radius: 14px; margin-bottom: 12px; }
 .pattern-head { margin: 0 0 6px; font-weight: 600; }
 .pattern ul { margin: 0; padding-left: 18px; }
