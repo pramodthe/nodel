@@ -50,8 +50,25 @@ class ActivitySource(private val context: Context, private val db: NodelDatabase
     fun stepPermission(): Boolean = context.checkSelfPermission(android.Manifest.permission.ACTIVITY_RECOGNITION) ==
         android.content.pm.PackageManager.PERMISSION_GRANTED
 
+    private val prefs = context.getSharedPreferences("health_activity", Context.MODE_PRIVATE)
+
+    /**
+     * A debug build's made-up movement for the last days ([DEMO]: steps, active kcal and exercise minutes a day, today
+     * first, e.g. "6420,255,20;9105,365,35"), or null to read Health Connect and the step counter. While it is set,
+     * neither is read, so a demo never shows the phone owner's own steps.
+     */
+    var debugDays: String?
+        get() = prefs.getString("debug_days", null)
+        set(v) { prefs.edit().apply { if (v == null) remove("debug_days") else putString("debug_days", v) }.apply() }
+
     /** Refreshes [day] (and, from Health Connect, the last 7 days' weight). Returns what was stored, or null. */
     suspend fun refresh(day: LocalDate = LocalDate.now()): ActivityDay? {
+        debugDays?.let { days ->
+            val back = java.time.temporal.ChronoUnit.DAYS.between(day, LocalDate.now()).toInt()
+            val f = days.split(';').getOrNull(back)?.split(',')?.mapNotNull { it.trim().toIntOrNull() } ?: return db.health().activity(day.toString())
+            val a = ActivityDay(day.toString(), f.getOrElse(0) { 0 }, f.getOrNull(1), f.getOrElse(2) { 0 }, DEMO, System.currentTimeMillis())
+            db.health().saveActivity(a); return a
+        }
         val zone = ZoneId.systemDefault()
         val start = day.atStartOfDay(zone).toInstant()
         val end = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), java.time.Instant.now())
@@ -115,5 +132,10 @@ class ActivitySource(private val context: Context, private val db: NodelDatabase
         var base = prefs.getLong("base:$today", -1)
         if (base < 0 || total < base) { base = total; prefs.edit().clear().putLong("base:$today", base).apply() }
         return (total - base).toInt()
+    }
+
+    companion object {
+        /** The source of made-up rows a debug build adds for a demo (steps, meals, weights); never real data. */
+        const val DEMO = "demo"
     }
 }

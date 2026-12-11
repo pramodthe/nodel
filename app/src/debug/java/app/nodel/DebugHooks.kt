@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
  * - `--ez memory_drop_unstated true [--ez apply true]`: list (or remove) facts no message states.
  * - `--ez tidy_now true [--ez dry_run true]`: run the memory tidy now, or say what it would do.
+ * - `--ez health_demo true|false`: today's Health for Maya, steps as a stand-in (see [DemoHealth]).
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
  *   notes_remove <file>` deletes them again, with what was learned only from them.
@@ -236,6 +237,15 @@ object DebugHooks {
                 }.onFailure { android.util.Log.w("NodelPatterns", "patterns failed", it) }
             }
         }
+        // --ez web_map true: only Maya's map for the web demo (memory/WebExport.mapJson), to <external files>/nodel-map-web.json.
+        if (intent.getBooleanExtra("web_map", false)) {
+            intent.removeExtra("web_map")
+            graph.scope.launch {
+                runCatching { app.nodel.memory.WebExport.mapJson(activity.applicationContext, graph) }
+                    .onSuccess { (f, n) -> android.util.Log.i("NodelDebug", "web map: $n streets, ${f.length()} bytes → $f") }
+                    .onFailure { android.util.Log.w("NodelDebug", "web map failed", it) }
+            }
+        }
         // --ez web_export true: Maya's memory graph as JSON for the web demo, and its graph page (memory/WebExport), to <external files>.
         if (intent.getBooleanExtra("web_export", false)) {
             intent.removeExtra("web_export")
@@ -356,6 +366,15 @@ object DebugHooks {
                     graph.db.notes().idWithText(text)?.let { id -> graph.notes.discard(id); removed++ }
                 }
                 android.util.Log.i("NodelDebug", "notes_remove: $removed note(s) removed from $name")
+            }
+        }
+        // --ez health_demo true | false: today's meals, weights, a week of steps and a profile for Maya, so Health isn't empty
+        // in a demo; the steps are a stand-in, so Health Connect and the step counter aren't read while it's on (DemoHealth).
+        if (intent.hasExtra("health_demo")) {
+            val on = intent.getBooleanExtra("health_demo", false); intent.removeExtra("health_demo")
+            graph.scope.launch {
+                runCatching { if (on) "added " + DemoHealth.fill(graph) else DemoHealth.clear(graph) }
+                    .onSuccess { android.util.Log.i("Nodel", "health demo: $it") }.onFailure { android.util.Log.w("Nodel", "health demo failed", it) }
             }
         }
         // --ez demo_fill true: Maya's notes and documents, for a demo.

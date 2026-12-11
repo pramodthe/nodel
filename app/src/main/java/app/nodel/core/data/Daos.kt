@@ -327,4 +327,9 @@ interface HealthDao {
     @Query("SELECT * FROM ActivityDay WHERE day = :day") fun observeActivity(day: String): Flow<ActivityDay?>
     @Query("SELECT * FROM ActivityDay WHERE day BETWEEN :from AND :to ORDER BY day") suspend fun activityBetween(from: String, to: String): List<ActivityDay>
     @Query("SELECT * FROM ActivityDay WHERE day BETWEEN :from AND :to ORDER BY day") fun observeActivityBetween(from: String, to: String): Flow<List<ActivityDay>>
+
+    /** Removes the rows from one [source], e.g. a debug build's made-up "demo" rows; returns how many went. */
+    @Query("DELETE FROM FoodEntry WHERE source = :source") suspend fun deleteFoodFrom(source: String): Int
+    @Query("DELETE FROM WeightEntry WHERE source = :source") suspend fun deleteWeightsFrom(source: String): Int
+    @Query("DELETE FROM ActivityDay WHERE source = :source") suspend fun deleteActivityFrom(source: String): Int
 }

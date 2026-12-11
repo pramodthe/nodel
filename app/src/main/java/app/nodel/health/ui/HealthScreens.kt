@@ -249,7 +249,11 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, startWith: String? = nu
                 SubpageBar("Steps", onBack = { open = null })
                 MetricWeek("Last 7 days", HealthColors.steps(), week, week.map { it.steps.toDouble() }, day.stepGoal.toDouble(), "step",
                     listOf(n(day.steps) to "steps today", n(week.sumOf { it.steps } / 7) to "a day this week", "${week.count { it.steps >= it.stepGoal }} of 7" to "days at your goal"),
-                    if (activity?.source == "step_counter") "Steps from this phone's step counter." else "Steps from Health Connect, read on this phone.")
+                    when (activity?.source) {
+                        "step_counter" -> "Steps from this phone's step counter."
+                        app.nodel.health.ActivitySource.DEMO -> "Made-up steps for a demo (a debug setting); this phone's steps aren't read."
+                        else -> "Steps from Health Connect, read on this phone."
+                    })
                 MovementCard(day, activity?.source, hcGranted.isNotEmpty(), health.activity.healthConnectAvailable(),
                     health.activity.stepCounterAvailable() && !health.activity.stepPermission(),
                     onConnect = { hcLauncher.launch(health.activity.permissions) },
@@ -571,7 +575,7 @@ private fun MovementCard(d: HealthMath.Day, source: String?, connected: Boolean,
                          onConnect: () -> Unit, onSteps: () -> Unit) {
     val t = LocalTokens.current
     // Steps and movement already show in the Today card; this card is only for connecting a source.
-    if (d.steps > 0 && !(hcAvailable && !connected) && !needStepPermission) return
+    if (source == app.nodel.health.ActivitySource.DEMO || d.steps > 0 && !(hcAvailable && !connected) && !needStepPermission) return
     Column(Modifier.fillMaxWidth().flatCard(t).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Where steps come from", style = MaterialTheme.typography.titleMedium)
         Text(when {
