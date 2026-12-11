@@ -179,7 +179,12 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
         val reply = session.lines.lastOrNull()?.takeIf { !it.fromUser }?.text
         Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(said ?: if (session.cameraOn) "Show me, and ask." else if (state == LiveState.STARTING) "Getting ready…" else "I'm listening.",
+            Text(said ?: when {
+                    state == LiveState.STOPPED -> "Voice mode has stopped."
+                    session.cameraOn -> "Show me, and ask."
+                    state == LiveState.STARTING -> "Getting ready…"
+                    else -> "I'm listening."
+                },
                 style = MaterialTheme.typography.headlineSmall.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading),
                 color = if (said == null) t.muted else t.text, textAlign = TextAlign.Center,
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -195,7 +200,8 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                 LiveState.THINKING, LiveState.SPEAKING -> Triple(Icons.Outlined.Stop, "Tap to stop", session::interrupt)
                 LiveState.MUTED -> Triple(Icons.Outlined.Mic, "Unmute", session::toggleMute)
                 LiveState.LISTENING, LiveState.HEARING -> Triple(Icons.Outlined.MicOff, "Mute", session::toggleMute)
-                else -> Triple(Icons.Outlined.Mic, "Starting…", null)
+                LiveState.STOPPED -> Triple(Icons.Outlined.Close, "End", onEnd)
+                LiveState.STARTING -> Triple(Icons.Outlined.Mic, "Starting…", null)
             }
             MainPill(icon, label, action)
             Spacer(Modifier.weight(1f))

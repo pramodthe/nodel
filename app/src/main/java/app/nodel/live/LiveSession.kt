@@ -20,6 +20,7 @@ import app.nodel.core.ai.LocalOmni
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -251,7 +252,7 @@ class LiveSession(
             if (playing != 0L) Log.i(TAG, "speech: ${"%.1f".format(frames / rate.toFloat())} s made in $made ms, played over " +
                 "${SystemClock.elapsedRealtime() - playing} ms; the speaker ran dry ${t.underrunCount} times")
         } finally {
-            meter.cancel()
+            withContext(NonCancellable) { meter.cancelAndJoin() }   // it reads the speaker, which is released below
             withContext(NonCancellable + Dispatchers.Main) { speech = 0f }
             if (track === t) track = null
             runCatching { t.stop() }; t.release()

@@ -66,6 +66,10 @@ val ReplyIndent = 0.dp
 
 /** Corner radius for cards ("Apple-round"), and the soft card shadow. */
 val CardRadius = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+/** The soft shadow under a floating thing that isn't a card (Ask's box): [softCard]'s colours on any [shape]. */
+fun Modifier.softShadow(shape: androidx.compose.ui.graphics.Shape, elevation: androidx.compose.ui.unit.Dp = 14.dp) =
+    this.shadow(elevation, shape, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
+
 fun Modifier.softCard(t: NodelTokens = NodelTokens()) = this
     .shadow(18.dp, CardRadius, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
     .clip(CardRadius).background(t.card)

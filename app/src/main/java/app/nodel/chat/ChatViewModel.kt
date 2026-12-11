@@ -608,7 +608,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     // other step reads it as a question of its own: the walk step didn't know "the second one", the phone agent sent "the
     // first one" to Maps as a place, and the general model answered "Is that near home?" without the list.
     private suspend fun nearbyFollow(turn: Turn): Boolean {
-        val last = turns.getOrNull(turns.size - 2)?.places?.takeIf { System.currentTimeMillis() - it.focus.at < FOLLOW_PLACES_MS } ?: return false
+        val last = turns.getOrNull(turns.size - 2)?.places?.takeIf { System.currentTimeMillis() - it.focus.at < FollowChips.WINDOW_MS } ?: return false
         val f = runCatching { graph.nearbyAsk.follow(turn.question, last) }.onFailure { Log.w(TAG, "Nearby follow-up couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → NEARBY FOLLOW-UP")
@@ -631,7 +631,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     // "What's on Thursday?"; plans/PlansFollow): the whole question, answered by Plans, if it can. Before, "When?" and
     // "And Tom?" went to the notes, which answered from the conversation with notes that didn't say it.
     private suspend fun plansFollow(turn: Turn): Boolean {
-        val last = turns.getOrNull(turns.size - 2)?.plansAsked?.takeIf { System.currentTimeMillis() - it.at < FOLLOW_PLACES_MS } ?: return false
+        val last = turns.getOrNull(turns.size - 2)?.plansAsked?.takeIf { System.currentTimeMillis() - it.at < FollowChips.WINDOW_MS } ?: return false
         val asked = app.nodel.plans.PlansFollow.rewrite(turn.question, last) { w ->
             app.nodel.plans.PlanText.dates(w.lowercase(), java.time.LocalDate.now()).isNotEmpty() } ?: return false
         val a = runCatching { graph.plansAsk.answer(asked) }.onFailure { Log.w(TAG, "Plans' graph couldn't answer", it) }.getOrNull() ?: return false
@@ -1209,7 +1209,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         try {
             block()
         } finally {
-            if (!turn.restored) turn.took = System.currentTimeMillis() - turn.at
+            if (!turn.restored && turn.took == null) turn.took = System.currentTimeMillis() - turn.at
             turn.busy = false
         }
     }
@@ -1253,8 +1253,6 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         const val TAG = "Nodel"
         const val ROUTER = "NodelRouter"
         const val NEARBY_FOOT = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
-        /** How long after a near (or Plans) answer a message can be a follow-up to it: as long as the map keeps the places. */
-        const val FOLLOW_PLACES_MS = 30 * 60_000L
         val CALENDAR_READS = setOf(DeviceTool.READ_CALENDAR, DeviceTool.FREE_TIME)
         val DAY_MONTH_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
         val REMINDER_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM 'at' HH:mm", Locale.UK)

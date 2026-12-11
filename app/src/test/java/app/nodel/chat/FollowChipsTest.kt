@@ -25,4 +25,10 @@ class FollowChipsTest {
             FollowChips.after(null, PlansFollow.Asked("What's on Thursday?", emptyList(), PlansAsk.Fn.ON_DAY)))
         assertEquals(emptyList<String>(), FollowChips.after(null, null))
     }
+
+    @Test fun `nothing once Ask no longer takes the follow-ups`() {
+        val later = System.currentTimeMillis() + FollowChips.WINDOW_MS + 1
+        assertEquals(emptyList<String>(), FollowChips.after(near("cafes near me", 4), null, later))
+        assertEquals(emptyList<String>(), FollowChips.after(null, PlansFollow.Asked("When am I seeing Priya?", listOf("Priya"), PlansAsk.Fn.WHEN), later))
+    }
 }

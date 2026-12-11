@@ -93,6 +93,7 @@ import app.nodel.core.ui.pageWash
 import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.UndoBar
 import app.nodel.core.ui.softCard
+import app.nodel.core.ui.softShadow
 import app.nodel.home.AttachButton
 import app.nodel.live.VoiceScreen
 import app.nodel.home.PhotoTaker
@@ -103,13 +104,14 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * The assistant: a conversation with Nodel. The user's messages on the right in light pills; Nodel's answers on the
- * left, straight on the page beside its mark. The conversation itself lives in [ChatViewModel]; this screen lays it out and does
- * what needs an Activity (permissions, the camera, the microphone, other pages).
+ * The assistant: a conversation with Nodel. The user's messages on the right in ink bubbles; Nodel's answers at the full
+ * width under its name, straight on the page. Voice mode replaces the screen while it is on ([VoiceScreen]). The conversation
+ * itself lives in [ChatViewModel]; this screen lays it out and does what needs an Activity (permissions, the camera, the
+ * microphone, other pages).
  *
  * @param initial A question to ask on opening, e.g. from the Home box; null for none.
  * @param attach Something added from elsewhere (a photo, a suggestion, a pinned note); [onConsumed] is called once taken.
- * @param listen Start the microphone on opening. [type]: open the keyboard on opening.
+ * @param listen Open voice mode (Home's microphone, the Quick Settings tile, the assist gesture). [type]: open the keyboard on opening.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -332,7 +334,7 @@ internal fun Composer(draft: String, onDraft: (String) -> Unit, hint: String, li
     val t = LocalTokens.current
     val shape = RoundedCornerShape(28.dp)
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()
-        .shadow(14.dp, shape, ambientColor = Color(0x14000000), spotColor = Color(0x1F16181D)).clip(shape).background(t.card)
+        .softShadow(shape).clip(shape).background(t.card)
         .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         AttachButton(photos, size = 40.dp, icon = Icons.Outlined.Add)
         Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {

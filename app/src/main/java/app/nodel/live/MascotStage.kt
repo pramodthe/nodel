@@ -160,15 +160,18 @@ private fun ClipView(clip: Clip, onEnd: () -> Unit) {
     }
     DisposableEffect(drawable) {
         val animated = drawable as? AnimatedImageDrawable
+        // Left registered when the clip changes: the drawable posts its end notice from draw() and reads its callback list
+        // when that runs, so unregistering the last one in between could crash it. A disposed clip's notice is ignored.
+        var disposed = false
         val callback = object : Animatable2.AnimationCallback() {
-            override fun onAnimationEnd(d: Drawable?) { ended() }
+            override fun onAnimationEnd(d: Drawable?) { if (!disposed) ended() }
         }
         animated?.let {
             it.repeatCount = if (clip is Clip.Loop) AnimatedImageDrawable.REPEAT_INFINITE else 0
             it.registerAnimationCallback(callback)
             it.start()
         }
-        onDispose { animated?.unregisterAnimationCallback(callback); animated?.stop() }
+        onDispose { disposed = true; animated?.stop() }
     }
     AndroidView(factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = ImageView.IMPORTANT_FOR_ACCESSIBILITY_NO } },
         update = { if (it.drawable !== drawable) it.setImageDrawable(drawable) }, modifier = Modifier.fillMaxSize())
