@@ -177,7 +177,8 @@ object OsmPbf {
         fun bytes(): ByteArray { val n = varint().toInt(); return b.copyOfRange(pos, pos + n).also { pos += n } }
         fun string(): String { val n = varint().toInt(); return String(b, pos, n, Charsets.UTF_8).also { pos += n } }
         fun skip(wire: Int) {
-            when (wire) { 0 -> varint(); 1 -> pos += 8; 2 -> pos += varint().toInt(); 5 -> pos += 4; else -> error("protobuf wire type $wire") }
+            // The length is read before it's added: `pos += varint()` would add it to the position before the length.
+            when (wire) { 0 -> varint(); 1 -> pos += 8; 2 -> { val n = varint().toInt(); pos += n }; 5 -> pos += 4; else -> error("protobuf wire type $wire") }
         }
         fun packedLongs(zigzag: Boolean): Longs { val p = sub(); val out = Longs(); while (p.more()) { val v = p.varint(); out.add(if (zigzag) zig(v) else v) }; return out }
         fun packedInts(): Ints { val p = sub(); val out = Ints(); while (p.more()) out.add(p.varint().toInt()); return out }

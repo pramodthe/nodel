@@ -1,6 +1,8 @@
 package app.nodel.maps
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import app.nodel.core.data.LedgerItem
 import app.nodel.core.data.NodelDatabase
@@ -15,52 +17,175 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * A region of OpenStreetMap Nodel can download, e.g. East Sussex (with Brighton and Hove).
+ * Nodel's own map of the user's places: OpenStreetMap's streets, addresses and places around them, in a Relate file of
+ * its own (`files/maps/my-map.rl`, never memory's), that grows as Nodel learns places.
  *
- * @param id Its file name, e.g. "east-sussex".
- * @param url Geofabrik's extract of it.
- */
-data class MapRegion(val id: String, val name: String, val url: String)
-
-/**
- * Nodel's own map: a region of OpenStreetMap downloaded by the phone when the user asks, and built into a street graph
- * on the phone ([StreetGraph]), in `files/maps/<region>.rl`. The download is the only thing that leaves the phone, and it
- * asks only for the region by name; it is written word for word to What left this phone. Nothing about the user's places
- * is sent: finding an address or a route happens on the phone.
+ * With "Download maps for my places" on ([auto]), each time Nodel is opened on Wi-Fi it looks for a place it knows the
+ * coordinates of (saved with "I'm here") that the map doesn't cover yet. It works out the place's region on the phone,
+ * from Geofabrik's list of region boundaries (downloaded once), downloads that region's extract, adds about
+ * [RADIUS_M] around the places to the map ([StreetGraph]) and deletes the download. Each download asks only for a list
+ * or a region (a county), never a place, and is written word for word to What left this phone.
+ *
+ * Limits: it runs only while Nodel is open (Android cuts a locked phone's network, and ColorOS freezes Nodel); a region
+ * can be large (West Sussex, which holds Brighton and Hove in Geofabrik's cut, is 50 MB), so it's Wi-Fi only.
  */
 class Maps(private val context: Context, private val db: NodelDatabase) {
     private val lock = Mutex()
     private val dir get() = File(context.filesDir, "maps")
+    private val prefs get() = context.getSharedPreferences("maps", Context.MODE_PRIVATE)
+    @Volatile private var index: RegionIndex? = null
 
-    /** The downloaded extract of [r]. */
-    fun extract(r: MapRegion) = File(dir, "${r.id}.osm.pbf")
+    /** The user's map; it exists once an area is built. */
+    val file get() = File(dir, "my-map.rl")
 
-    /** The street graph built from [r]; it exists once built. */
-    fun graph(r: MapRegion) = File(dir, "${r.id}.rl")
+    /** Whether Nodel downloads maps for the user's places by itself (off until the user turns it on). */
+    var auto: Boolean
+        get() = prefs.getBoolean("auto", false)
+        set(v) { prefs.edit().putBoolean("auto", v).apply() }
+
+    /** An area the map covers. */
+    data class Area(val lat: Double, val lon: Double, val radiusM: Double, val region: String)
+
+    /** What the map covers now. Empty if there's no map yet. */
+    suspend fun areas(): List<Area> = if (!file.exists()) emptyList() else use { d ->
+        d.run("MATCH (a:MapArea) RETURN a.lat AS lat, a.lon AS lon, a.radius_m AS r, a.region AS region").map {
+            Area((it["lat"] as Number).toDouble(), (it["lon"] as Number).toDouble(), (it["r"] as Number).toDouble(), it["region"].toString())
+        }
+    }
 
     /**
-     * Downloads [r]'s extract, resuming a partial download, and logs the request in What left this phone.
+     * Grows the map to cover [places] (name and coordinates) when it's on and the phone is on Wi-Fi; does nothing
+     * otherwise, or when every place is covered.
      *
-     * @param onProgress Told how many bytes have arrived of how many.
-     * @return The extract.
-     * @throws IllegalStateException If the server answers with an error or the download is incomplete.
+     * @param force True runs it whether or not it's on or on Wi-Fi (the debug hook).
+     * @return What it did, for the log, e.g. "added West Sussex around 4 places".
      */
-    suspend fun download(r: MapRegion, onProgress: (Long, Long) -> Unit = { _, _ -> }): File = withContext(Dispatchers.IO) {
+    suspend fun grow(places: List<Pair<String, StreetGraph.Centre>>, force: Boolean = false): String = withContext(Dispatchers.IO) {
+        if (!force && !auto) return@withContext "off"
+        if (!force && !unmetered()) return@withContext "waiting for Wi-Fi"
+        if (!lock.tryLock()) return@withContext "already growing"
+        try {
+            val covered = if (file.exists()) Database(file.absolutePath).use { d -> readAreas(d) } else emptyList()
+            // A place counts as covered well inside an area, so streets around it are there too.
+            val todo = places.filter { (_, c) -> covered.none { a -> StreetGraph.metres(c.lat, c.lon, a.lat, a.lon) <= a.radiusM - 2_000 } }
+            if (todo.isEmpty()) return@withContext "every place is on the map"
+            val regions = regions()
+            val byRegion = todo.groupBy { (_, c) -> regions.containing(c.lat, c.lon) }
+            val done = mutableListOf<String>()
+            for ((region, list) in byRegion) {
+                if (region == null) { Log.i(TAG, "no region holds ${list.joinToString { it.first }}"); continue }
+                val pbf = File(dir, "${region.id}.osm.pbf")
+                fetch(region.pbf, pbf, "map_download", maxBytes = MAX_REGION_BYTES)
+                try {
+                    val counts = Database(file.absolutePath).use { d ->
+                        StreetGraph.add(pbf, d, list.map { it.second }, RADIUS_M, region.name) { Log.i(TAG, "${region.id}: $it") }
+                    }
+                    Log.i(TAG, "added ${region.name} around ${list.joinToString { it.first }}: $counts, map ${file.length()} bytes")
+                    done += "${region.name} around ${list.size} ${if (list.size == 1) "place" else "places"}"
+                } finally { pbf.delete() }
+            }
+            if (done.isEmpty()) "no region found" else "added " + done.joinToString("; ")
+        } finally { lock.unlock() }
+    }
+
+    /** [grow]s the map to the places saved with "I'm here" (Room's `Place`). */
+    suspend fun growToPlaces(force: Boolean = false): String =
+        grow(db.places().all().map { it.name to StreetGraph.Centre(it.lat, it.lon) }, force)
+
+    /**
+     * Runs [block] on the user's map, opened for this call only.
+     *
+     * @throws IllegalStateException If there's no map yet.
+     */
+    suspend fun <T> use(block: (Database) -> T): T = withContext(Dispatchers.IO) {
+        check(file.exists()) { "there's no map yet" }
+        lock.withLock { Database(file.absolutePath).use(block) }
+    }
+
+    /**
+     * Where [text] is on the user's map, found on the phone: an address ("Flat 3, 41 Ditchling Rise, Brighton" → that
+     * house), else its street, else a named place on the map ("Preston Park Surgery").
+     *
+     * @return The point and what it is ("the address", "the street", "the place"); null when there's no map or the map
+     *   doesn't have it, e.g. a street outside the areas it covers.
+     */
+    suspend fun locate(text: String): Located? = if (!file.exists()) null else use { d ->
+        fun point(rows: List<Map<String, Any?>>, how: String) = rows.firstOrNull()?.let { r ->
+            val la = (r["lat"] as? Number)?.toDouble(); val lo = (r["lon"] as? Number)?.toDouble()
+            if (la == null || lo == null) null else Located(la, lo, how)
+        }
+        val parts = text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        for (part in parts) {
+            val m = HOUSE.matchEntire(part) ?: continue
+            val (number, street) = m.destructured
+            point(d.run("MATCH (a:Address) WHERE a.number = \$n AND toLower(a.street) = toLower(\$s) RETURN a.at.latitude AS lat, a.at.longitude AS lon LIMIT 1",
+                mapOf("n" to number, "s" to street)), "the address")?.let { return@use it }
+            point(d.run("MATCH (a:Junction)-[s:STREET]->() WHERE toLower(s.name) = toLower(\$s) RETURN avg(a.at.latitude) AS lat, avg(a.at.longitude) AS lon",
+                mapOf("s" to street)), "the street")?.let { return@use it }
+        }
+        parts.firstOrNull()?.let { name ->
+            val rows = d.run("MATCH (p:Poi) WHERE toLower(p.name) = toLower(\$n) RETURN p.at.latitude AS lat, p.at.longitude AS lon LIMIT 2", mapOf("n" to name))
+            if (rows.size == 1) point(rows, "the place") else null // two of one name: can't tell which
+        }
+    }
+
+    /** A point on the map and what it is, e.g. "the address". */
+    data class Located(val lat: Double, val lon: Double, val how: String)
+
+    /** Deletes the map and Nodel's copy of the region list; the switch stays as it is. */
+    suspend fun delete() = withContext(Dispatchers.IO) { lock.withLock { file.delete(); File(dir, "regions.json").delete(); index = null } }
+
+    /** A line for the screen: what the map covers and its size, or that there's none yet. */
+    suspend fun status(): String {
+        val areas = runCatching { areas() }.getOrDefault(emptyList())
+        if (areas.isEmpty()) return "No map yet."
+        val regions = areas.map { it.region }.distinct()
+        return "Your map: around ${areas.size} ${if (areas.size == 1) "place" else "places"} in ${regions.joinToString()}, " +
+            "${file.length() / 1_000_000} MB. © OpenStreetMap contributors."
+    }
+
+    private fun readAreas(d: Database) = runCatching {
+        d.run("MATCH (a:MapArea) RETURN a.lat AS lat, a.lon AS lon, a.radius_m AS r, a.region AS region").map {
+            Area((it["lat"] as Number).toDouble(), (it["lon"] as Number).toDouble(), (it["r"] as Number).toDouble(), it["region"].toString())
+        }
+    }.getOrDefault(emptyList())
+
+    // Geofabrik's regions with their boundaries, downloaded once and kept.
+    private suspend fun regions(): RegionIndex {
+        index?.let { return it }
+        val f = File(dir, "regions.json")
+        if (!f.exists()) fetch(REGION_LIST, f, "map_regions")
+        return RegionIndex.parse(f.readText()).also { index = it }
+    }
+
+    private fun unmetered(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+    }
+
+    /**
+     * Downloads [url] to [target], resuming a partial download, and writes the request to What left this phone.
+     *
+     * @param feature The ledger's name for it: "map_download" or "map_regions".
+     * @throws IllegalStateException If the server answers with an error, the file is bigger than [maxBytes], or the
+     *   download is incomplete.
+     */
+    private suspend fun fetch(url: String, target: File, feature: String, maxBytes: Long = Long.MAX_VALUE) = withContext(Dispatchers.IO) {
         dir.mkdirs()
-        val part = File(extract(r).path + ".part")
+        val part = File(target.path + ".part")
         var have = part.length()
-        val conn = (URL(r.url).openConnection() as HttpURLConnection).apply {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000; readTimeout = 60_000; instanceFollowRedirects = true
             if (have > 0) setRequestProperty("Range", "bytes=$have-")
         }
         var total = -1L
         val result = runCatching {
-            val code = conn.responseCode
-            total = when (code) {
+            total = when (val code = conn.responseCode) {
                 200 -> { have = 0; conn.contentLengthLong }
                 206 -> conn.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
                 else -> error("HTTP $code")
             }
+            check(total <= maxBytes) { "the map of this region is too big to download: $total bytes" }
             RandomAccessFile(part, "rw").use { out ->
                 if (have == 0L) out.setLength(0)
                 out.seek(have)
@@ -69,54 +194,31 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
                     while (true) {
                         val n = input.read(buf); if (n < 0) break
                         out.write(buf, 0, n); have += n
-                        if (have - last > 2_000_000) { last = have; onProgress(have, total) }
+                        if (have - last > 5_000_000) { last = have; Log.i(TAG, "download: $have of $total bytes") }
                     }
                 }
             }
             check(total <= 0 || part.length() == total) { "incomplete download: ${part.length()} of $total bytes" }
-            check(!extract(r).exists() || extract(r).delete()) { "couldn't replace the old map download" }
-            check(part.renameTo(extract(r))) { "couldn't move the map download into place" }
-            onProgress(have, total)
+            target.delete()
+            check(part.renameTo(target)) { "couldn't move the download into place" }
         }
         conn.disconnect()
-        db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "map_download", consentLevel = "you asked",
-            model = "OpenStreetMap, from download.geofabrik.de", payloadText = "GET ${r.url}", payloadBytes = r.url.length,
+        db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = feature, consentLevel = "you turned on maps for your places",
+            model = "OpenStreetMap, from download.geofabrik.de", payloadText = "GET $url", payloadBytes = url.length,
             responseBytes = (if (total > 0) total else have).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), assertionReportJson = "{}",
             status = if (result.isSuccess) "download" else "failed"))
         result.getOrThrow()
-        extract(r)
-    }
-
-    /**
-     * Builds [r]'s street graph from its downloaded extract, replacing an older one.
-     *
-     * @return What was built and how long it took.
-     * @throws IllegalStateException If the extract isn't downloaded.
-     */
-    suspend fun build(r: MapRegion): StreetGraph.Counts = withContext(Dispatchers.IO) {
-        check(extract(r).exists()) { "${r.name} isn't downloaded" }
-        lock.withLock { StreetGraph.build(extract(r), graph(r), r.name, r.url) { Log.i(TAG, "${r.id}: $it") } }
-    }
-
-    /**
-     * Runs [block] on [r]'s street graph, opened for this call only.
-     *
-     * @throws IllegalStateException If the map isn't built.
-     */
-    suspend fun <T> use(r: MapRegion, block: (Database) -> T): T = withContext(Dispatchers.IO) {
-        check(graph(r).exists()) { "${r.name}'s map isn't built" }
-        lock.withLock { Database(graph(r).absolutePath).use(block) }
     }
 
     companion object {
         const val TAG = "NodelMaps"
-
-        /** The regions Nodel offers; East Sussex holds Brighton and Hove, where Maya (the synthetic demo persona) lives. */
-        val REGIONS = listOf(
-            MapRegion("east-sussex", "East Sussex, with Brighton and Hove", "https://download.geofabrik.de/europe/united-kingdom/england/east-sussex-latest.osm.pbf"),
-        )
-
-        /** The region called [id], e.g. "east-sussex"; null if Nodel doesn't offer it. */
-        fun region(id: String) = REGIONS.firstOrNull { it.id == id }
+        /** How far around each place the map reaches. */
+        const val RADIUS_M = 10_000.0
+        // "41 Ditchling Rise", "38A Ditchling Rise": a house number and a street.
+        private val HOUSE = Regex("^(\\d+[A-Za-z]?)\\s+(\\p{L}[\\p{L}'. -]+)$")
+        // Geofabrik's regions with their boundaries (about 3.5 MB).
+        private const val REGION_LIST = "https://download.geofabrik.de/index-v1.json"
+        // A region bigger than this isn't downloaded by itself (most counties are 20 to 100 MB).
+        private const val MAX_REGION_BYTES = 250_000_000L
     }
 }

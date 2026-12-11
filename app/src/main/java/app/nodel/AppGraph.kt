@@ -251,6 +251,11 @@ class AppGraph private constructor(val context: Context) {
                         // So do pages and pieces Android wouldn't start a model for in the background.
                         EmbedWorker.kick(context)
                         app.nodel.pipeline.OcrWorker.kick(context)
+                        // The map of the user's places grows only while Nodel is open (see Maps); it does nothing when off.
+                        scope.launch {
+                            runCatching { maps.growToPlaces() }.onSuccess { android.util.Log.i(app.nodel.maps.Maps.TAG, "map: $it") }
+                                .onFailure { android.util.Log.w(app.nodel.maps.Maps.TAG, "map didn't grow", it) }
+                        }
                     }
                     override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
                         scope.launch {

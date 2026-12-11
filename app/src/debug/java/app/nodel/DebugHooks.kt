@@ -176,32 +176,28 @@ object DebugHooks {
                 android.util.Log.i("NodelPlaces", "places on=${app.nodel.places.PlaceFences.on(activity.applicationContext)} permitted=${app.nodel.places.PlaceFences.permitted(activity.applicationContext)}")
             }
         }
-        // --es map_download <region>: downloads the region's OpenStreetMap extract (maps/Maps, e.g. east-sussex), logged in
-        // What left this phone. --es map_build <region>: builds its street graph on the phone; logs each step, counts, size.
-        intent.getStringExtra("map_download")?.let { id ->
-            intent.removeExtra("map_download")
-            val r = app.nodel.maps.Maps.region(id) ?: return@let android.util.Log.w("NodelMaps", "no region $id")
+        // --ez map_grow true: grows the map of the user's places now (maps/Maps), on or off, Wi-Fi or not; --ez map_delete true
+        // deletes it; --ez maps_auto true|false sets "Download maps for my places".
+        if (intent.hasExtra("maps_auto")) {
+            graph.maps.auto = intent.getBooleanExtra("maps_auto", false); intent.removeExtra("maps_auto")
+            android.util.Log.i("NodelMaps", "maps for my places: ${graph.maps.auto}")
+        }
+        if (intent.getBooleanExtra("map_grow", false)) {
+            intent.removeExtra("map_grow")
             graph.scope.launch {
-                runCatching { graph.maps.download(r) { have, total -> android.util.Log.i("NodelMaps", "download: $have of $total bytes") } }
-                    .onSuccess { android.util.Log.i("NodelMaps", "downloaded ${r.id}: ${it.length()} bytes") }
-                    .onFailure { android.util.Log.w("NodelMaps", "download failed", it) }
+                runCatching { graph.maps.growToPlaces(force = true) }.onSuccess { android.util.Log.i("NodelMaps", "map: $it; ${graph.maps.status()}") }
+                    .onFailure { android.util.Log.w("NodelMaps", "map didn't grow", it) }
             }
         }
-        intent.getStringExtra("map_build")?.let { id ->
-            intent.removeExtra("map_build")
-            val r = app.nodel.maps.Maps.region(id) ?: return@let android.util.Log.w("NodelMaps", "no region $id")
-            graph.scope.launch {
-                runCatching { graph.maps.build(r) }
-                    .onSuccess { android.util.Log.i("NodelMaps", "built ${r.id}: $it") }
-                    .onFailure { android.util.Log.w("NodelMaps", "build failed", it) }
-            }
+        if (intent.getBooleanExtra("map_delete", false)) {
+            intent.removeExtra("map_delete")
+            graph.scope.launch { graph.maps.delete(); android.util.Log.i("NodelMaps", "map deleted") }
         }
-        // --es map_query "<cypher>" [--es map_region <region>]: runs Cypher on a region's street graph; rows to logcat.
+        // --es map_query "<cypher>": runs Cypher on the map of the user's places; rows to logcat.
         intent.getStringExtra("map_query")?.let { q ->
-            val r = app.nodel.maps.Maps.region(intent.getStringExtra("map_region") ?: "east-sussex")!!
-            intent.removeExtra("map_query"); intent.removeExtra("map_region")
+            intent.removeExtra("map_query")
             graph.scope.launch {
-                runCatching { graph.maps.use(r) { db -> db.runRaw(q) } }
+                runCatching { graph.maps.use { db -> db.runRaw(q) } }
                     .onSuccess { rows -> android.util.Log.i("NodelMaps", "query: ${rows.size} rows"); rows.take(40).forEach { android.util.Log.i("NodelMaps", "  $it") } }
                     .onFailure { android.util.Log.w("NodelMaps", "query failed", it) }
             }

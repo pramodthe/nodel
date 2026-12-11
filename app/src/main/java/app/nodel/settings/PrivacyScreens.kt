@@ -127,7 +127,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
 
 private fun featureLabel(f: String) = when (f) {
     "ask" -> "Question about your notes"; "reflect" -> "Reflect"; "web_search" -> "Web search"; "general" -> "General question"
-    "deep_look" -> "Deep look"; "genui" -> "Answer layout"; "food_photo" -> "Meal photo"; "food_text" -> "Meal estimate"; "device" -> "Phone command"; "map_download" -> "Map download"
+    "deep_look" -> "Deep look"; "genui" -> "Answer layout"; "food_photo" -> "Meal photo"; "food_text" -> "Meal estimate"; "device" -> "Phone command"; "map_download" -> "Map download"; "map_regions" -> "Map regions list"
     else -> f.replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 private fun statusLabel(s: String) = when (s) {

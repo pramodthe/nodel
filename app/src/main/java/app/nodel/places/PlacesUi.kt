@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -27,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,7 +80,8 @@ fun PlacesDialog(graph: AppGraph, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
         title = { Text("Places") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Scrolls: with a few places and the map's section it's taller than the screen.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Remind me at my places", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Switch(checked = on, onCheckedChange = { want ->
@@ -104,6 +108,7 @@ fun PlacesDialog(graph: AppGraph, onDismiss: () -> Unit) {
                     if (ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) picking = true
                     else fine.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }) { Text("I'm here…") }
+                MapSection(graph)
             }
         },
     )
@@ -113,7 +118,10 @@ fun PlacesDialog(graph: AppGraph, onDismiss: () -> Unit) {
             status = "Finding where you are…"
             status = here(ctx)?.let { (lat, lon) ->
                 graph.db.places().put(Place(name = name, lat = lat, lon = lon, source = "here", createdAt = System.currentTimeMillis()))
-                PlaceFences.sync(ctx); null
+                PlaceFences.sync(ctx)
+                // A place somewhere new grows the map, when maps for places are on.
+                graph.scope.launch { runCatching { graph.maps.growToPlaces() } }
+                null
             } ?: "Couldn't find where you are: is the location on?"
         }
     }, onDismiss = { picking = false })
@@ -167,4 +175,29 @@ suspend fun known(graph: AppGraph): List<String> {
     }.mapNotNull { it["name"] as? String }.filter { n -> n.length > 2 && n.none { it.isDigit() } }
     val pharmacies = runCatching { graph.medicines.current().mapNotNull { it.pharmacy } }.getOrDefault(emptyList())
     return (pharmacies + fromMemory).map { it.trim() }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+}
+
+/**
+ * The map of the user's places: the switch that lets Nodel download it by itself, what it covers, and Delete.
+ */
+@Composable
+private fun MapSection(graph: AppGraph) {
+    val t = LocalTokens.current
+    val scope = rememberCoroutineScope()
+    var auto by remember { mutableStateOf(graph.maps.auto) }
+    var refresh by remember { mutableStateOf(0) }
+    val status by produceState("…", refresh) { value = runCatching { graph.maps.status() }.getOrDefault("No map yet.") }
+    Text("Map of my places", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Download maps for my places", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = auto, onCheckedChange = { want ->
+            graph.maps.auto = want; auto = want
+            if (want) scope.launch { runCatching { graph.maps.growToPlaces() }; refresh++ }
+        })
+    }
+    Text("On Wi-Fi, while Nodel is open, Nodel downloads OpenStreetMap's map of the region each of your places is in and " +
+        "keeps the streets, addresses and places around them on this phone. The download asks for the region, never your " +
+        "places, and is listed in What left this phone.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+    Text(status, style = MaterialTheme.typography.bodySmall)
+    if (status != "No map yet." && status != "…") TextButton(onClick = { scope.launch { graph.maps.delete(); refresh++ } }) { Text("Delete the map") }
 }

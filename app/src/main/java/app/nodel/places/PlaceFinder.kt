@@ -224,9 +224,22 @@ class PlaceFinder(private val graph: AppGraph) {
      * @param phrase What the user asked Maps for, e.g. "my dentist".
      */
     suspend fun find(phrase: String, now: LocalDateTime = LocalDateTime.now()): PlaceFinderRules.Result? =
-        runCatching { PlaceFinderRules.find(phrase, facts(now), now) }
+        runCatching { onMap(PlaceFinderRules.find(phrase, facts(now), now)) }
             .onFailure { Log.w(TAG, "couldn't look up \"$phrase\"", it) }.getOrNull()
             .also { Log.i(TAG, "\"$phrase\" → $it") }
+
+    // An address or a place's name that the user's map has becomes its point, found on the phone.
+    private suspend fun onMap(r: PlaceFinderRules.Result?): PlaceFinderRules.Result? {
+        val found = r as? PlaceFinderRules.Result.Found ?: return r
+        if (COORDS.matches(found.maps)) return r
+        val at = runCatching { graph.maps.locate(found.maps) }.getOrNull() ?: return r
+        val why = when {
+            found.why.startsWith("memory knows its name") -> "found by its name on your map"
+            at.how == "the street" -> "${found.why}; your map has the street, not the house number"
+            else -> "${found.why}, placed on your map"
+        }
+        return found.copy(maps = "%.6f,%.6f".format(Locale.ROOT, at.lat, at.lon), why = why)
+    }
 
     /** Everything the rules read, gathered now. */
     suspend fun facts(now: LocalDateTime = LocalDateTime.now()): PlaceFinderRules.Facts = withContext(Dispatchers.IO) {
@@ -253,6 +266,7 @@ class PlaceFinder(private val graph: AppGraph) {
 
     companion object {
         private const val TAG = "NodelPlaces"
+        private val COORDS = Regex("^-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?$")
 
         // Organisations and places, with the places their current facts put them at.
         private const val KNOWN = """MATCH (e:Entity) WHERE e.type IN ['ORGANIZATION', 'LOCATION'] AND NOT (e)-[:MERGED_INTO]->()
