@@ -260,6 +260,7 @@ class MainActivity : ComponentActivity() {
                                                 "open_note" -> (c["noteId"] as? Number)?.toLong()?.let { noteId = it; screen = "detail" }
                                                 // Same, Different, Not sure on a "maybe the same" question.
                                                 "brief_same" -> scope.launch { briefer.answerSame("${c["key"]}", "${c["answer"]}"); version++ }
+                                                "brief_still" -> scope.launch { briefer.answerStill("${c["key"]}", "${c["answer"]}"); version++ }
                                                 // Done, Not yet, Drop it on a check-in's question: kept as from its notification.
                                                 "brief_answer" -> scope.launch {
                                                     app.nodel.agent.loop.Loop.answerOnHome(applicationContext, graph.db.outcomes(),

@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
  * - `--ez memory_drop_unstated true [--ez apply true]`: list (or remove) facts no message states.
+ * - `--ez tidy_now true [--ez dry_run true]`: run the memory tidy now, or say what it would do.
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
  *   notes_remove <file>` deletes them again, with what was learned only from them.
@@ -141,6 +142,15 @@ object DebugHooks {
             intent.removeExtra("memory_drop_question_facts"); intent.removeExtra("apply")
             graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { app.nodel.memory.ShortTermCheck.dropQuestionFacts(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
+            }
+        }
+        // --ez tidy_now true [--ez dry_run true]: runs the memory tidy now (see MemoryTidy), or only says what it would do.
+        if (intent.getBooleanExtra("tidy_now", false)) {
+            val dry = intent.getBooleanExtra("dry_run", false)
+            intent.removeExtra("tidy_now"); intent.removeExtra("dry_run")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.nodel.memory.MemoryTidy(graph, activity.applicationContext).run(dryRun = dry) }
+                    .onFailure { android.util.Log.w(app.nodel.memory.MemoryTidy.TAG, "tidy failed", it) }
             }
         }
         // --ez memory_drop_unstated true [--ez apply true]: facts no message states (left by deleted test chats); listed,

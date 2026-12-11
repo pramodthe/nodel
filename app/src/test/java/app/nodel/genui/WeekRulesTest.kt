@@ -51,4 +51,20 @@ class WeekRulesTest {
         assertEquals(monday, WeekRules.weekShown(d(7, 12)))   // Monday: last week
         assertNull(WeekRules.weekShown(d(10, 12)))            // Thursday
     }
+
+    @Test fun memorysChangesFromNotes() {
+        val r = WeekRules.review(monday, emptyList(), emptyList(), emptyList(), emptyList(), notes = 0, asked = 0, answered = 0,
+            met = listOf(WeekRules.Met("Daniel", d(1, 12)), WeekRules.Met("Rosa", d(3, 12)), WeekRules.Met("Tom", d(2, 3))),
+            ended = listOf(
+                WeekRules.Ended("you live in Hove", d(2, 12), now = "you live in Leeds"),
+                WeekRules.Ended("you use Levetiracetam tablets", d(4, 12), corrected = true),
+                WeekRules.Ended("you want to work at Halcyon", d(5, 12)),
+                WeekRules.Ended("you own a bike", d(10, 12)),   // the week after
+            ))!!
+        assertEquals(listOf(
+            "memory" to "New in memory: Daniel, Rosa.",
+            "changed" to "Changed in memory: “you live in Hove” became “you live in Leeds”; you corrected “you use Levetiracetam tablets”; " +
+                "“you want to work at Halcyon” ended.",
+        ), r.lines.map { it.kind to it.text })
+    }
 }

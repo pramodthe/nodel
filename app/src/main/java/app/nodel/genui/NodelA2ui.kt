@@ -366,6 +366,7 @@ object NodelCatalog {
                         "meal" -> Icons.Outlined.Restaurant to t.mint
                         "question" -> Icons.AutoMirrored.Outlined.HelpOutline to t.violet
                         "same" -> Icons.Outlined.People to t.violet
+                        "still" -> Icons.AutoMirrored.Outlined.HelpOutline to t.link
                         else -> Icons.Outlined.TaskAlt to t.link
                     }
                     // Icon, title and why on top; the buttons get the card's full width underneath, so they stay on one line.
@@ -402,7 +403,14 @@ object NodelCatalog {
                                         .clickable(role = Role.Button) { dispatchAction(event("brief_same", mapOf("key" to r["key"], "answer" to answer))) }
                                         .padding(horizontal = 16.dp, vertical = 8.dp))
                             }
-                            if (kind == "question" || kind == "same") return@FlowRow
+                            // A fact the memory tidy doubts: kept, ended as a correction, or asked another day.
+                            if (kind == "still") listOf("yes" to "Yes", "no" to "No", "later" to "Not sure").forEachIndexed { i, (answer, label) ->
+                                Text(label, style = MaterialTheme.typography.labelLarge, color = if (i == 0) t.inkLabel else t.text,
+                                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (i == 0) t.ink else t.fill)
+                                        .clickable(role = Role.Button) { dispatchAction(event("brief_still", mapOf("key" to r["key"], "answer" to answer))) }
+                                        .padding(horizontal = 16.dp, vertical = 8.dp))
+                            }
+                            if (kind == "question" || kind == "same" || kind == "still") return@FlowRow
                             if (action != null) Text(action, style = MaterialTheme.typography.labelLarge, color = t.inkLabel,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(t.ink)
                                     .clickable(role = Role.Button) { dispatchAction(event("brief_act", mapOf("key" to r["key"], "act" to r["act"], "title" to r["title"]))) }.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -443,6 +451,8 @@ object NodelCatalog {
                             "next" -> Icons.Outlined.CalendarMonth to t.link
                             "goals" -> Icons.Outlined.TaskAlt to t.violet
                             "agent" -> Icons.Outlined.Check to t.link
+                            "memory" -> Icons.Outlined.People to t.violet
+                            "changed" -> Icons.Outlined.AltRoute to t.link
                             else -> Icons.Outlined.EditNote to t.violet
                         }
                         Row(verticalAlignment = Alignment.Top) {

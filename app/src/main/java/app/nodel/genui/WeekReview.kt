@@ -17,9 +17,9 @@ import java.util.Locale
  * coming up the week after (Plans' plans and the user's promises, and appointments in documents), how many notes were
  * written and what check-ins sent. No model, so every line is a record Nodel keeps.
  *
- * Shown on Sunday (the week ending that day) and Monday (the week before), until "Got it". Facts memory learned are
- * left out: a fact read from a document is dated when it was learned, not when it happened, so "what changed" from
- * them would list changes that never happened.
+ * Shown on Sunday (the week ending that day) and Monday (the week before), until "Got it". Memory's changes count only
+ * from notes, the chat and the user's own answers: a fact read from a document is dated the day the document was
+ * added, not when it happened, so "what changed" from documents would list changes that never happened.
  */
 object WeekRules {
     /** A promise kept that week, e.g. "visit Mum", on the day it was answered or shown done. */
@@ -37,7 +37,16 @@ object WeekRules {
     /** A goal and whether it was met that week, e.g. "Write 3 notes a week" and true. */
     data class GoalWeek(val title: String, val met: Boolean)
 
-    /** One line of the review. [kind] is "goals", "kept", "todo", "money", "next" or "notes", for its icon. */
+    /** A person memory first met in a note on [on], e.g. "Daniel". */
+    data class Met(val name: String, val on: LocalDate)
+
+    /**
+     * A fact memory ended on [on], in plain words: [fact], e.g. "you live in Hove"; [now] what replaced it, e.g. "you
+     * live in Leeds"; [corrected] when the user said it was never true.
+     */
+    data class Ended(val fact: String, val on: LocalDate, val now: String? = null, val corrected: Boolean = false)
+
+    /** One line of the review. [kind] is "goals", "kept", "todo", "money", "next", "notes", "memory", "changed" or "agent", for its icon. */
     data class Line(val kind: String, val text: String)
 
     /**
@@ -70,11 +79,13 @@ object WeekRules {
      * @param asked How many questions and reminders check-ins sent in the week; [answered] how many the user answered.
      * @param goals The user's goals and whether each was met that week.
      * @param agent Nodel's own goal that week: promises closed in time, of all those due ([app.nodel.agent.loop.LoopGoal]).
-     * @return The lines, in this order: goals, kept, still to do, spent, next week, notes and check-ins. Each list is cut at
-     *     three, with how many more.
+     * @param met People memory first met in a note, any week: only this week's are listed.
+     * @param ended Facts memory ended, any week: only this week's are listed.
+     * @return The lines, in this order: goals, kept, still to do, spent, next week, notes and check-ins, new in memory,
+     *     changed in memory, Nodel's goal. Each list is cut at three, with how many more.
      */
     fun review(start: LocalDate, kept: List<Done>, open: List<Open>, spent: List<Spend>, ahead: List<Ahead>, notes: Int, asked: Int, answered: Int,
-               goals: List<GoalWeek> = emptyList(), agent: Pair<Int, Int>? = null): Review? {
+               goals: List<GoalWeek> = emptyList(), agent: Pair<Int, Int>? = null, met: List<Met> = emptyList(), ended: List<Ended> = emptyList()): Review? {
         val end = start.plusDays(6)
         fun inWeek(d: LocalDate) = !d.isBefore(start) && !d.isAfter(end)
         val lines = mutableListOf<Line>()
@@ -102,6 +113,16 @@ object WeekRules {
                 if (answered == 0) "none" else if (answered == it) "all of them" else "$answered" },
         )
         if (activity.isNotEmpty()) lines += Line("notes", activity.joinToString("; ").replaceFirstChar { it.uppercase() } + ".")
+        val people = met.filter { inWeek(it.on) }.sortedBy { it.on }.map { it.name }.distinct()
+        if (people.isNotEmpty()) lines += Line("memory", "New in memory: ${some(people)}.")
+        val changes = ended.filter { inWeek(it.on) }.sortedBy { it.on }.map { e ->
+            when {
+                e.corrected -> "you corrected “${e.fact}”"
+                e.now != null -> "“${e.fact}” became “${e.now}”"
+                else -> "“${e.fact}” ended"
+            }
+        }
+        if (changes.isNotEmpty()) lines += Line("changed", "Changed in memory: ${some(changes, "; ")}.")
         agent?.let { (closed, total) ->
             lines += Line("agent", "Nodel's goal, no promise slips by: $closed of $total closed in time (aim ${app.nodel.agent.loop.LoopGoal.TARGET}%).")
         }
@@ -167,7 +188,42 @@ class WeekReview(private val g: AppGraph) {
             if (!Loop.outcomesOn(g.context)) null
             else app.nodel.agent.loop.LoopGoal.current(app.nodel.agent.loop.LoopGoalStore.promises(outcomes), end).takeIf { it.total > 0 }
         }.getOrNull()
-        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered, goals, agent?.let { it.closed to it.total })
+        val (met, ended) = runCatching { memoryWeek() }.getOrDefault(emptyList<WeekRules.Met>() to emptyList())
+        return WeekRules.review(start, kept, open, spent, ahead, notes, sent.size, answered, goals, agent?.let { it.closed to it.total }, met, ended)
+    }
+
+    // The people memory first met in a note, and the facts that ended by a note, a chat message or the user's "No" on
+    // Home's "Still true?" (a correction with no message). Not by a document: its facts are dated when it was added.
+    private suspend fun memoryWeek(): Pair<List<WeekRules.Met>, List<WeekRules.Ended>> = g.memory.use { m ->
+        val types = g.memory.ontology?.relationshipTypes().orEmpty().toSet()
+        fun read(f: String) = app.nodel.chat.SameText.readable(f, types)
+        fun day(v: Any?) = (v as? String)?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
+        val u = mapOf("u" to app.nodel.memory.NodelMemory.USER)
+        val met = m.client.db.runRaw("""
+            MATCH (c:Source {kind: 'note'})-[:HAS_MESSAGE]->(msg:Message)-[:MENTIONS]->(e:Entity {user_id: ${'$'}u})
+            WHERE e.type = 'PERSON' AND toLower(e.name) <> 'user' AND NOT (e)-[:MERGED_INTO]->()
+            WITH e, min(msg.created_at) AS first
+            RETURN e.name AS name, toString(first) AS first
+        """.trimIndent(), u).mapNotNull { r -> WeekRules.Met(r["name"] as? String ?: return@mapNotNull null, day(r["first"]) ?: return@mapNotNull null) }
+        val ended = m.client.db.runRaw("""
+            MATCH (s:Entity {user_id: ${'$'}u})-[:SUBJECT_OF]->(f:Fact) WHERE f.valid_until IS NOT NULL
+            OPTIONAL MATCH (f)-[:OBJECT]->(o:Entity)
+            OPTIONAL MATCH (f)-[:SUPERSEDED_BY]->(:Fact)-[:OBJECT]->(n:Entity)
+            OPTIONAL MATCH (c:Conversation)-[:HAS_MESSAGE]->(:Message {id: f.ended_by_message})
+            RETURN s.name AS s, f.type AS t, coalesce(o.name, f.value_text) AS o, n.name AS now, toString(f.valid_until) AS until,
+                   f.ended AS how, f.ended_by_message AS by, labels(c) AS labels, c.kind AS kind
+        """.trimIndent(), u).mapNotNull { r ->
+            val by = r["by"] as? String
+            val corrected = r["how"] == "corrected"
+            val fromDocument = (r["labels"] as? List<*>).orEmpty().contains("Source") && r["kind"] != "note"
+            if ((by == null && !corrected) || (by != null && fromDocument)) return@mapNotNull null
+            val s = r["s"] as? String ?: return@mapNotNull null
+            val t = r["t"] as? String ?: return@mapNotNull null
+            val o = r["o"] as? String ?: return@mapNotNull null
+            WeekRules.Ended(read("$s $t $o"), day(r["until"]) ?: return@mapNotNull null,
+                (r["now"] as? String)?.let { read("$s $t $it") }, corrected)
+        }
+        met to ended
     }
 
     // Finance's purchases: not a price someone else paid, not cancelled.

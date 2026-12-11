@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -279,6 +281,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var outcomes by remember { mutableStateOf(app.nodel.agent.loop.Loop.outcomesOn(ctx)) }
         var showLoop by remember { mutableStateOf(false) }
         var showGoal by remember { mutableStateOf(false) }
+        var showTidy by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
             if (ok) { checkins = true; loopScope.launch { app.nodel.agent.loop.Loop.setEnabled(ctx, true) } }
@@ -350,6 +353,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             if (checkins && outcomes) YouRow(Icons.Outlined.TaskAlt, t.violet, "Nodel's goal",
                 "No promise you write down slips by: how it's doing, and what it changed to get there", { showGoal = true })
             if (showGoal) app.nodel.agent.loop.LoopGoalDialog(graph.db.outcomes(), onDismiss = { showGoal = false })
+            YouRow(Icons.Outlined.History, t.link, "What the memory tidy did", "Once a day, as you leave Nodel: a weekly copy of memory, leftovers cleared, facts to check", { showTidy = true })
+            if (showTidy) TidyLogDialog(app.nodel.memory.MemoryTidy(graph, ctx).log().map { app.nodel.memory.TidyRules.line(it) }, onDismiss = { showTidy = false })
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
             if (showLoop) app.nodel.agent.loop.LoopLogDialog(onDismiss = { showLoop = false })
             val widgets = ctx.getSystemService(android.appwidget.AppWidgetManager::class.java)
@@ -707,9 +712,30 @@ suspend fun deleteEverything(ctx: Context, graph: AppGraph) = withContext(Dispat
     app.nodel.agent.loop.Loop.clear(ctx)
     runCatching { app.nodel.agent.loop.Loop.start(ctx) }
     runCatching { graph.forgetMemory() }.onFailure { android.util.Log.w("NodelMemory", "couldn't empty memory", it) }
-    listOf("audio", "photos", "docs", "food").forEach { File(ctx.filesDir, it).deleteRecursively() }
+    listOf("audio", "photos", "docs", "food", app.nodel.memory.MemoryTidy.BACKUPS).forEach { File(ctx.filesDir, it).deleteRecursively() }
+    ctx.getSharedPreferences("tidy", Context.MODE_PRIVATE).edit().clear().apply()
     withContext(Dispatchers.Main) { ConversationStore.clear(ctx) }
     ctx.cacheDir.deleteRecursively()
 }
 private const val TILE_BY_HAND = "Your phone didn't show the prompt, so add it by hand: swipe down twice from the top, tap the pencil (Edit), " +
     "find Ask Nodel with Nodel's mic, and drag it up into your tiles."
+
+/** What the memory tidy did ([app.nodel.memory.MemoryTidy]): its last runs, newest first, one line each. */
+@Composable
+private fun TidyLogDialog(lines: List<String>, onDismiss: () -> Unit) {
+    val t = LocalTokens.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        title = { Text("Memory tidy") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Once a day, as you leave Nodel, rules look after memory on this phone: a copy every week, names nothing " +
+                    "uses any more removed, and facts your notes don't quite say asked about on Home. No model; nothing is sent.",
+                    style = MaterialTheme.typography.bodySmall, color = t.muted)
+                if (lines.isEmpty()) Text("Not run yet.", style = MaterialTheme.typography.bodyMedium)
+                lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        },
+    )
+}

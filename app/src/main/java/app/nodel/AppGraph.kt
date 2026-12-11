@@ -240,7 +240,14 @@ class AppGraph private constructor(val context: Context) {
                         EmbedWorker.kick(context)
                         app.nodel.pipeline.OcrWorker.kick(context)
                     }
-                    override fun onStop(owner: androidx.lifecycle.LifecycleOwner) { scope.launch { memory.onBackground() } }
+                    override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
+                        scope.launch {
+                            memory.onBackground()
+                            // The memory tidy, once a day, as the user leaves (no model: see MemoryTidy).
+                            runCatching { app.nodel.memory.MemoryTidy(this@AppGraph, context).runIfDue() }
+                                .onFailure { android.util.Log.w(app.nodel.memory.MemoryTidy.TAG, "tidy failed", it) }
+                        }
+                    }
                 })
             }
             EmbedWorker.kick(context)

@@ -61,6 +61,23 @@ object BriefRules {
             (listOf(why) + facts).joinToString("\n") { it.replaceFirstChar { c -> c.uppercase() } }, null, null, 1)
     }
 
+    /**
+     * A "Still true?" question for Home: a fact the memory tidy found its own note doesn't quite say
+     * ([app.nodel.memory.TidyRules.Doubt]), e.g. "Still true: you use Levetiracetam tablets?", answered Yes, No or Not
+     * sure on its card.
+     *
+     * @param fact The fact in plain words, e.g. "you use Levetiracetam tablets".
+     * @param written The day of the note it came from; null if not from a note.
+     * @param said The start of that note's words.
+     * @return The item, after a due check-in question and a "maybe the same" (rank 1).
+     */
+    fun still(factId: String, fact: String, noteId: Long?, written: LocalDate?, said: String): Item {
+        val quote = said.let { if (it.length > 90) it.take(87).trimEnd() + "…" else it }
+        val from = written?.let { "your note of ${it.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK))}" } ?: "a note"
+        return Item("still:$factId", "still", "Still true: $fact?",
+            "Memory learned it from $from, whose words don't quite say it" + (if (quote.isNotEmpty()) ": “$quote”" else "."), noteId, null, 1)
+    }
+
     /** When "Remind me" on a promise rings: overdue or undated → tomorrow 9:00; due today → 18:00 (or in an hour); later → that day, 9:00. */
     fun remindAt(kind: String, due: LocalDate?, now: LocalDateTime): LocalDateTime = when {
         // Due today: this evening, or in 30–90 minutes (on the hour) if it's already evening.
@@ -140,6 +157,22 @@ class Brief(private val g: AppGraph, private val context: Context) {
         android.util.Log.i("NodelBrief", "maybe the same on Home: ${pair.aName} / ${pair.bName} → $answer: ${r.getOrNull()?.action ?: r.exceptionOrNull()}")
     }
 
+    /**
+     * Answers Home's "Still true?": Yes keeps the fact and it isn't asked again; No ends it as a correction
+     * ([app.nodel.memory.MemoryTidy.correct]); "later" asks again another day. Either way no other such question comes
+     * today.
+     *
+     * @param key The item's key, e.g. "still:<fact id>".
+     * @param answer "yes", "no" or "later".
+     */
+    suspend fun answerStill(key: String, answer: String, today: LocalDate = today()) {
+        prefs.edit().putString("still_day", today.toString()).apply()
+        if (answer == "later") { mark(key, "later", today); return }
+        val ended = answer == "no" && runCatching { app.nodel.memory.MemoryTidy(g, context).correct(key.removePrefix("still:")) }.getOrDefault(false)
+        mark(key, "done", today)
+        android.util.Log.i("NodelBrief", "still true on Home: $key → $answer${if (ended) " (ended as corrected)" else ""}")
+    }
+
     /** Done = hidden for good; Later = hidden until tomorrow. */
     fun mark(key: String, action: String, today: LocalDate = LocalDate.now()) {
         prefs.edit().putString(key, if (action == "done") "done" else "until:${today.plusDays(1)}").apply()
@@ -178,7 +211,15 @@ class Brief(private val g: AppGraph, private val context: Context) {
                     listOf(line(p.aName, p.aFacts), line(p.bName, p.bFacts)))
             }
         }.getOrNull()
-        return (listOfNotNull(question, same) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
+        // One "Still true?" a day at most, about a fact the memory tidy found its note doesn't quite say.
+        val still = if (prefs.getString("still_day", null) == today.toString()) null else runCatching {
+            val types = g.memory.ontology?.relationshipTypes().orEmpty().toSet()
+            app.nodel.memory.MemoryTidy(g, context).doubts().firstOrNull { !hidden("still:${it.factId}", today) }?.let { d ->
+                BriefRules.still(d.factId, app.nodel.chat.SameText.readable(d.fact, types), d.noteId,
+                    d.written?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, d.said)
+            }
+        }.getOrNull()
+        return (listOfNotNull(question, same, still) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
     }
 
     /** How many items Home shows; the rest wait for tomorrow's brief or a Done. */
