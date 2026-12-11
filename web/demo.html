@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nodel: Maya's memory</title>
+  <meta name="description" content="Nodel's memory graph for Maya, a synthetic demo persona, exported from the phone and rebuilt in your browser with Relate.">
+  <meta name="theme-color" content="#F2F3F5">
+  <link rel="icon" href="mascot.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/index.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="disc" href="./" aria-label="What is Nodel?"><img src="mascot.png" alt="" width="45" height="45"></a>
+      <div>
+        <h1>Maya's memory</h1>
+        <p class="lede">The memory graph <a href="./">Nodel</a> keeps on the phone, for Maya, a made-up person.
+          It was exported from the phone and is rebuilt here, in your browser, with <a href="https://relatedb.ai">Relate</a> running as WebAssembly.
+          Nothing you do here is sent anywhere.</p>
+      </div>
+    </div>
+    <p id="status" class="status">Loading Relate…</p>
+  </header>
+
+  <main>
+    <section id="why" aria-labelledby="why-h">
+      <h2 id="why-h">Why Relate</h2>
+      <p class="hint">Nodel keeps Maya's memory in <a href="https://github.com/relatedb/relate">Relate</a>, Neo4j's embedded graph
+        database, inside the app on her phone. Each point has something to try on this page.</p>
+      <ul class="why-list">
+        <li><strong>A graph database inside the app</strong>
+          <p>Relate runs in Nodel's own process, with no server: with no network, the whole memory is still there and answers
+            Cypher. This page runs the same engine, as WebAssembly.</p>
+          <a href="#cy-h" data-sample="Who knows whom">Run a query</a></li>
+        <li><strong>One file per store, like drives</strong>
+          <p>Memory, the map, a weekly backup and each export are separate Relate files. Each can be copied or handed over by
+            itself, and read without Nodel: a laptop's <code>relate</code> tool opens it.</p>
+          <a href="#file-h">Get Maya's memory file</a></li>
+        <li><strong>A map that needs no internet</strong>
+          <p>OpenStreetMap's streets around Maya's places are a graph in a Relate file of their own. "Cafés near me" is one query
+            on a point index, and walks follow the streets.</p>
+          <a href="#map-h" data-chip="Cafés">Find cafés near Maya</a></li>
+        <li><strong>Secrets that stay on the phone</strong>
+          <p>Passwords, codes and ID numbers are records copied exactly as written, shown but never spoken in Live, and left out
+            of an export unless chosen, as they are out of this one.</p>
+          <a href="#about">What this page leaves out</a></li>
+        <li><strong>A model picks the query; Cypher answers</strong>
+          <p>For health and money questions a small model only chooses one of a few fixed queries, so amounts and dates come from
+            the graph: 100% of key points, against 45% and 60% from the documents and notes. Here, rules choose.</p>
+          <a href="#ask-h" data-ask="What happened with Halcyon over time?">Ask one and see its Cypher</a></li>
+        <li><strong>Facts with dates</strong>
+          <p>Each fact keeps when it began, when it ended and what replaced it, so a question about January gets January's
+            answer.</p>
+          <a href="#ask-h" data-ask="Where will I live from January?">Where will I live from January?</a></li>
+        <li><strong>Questions that follow links</strong>
+          <p>Memory's links work out who "Daniel's sister" is, and a note about Gemma counts for Halcyon in a pattern because the
+            graph says she works there.</p>
+          <a href="#ask-h" data-ask="When did I meet Daniel's sister?">When did I meet Daniel's sister?</a></li>
+        <li><strong>Every fact traceable</strong>
+          <p>A fact keeps its exact quote and the note it came from, and Relate's graph type refuses a record that breaks its
+            agent's ontology.</p>
+          <a href="#who-h" data-person="Priya">See Priya's facts and notes</a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="graph-h">
+      <h2 id="graph-h">The graph</h2>
+      <p class="hint">The page Nodel's Memory screen shows: Maya's people, places and things (circles), and what Nodel's agents read
+        from her notes (squares). Tap one for what memory knows about it, each fact with its dates. The slider at the bottom shows
+        memory as it was after each note. <a href="graph.html">Open it full screen</a>.</p>
+      <iframe class="graph" src="graph.html" title="Maya's memory graph" loading="lazy"></iframe>
+    </section>
+
+    <section aria-labelledby="map-h">
+      <h2 id="map-h">The map</h2>
+      <p class="hint">Nodel's own map of Maya's places, from OpenStreetMap, as the phone downloads and keeps it: the streets are
+        drawn from its street graph, with no map service. Pick a chip to find places around the middle of the map (a Cypher
+        query on Relate's point index), then Walk to draw the way; tap one of Maya's places for its card. Drag to move;
+        pinch, or Ctrl + scroll, to zoom.</p>
+      <div id="map-chips" class="chips map-chips" aria-label="Find places around the middle of the map"></div>
+      <div class="map-wrap">
+        <canvas id="map" aria-label="Map of Maya's places on Brighton's streets"></canvas>
+        <div class="map-tools">
+          <button type="button" id="map-in" aria-label="Zoom in">+</button>
+          <button type="button" id="map-out" aria-label="Zoom out">−</button>
+          <button type="button" id="map-home">Centre</button>
+        </div>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      </div>
+      <div id="map-results" class="map-results" hidden></div>
+      <details id="map-cypher-box" hidden>
+        <summary>The Cypher it ran</summary>
+        <pre id="map-cypher"></pre>
+      </details>
+      <div id="map-card" class="card map-card" hidden></div>
+      <p id="map-status" class="status">Loading the map…</p>
+    </section>
+
+    <section aria-labelledby="patterns-h">
+      <h2 id="patterns-h">Patterns</h2>
+      <p class="hint">Nodel's Home card, worked out here by the same rules: a person, organisation or place that keeps coming up
+        around a missed dose or a drained week in Maya's notes. Memory's graph says who is who: a note naming Gemma counts for
+        Halcyon, where memory says she works.</p>
+      <div id="patterns">Working them out…</div>
+      <details>
+        <summary>The Cypher it used</summary>
+        <pre id="patterns-cypher"></pre>
+      </details>
+    </section>
+
+    <section aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask about time</h2>
+      <p class="hint">Answered as Nodel's History helper answers on the phone: by rules and Cypher over the graph, as on Fri 11 Dec 2026, the day this memory was exported. No model.</p>
+      <form id="ask" autocomplete="off">
+        <input id="q" type="text" placeholder="When did I meet Daniel?" aria-label="Your question" disabled>
+        <button type="submit" disabled>Ask</button>
+      </form>
+      <div id="examples" class="chips"></div>
+      <div id="answer" class="answer" hidden>
+        <p id="answer-text"></p>
+        <details>
+          <summary>The Cypher it ran</summary>
+          <pre id="answer-cypher"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="who-h">
+      <h2 id="who-h">People, places and things</h2>
+      <p class="hint">Tap one: what memory holds about them, with each fact's own dates, and the notes that name them.</p>
+      <div id="people" class="chips"></div>
+      <div id="card" class="card" hidden></div>
+    </section>
+
+    <section aria-labelledby="file-h">
+      <h2 id="file-h">The memory file</h2>
+      <p class="hint">The same memory as Nodel exports it from the phone (You → Export my memory, "memories only"): one Relate file,
+        <a href="maya-memory.rl" download>maya-memory.rl</a> (2 MB). Open it with Relate 1.6.0 or newer:</p>
+      <pre>relate query --database maya-memory.rl "MATCH (e:Entity)-[:SUBJECT_OF]->(f:Fact) RETURN e.name, f.type LIMIT 10"</pre>
+    </section>
+
+    <section aria-labelledby="cy-h">
+      <h2 id="cy-h">Cypher</h2>
+      <p class="hint">The whole graph is yours to query. It's a copy in your browser, so nothing you run changes Maya's phone.</p>
+      <div id="samples" class="chips"></div>
+      <textarea id="cypher" spellcheck="false" aria-label="Cypher query" disabled>MATCH (s:Entity)-[:SUBJECT_OF]->(f:Fact)-[:OBJECT]->(o:Entity)
+WHERE s.name = 'user'
+RETURN f.type AS fact, o.name AS what, toString(date(f.valid_from)) AS since
+ORDER BY since</textarea>
+      <button id="run" disabled>Run</button>
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <footer id="about">
+    <p>Maya and everything she wrote are synthetic, the same notes as <code>testdata/maya</code> in Nodel's repository. Left out of
+      this export: the records Nodel's Personal agent keeps (ID numbers, passwords, addresses), the Ask chat, and the notes' vectors.
+      The notes keep Maya's words, so a note that gives her made-up NHS number still shows it. The map's streets and places are
+      OpenStreetMap's (© OpenStreetMap contributors, ODbL); Maya's home pin is on her street, not at a house. Source: <code>web/</code>.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

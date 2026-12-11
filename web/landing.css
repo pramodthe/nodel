@@ -1,0 +1,145 @@
+/* The landing page (index.html). Colours, radii and the page wash come from style.css, which mirrors the app's theme;
+   this file only lays the page out. One exception to the app's five text sizes: the hero's headline. */
+.landing nav.top, .landing header.hero, .landing main, .landing footer.foot { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.landing figure { margin: 0; }
+.landing a { text-underline-offset: 3px; }
+
+/* Top bar */
+.landing nav.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; }
+.landing .mark { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none; }
+.landing .mark .disc { width: 34px; height: 34px; }
+.landing .links { display: flex; align-items: center; gap: 22px; }
+.landing .links a { color: var(--text); text-decoration: none; font-weight: 500; }
+.landing .links a:hover { text-decoration: underline; }
+
+/* Pills, as the app's: ink for the main action, white for the other. */
+.landing .pill, .landing .quiet { display: inline-flex; align-items: center; border-radius: 999px; padding: 9px 16px; font-weight: 500; text-decoration: none; }
+.landing .pill { background: var(--ink); color: var(--ink-label); }
+.landing .links .pill { color: var(--ink-label); }
+.landing .links .pill:hover { text-decoration: none; }
+.landing .quiet { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.landing .big { padding: 13px 22px; }
+.landing .pill:hover { background: #2B2E35; }
+.landing .quiet:hover { background: var(--fill); }
+
+/* Hero: the pitch, and one real note followed through Nodel. */
+.landing header.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding-top: 64px; padding-bottom: 24px; }
+.landing .hero h1 { margin: 0 0 18px; font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -0.035em; }
+.landing .sub { margin: 0; font-size: 16px; line-height: 25px; color: var(--muted); max-width: 34em; }
+.landing .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 18px; }
+.landing .fine { margin: 0; font-size: 12px; line-height: 17px; color: var(--faint); max-width: 40em; }
+
+.landing .story { background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 20px; }
+.landing .step { background: var(--fill); border-radius: var(--r-inner); padding: 14px 16px; }
+.landing .when { margin: 0 0 4px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.landing .said, .landing .ask .a { margin: 0; font-size: 14px; line-height: 21px; }
+.landing mark { background: var(--highlight, #FFF1B8); color: var(--text); padding: 0 2px; border-radius: 4px; }
+.landing .arrow { margin: 0 0 0 24px; padding: 10px 0 10px 14px; border-left: 2px solid var(--line); font-size: 11px; line-height: 16px; color: var(--faint); }
+.landing .step.fact { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); padding: 8px 12px; }
+.landing .fact svg { display: block; width: 100%; height: auto; }
+.landing .fact .edge { stroke: #C9CDD4; stroke-width: 2; }
+.landing .fact .edge.new { stroke: var(--link); stroke-width: 2.5; }
+.landing .fact circle.you { fill: var(--link); }
+.landing .fact circle.person { fill: var(--violet); }
+.landing .fact circle.new { stroke: #FFE58A; stroke-width: 5; paint-order: stroke; }
+.landing .fact .name { font: 600 12px "Inter Variable", Inter, system-ui, sans-serif; fill: var(--text); }
+.landing .fact .label { font: 500 11px "Inter Variable", Inter, system-ui, sans-serif; fill: var(--muted); }
+.landing .fact .hot { fill: var(--link); }
+.landing .ask .q { margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.landing .ask .how { margin: 8px 0 0; font-size: 11px; line-height: 16px; color: var(--muted); }
+
+/* One moment of motion, on load: the names are marked, the new fact is drawn, then the answer appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .story mark { background: linear-gradient(#FFF1B8, #FFF1B8) no-repeat 0 0 / 0% 100%; animation: nodel-mark 0.6s 0.5s ease-out forwards; }
+  .landing .fact .edge.new { stroke-dasharray: 46; stroke-dashoffset: 46; animation: nodel-draw 0.6s 1.3s ease-out forwards; }
+  .landing .fact circle.new, .landing .fact .hot, .landing .fact .label.hot + .label { opacity: 0; animation: nodel-show 0.4s 1.7s ease-out forwards; }
+  .landing .story .ask { opacity: 0; transform: translateY(6px); animation: nodel-rise 0.5s 2.3s ease-out forwards; }
+}
+@keyframes nodel-mark { to { background-size: 100% 100%; } }
+@keyframes nodel-draw { to { stroke-dashoffset: 0; } }
+@keyframes nodel-show { to { opacity: 1; } }
+@keyframes nodel-rise { to { opacity: 1; transform: none; } }
+
+/* Bands: open on the page, white cards inside. */
+.landing section.band { background: none; box-shadow: none; border-radius: 0; padding: 72px 0 0; margin: 0; }
+.landing h2 { margin: 0 0 6px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.landing .lead { margin: 0 0 28px; font-size: 14px; line-height: 21px; color: var(--muted); max-width: 46em; }
+
+/* What it does: the app's own screens. */
+.landing .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.landing .screens img { display: block; width: 100%; height: auto; border: 5px solid var(--ink); border-radius: 30px; box-shadow: var(--shadow); background: var(--ink); }
+.landing .screens figcaption { margin-top: 14px; font-size: 12px; line-height: 17px; color: var(--muted); }
+.landing .screens figcaption strong { display: block; margin-bottom: 2px; font-size: 14px; line-height: 20px; color: var(--text); }
+
+/* How it works: four stages in order, the Relate stage outlined. */
+.landing .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; counter-reset: stage; }
+.landing .stage { position: relative; background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 20px; counter-increment: stage; }
+.landing .stage::before { content: counter(stage); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--fill); font-size: 12px; font-weight: 600; color: var(--muted); }
+.landing .stage:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: -21px; width: 9px; height: 9px;
+  border-top: 2px solid var(--faint); border-right: 2px solid var(--faint); transform: translateY(-50%) rotate(45deg); }
+.landing .stage.relate { box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+.landing .stage h3 { margin: 12px 0 10px; font-size: 16px; line-height: 22px; font-weight: 600; }
+.landing .stage ul { list-style: none; margin: 0; padding: 0; }
+.landing .stage li { margin: 0 0 8px; font-size: 12px; line-height: 17px; color: var(--muted); }
+.landing .stage li b { color: var(--text); font-weight: 600; }
+.landing .rule { margin: 12px 0 0; padding: 10px 12px; background: var(--fill); border-radius: var(--r-small); font-size: 12px; line-height: 17px; font-weight: 500; }
+.landing .files li { position: relative; padding-left: 30px; margin-bottom: 12px; }
+.landing .files code { display: block; font-size: 12px; font-weight: 600; color: var(--text); }
+.landing .drive { position: absolute; left: 0; top: 1px; width: 20px; height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke='%232F5BEA' stroke-width='1.6'%3E%3Cellipse cx='10' cy='5' rx='8' ry='3'/%3E%3Cpath d='M2 5v12c0 1.7 3.6 3 8 3s8-1.3 8-3V5'/%3E%3Cpath d='M2 11c0 1.7 3.6 3 8 3s8-1.3 8-3'/%3E%3C/svg%3E") no-repeat center / contain; }
+
+/* Why Relate: eight reasons, each a link into the demo. */
+.landing .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.landing .reasons a { display: flex; flex-direction: column; gap: 4px; background: var(--card); border-radius: var(--r-inner); box-shadow: var(--shadow);
+  padding: 16px; color: var(--text); text-decoration: none; }
+.landing .reasons a:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+.landing .reasons strong { font-size: 14px; line-height: 20px; }
+.landing .reasons span { font-size: 12px; line-height: 17px; color: var(--muted); }
+
+/* Results */
+.landing .results { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow);
+  overflow: hidden; font-size: 14px; line-height: 20px; }
+.landing .results th, .landing .results td { padding: 14px 20px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.landing .results tr:last-child th, .landing .results tr:last-child td { border-bottom: 0; }
+.landing .results thead th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.landing .results tbody th { font-weight: 500; color: var(--text); }
+.landing .results td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+.landing .results td:last-child { color: var(--muted); }
+
+/* Privacy, and the last call to try it. */
+.landing section.band.privacy { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 72px; padding: 28px 32px;
+  background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.landing .privacy .lead { margin: 0; }
+.landing .privacy .pill { flex: none; }
+
+.landing footer.foot { padding-top: 40px; padding-bottom: 48px; font-size: 12px; line-height: 18px; color: var(--muted); }
+.landing footer.foot p { margin: 0 0 6px; }
+
+@media (max-width: 960px) {
+  .landing header.hero { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; }
+  .landing .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing .stage::after { display: none; }
+  .landing .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .landing nav.top, .landing header.hero, .landing main, .landing footer.foot { padding-left: 16px; padding-right: 16px; }
+  .landing .links { gap: 14px; }
+  .landing .links a:not(.pill):not([href*="github"]) { display: none; }
+  .landing .hero h1 { font-size: 36px; line-height: 40px; }
+  .landing .big { flex: 1 1 auto; justify-content: center; }
+  .landing section.band { padding-top: 56px; }
+  .landing .screens { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding-bottom: 8px; }
+  .landing .screens figure { flex: 0 0 64%; scroll-snap-align: start; }
+  .landing .flow { grid-template-columns: 1fr; gap: 28px; }
+  .landing .stage:not(:last-child)::after { display: block; top: auto; bottom: -19px; right: 50%; transform: translateX(50%) rotate(135deg); }
+  .landing .reasons { grid-template-columns: 1fr; }
+  .landing .results th, .landing .results td { padding: 12px 14px; }
+  .landing .results thead { display: none; }
+  .landing .results tr { display: grid; grid-template-columns: auto 1fr; border-bottom: 1px solid var(--line); }
+  .landing .results tr:last-child { border-bottom: 0; }
+  .landing .results tbody th { grid-column: 1 / span 2; border-bottom: 0; padding-bottom: 2px; }
+  .landing .results td { border-bottom: 0; padding-top: 0; }
+  .landing section.band.privacy { flex-direction: column; align-items: flex-start; padding: 22px; }
+}
