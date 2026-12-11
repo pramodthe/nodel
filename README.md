@@ -21,7 +21,7 @@ Every note and document is a **source** of that graph: edit a note and memory fo
 **Everything runs on the phone. Nothing you write leaves it.**
 
 - **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU. An optional sixth, **GLiNER2.5 base** (194M parameters, on the CPU), marks the names in a note for memory.
-- **No cloud, no account, no server.** The network is used only to download the models, once. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) stays at zero.
+- **No cloud, no account, no server.** The network is used only to download the models, once, and, if you turn on maps for your places, OpenStreetMap's map of the regions they're in. There is no API key to paste and no request to redact: the privacy ledger (*What left this phone*) lists each map download word for word, and nothing else.
 - **Splitting the work is what makes a small model good enough.** Asked alone to pull facts out of a message, LFM3-1.7B scored **0.22** facts F1 on relate-memory's gold set. With GLiNER2.5 naming the things, code listing every fact the ontology allows between them, d1 answering yes or no to each, and a yes counting only with a word for it near the fact ("works", "my sister"), it scores **0.90** (0.89 on a held-out set) in about 2 s a message: higher than the 4B model this replaced (0.52 at 12.7 s). [What we learned](#what-we-learned-about-small-models-on-a-phone).
 - **We don't trust the model.** A model proposes; code keeps a fact only if its quote is found in your exact words, resolves dates itself, and checks every phone action before it runs.
 - **Your memory is one file you own, made of blocks you choose to share.** Some of what you keep must never leave with the rest: a Wi-Fi password, a door code, an NHS number. In Nodel's Relate graph, memory's people, places and facts and each agent's records (Health, Money, Plans, Personal details) are separate blocks, each with its own ontology, so **You → Export my memory** lets you pick which blocks go into the file: personal details stay out unless you put them in. The file then works like a flash drive for your memory: one Relate `.rl` file you hand to the share sheet; on a laptop the `relate` tool queries it in Cypher, and Relate's read-only MCP server lets an assistant such as Claude Desktop answer from it without being able to change it ([how](docs/memory-on-laptop.md)).
@@ -622,7 +622,7 @@ flowchart LR
   subgraph APP["Nodel's process · Kotlin"]
     direction TB
     NM["NodelMemory<br/>one writer"]
-    LIB["relate-memory<br/>0.3.0"]
+    LIB["relate-memory<br/>0.3.1"]
     AG["Agents'<br/>graphs"]
     ONT["Ontology<br/>rules, one<br/>per agent"]
     ASKS["Agents'<br/>answers"]
@@ -716,7 +716,7 @@ one sentence from the notes that name the person ("Aunt Carol is Mum's younger s
 
 ### The context graph: every note is a source
 
-Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.0, the author's open-source memory library, on [Relate](https://github.com/relatedb/relate) 1.6.0, an embedded graph database (`memory.rl`, Cypher), from Neo4j's official Android package (`ai.relatedb:relate-android`). Relate 1.6.0 upgraded the 1.4.0 memory file it was given, one way; a laptop's `relate` tool must be 1.6.0 or newer to open it.
+Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.1, the author's open-source memory library, on [Relate](https://github.com/relatedb/relate) 1.6.0, an embedded graph database (`memory.rl`, Cypher), from Neo4j's official Android package (`ai.relatedb:relate-android`). Relate 1.6.0 upgraded the 1.4.0 memory file it was given, one way; a laptop's `relate` tool must be 1.6.0 or newer to open it.
 
 - **Sources.** Every note and document is a *source* (`addSource`): searchable at once, then learned one part at a time (`learnSource`). Calendar events and starred contacts are sources too, each behind a switch in Settings (off by default). A `Connector` interface (`memory/sources/`) adds more; Gmail is the interface only so far.
 - **Facts quote their words.** The models propose entities, facts and preferences; the library keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact words. Each fact links to the source it came from.
@@ -962,7 +962,7 @@ its report in [`bench/results`](bench/results) and [`bench/extraction`](bench/ex
 ## Privacy model and honest limits
 
 - **On the phone:** notes, recordings, photos, the graph, vectors, the health log, the ledger, and every model. Backups are disabled. *Delete everything* wipes it all (the models are kept).
-- **Nothing you write leaves the phone.** Every model runs on it. The network is used only to download the models from Liquid AI's public Hugging Face repositories (and GLiNER2.5 from Fastino's, at a pinned revision): plain file downloads, with nothing about you in them.
+- **Nothing you write leaves the phone.** Every model runs on it. The network is used only to download the models from Liquid AI's public Hugging Face repositories (and GLiNER2.5 from Fastino's, at a pinned revision) and, if you turn on maps for your places, OpenStreetMap's region list and the regions your places are in (from Geofabrik): plain file downloads, with nothing about you in them. A region is found on the phone, so the request names a county, never a place.
 - **Checkable:** the [privacy ledger](#the-privacy-ledger) would list any request sent off the phone, word for word; in this build it stays at zero.
 - **The phone is the boundary.** Anyone who can open your unlocked phone can open Nodel; the data is as safe as the phone.
 - **Models can be wrong.** Every fact carries the quote it came from, and every answer its citations, so you can check. A small model can cite the wrong note or miss a fact a sentence implies.
@@ -1100,7 +1100,7 @@ testdata/maya/           the synthetic golden set
 | Plans and promises: plans with their day and time, who promised what to whom, deadlines, from the notes and documents into Plans' part of the graph | Working on the reference device, in Ask (no screen of its own yet) |
 | Actions: what you asked Nodel to do on the phone, from the Activity log into Actions' part of the graph | Working on the reference device, in Ask; the demo history is synthetic |
 | UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
-| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
+| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.1 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, made of the blocks you choose (Personal details off by default); "memories only" about 15 s, "everything" about 20 minutes (190 MB of vectors); opened with `relate` 1.6.0 or newer and served read-only over MCP on a Mac |
 | Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, follow-up questions about your own promises and deadlines (Done / Not yet / Drop it), answered in Ask ("Did I keep my promises?", [kept](bench/results/followups/kept.md)), quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7, and the follow-ups' own replay) |
 | Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model; ML Kit's text recognition and image labels and Android's speech recognizer (replaced by LFM3-Omni and d1) |
