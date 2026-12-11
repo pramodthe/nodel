@@ -22,6 +22,14 @@
   </header>
 
   <main>
+    <section aria-labelledby="graph-h">
+      <h2 id="graph-h">The graph</h2>
+      <p class="hint">The page Nodel's Memory screen shows: Maya's people, places and things (circles), and what Nodel's agents read
+        from her notes (squares). Tap one for what memory knows about it, each fact with its dates. The slider at the bottom shows
+        memory as it was after each note. <a href="graph.html">Open it full screen</a>.</p>
+      <iframe class="graph" src="graph.html" title="Maya's memory graph" loading="lazy"></iframe>
+    </section>
+
     <section aria-labelledby="ask-h">
       <h2 id="ask-h">Ask about time</h2>
       <p class="hint">Answered as Nodel's History helper answers on the phone: by rules and Cypher over the graph, as on Fri 11 Dec 2026, the day this memory was exported. No model.</p>
@@ -67,8 +75,9 @@ ORDER BY since</textarea>
   </main>
 
   <footer>
-    <p>Maya and everything she wrote are synthetic. Personal details (ID numbers, passwords, addresses), the chat and the
-      notes' vectors were left out of this export. Source: <code>web/</code> in Nodel's repository.</p>
+    <p>Maya and everything she wrote are synthetic, the same notes as <code>testdata/maya</code> in Nodel's repository. Left out of
+      this export: the records Nodel's Personal agent keeps (ID numbers, passwords, addresses), the Ask chat, and the notes' vectors.
+      The notes keep Maya's words, so a note that gives her made-up NHS number still shows it. Source: <code>web/</code>.</p>
   </footer>
   <script type="module" src="app.js"></script>
 </body>
