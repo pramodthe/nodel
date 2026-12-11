@@ -210,14 +210,14 @@ object DebugHooks {
             graph.maps.debugHere = v.takeUnless { it == "off" }
             android.util.Log.i("NodelMaps", "here: ${graph.maps.debugHere ?: "the phone's location"}")
         }
-        // --es calendar maya | off: a made-up calendar for Plans' answers (plans/PlansCalendar), Maya's events from
+        // --es calendar maya | off: a made-up calendar for answers (core/time/PhoneCalendar: Plans' and the phone agent's), Maya's events from
         // testdata/maya/calendar.jsonl (copied to the debug assets), so tests never read the phone's real calendar; "off"
-        // goes back to the phone's. The phone agent's own calendar reads ("Am I free on Saturday?") don't use it.
+        // goes back to the phone's. While it is set, the phone agent doesn't change the phone's calendar either.
         intent.getStringExtra("calendar")?.let { v ->
             intent.removeExtra("calendar")
-            graph.plansCalendar.debugEvents = if (v == "off") null
+            graph.phoneCalendar.debugEvents = if (v == "off") null
                 else graph.context.assets.open("${v}_calendar.jsonl").bufferedReader().use { it.readText() }
-            android.util.Log.i("NodelPlansAsk", "calendar: ${if (v == "off") "the phone's" else "$v's, ${app.nodel.plans.PlansCalendar.parse(graph.plansCalendar.debugEvents!!).size} events"}")
+            android.util.Log.i("NodelPlansAsk", "calendar: ${if (v == "off") "the phone's" else "$v's, ${app.nodel.core.time.PhoneCalendar.parse(graph.phoneCalendar.debugEvents!!).size} events"}")
         }
         // --es interests "todos,health,documents,places,voice" | all: what Nodel helps with (settings/Onboarding.interests),
         // as picked in onboarding; "all" clears the pick, so Home shows everything.

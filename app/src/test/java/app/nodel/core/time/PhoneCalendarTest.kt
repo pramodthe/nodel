@@ -1,5 +1,6 @@
-package app.nodel.plans
+package app.nodel.core.time
 
+import app.nodel.plans.PlansAsk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -8,8 +9,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** The calendar's events for Plans: Maya's made-up calendar read, and each event as a record with its people. */
-class PlansCalendarTest {
-    private fun maya() = PlansCalendar.parse(File("../testdata/maya/calendar.jsonl").readText())
+class PhoneCalendarTest {
+    private fun maya() = PhoneCalendar.parse(File("../testdata/maya/calendar.jsonl").readText())
 
     @Test fun `Maya's calendar reads, with times, all-day days and places`() {
         val events = maya()
@@ -44,6 +45,6 @@ class PlansCalendarTest {
     }
 
     @Test fun `lines that don't read are left out`() {
-        assertEquals(1, PlansCalendar.parse("# a comment\n{\"title\": \"A\", \"start\": \"2026-12-01T09:00\"}\n{\"title\": 3}\nnot json").size)
+        assertEquals(1, PhoneCalendar.parse("# a comment\n{\"title\": \"A\", \"start\": \"2026-12-01T09:00\"}\n{\"title\": 3}\nnot json").size)
     }
 }

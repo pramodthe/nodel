@@ -1,4 +1,4 @@
-package app.nodel.plans
+package app.nodel.core.time
 
 import android.Manifest
 import android.content.Context
@@ -15,7 +15,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * One event in the phone's calendar, as Plans reads it.
+ * One event in the phone's calendar.
  *
  * @param start When it starts; for an all-day event, the day at midnight.
  * @param end When it ends; null when the calendar doesn't say.
@@ -25,17 +25,22 @@ import java.time.ZoneOffset
 data class CalendarEvent(val title: String, val start: LocalDateTime, val end: LocalDateTime?, val allDay: Boolean, val location: String?)
 
 /**
- * The phone's calendar for Plans' answers ([PlansAsk]): the events between two days, read from Android's calendar when
- * a question needs them and never kept, so an answer has the calendar's exact day and time. Reading needs the user's
- * calendar permission; without it there are no events and Plans answers from the notes alone.
+ * The phone's calendar for answers: the events between two days, read from Android's calendar when a question needs
+ * them and never kept. Plans' answers ([app.nodel.plans.PlansAsk]: "When am I seeing Priya?") and the phone agent's
+ * reads ("What's on my calendar tomorrow?", "Am I free on Saturday?") both read it here. Reading needs the user's
+ * calendar permission; without it there are no events.
  *
  * A debug build can stand in a made-up calendar ([debugEvents], `--es calendar maya`, Maya's events in
  * `testdata/maya/calendar.jsonl`); while it is set, the phone's own calendar is never read.
  */
-class PlansCalendar(private val context: Context) {
+class PhoneCalendar(private val context: Context) {
+    // Named for Plans, which read the calendar first; kept, so a stand-in already set stays set.
     private val prefs = context.getSharedPreferences("plans_calendar", Context.MODE_PRIVATE)
 
-    /** The stand-in calendar, as JSON lines ([parse]), or null to read the phone's own. Debug builds only set it. */
+    /**
+     * The stand-in calendar, as JSON lines ([parse]), or null to read the phone's own. Debug builds only set it; while
+     * it is set, the phone agent doesn't add, move or delete events in the phone's calendar either.
+     */
     var debugEvents: String?
         get() = prefs.getString("debug_events", null)
         set(v) { prefs.edit().apply { if (v == null) remove("debug_events") else putString("debug_events", v) }.apply() }

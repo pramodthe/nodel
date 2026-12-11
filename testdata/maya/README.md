@@ -71,11 +71,11 @@ All are mirrored in `app/src/main/assets/spike/`.
 
 ## `calendar.jsonl` (8 lines)
 
-Maya's made-up phone calendar, for Plans' answers (`plans/PlansCalendar`): one event a line, `{title, start, end?,
+Maya's made-up phone calendar, for Plans' and the phone agent's answers (`core/time/PhoneCalendar`): one event a line, `{title, start, end?,
 all_day?, location?}`, three before 12 December 2026 and five after, consistent with her notes (the Leeds opening on the
 25th, books with Priya on the Saturday, Mum on the 29th, the Kemp Town flat from 9 January, the dentist card's
 check-up). `--es calendar maya` stands it in for the phone's calendar, and every `--es spike` run does when none is set,
-so tests never read the real one. Copied to `app/src/debug/assets/maya_calendar.jsonl` (`PlansCalendarTest` checks
+so tests never read the real one. Copied to `app/src/debug/assets/maya_calendar.jsonl` (`PhoneCalendarTest` checks
 they match).
 
 ## `relations_expected.jsonl` (23 lines)

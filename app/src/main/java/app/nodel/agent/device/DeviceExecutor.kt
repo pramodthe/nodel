@@ -66,6 +66,12 @@ sealed interface DeviceResult {
 /** Runs validated plans with Android APIs and intents. Never sends, calls or invites: T2 opens the app prefilled. */
 class DeviceExecutor(private val context: Context) {
     private fun has(p: String) = context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    // The calendar is read where Plans reads it, so a debug build's stand-in covers both.
+    private val calendar = app.nodel.core.time.PhoneCalendar(context)
+    // With the stand-in set (a debug setting), the phone's own calendar isn't touched at all.
+    private fun standIn(): DeviceResult? = calendar.debugEvents?.let {
+        DeviceResult.Failed("A made-up calendar stands in for this phone's (a debug setting), so Nodel doesn't change the real one.")
+    }
 
     private fun start(i: Intent): Boolean = try {
         context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
@@ -406,6 +412,7 @@ class DeviceExecutor(private val context: Context) {
     }
 
     private fun moveEvent(title: String, at: LocalDateTime, fallback: Boolean): DeviceResult {
+        standIn()?.let { return it }
         if (!(has(Manifest.permission.READ_CALENDAR) && has(Manifest.permission.WRITE_CALENDAR))) return needCalendar(fallback)
         val e = findEvent(title, null) ?: return DeviceResult.Failed("I couldn't find “$title” in your calendar in the next 60 days.")
         if (e["repeats"] == "true") return DeviceResult.Failed("“${e["title"]}” repeats, so change it in your calendar app.")
@@ -420,6 +427,7 @@ class DeviceExecutor(private val context: Context) {
     }
 
     private fun deleteEvent(title: String, day: LocalDate?, fallback: Boolean): DeviceResult {
+        standIn()?.let { return it }
         if (!(has(Manifest.permission.READ_CALENDAR) && has(Manifest.permission.WRITE_CALENDAR))) return needCalendar(fallback)
         val e = findEvent(title, day) ?: return DeviceResult.Failed("I couldn't find “$title” in your calendar.")
         if (e["repeats"] == "true") return DeviceResult.Failed("“${e["title"]}” repeats, so delete it in your calendar app.")
@@ -482,6 +490,7 @@ class DeviceExecutor(private val context: Context) {
     }
 
     private fun createEvent(p: DevicePlan, fallback: Boolean): DeviceResult {
+        standIn()?.let { return it }
         val zone = ZoneId.systemDefault()
         val startMs = p.at!!.atZone(zone).toInstant().toEpochMilli(); val endMs = p.end!!.atZone(zone).toInstant().toEpochMilli()
         val canWrite = has(Manifest.permission.WRITE_CALENDAR) && has(Manifest.permission.READ_CALENDAR)
@@ -513,23 +522,12 @@ class DeviceExecutor(private val context: Context) {
             null, "${CalendarContract.Calendars.IS_PRIMARY} DESC")?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
     }.getOrNull()
 
-    private fun readCalendar(p: DevicePlan): DeviceResult {
-        if (!has(Manifest.permission.READ_CALENDAR)) return DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR),
-            "Nodel needs calendar access to read your calendar. Nothing from it leaves this phone.", "Not now")
-        val zone = ZoneId.systemDefault()
+    private suspend fun readCalendar(p: DevicePlan): DeviceResult {
         val day = p.day!!
-        val from = day.atStartOfDay(zone).toInstant().toEpochMilli(); val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val events = mutableListOf<CalEvent>()
-        runCatching {
-            CalendarContract.Instances.query(context.contentResolver,
-                arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
-                    CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.EVENT_LOCATION), from, to)?.use { c ->
-                while (c.moveToNext()) events += CalEvent(c.getString(0) ?: "(no title)",
-                    LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(c.getLong(1)), zone),
-                    LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(c.getLong(2)), zone), c.getInt(3) == 1, c.getString(4)?.takeIf { it.isNotBlank() })
-            }
-        }
-        events.sortBy { it.start }
+        val read = calendar.events(day, day) ?: return DeviceResult.NeedsPermission(listOf(Manifest.permission.READ_CALENDAR),
+            "Nodel needs calendar access to read your calendar. Nothing from it leaves this phone.", "Not now")
+        // An event with no end (the stand-in's may have none) ends when it starts, or at the end of its day if all-day.
+        val events = read.map { e -> CalEvent(e.title, e.start, e.end ?: if (e.allDay) e.start.plusDays(1) else e.start, e.allDay, e.location) }
         val now = LocalDateTime.now()
         val dayWord = DeviceValidator.dayWord(day, now)
         if (p.tool == DeviceTool.READ_CALENDAR)
