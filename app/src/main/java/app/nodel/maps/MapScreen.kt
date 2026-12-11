@@ -151,7 +151,7 @@ private fun MapCanvas(m: MapView, onDirections: (MapView.Pin) -> Unit) {
             }
         }
         Text("© OpenStreetMap contributors", style = MaterialTheme.typography.labelSmall, color = t.muted,
-            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).background(t.canvas.copy(alpha = 0.8f)).padding(horizontal = 4.dp))
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(t.canvas.copy(alpha = 0.8f)).padding(horizontal = 4.dp))
         picked?.let { p ->
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(t.card, RoundedCornerShape(16.dp)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
