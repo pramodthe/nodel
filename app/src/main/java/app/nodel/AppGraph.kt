@@ -161,6 +161,7 @@ class AppGraph private constructor(val context: Context) {
     val outcomesGraph = app.nodel.agent.loop.OutcomesGraph(context, memory, db, memoryModel, app.nodel.memory.MemoryEmbedder(embedder))
     /** "Did I keep my promises?" answered from that graph. */
     val keptAsk = app.nodel.agent.loop.KeptAsk(memory, outcomesGraph)
+    val historyAsk = app.nodel.history.HistoryAsk(memory, db)
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
 
     private fun start() {

@@ -1,0 +1,10 @@
+route-chain: History answered 5; one agent wanted: right in 214/229; more than one graph agent answered in 1. Two wanted: both agents chosen in 12/15.
+I NodelHealthAsk: "How has my TSH changed this year?" → HISTORY Args(test=Thyroid Stimulating Hormone (TSH), medicine=null, place=null, month=null, year=null)
+I NodelHealthAsk: "Is my vitamin D getting better or worse?" → HISTORY Args(test=Vitamin D, 25-Hydroxy, medicine=null, place=null, month=null, year=null)
+I NodelHealthAsk: "Has my cholesterol gone up?" → HISTORY Args(test=Total Cholesterol, medicine=null, place=null, month=null, year=null)
+I NodelHealthAsk: "Did my free T4 go down this year?" → HISTORY Args(test=Free T4, medicine=null, place=null, month=null, year=null)
+I NodelHealthAsk: "How has my ferritin changed?" → HISTORY Args(test=Ferritin, medicine=null, place=null, month=null, year=null)
+route-chain-heldout: History answered 0; one agent wanted: right in 36/40; more than one graph agent answered in 0. Two wanted: both agents chosen in 5/5.
+route-chain-heldout2: History answered 0; one agent wanted: right in 25/26; more than one graph agent answered in 0. Two wanted: both agents chosen in 4/4.
+I NodelHealthAsk: "How has my ferritin changed?" → HISTORY Args(test=Ferritin, medicine=null, place=null, month=null, year=null)
+I NodelRouter: "How has my ferritin changed?" → HEALTH GRAPH HISTORY

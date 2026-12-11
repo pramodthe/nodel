@@ -1,0 +1,30 @@
+{"id": "t01", "question": "When did I meet Daniel?", "answerable": true, "key_points": ["12 october|october 12|2026-10-12|12 oct|oct 12|12/10"], "type": "first"}
+{"id": "t02", "question": "When did I first write about Gemma?", "answerable": true, "key_points": ["6 may|may 6|2026-05-06|6/5|6 may 2026"], "type": "first"}
+{"id": "t03", "question": "When did Rosa first come up in my notes?", "answerable": true, "key_points": ["15 october|october 15|2026-10-15|15 oct|oct 15|12 october|october 12|2026-10-12|12 oct|oct 12"], "type": "first"}
+{"id": "t04", "question": "When did I last mention Sam?", "answerable": true, "key_points": ["24 october|october 24|2026-10-24|24 oct|oct 24"], "type": "last"}
+{"id": "t05", "question": "When did I last write about Jonah?", "answerable": true, "key_points": ["13 november|november 13|2026-11-13|13 nov|nov 13"], "type": "last"}
+{"id": "t06", "question": "Who did I meet in October?", "answerable": true, "key_points": ["daniel", "rosa"], "type": "new"}
+{"id": "t07", "question": "Who came up in my notes for the first time in May?", "answerable": true, "key_points": ["gemma", "okoye"], "type": "new"}
+{"id": "t08", "question": "What happened with Halcyon over time?", "answerable": true, "key_points": ["may", "rebrand", "icons"], "type": "story"}
+{"id": "t09", "question": "How did the Kemp Town flat go, from start to finish?", "answerable": true, "key_points": ["1,150|1150", "priya", "changed"], "type": "story"}
+{"id": "t10", "question": "What's the history of the Leeds job offer?", "answerable": true, "key_points": ["turned down|turning down|turn down|said no", "day trip|present"], "type": "story"}
+{"id": "t11", "question": "How has my Keppra dose changed?", "answerable": true, "key_points": ["750", "august|aug"], "type": "story"}
+{"id": "t12", "question": "Where am I moving from in January?", "answerable": true, "key_points": ["ditchling rise|flat 3"], "type": "asof"}
+{"id": "t13", "question": "Where will I live from January?", "answerable": true, "key_points": ["marlow terrace"], "type": "asof"}
+{"id": "t14", "question": "When does my address change?", "answerable": true, "key_points": ["9 january|january 9|2027-01-09|9 jan|jan 9"], "type": "asof"}
+{"id": "t15", "question": "What's my address now?", "answerable": true, "key_points": ["ditchling rise|flat 3"], "type": "asof"}
+{"id": "t16", "question": "Who was my contact at Halcyon in June?", "answerable": true, "key_points": ["gemma"], "type": "asof"}
+{"id": "t17", "question": "What did I know about Rosa before November?", "answerable": true, "key_points": ["daniel", "kemp town"], "type": "asof"}
+{"id": "t18", "question": "Was I still going to the gym in June?", "answerable": true, "key_points": ["cancel", "may"], "type": "asof"}
+{"id": "t19", "question": "When did I stop saying yes to Halcyon's extra work?", "answerable": true, "key_points": ["29 september|september 29|2026-09-29|29 sep|sep 29"], "type": "when"}
+{"id": "t20", "question": "When did I decide about the Leeds relocation?", "answerable": true, "key_points": ["18 march|march 18|2026-03-18|18 mar|mar 18"], "type": "when"}
+{"id": "t21", "question": "When did I change my mind about the Kemp Town flat?", "answerable": true, "key_points": ["27 october|october 27|2026-10-27|27 oct|oct 27"], "type": "when"}
+{"id": "t22", "question": "What happened in the week of 12 October?", "answerable": true, "key_points": ["daniel", "kemp town"], "type": "period"}
+{"id": "t23", "question": "Since when has Priya been in my notes?", "answerable": true, "key_points": ["april|apr"], "type": "first"}
+{"id": "t24", "question": "When did I last see Daniel?", "answerable": true, "key_points": ["20 november|november 20|2026-11-20|20 nov|nov 20|21 november|november 21|2026-11-21|21 nov|nov 21"], "type": "last"}
+{"id": "t25", "question": "When did I pay Priya back for the concert?", "answerable": true, "key_points": ["2 november|november 2|2026-11-02|2 nov|nov 2"], "type": "when"}
+{"id": "t26", "question": "When did I meet Rosa's husband?", "answerable": false, "key_points": [], "type": "not_known"}
+{"id": "t27", "question": "Where did I live in 2025?", "answerable": false, "key_points": [], "type": "not_known"}
+{"id": "t28", "question": "When did Tom leave Northlight?", "answerable": false, "key_points": [], "type": "not_known"}
+{"id": "t29", "question": "What did I write about in January 2026?", "answerable": false, "key_points": [], "type": "not_known"}
+{"id": "t30", "question": "When did I start working at Northlight?", "answerable": false, "key_points": [], "type": "not_known"}

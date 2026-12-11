@@ -141,6 +141,8 @@ private fun runSpike(scope: CoroutineScope, spike: String, runner: SpikeRunner, 
                 "plans" -> app.nodel.spike.HealthBench(context, log, "plans").run()
                 "plans-probe" -> app.nodel.spike.PlansProbe(context, log).run()
                 "plans-heldout" -> app.nodel.spike.HealthBench(context, log, "plans_heldout").run()
+                "time" -> app.nodel.spike.HealthBench(context, log, "time").run()
+                "time-heldout" -> app.nodel.spike.HealthBench(context, log, "time_heldout").run()
                 "actions" -> app.nodel.spike.HealthBench(context, log, "actions").run()
                 "actions-heldout" -> app.nodel.spike.HealthBench(context, log, "actions_heldout").run()
                 "route-heldout" -> app.nodel.spike.HealthBench(context, log, "route_heldout").run()

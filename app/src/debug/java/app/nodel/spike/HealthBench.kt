@@ -71,7 +71,9 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
             val t = SystemClock.elapsedRealtime()
             val turn = ask(chat, q.question)
             val ms = SystemClock.elapsedRealtime() - t; times += ms
+            // A hyphen of any kind is a hyphen: LFM3 writes dates as "2026‑09‑29" with non-breaking ones.
             val text = turn?.let { listOfNotNull(LiveReplies.spoken(it), it.pastReply).distinct().joinToString(" ") }.orEmpty().replace('’', '\'')
+                .replace(HYPHENS, "-")
             // The whole reply and where it came from, on a line of its own (the scored line cuts it at 300 characters).
             log("  [$tag] ${q.id} reply from ${turn?.pastFoot?.substringBefore(',')?.removePrefix("From ") ?: "Ask"}: ${turn?.pastReply ?: text}")
             turn?.found?.takeIf { it != turn.pastReply }?.let { log("  [$tag] ${q.id} the agent found: $it") }
@@ -88,7 +90,7 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
                 cardPoints += inside(shown).size.toDouble() / q.key_points.size
                 if (found.size == q.key_points.size) allPoints++
                 // The answer first: every key point in the reply's first sentence.
-                val first = (turn?.pastReply ?: text).replace('’', '\'').split(Regex("(?<=[.!?])\\s+(?=[A-Z“\"])")).first().lowercase().replace(SPACES, "")
+                val first = (turn?.pastReply ?: text).replace('’', '\'').replace(HYPHENS, "-").split(Regex("(?<=[.!?])\\s+(?=[A-Z“\"])")).first().lowercase().replace(SPACES, "")
                 if (wrong == null && q.key_points.all { kp -> kp.lowercase().split('|').any { it.replace(SPACES, "") in first } }) firstSentence++
                 val mark = if (wrong != null) "✗ says \"$wrong\"" else if (found.size == q.key_points.size) "✓" else if (found.isNotEmpty()) "~" else "✗"
                 log("  [$tag] ${q.id} $mark ${q.type} \"${q.question}\" → \"${text.take(300)}\" · points ${found.size}/${q.key_points.size} " +
@@ -116,7 +118,8 @@ class HealthBench(private val context: Context, private val log: (String) -> Uni
 
     private companion object {
         val SPACES = Regex("[\\s\\p{Z}]+")
-        val NOT_KNOWN = Regex("couldn't find|could not find|don't know|do not know|no record|not in your|doesn't say|don't have|" +
+        val HYPHENS = Regex("[\u2010-\u2015]")
+        val NOT_KNOWN = Regex("couldn't find|could not find|don't know|do not know|no record|not in your|doesn't say|don't have|don't mention|don't say|" +
             "no (?:\\w+ )?(?:result|reading|record|report|measurement)s?\\b|isn't (?:on|in) |not (?:recorded|listed|measured|tested)|none of your")
     }
 }

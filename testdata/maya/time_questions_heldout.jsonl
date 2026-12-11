@@ -1,0 +1,15 @@
+{"id": "u01", "question": "When did I meet Ines?", "answerable": true, "key_points": ["1 december|december 1|2026-12-01|1 dec|dec 1"], "type": "first"}
+{"id": "u02", "question": "Who did I meet in December?", "answerable": true, "key_points": ["ines"], "type": "new"}
+{"id": "u03", "question": "When does my phone contract change?", "answerable": true, "key_points": ["1 january|january 1|2027-01-01|1 jan|jan 1"], "type": "asof"}
+{"id": "u04", "question": "When did Halcyon pay invoice #017?", "answerable": true, "key_points": ["5 december|december 5|2026-12-05|5 dec|dec 5"], "type": "when"}
+{"id": "u05", "question": "When is my review with Dr Okafor now?", "answerable": true, "key_points": ["19 march|march 19|2027-03-19|19 mar|mar 19"], "type": "asof"}
+{"id": "u06", "question": "When was my review with Dr Okafor before it moved?", "answerable": true, "key_points": ["12 march|march 12|2027-03-12|12 mar|mar 12"], "type": "asof"}
+{"id": "u07", "question": "Is Ines still at the Leeds studio?", "answerable": true, "key_points": ["christmas"], "type": "asof"}
+{"id": "u08", "question": "When did I last write about Halcyon?", "answerable": true, "key_points": ["5 december|december 5|2026-12-05|5 dec|dec 5"], "type": "last"}
+{"id": "u09", "question": "What happened with Ines over time?", "answerable": true, "key_points": ["leeds", "freelance"], "type": "story"}
+{"id": "u10", "question": "When did I first write about Mrs Okoye?", "answerable": true, "key_points": ["2 may|may 2|2026-05-02"], "type": "first"}
+{"id": "u11", "question": "When is Priya moving into the flat?", "answerable": true, "key_points": ["10 january|january 10|2027-01-10|10 jan|jan 10"], "type": "asof"}
+{"id": "u12", "question": "When did I last mention Rosa?", "answerable": true, "key_points": ["21 november|november 21|2026-11-21|21 nov|nov 21|20 november|november 20|2026-11-20|20 nov|nov 20"], "type": "last"}
+{"id": "u13", "question": "Who came up in my notes for the first time in April?", "answerable": true, "key_points": ["priya"], "type": "new"}
+{"id": "u14", "question": "When did I meet Ines's manager?", "answerable": false, "key_points": [], "type": "not_known"}
+{"id": "u15", "question": "Where did I live before Brighton?", "answerable": false, "key_points": [], "type": "not_known"}

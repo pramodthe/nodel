@@ -27,11 +27,12 @@ import java.time.LocalDate
 object DemoFill {
     private const val TAG = "NodelDemo"
     private const val PREFS = "nodel-demo"
-    // Nothing here that her notes don't already say, and no health.
+    // Nothing here that her notes don't already say, and no health. Dated the day after her last diary note: a summary
+    // of the year dated 1 March told memory she worked with Halcyon in March (her first contract was in May).
     private const val ABOUT = "About me: I'm Maya Hart. I live in Brighton and I'm a designer at Northlight. " +
         "I also do freelance brand work for Halcyon on evenings and weekends. Priya is my best friend, " +
         "and Aunt Carol is Mum's younger sister; she lives in Hove."
-    private val ABOUT_DATE: LocalDate = LocalDate.of(2026, 3, 1)
+    private val ABOUT_DATE: LocalDate = LocalDate.of(2026, 11, 22)
 
     /**
      * Adds Maya's notes and documents that are not in Nodel yet.

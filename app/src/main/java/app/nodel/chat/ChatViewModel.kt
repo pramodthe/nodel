@@ -175,7 +175,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (keptRecords(turn, money = false) || aboutActions && actionsRecords(turn) ||
+                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
                         personalRecords(turn) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
@@ -557,6 +557,19 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.found = a.text
         turn.pastReply = a.text
         turn.pastFoot = "From your check-in answers, notes and to-dos, in your memory graph on this phone. Nothing was sent."
+        return true
+    }
+
+    // Time questions about people and things (history/HistoryAsk): when someone first or last came up in the notes, who
+    // was new in a month, a thing's story, from the dated notes the memory graph says name them. Its own sentences.
+    private suspend fun historyRecords(turn: Turn): Boolean {
+        if (!app.nodel.agent.RouterRules.isQuestion(turn.question)) return false
+        val a = runCatching { graph.historyAsk.answer(turn.question) }.onFailure { Log.w(TAG, "History couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → TIME ${a.fn}")
+        turn.found = a.text
+        turn.pastReply = a.text
+        turn.pastFoot = "From your dated notes and who your memory graph says they name, on this phone. Nothing was sent."
         return true
     }
 

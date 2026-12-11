@@ -1,0 +1,66 @@
+[time] 30 questions · 4 lab reports, 3 medicines on the phone
+  [time] t01 reply from your dated notes and who your memory graph says they name: Your notes first mention Daniel on Mon 12 Oct: “Coffee at the Bond Street café with Priya. Her friend Daniel joined us — he's a sound engineer, really funny.”
+  [time] t01 ✓ first "When did I meet Daniel?" → "Your notes first mention Daniel on Mon 12 Oct: “Coffee at the Bond Street café with Priya. Her friend Daniel joined us - he's a sound engineer, really funny.”" · points 1/1 (with the card 1) · 4721 ms
+  [time] t02 reply from your dated notes and who your memory graph says they name: Your notes first mention Gemma on Wed 6 May: “My contact there is Gemma, who seems very organised.”
+  [time] t02 ✓ first "When did I first write about Gemma?" → "Your notes first mention Gemma on Wed 6 May: “My contact there is Gemma, who seems very organised.”" · points 1/1 (with the card 1) · 1029 ms
+  [time] t03 reply from your dated notes and who your memory graph says they name: Your notes first mention Rosa on Thu 15 Oct: “Called Daniel about the flat like I said I would. His sister is called Rosa.”
+  [time] t03 ✓ first "When did Rosa first come up in my notes?" → "Your notes first mention Rosa on Thu 15 Oct: “Called Daniel about the flat like I said I would. His sister is called Rosa.”" · points 1/1 (with the card 1) · 605 ms
+  [time] t04 reply from your dated notes and who your memory graph says they name: Your notes last mention Sam on Sat 24 Oct: “drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if I'd think again about the kemp town flat if we split it it's five…”
+  [time] t04 ✓ last "When did I last mention Sam?" → "Your notes last mention Sam on Sat 24 Oct: “drinks with priya after work she's moving out of the flat she shared with sam in january and needs somewhere to live she asked if I'd think again about the kemp town flat if we split it it's five…”" · points 1/1 (with the card 1) · 613 ms
+  [time] t05 reply from your dated notes and who your memory graph says they name: Your notes last mention Jonah on Fri 13 Nov: “Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out. He asked me to come up for the day and present it with Jonah.”
+  [time] t05 ✓ last "When did I last write about Jonah?" → "Your notes last mention Jonah on Fri 13 Nov: “Tom says the Leeds studio opening is confirmed for the 25th and the partners want a deck on how the brand will roll out. He asked me to come up for the day and present it with Jonah.”" · points 1/1 (with the card 1) · 705 ms
+  [time] t06 reply from your dated notes and who your memory graph says they name: New in your notes in October: Daniel (Mon 12 Oct) and Rosa (Thu 15 Oct).
+  [time] t06 ✓ new "Who did I meet in October?" → "New in your notes in October: Daniel (Mon 12 Oct) and Rosa (Thu 15 Oct)." · points 2/2 (with the card 2) · 1630 ms
+  [time] t07 reply from your dated notes and who your memory graph says they name: New in your notes in May: Mrs Okoye (Sat 2 May) and Gemma (Wed 6 May).
+  [time] t07 ✓ new "Who came up in my notes for the first time in May?" → "New in your notes in May: Mrs Okoye (Sat 2 May) and Gemma (Wed 6 May)." · points 2/2 (with the card 2) · 1600 ms
+  [time] t08 reply from your dated notes and who your memory graph says they name: Halcyon in your notes (with Gemma, who works there), 12 times from Wed 6 May to Sun 22 Nov:
+  [time] t08 ✓ story "What happened with Halcyon over time?" → "Halcyon in your notes (with Gemma, who works there), 12 times from Wed 6 May to Sun 22 Nov: The rest is on the Ask screen. Halcyon in your notes (with Gemma, who works there), 12 times from Wed 6 May to Sun 22 Nov:
+  [time] t09 reply from your dated notes and who your memory graph says they name: Kemp Town flat in your notes, 5 times from Mon 12 Oct to Tue 27 Oct:
+  [time] t09 ✓ story "How did the Kemp Town flat go, from start to finish?" → "Kemp Town flat in your notes, 5 times from Mon 12 Oct to Tue 27 Oct: The rest is on the Ask screen. Kemp Town flat in your notes, 5 times from Mon 12 Oct to Tue 27 Oct:
+  [time] t10 reply from your dated notes and who your memory graph says they name: Leeds in your notes, 8 times from Mon 2 Mar to Tue 17 Nov:
+  [time] t10 ~ story "What's the history of the Leeds job offer?" → "Leeds in your notes, 8 times from Mon 2 Mar to Tue 17 Nov: The rest is on the Ask screen. Leeds in your notes, 8 times from Mon 2 Mar to Tue 17 Nov:
+  [time] t11 reply from your dated notes and who your memory graph says they name: Keppra in your notes, 2 times from Wed 3 Jun to Wed 9 Sept:
+  [time] t11 ✗ story "How has my Keppra dose changed?" → "Keppra in your notes, 2 times from Wed 3 Jun to Wed 9 Sept: The rest is on the Ask screen. Keppra in your notes, 2 times from Wed 3 Jun to Wed 9 Sept:
+  [time] t12 reply from Ask: I couldn't find that in your notes.
+  [time] t12 ✗ asof "Where am I moving from in January?" → "I couldn't find that in your notes." · points 0/1 (with the card 0) · 2247 ms
+  [time] t13 reply from Ask: From source [5] your Kemp Town flat is £1,150 a month and available from 9 January, and she'll hold it for you until the end of October. From source [12] Daniel's sister has a flat in Kemp Town coming up in January with two bedrooms. You will live in Kemp Town flat starting January.
+  [time] t13 ✗ asof "Where will I live from January?" → "From source [5] your Kemp Town flat is £1,150 a month and available from 9 January, and she'll hold it for you until the end of October. From source [12] Daniel's sister has a flat in Kemp Town coming up in January with two bedrooms. You will live in Kemp Town flat starting January." · points 0/1 (with the card 0) · 10638 ms
+  [time] t14 reply from Personal's part of your memory graph: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [time] t14 facts: - Your address now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). | - Your address from 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [time] t14 ✓ asof "When does my address change?" → "Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026)." · points 1/1 (with the card 1) · 3720 ms
+  [time] t15 reply from Personal's part of your memory graph: Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [time] t15 facts: - Your address now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). | - Your address from 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026).
+  [time] t15 ✓ asof "What's my address now?" → "Now: Flat 3, 41 Ditchling Rise, Brighton (on your Harbour Mutual Insurance document). From 9 January: Flat 2, 14 Marlow Terrace, Brighton (your note of 20 November 2026)." · points 1/1 (with the card 1) · 2847 ms
+  [time] t16 reply from your dated notes and who your memory graph says they name: Your contact at Halcyon in June: Gemma (first in your notes on Wed 6 May: “My contact there is Gemma, who seems very organised.”).
+  [time] t16 ✓ asof "Who was my contact at Halcyon in June?" → "Your contact at Halcyon in June: Gemma (first in your notes on Wed 6 May: “My contact there is Gemma, who seems very organised.”)." · points 1/1 (with the card 1) · 581 ms
+  [time] t17 reply from your dated notes and who your memory graph says they name: Before November, your notes said of Rosa:
+  [time] t17 ~ asof "What did I know about Rosa before November?" → "Before November, your notes said of Rosa: The rest is on the Ask screen. Before November, your notes said of Rosa:
+  [time] t18 reply from Ask: Your contact at Halcyon in June was Gemma. Before November, your notes said Rosa is Daniel's sister and her number is 07700 900123 (text only, she works nights). You were not logged into the gym for June; no entry mentions a gym visit that month. If you want to add it, just tell me what you did.
+  [time] t18 ✗ asof "Was I still going to the gym in June?" → "Your contact at Halcyon in June was Gemma. Before November, your notes said Rosa is Daniel's sister and her number is 07700 900123 (text only, she works nights). You were not logged into the gym for June; no entry mentions a gym visit that month. If you want to add it, just tell me what you did." · points 0/2 (with the card 0) · 3765 ms
+  [time] t19 reply from Ask: You stopped saying yes to Halcyon's extra rebrand work in September 2026 when you told them you can't take on the extra rebrand work [3].
+  [time] t19 ✗ when "When did I stop saying yes to Halcyon's extra work?" → "You stopped saying yes to Halcyon's extra rebrand work in September 2026 when you told them you can't take on the extra rebrand work [3]." · points 0/1 (with the card 0) · 2467 ms
+  [time] t20 reply from your dated notes and who your memory graph says they name: On Wed 18 Mar you wrote: “Decided: I'm turning down the Leeds relocation.”
+  [time] t20 ✓ when "When did I decide about the Leeds relocation?" → "On Wed 18 Mar you wrote: “Decided: I'm turning down the Leeds relocation.”" · points 1/1 (with the card 1) · 564 ms
+  [time] t21 reply from your dated notes and who your memory graph says they name: On Tue 27 Oct you wrote: “Changed my mind about the Kemp Town flat.”
+  [time] t21 ✓ when "When did I change my mind about the Kemp Town flat?" → "On Tue 27 Oct you wrote: “Changed my mind about the Kemp Town flat.”" · points 1/1 (with the card 1) · 589 ms
+  [time] t22 reply from your dated notes and who your memory graph says they name: In the week of Mon 12 Oct you wrote 2 notes:
+  [time] t22 ✓ period "What happened in the week of 12 October?" → "In the week of Mon 12 Oct you wrote 2 notes: The rest is on the Ask screen. In the week of Mon 12 Oct you wrote 2 notes:
+  [time] t23 reply from your dated notes and who your memory graph says they name: Your notes first mention Priya on Sat 11 Apr: “Priya bought tickets for the two of us for the concert in August — £40 each.”
+  [time] t23 ✓ first "Since when has Priya been in my notes?" → "Your notes first mention Priya on Sat 11 Apr: “Priya bought tickets for the two of us for the concert in August - £40 each.”" · points 1/1 (with the card 1) · 527 ms
+  [time] t24 reply from your dated notes and who your memory graph says they name: Your notes last mention Daniel on Sat 21 Nov: “daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and I danced like idiots first night in months I didn't check my email once rosa was there too…”
+  [time] t24 ✓ last "When did I last see Daniel?" → "Your notes last mention Daniel on Sat 21 Nov: “daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and I danced like idiots first night in months I didn't check my email once rosa was there too…”" · points 1/1 (with the card 1) · 534 ms
+  [time] t25 reply from Finance's part of your memory graph: You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026.
+  [time] t25 facts: - You owed Priya £40 from 11 April 2026. | - You paid Priya back on 2 November 2026.
+  [time] t25 ✓ when "When did I pay Priya back for the concert?" → "You owed Priya £40 from 11 April 2026, and you paid Priya back on 2 November 2026." · points 1/1 (with the card 1) · 1612 ms
+  [time] t26 reply from your dated notes and who your memory graph says they name: Your notes don't mention Rosa's husband.
+  [time] t26 ✓ (not in the documents) "When did I meet Rosa's husband?" → "Your notes don't mention Rosa's husband." · 486 ms
+  [time] t27 reply from Ask: I couldn't find that in your notes.
+  [time] t27 ✓ (not in the documents) "Where did I live in 2025?" → "I couldn't find that in your notes." · 4598 ms
+  [time] t28 reply from your dated notes and who your memory graph says they name: Your notes don't say when Tom left Northlight.
+  [time] t28 ✓ (not in the documents) "When did Tom leave Northlight?" → "Your notes don't say when Tom left Northlight." · 885 ms
+  [time] t29 reply from your dated notes and who your memory graph says they name: Your notes don't have anything from January 2026.
+  [time] t29 ✓ (not in the documents) "What did I write about in January 2026?" → "Your notes don't have anything from January 2026." · 221 ms
+  [time] t30 reply from your dated notes and who your memory graph says they name: Your notes don't say when you started Northlight.
+  [time] t30 ✓ (not in the documents) "When did I start working at Northlight?" → "Your notes don't say when you started Northlight." · 591 ms
+[time] answerable 25: key points 76% in the reply (76% with the card), all points in 18, the answer first in 15 · not in the documents 5: said so in 5 · median 1017 ms
+[time] done

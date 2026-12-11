@@ -30,10 +30,15 @@ interface NoteDao {
 
     @Query("UPDATE Note SET status = :status WHERE id = :id") suspend fun setStatus(id: Long, status: String)
     @Query("SELECT * FROM Note WHERE status = :status") suspend fun withStatus(status: String): List<Note>
+    /** What the user wrote, said or shared (not documents or photos), not in the trash, oldest first by their own day. */
+    @Query("SELECT * FROM Note WHERE trashed_at IS NULL AND kind IN ('text', 'voice', 'shared') AND id NOT IN (SELECT note_id FROM NoteDoc) ORDER BY note_date, id")
+    suspend fun written(): List<Note>
+
     /** Documents and photos read as documents, not in the trash, the first kept first (as memory's sources count them). */
     @Query("SELECT * FROM Note WHERE trashed_at IS NULL AND (kind = 'document' OR id IN (SELECT note_id FROM NoteDoc)) ORDER BY created_at, id")
     suspend fun documents(): List<Note>
     @Query("UPDATE Note SET text = :text WHERE id = :id") suspend fun setText(id: Long, text: String)
+    @Query("UPDATE Note SET note_date = :date WHERE id = :id") suspend fun setDate(id: Long, date: String)
 
     @Query(
         """

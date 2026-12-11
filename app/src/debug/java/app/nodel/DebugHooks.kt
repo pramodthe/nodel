@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
  * - `--ez catalog_tour true`: every card of the A2UI catalogue in Ask, for review (never saved).
  * - `--el trash_note <id>` / `--el purge_trashed <id>`: move a note to the trash, then delete it for good.
  * - `--es memory_add "<text>"`, `--ez memory_dump true [--es memory_ask "<question>"]`, `--ez memory_forget true`,
- *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`, `--el note_trash <id>`.
+ *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`, `--el note_trash <id>`, `--el note_date <id> --es date <day>`.
  * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
@@ -295,6 +295,17 @@ object DebugHooks {
                         app.nodel.memory.NodelChatModel(app.nodel.memory.RecordingModels(app.nodel.memory.AiMemoryModels(graph.ai),
                             java.io.File(dir, "nodel_${how}_trace.jsonl")), patience = 6)
                     }
+                }
+            }
+            // --el note_date <id> --es date 2026-11-22: changes a note's day, and memory learns it again with that day.
+            intent.getLongExtra("note_date", -1L).takeIf { it >= 0 }?.let { id ->
+                val date = intent.getStringExtra("date").orEmpty()
+                listOf("note_date", "date").forEach(intent::removeExtra)
+                if (runCatching { java.time.LocalDate.parse(date) }.isSuccess) graph.scope.launch {
+                    graph.db.notes().setDate(id, date)
+                    runCatching { graph.sources.remove("note-$id") }
+                    val (saved, _) = graph.sources.sync()
+                    android.util.Log.i("NodelDebug", "note $id dated $date; $saved saved again to learn")
                 }
             }
             // --el note_trash <id>: moves a note to the trash as the app does (memory forgets what only it taught).

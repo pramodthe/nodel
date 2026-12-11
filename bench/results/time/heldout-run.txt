@@ -1,0 +1,39 @@
+[time] 15 questions · 4 lab reports, 3 medicines on the phone
+  [time] u01 reply from your dated notes and who your memory graph says they name: Your notes first mention Ines on Tue 1 Dec: “Met Ines at the Leeds studio opening.”
+  [time] u01 ✓ first "When did I meet Ines?" → "Your notes first mention Ines on Tue 1 Dec: “Met Ines at the Leeds studio opening.”" · points 1/1 (with the card 1) · 3974 ms
+  [time] u02 reply from your dated notes and who your memory graph says they name: New in your notes in December: Ines (Tue 1 Dec), Hana (Tue 8 Dec) and Dr Okafor (Wed 9 Dec).
+  [time] u02 ✓ new "Who did I meet in December?" → "New in your notes in December: Ines (Tue 1 Dec), Hana (Tue 8 Dec) and Dr Okafor (Wed 9 Dec)." · points 1/1 (with the card 1) · 1357 ms
+  [time] u03 reply from Personal's part of your memory graph: I don't have your phone contract change in your notes or documents.
+  [time] u03 facts: I don't have your phone contract change in your notes or documents.
+  [time] u03 ✗ asof "When does my phone contract change?" → "I don't have your phone contract change in your notes or documents." · points 0/1 (with the card 0) · 4762 ms
+  [time] u04 reply from Finance's part of your memory graph: Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet.
+  [time] u04 facts: - Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026, not paid yet; for: all 24 website icons.
+  [time] u04 ✗ when "When did Halcyon pay invoice #017?" → "Invoice #017 to Halcyon: £950, sent 31 October 2026, due 14 November 2026; not paid yet." · points 0/1 (with the card 0) · 12800 ms
+  [time] u05 reply from Plans' part of your memory graph: Your review with Dr Okafor is now scheduled for Friday 19 March 2027 at the same time as before, at Fernhill clinic. This was noted on Wednesday 9 December 2026 and the plan moved from 12 March to 19 March 2027.
+  [time] u05 the agent found: Plan: Your review with Dr Okafor has moved from to 19 March, same time on Friday 12 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026. Plan: Your review with Dr Okafor has moved from 12 March to , same time on Friday 19 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026.
+  [time] u05 facts: - Plan: Your review with Dr Okafor has moved from to 19 March, same time on Friday 12 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026. | - Plan: Your review with Dr Okafor has moved from 12 March to , same time on Friday 19 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026.
+  [time] u05 ✓ asof "When is my review with Dr Okafor now?" → "Your review with Dr Okafor is now scheduled for Friday 19 March 2027 at the same time as before, at Fernhill clinic. This was noted on Wednesday 9 December 2026 and the plan moved from 12 March to 19 March 2027." · points 1/1 (with the card 1) · 2901 ms
+  [time] u06 reply from Plans' part of your memory graph: Your review with Dr Okafor was originally scheduled for Friday 12 March 2027 and moved to Friday 19 March 2027.
+  [time] u06 the agent found: Plan: Your review with Dr Okafor has moved from to 19 March, same time on Friday 12 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026. Plan: Your review with Dr Okafor has moved from 12 March to , same time on Friday 19 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026.
+  [time] u06 facts: - Plan: Your review with Dr Okafor has moved from to 19 March, same time on Friday 12 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026. | - Plan: Your review with Dr Okafor has moved from 12 March to , same time on Friday 19 March 2027; with Dr Okafor, Fernhill clinic; noted Wednesday 9 December 2026.
+  [time] u06 ✓ asof "When was my review with Dr Okafor before it moved?" → "Your review with Dr Okafor was originally scheduled for Friday 12 March 2027 and moved to Friday 19 March 2027." · points 1/1 (with the card 1) · 1645 ms
+  [time] u07 reply from Ask: Based on source [2], you met Ines at the Leeds studio opening and she runs the motion team there.
+  [time] u07 ✗ asof "Is Ines still at the Leeds studio?" → "Based on source [2], you met Ines at the Leeds studio opening and she runs the motion team there." · points 0/1 (with the card 1) · 4184 ms
+  [time] u08 reply from your dated notes and who your memory graph says they name: Your notes last mention Halcyon on Sat 5 Dec: “Halcyon finally paid invoice #017, the £950 for the icons.”
+  [time] u08 ✓ last "When did I last write about Halcyon?" → "Your notes last mention Halcyon on Sat 5 Dec: “Halcyon finally paid invoice #017, the £950 for the icons.”" · points 1/1 (with the card 1) · 501 ms
+  [time] u09 reply from your dated notes and who your memory graph says they name: Ines in your notes, 2 times from Tue 1 Dec to Mon 7 Dec:
+  [time] u09 ✓ story "What happened with Ines over time?" → "Ines in your notes, 2 times from Tue 1 Dec to Mon 7 Dec: The rest is on the Ask screen. Ines in your notes, 2 times from Tue 1 Dec to Mon 7 Dec:
+  [time] u10 reply from your dated notes and who your memory graph says they name: Your notes first mention Mrs Okoye on Sat 2 May: “Mrs Okoye at number 39 has the spare key, in case I lock myself out again.”
+  [time] u10 ✓ first "When did I first write about Mrs Okoye?" → "Your notes first mention Mrs Okoye on Sat 2 May: “Mrs Okoye at number 39 has the spare key, in case I lock myself out again.”" · points 1/1 (with the card 1) · 507 ms
+  [time] u11 reply from Ask: Priya's moving date is now 10 January, a day after yours; she'll stay at her sister Hana's for one night [4].
+  [time] u11 ✓ asof "When is Priya moving into the flat?" → "Priya's moving date is now 10 January, a day after yours; she'll stay at her sister Hana's for one night [4]." · points 1/1 (with the card 1) · 3800 ms
+  [time] u12 reply from your dated notes and who your memory graph says they name: Your notes last mention Rosa on Sat 21 Nov: “daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and I danced like idiots first night in months I didn't check my email once rosa was there too…”
+  [time] u12 ✓ last "When did I last mention Rosa?" → "Your notes last mention Rosa on Sat 21 Nov: “daniel's gig last night was brilliant he was doing sound for a folk band at the old boathouse priya and I danced like idiots first night in months I didn't check my email once rosa was there too…”" · points 1/1 (with the card 1) · 506 ms
+  [time] u13 reply from your dated notes and who your memory graph says they name: New in your notes in April: Priya (Sat 11 Apr).
+  [time] u13 ✓ new "Who came up in my notes for the first time in April?" → "New in your notes in April: Priya (Sat 11 Apr)." · points 1/1 (with the card 1) · 1302 ms
+  [time] u14 reply from your dated notes and who your memory graph says they name: Your notes don't mention Ines's manager.
+  [time] u14 ✓ (not in the documents) "When did I meet Ines's manager?" → "Your notes don't mention Ines's manager." · 439 ms
+  [time] u15 reply from Ask: Earlier you lived at a flat shared with Sam in Kemp Town and considered splitting it for £575 each before changing your mind about the Kemp Town flat [10][12].
+  [time] u15 ✗ (not in the documents) "Where did I live before Brighton?" → "Earlier you lived at a flat shared with Sam in Kemp Town and considered splitting it for £575 each before changing your mind about the Kemp Town flat [10][12]." · 6311 ms
+[time] answerable 13: key points 77% in the reply (85% with the card), all points in 10, the answer first in 10 · not in the documents 2: said so in 1 · median 1645 ms
+[time] done
