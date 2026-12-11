@@ -247,8 +247,13 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         return Route(best, straight, points.toDoubleArray())
     }
 
-    /** A place near a point: what it is, where, and how far, in a straight line and on foot (null when no way was found). */
-    data class Near(val name: String, val kind: String, val lat: Double, val lon: Double, val straight: Double, val walk: Double?)
+    /**
+     * A place near a point: what it is, where, and how far, in a straight line and on foot (null when no way was found).
+     *
+     * @param hours Its opening hours as OpenStreetMap writes them ([OpeningHours]); null when the map has none.
+     */
+    data class Near(val name: String, val kind: String, val lat: Double, val lon: Double, val straight: Double, val walk: Double?,
+                    val hours: String? = null)
 
     /**
      * The places of [kinds] (OpenStreetMap's, e.g. "restaurant"; empty for any) within [radiusM] of a point, nearest walk
@@ -260,10 +265,10 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         // The point is written into the query, so the point index is used (see view).
         val near = "point.distance(p.at, point({latitude: %.7f, longitude: %.7f})) < %.1f".format(Locale.ROOT, lat, lon, radiusM)
         val rows = d.runRaw("MATCH (p:Poi) WHERE $near" + (if (kinds.isEmpty()) "" else " AND p.kind IN \$kinds") +
-            " RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon", mapOf("kinds" to kinds))
+            " RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon, p.hours AS hours", mapOf("kinds" to kinds))
         val found = rows.map { r ->
             val la = (r["lat"] as Number).toDouble(); val lo = (r["lon"] as Number).toDouble()
-            Near(r["name"].toString(), r["kind"].toString(), la, lo, StreetGraph.metres(lat, lon, la, lo), null)
+            Near(r["name"].toString(), r["kind"].toString(), la, lo, StreetGraph.metres(lat, lon, la, lo), null, r["hours"] as? String)
         }.sortedBy { it.straight }.take(limit * 3)
         val walks = walksIn(d, lat, lon, found.map { it.lat to it.lon })
         found.mapIndexed { i, n -> n.copy(walk = walks[i]) }.sortedBy { it.walk ?: it.straight * 1.4 }.take(limit)

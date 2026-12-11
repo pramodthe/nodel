@@ -40,7 +40,8 @@ class NearbyAsk(private val graph: AppGraph) {
                 Followed(if (f.from == null) NearbyFollowRules.far(p, near) else walk(p, f.from), null, last, listed = false)
             } ?: missing(f.index)
             is NearbyFollowRules.Ask.About -> at(f.index)?.let { Followed(NearbyFollowRules.about(it, near), null, last, listed = false) } ?: missing(f.index)
-            is NearbyFollowRules.Ask.Open -> at(f.index)?.let { Followed(NearbyFollowRules.open(it), null, last, listed = false) } ?: missing(f.index)
+            is NearbyFollowRules.Ask.Open -> at(f.index)?.let { Followed(NearbyFollowRules.open(it, java.time.LocalDateTime.now()), null, last, listed = false) }
+                ?: missing(f.index)
             is NearbyFollowRules.Ask.Directions -> at(f.index)?.let { Followed(null, it, last, listed = false) } ?: missing(f.index)
         }
     }

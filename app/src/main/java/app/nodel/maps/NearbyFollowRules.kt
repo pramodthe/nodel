@@ -63,10 +63,18 @@ object NearbyFollowRules {
     fun about(place: Maps.Near, near: String): String =
         "${place.name} is ${article(kind(place.kind))} ${kind(place.kind)}, ${away(place)} from ${origin(near)}. It's on your map: You → Map."
 
-    /** Returns the reply to "Is it open?": the map on the phone has no opening hours, said plainly. */
-    fun open(place: Maps.Near): String =
-        "Your map on this phone doesn't keep opening hours, so I can't tell whether ${place.name} is open. " +
+    /**
+     * Returns the reply to "Is it open?" at [at], from the place's hours on the map ([OpeningHours]): "By its hours on your
+     * map, Ross Pharmacy is closed now; it opens at 09:00 tomorrow." Hours it can't read are given as written; with none,
+     * it says so.
+     */
+    fun open(place: Maps.Near, at: java.time.LocalDateTime): String {
+        val hours = place.hours ?: return "Your map has no opening hours for ${place.name}, so I can't tell whether it's open. " +
             "Ask for directions and Google Maps shows its hours, when you're online."
+        val status = OpeningHours.status(hours, at)
+            ?: return "Your map has ${place.name}'s hours as \u201c$hours\u201d, but I can't tell from them whether it's open now."
+        return "By its hours on your map, ${place.name} is ${OpeningHours.say(status, at)}. They're OpenStreetMap's, so they can be out of date."
+    }
 
     /** Returns the reply when the list has no place [index] ("the sixth one" in a list of four). */
     fun missing(index: Int, count: Int): String =

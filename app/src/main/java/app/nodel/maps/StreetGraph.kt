@@ -17,7 +17,8 @@ import kotlin.math.sqrt
  * - `(:Junction)-[:STREET {name, highway, oneway, length_m, shape, way}]->(:Junction)`: one stretch of a street, path or
  *   road between two junctions; `shape` is its line as an encoded polyline (Google's format, 5 decimals), to draw it.
  * - `(:Address {osm, number, street, postcode, at})`: a house number, from a point or a building's middle.
- * - `(:Poi {osm, name, kind, at})`: a named pharmacy, dentist, GP, shop, station… (`kind` is OpenStreetMap's).
+ * - `(:Poi {osm, name, kind, hours, at})`: a named pharmacy, dentist, GP, shop, station… (`kind` is OpenStreetMap's;
+ *   `hours` its `opening_hours` as written, when it has them, read by [OpeningHours]).
  * - `(:MapArea {lat, lon, radius_m, region, built_at})`: an area the map covers.
  *
  * Two passes over the extract: the nodes near the points first (their coordinates and tags), then the ways that reach
@@ -88,7 +89,7 @@ object StreetGraph {
                     val number = t["addr:housenumber"]; val street = t["addr:street"]
                     if (number != null && street != null) addresses += Addr("n$id", number, street, t["addr:postcode"], la, lo)
                     val name = t["name"]
-                    if (name != null) kind(t)?.let { places += Place("n$id", name, it, la, lo) }
+                    if (name != null) kind(t)?.let { places += Place("n$id", name, it, la, lo, t["opening_hours"]) }
                 }
             }
         }, way = null)
@@ -114,7 +115,7 @@ object StreetGraph {
                 for (r in refs) { val i = at(r); if (i >= 0) { n++; sLat += lat[i] / 1e7; sLon += lon[i] / 1e7 } }
                 if (n > 0 && near(sLat / n, sLon / n, radiusM)) {
                     if (number != null && street != null) addresses += Addr("w$id", number, street, t["addr:postcode"], sLat / n, sLon / n)
-                    if (k != null) places += Place("w$id", name!!, k, sLat / n, sLon / n)
+                    if (k != null) places += Place("w$id", name!!, k, sLat / n, sLon / n, t["opening_hours"])
                 }
             }
         })
@@ -169,8 +170,10 @@ object StreetGraph {
                 mapOf("rows" to addresses.subList(a, b).map { x -> mapOf("osm" to x.osm, "n" to x.number, "s" to x.street, "pc" to x.postcode, "lat" to x.lat, "lon" to x.lon) }))
         }
         batches(places.size) { a, b ->
-            db.run("UNWIND \$rows AS r MERGE (x:Poi {osm: r.osm}) ON CREATE SET x.name = r.name, x.kind = r.kind, x.at = point({latitude: r.lat, longitude: r.lon})",
-                mapOf("rows" to places.subList(a, b).map { x -> mapOf("osm" to x.osm, "name" to x.name, "kind" to x.kind, "lat" to x.lat, "lon" to x.lon) }))
+            // Hours are set on a place already there too, so an area built again brings them up to date.
+            db.run("UNWIND \$rows AS r MERGE (x:Poi {osm: r.osm}) ON CREATE SET x.name = r.name, x.kind = r.kind, x.at = point({latitude: r.lat, longitude: r.lon}) " +
+                "SET x.hours = r.hours",
+                mapOf("rows" to places.subList(a, b).map { x -> mapOf("osm" to x.osm, "name" to x.name, "kind" to x.kind, "lat" to x.lat, "lon" to x.lon, "hours" to x.hours) }))
         }
         // Last, so an area cut short is built again next time.
         db.run("UNWIND \$rows AS r CREATE (:MapArea {lat: r.lat, lon: r.lon, radius_m: \$radius, region: \$region, built_at: \$at})",
@@ -191,7 +194,7 @@ object StreetGraph {
     // Kept small while building: an area has tens of thousands of each.
     private class Stretch(val a: Long, val b: Long, val way: Int, val length: Double, val shape: String)
     private class Addr(val osm: String, val number: String, val street: String, val postcode: String?, val lat: Double, val lon: Double)
-    private class Place(val osm: String, val name: String, val kind: String, val lat: Double, val lon: Double)
+    private class Place(val osm: String, val name: String, val kind: String, val lat: Double, val lon: Double, val hours: String?)
 
     private fun batches(size: Int, write: (Int, Int) -> Unit) { var a = 0; while (a < size) { val b = minOf(size, a + 2000); write(a, b); a = b } }
 

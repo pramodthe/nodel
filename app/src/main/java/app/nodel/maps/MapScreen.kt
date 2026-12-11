@@ -265,7 +265,8 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("${i + 1}. ${p.name}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(listOf(look.name, p.walk?.let { "${WalkRules.distance(it)} · ${WalkRules.mins(it)}" } ?: WalkRules.distance(p.straight)).joinToString(" · "),
+                                    Text(listOfNotNull(look.name, p.walk?.let { "${WalkRules.distance(it)} · ${WalkRules.mins(it)}" } ?: WalkRules.distance(p.straight),
+                        OpeningHours.openNow(p.hours)).joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
