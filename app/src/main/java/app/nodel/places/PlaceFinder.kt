@@ -107,6 +107,38 @@ object PlaceFinderRules {
         return found.takeUnless { it.maps.equals(p, true) }
     }
 
+    /**
+     * A place worth a pin on the user's map: what to look for on it ([query]: coordinates "lat,lon", an address or a name)
+     * and why it's there.
+     *
+     * @param kind "saved", "home", "person" or "organisation".
+     */
+    data class Wanted(val label: String, val query: String, val kind: String, val why: String)
+
+    /**
+     * Returns the places Nodel knows that could go on a map: saved places, the user's home (and next home), people's
+     * homes with an address, and the organisations memory knows (with the places its facts give). Whether each is on the
+     * map is up to the map.
+     */
+    fun wanted(f: Facts, now: LocalDateTime): List<Wanted> {
+        val today = now.toLocalDate()
+        val out = mutableListOf<Wanted>()
+        f.saved.forEach { out += Wanted(it.name, "%.6f,%.6f".format(Locale.ROOT, it.lat, it.lon), "saved", "A place you saved with “I'm here”") }
+        home(USER, f, today, upcoming = false)?.let { out += Wanted("Home", it, "home", it) }
+        home(USER, f, today, upcoming = true)?.let { out += Wanted("Your next home", it, "home", it) }
+        f.people.forEach { p -> home(p.names, f, today, upcoming = false)?.let { out += Wanted("${p.names.first()}'s home", it, "person", it) } }
+        // A letter to the user prints the user's address, and memory can take it for the sender's ("Harbour Mutual
+        // Insurance" at Maya's flat): an organisation at one of the user's own addresses isn't pinned there.
+        val mine = (f.homes.filter { it.who == USER }.map { it.place } + f.addresses.filter { it.first.equals("me", true) }.map { it.second })
+            .map { it.lowercase(Locale.UK) }.toSet()
+        f.known.filter { k -> k.organisation && proper(k.name) && f.saved.none { sameBusiness(it.name, k.name) } &&
+            k.at.none { it.lowercase(Locale.UK) in mine } }.forEach { k ->
+            val name = shown(k.name)
+            out += Wanted(name, (listOf(name) + k.at.filterNot { name.contains(it, true) }).joinToString(", "), "organisation", "From your notes")
+        }
+        return out.distinctBy { it.label.lowercase(Locale.UK) }
+    }
+
     // ---- What a phrase asks for ----
     private const val USER = "user"
     private val HOME = Regex("^(?:my )?(?:home|house|flat|apartment|place)$")
@@ -240,6 +272,9 @@ class PlaceFinder(private val graph: AppGraph) {
         }
         return found.copy(maps = "%.6f,%.6f".format(Locale.ROOT, at.lat, at.lon), why = why)
     }
+
+    /** The places Nodel knows that could go on the map ([PlaceFinderRules.wanted]). */
+    suspend fun wanted(now: LocalDateTime = LocalDateTime.now()): List<PlaceFinderRules.Wanted> = PlaceFinderRules.wanted(facts(now), now)
 
     /** Everything the rules read, gathered now. */
     suspend fun facts(now: LocalDateTime = LocalDateTime.now()): PlaceFinderRules.Facts = withContext(Dispatchers.IO) {

@@ -15,6 +15,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 /**
  * Nodel's own map of the user's places: OpenStreetMap's streets, addresses and places around them, in a Relate file of
@@ -109,7 +110,10 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
      * @return The point and what it is ("the address", "the street", "the place"); null when there's no map or the map
      *   doesn't have it, e.g. a street outside the areas it covers.
      */
-    suspend fun locate(text: String): Located? = if (!file.exists()) null else use { d ->
+    suspend fun locate(text: String): Located? = if (!file.exists()) null else use { d -> locateIn(d, text) }
+
+    private fun locateIn(d: Database, text: String): Located? {
+        COORDS.matchEntire(text.trim())?.let { m -> return Located(m.groupValues[1].toDouble(), m.groupValues[2].toDouble(), "the spot") }
         fun point(rows: List<Map<String, Any?>>, how: String) = rows.firstOrNull()?.let { r ->
             val la = (r["lat"] as? Number)?.toDouble(); val lo = (r["lon"] as? Number)?.toDouble()
             if (la == null || lo == null) null else Located(la, lo, how)
@@ -119,14 +123,40 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
             val m = HOUSE.matchEntire(part) ?: continue
             val (number, street) = m.destructured
             point(d.run("MATCH (a:Address) WHERE a.number = \$n AND toLower(a.street) = toLower(\$s) RETURN a.at.latitude AS lat, a.at.longitude AS lon LIMIT 1",
-                mapOf("n" to number, "s" to street)), "the address")?.let { return@use it }
+                mapOf("n" to number, "s" to street)), "the address")?.let { return it }
             point(d.run("MATCH (a:Junction)-[s:STREET]->() WHERE toLower(s.name) = toLower(\$s) RETURN avg(a.at.latitude) AS lat, avg(a.at.longitude) AS lon",
-                mapOf("s" to street)), "the street")?.let { return@use it }
+                mapOf("s" to street)), "the street")?.let { return it }
         }
-        parts.firstOrNull()?.let { name ->
-            val rows = d.run("MATCH (p:Poi) WHERE toLower(p.name) = toLower(\$n) RETURN p.at.latitude AS lat, p.at.longitude AS lon LIMIT 2", mapOf("n" to name))
-            if (rows.size == 1) point(rows, "the place") else null // two of one name: can't tell which
+        val name = parts.firstOrNull() ?: return null
+        val rows = d.run("MATCH (p:Poi) WHERE toLower(p.name) = toLower(\$n) RETURN p.at.latitude AS lat, p.at.longitude AS lon LIMIT 2", mapOf("n" to name))
+        return if (rows.size == 1) point(rows, "the place") else null // two of one name: can't tell which
+    }
+
+    /**
+     * What the map screen draws: the [wanted] places the map has, and the streets within [radiusM] of the user's home
+     * (else the first place, else the first area), in metres from that centre (x east, y south).
+     *
+     * @return Null when there's no map yet.
+     */
+    suspend fun view(wanted: List<app.nodel.places.PlaceFinderRules.Wanted>, radiusM: Double = 3_000.0): MapView? = if (!file.exists()) null else use { d ->
+        val t0 = System.nanoTime()
+        fun ms() = (System.nanoTime() - t0) / 1_000_000
+        val pins = wanted.mapNotNull { w -> locateIn(d, w.query)?.let { w to it } }
+        Log.i(TAG, "view: ${pins.size} of ${wanted.size} places on the map (${ms()} ms): " + pins.joinToString { "${it.first.label} [${it.first.query} → ${it.second.how}]" })
+        val centre = pins.firstOrNull { it.first.kind == "home" }?.second ?: pins.firstOrNull()?.second
+            ?: readAreas(d).firstOrNull()?.let { Located(it.lat, it.lon, "the area") } ?: return@use null
+        val k = Math.cos(Math.toRadians(centre.lat))
+        fun x(lon: Double) = ((lon - centre.lon) * k * 111_320).toFloat()
+        fun y(lat: Double) = (-(lat - centre.lat) * 110_574).toFloat()
+        // The centre and radius are written into the query, not passed as parameters: with parameters the point index
+        // wasn't used and this took 51 s on the phone, against 2.6 s (they are Nodel's own numbers, never the user's text).
+        val near = "point.distance(a.at, point({latitude: %.7f, longitude: %.7f})) < %.1f".format(Locale.ROOT, centre.lat, centre.lon, radiusM)
+        val lines = d.runRaw("MATCH (a:Junction) WHERE $near MATCH (a)-[s:STREET]->() RETURN s.shape AS shape, s.highway AS h").mapNotNull { r ->
+            val pts = StreetGraph.decode(r["shape"]?.toString() ?: return@mapNotNull null)
+            MapView.Line(MapView.kindOf(r["h"]?.toString()), FloatArray(pts.size) { i -> if (i % 2 == 0) y(pts[i]) else x(pts[i]) })
         }
+        Log.i(TAG, "view: ${lines.size} streets within ${radiusM.toInt()} m (${ms()} ms)")
+        MapView(centre.lat, centre.lon, lines, pins.map { (w, at) -> MapView.Pin(w.label, w.kind, w.why, at.how, at.lat, at.lon, x(at.lon), y(at.lat)) })
     }
 
     /** A point on the map and what it is, e.g. "the address". */
@@ -214,11 +244,35 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         const val TAG = "NodelMaps"
         /** How far around each place the map reaches. */
         const val RADIUS_M = 10_000.0
+        // "50.835664,-0.139504": a point, as saved places are given.
+        private val COORDS = Regex("^(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)$")
         // "41 Ditchling Rise", "38A Ditchling Rise": a house number and a street.
         private val HOUSE = Regex("^(\\d+[A-Za-z]?)\\s+(\\p{L}[\\p{L}'. -]+)$")
         // Geofabrik's regions with their boundaries (about 3.5 MB).
         private const val REGION_LIST = "https://download.geofabrik.de/index-v1.json"
         // A region bigger than this isn't downloaded by itself (most counties are 20 to 100 MB).
         private const val MAX_REGION_BYTES = 250_000_000L
+    }
+}
+
+/**
+ * What the map screen draws, in metres from a centre ([lat0], [lon0]): x east, y south.
+ *
+ * @param streets The streets, each a line of y, x pairs (as [StreetGraph] keeps latitude first).
+ */
+class MapView(val lat0: Double, val lon0: Double, val streets: List<Line>, val pins: List<Pin>) {
+    /** One stretch of street; [kind] is [MAJOR], [MINOR] or [PATH]. */
+    class Line(val kind: Int, val yx: FloatArray)
+
+    /** A place on the map: what it is ([kind] as in PlaceFinderRules.Wanted), why it's there, and how it was placed. */
+    class Pin(val label: String, val kind: String, val why: String, val how: String, val lat: Double, val lon: Double, val x: Float, val y: Float)
+
+    companion object {
+        const val MAJOR = 0; const val MINOR = 1; const val PATH = 2
+        private val MAJORS = setOf("motorway", "trunk", "primary", "secondary", "motorway_link", "trunk_link", "primary_link", "secondary_link")
+        private val PATHS = setOf("footway", "path", "cycleway", "steps", "pedestrian", "track", "bridleway")
+
+        /** Which of the three ways a street is drawn, by OpenStreetMap's `highway` kind. */
+        fun kindOf(highway: String?) = when (highway) { in MAJORS -> MAJOR; in PATHS -> PATH; else -> MINOR }
     }
 }

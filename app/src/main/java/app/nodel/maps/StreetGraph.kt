@@ -222,6 +222,15 @@ object StreetGraph {
         return sb.toString()
     }
 
+    /** Decodes an encoded polyline ([polyline]) to latitude, longitude pairs. */
+    fun decode(shape: String): DoubleArray {
+        val out = ArrayList<Double>()
+        var i = 0; var lat = 0; var lon = 0
+        fun next(): Int { var r = 0; var s = 0; while (true) { val b = shape[i++].code - 63; r = r or ((b and 0x1f) shl s); s += 5; if (b < 0x20) break }; return if (r and 1 != 0) (r shr 1).inv() else r shr 1 }
+        while (i < shape.length) { lat += next(); lon += next(); out += lat / 1e5; out += lon / 1e5 }
+        return out.toDoubleArray()
+    }
+
     // Street names and kinds, kept once each; -1 is none.
     private class Strings {
         private val index = HashMap<String, Int>(); private val list = ArrayList<String>()

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
@@ -224,7 +225,7 @@ private fun SetupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, onLedger: () -> Unit = {}, onActions: () -> Unit = {}, onHealth: () -> Unit = {},
-                   onDemo: () -> Unit = {}, onLab: () -> Unit = {}, onGraph: () -> Unit = {}, onGoals: () -> Unit = {}) {
+                   onDemo: () -> Unit = {}, onLab: () -> Unit = {}, onGraph: () -> Unit = {}, onGoals: () -> Unit = {}, onMap: () -> Unit = {}) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -355,6 +356,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 "No promise you write down slips by: how it's doing, and what it changed to get there", { showGoal = true })
             if (showGoal) app.nodel.agent.loop.LoopGoalDialog(graph.db.outcomes(), onDismiss = { showGoal = false })
             YouRow(Icons.Outlined.History, t.link, "Places", "Reminders when you arrive somewhere: a prescription to collect, an appointment, a to-do there", { showPlaces = true })
+            YouRow(Icons.Outlined.Map, t.ok, "Map", "Your places on OpenStreetMap's streets, drawn on this phone", onMap)
             if (showPlaces) app.nodel.places.PlacesDialog(graph, onDismiss = { showPlaces = false })
             YouRow(Icons.Outlined.History, t.link, "What the memory tidy did", "Once a day, as you leave Nodel: a weekly copy of memory, leftovers cleared, facts to check", { showTidy = true })
             if (showTidy) TidyLogDialog(app.nodel.memory.MemoryTidy(graph, ctx).log().map { app.nodel.memory.TidyRules.line(it) }, onDismiss = { showTidy = false })

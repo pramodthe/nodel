@@ -197,8 +197,9 @@ object DebugHooks {
         intent.getStringExtra("map_query")?.let { q ->
             intent.removeExtra("map_query")
             graph.scope.launch {
-                runCatching { graph.maps.use { db -> db.runRaw(q) } }
-                    .onSuccess { rows -> android.util.Log.i("NodelMaps", "query: ${rows.size} rows"); rows.take(40).forEach { android.util.Log.i("NodelMaps", "  $it") } }
+                val t0 = System.nanoTime()
+                runCatching { graph.maps.use { db -> val t1 = System.nanoTime(); db.runRaw(q).also { android.util.Log.i("NodelMaps", "query ran in ${(System.nanoTime() - t1) / 1_000_000} ms") } } }
+                    .onSuccess { rows -> android.util.Log.i("NodelMaps", "query: ${rows.size} rows (${(System.nanoTime() - t0) / 1_000_000} ms with opening)"); rows.take(40).forEach { android.util.Log.i("NodelMaps", "  $it") } }
                     .onFailure { android.util.Log.w("NodelMaps", "query failed", it) }
             }
         }

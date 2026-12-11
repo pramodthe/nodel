@@ -150,7 +150,8 @@ class MainActivity : ComponentActivity() {
                         "settings" -> app.nodel.settings.SettingsScreen(graph, onBack = { screen = "timeline" }, onLedger = { screen = "ledger" }, onActions = { screen = "actions" },
                             onDeleted = { screen = "timeline" }, onHealth = { healthStart = null; screen = "health" },
                             onDemo = { scope.launch { DemoMemoryLoader.load(applicationContext, graph) } }, onLab = { screen = "lab" },
-                            onGraph = { screen = "memory" }, onGoals = { screen = "goals" })
+                            onGraph = { screen = "memory" }, onGoals = { screen = "goals" }, onMap = { screen = "map" })
+                        "map" -> app.nodel.maps.MapScreen(graph) { back() }
                         "goals" -> app.nodel.goals.GoalsScreen(graph) { back() }
                         "memory" -> app.nodel.graph.MemoryScreen(graph, onBack = { back() }, onOpenNote = { noteId = it; screen = "detail" })
                         "ask", "live" -> androidx.compose.runtime.key(pendingAsk) {

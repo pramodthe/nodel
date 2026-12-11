@@ -11,6 +11,11 @@ class StreetGraphTest {
         assertEquals("_p~iF~ps|U_ulLnnqC_mqNvxq`@", StreetGraph.polyline(p, 3))
     }
 
+    @Test fun `an encoded line decodes to its points`() {
+        val back = StreetGraph.decode("_p~iF~ps|U_ulLnnqC_mqNvxq`@")
+        org.junit.Assert.assertArrayEquals(doubleArrayOf(38.5, -120.2, 40.7, -120.95, 43.252, -126.453), back, 1e-9)
+    }
+
     @Test fun `metres between two points`() {
         // Brighton Clock Tower to Brighton station, about 560 m apart.
         val m = StreetGraph.metres(50.82404, -0.14256, 50.82898, -0.14104)
