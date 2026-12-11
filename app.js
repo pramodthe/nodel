@@ -357,11 +357,15 @@ function ready() {
     b.setAttribute("aria-pressed", "false"); b.onclick = () => showCard(k.name);
     $("people").append(b);
   }
-  for (const [label, query] of Object.entries(SAMPLES)) {
+  const sample = (label, query) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label;
     b.onclick = () => { $("cypher").value = query; runCypher(); };
     $("samples").append(b);
-  }
+  };
+  for (const [label, query] of Object.entries(SAMPLES)) sample(label, query);
+  // Maya's map, drawn here and loaded into the same Relate database (map.js).
+  import("./map.js").then(({ loadMap }) => loadMap({ run, sample }))
+    .catch((e) => { $("map-status").textContent = "Couldn't load the map: " + e.message; });
   $("ask").onsubmit = (e) => { e.preventDefault(); show($("q").value); };
   $("run").onclick = runCypher;
 }
