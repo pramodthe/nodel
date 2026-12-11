@@ -620,7 +620,7 @@ flowchart LR
   subgraph APP["Nodel's process · Kotlin"]
     direction TB
     NM["NodelMemory<br/>one writer"]
-    LIB["relate-memory<br/>0.2.1"]
+    LIB["relate-memory<br/>0.3.0"]
     AG["Agents'<br/>graphs"]
     ONT["Ontology<br/>rules, one<br/>per agent"]
     ASKS["Agents'<br/>answers"]
@@ -714,7 +714,7 @@ one sentence from the notes that name the person ("Aunt Carol is Mum's younger s
 
 ### The context graph: every note is a source
 
-Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.1, the author's open-source memory library, on [Relate](https://github.com/relatedb/relate) 1.6.0, an embedded graph database (`memory.rl`, Cypher), from Neo4j's official Android package (`ai.relatedb:relate-android`). Relate 1.6.0 upgraded the 1.4.0 memory file it was given, one way; a laptop's `relate` tool must be 1.6.0 or newer to open it.
+Nodel's long-term memory is [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.0, the author's open-source memory library, on [Relate](https://github.com/relatedb/relate) 1.6.0, an embedded graph database (`memory.rl`, Cypher), from Neo4j's official Android package (`ai.relatedb:relate-android`). Relate 1.6.0 upgraded the 1.4.0 memory file it was given, one way; a laptop's `relate` tool must be 1.6.0 or newer to open it.
 
 - **Sources.** Every note and document is a *source* (`addSource`): searchable at once, then learned one part at a time (`learnSource`). Calendar events and starred contacts are sources too, each behind a switch in Settings (off by default). A `Connector` interface (`memory/sources/`) adds more; Gmail is the interface only so far.
 - **Facts quote their words.** The models propose entities, facts and preferences; the library keeps a fact only if its type is in the ontology and its evidence quote is found in the source's exact words. Each fact links to the source it came from.
@@ -1098,7 +1098,7 @@ testdata/maya/           the synthetic golden set
 | Plans and promises: plans with their day and time, who promised what to whom, deadlines, from the notes and documents into Plans' part of the graph | Working on the reference device, in Ask (no screen of its own yet) |
 | Actions: what you asked Nodel to do on the phone, from the Activity log into Actions' part of the graph | Working on the reference device, in Ask; the demo history is synthetic |
 | UI: Home, Notes, note page, assistant, Cypher graph browser, You, onboarding with model downloads | Working on the reference device |
-| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.2.1 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
+| Context graph | Built on [relate-memory](https://github.com/pramodthe/relate-memory) 0.3.0 sources: every note and document is a source, learned a part at a time; editing a note updates what memory knows, deleting it forgets only its facts. Calendar and starred contacts behind Settings switches. Health, Finance, Personal and Plans keep typed records under their own ontologies, enforced by Relate 1.6.0 |
 | Export my memory | Working on the reference device: one fresh `.rl` file through the share sheet, made of the blocks you choose (Personal details off by default); "memories only" about 15 s, "everything" about 20 minutes (190 MB of vectors); opened with `relate` 1.6.0 or newer and served read-only over MCP on a Mac |
 | Check-ins (always-on loop) | Working on the reference device, rules only: appointment and repeat-prescription follow-ups, follow-up questions about your own promises and deadlines (Done / Not yet / Drop it), answered in Ask ("Did I keep my promises?", [kept](bench/results/followups/kept.md)), quiet hours and a daily budget; 30 days of Maya replayed with a fake clock (B15.7, and the follow-ups' own replay) |
 | Removed when Nodel moved to the phone only (December 2026) | The optional cloud tier (Fireworks with the user's key, Google ADK agents, name sealing and leak checks), Think ahead and Connect the dots (cloud agents that asked questions about new notes), the evening look-ahead and web search, Google's function-calling model; ML Kit's text recognition and image labels and Android's speech recognizer (replaced by LFM3-Omni and d1) |
