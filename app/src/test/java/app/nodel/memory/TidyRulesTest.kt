@@ -57,6 +57,9 @@ class TidyRulesTest {
         // How the reading caught a mark, and the line Nodel wrote itself, don't count.
         assertTrue(TidyRules.sameDocument(argos, argos.replace("***4417", "****4417").replace("for a kettle from Argos", "from ARGOS")))
         assertTrue(TidyRules.sameDocument(waitrose, waitrose.replace("Receipt from", "Receipt for a grocery list from")))
+        // Where a reading broke the lines doesn't count either: the drawn letter wraps a sentence its PDF keeps whole.
+        assertTrue(TidyRules.sameDocument("If you have a seizure lasting more than five minutes,\ncall 999.\nYours sincerely,",
+            "If you have a seizure lasting more than five minutes, call 999.\nYours sincerely,"))
         // Another day's ticket, or another version of a letter, is another document.
         assertFalse(TidyRules.sameDocument(ticket, ticket.replace("15 December", "27 November").replace("Tuesday 27 November 2026 08:12", "Friday 27 November 2026 08:12")))
         assertFalse(TidyRules.sameDocument("Next review: 20 March 2027 at 10:30 with Dr A. Okafor, Fernhill Neurology Clinic",

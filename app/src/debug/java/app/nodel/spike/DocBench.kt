@@ -26,15 +26,18 @@ import kotlinx.coroutines.delay
  *  - that every request is routed to memory (never a phone action).
  * The documents stay in Nodel as demo data; re-runs reuse them.
  */
-class DocBench(private val context: Context, private val log: (String) -> Unit) {
+class DocBench(private val context: Context, private val log: (String) -> Unit, private val demo: Boolean = false) {
     private data class Doc(val key: String, val type: String, val pdf: Boolean, val date: LocalDate, val pages: List<List<String>>, val appt: LocalDateTime? = null,
                                  val total: String? = null)
 
     // The appointments are ahead of the day B16 runs (the pipeline keeps only future ones): fixed dates passed on
-    // 2026-12-06, after which every run found 0 of 2.
+    // 2026-12-06, after which every run found 0 of 2. For Maya's demo ([demo], DemoFill) the clinic letter carries the
+    // dates of her own letter (testdata/maya/documents), so the two are one document, not two that disagree: drawn on
+    // 10 December, the letter said the next review was 20 March, the file 12 March, and Ask quoted either. The ticket
+    // stays a few days ahead: another trip, and Home's suggestion from it.
     private val today = LocalDate.now()
-    private val bloodTest = today.plusDays(10)
-    private val review = today.plusDays(100)
+    private val bloodTest = if (demo) LocalDate.of(2026, 12, 4) else today.plusDays(10)
+    private val review = if (demo) LocalDate.of(2027, 3, 12) else today.plusDays(100)
     private val departure = today.plusDays(5)
     private fun long(d: LocalDate) = d.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.UK))
     private fun dmy(d: LocalDate) = d.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.UK))

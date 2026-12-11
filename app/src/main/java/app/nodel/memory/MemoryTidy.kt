@@ -58,21 +58,22 @@ object TidyRules {
     const val MIN_CHARS = 40
 
     /**
-     * Returns a document's text as the copy check compares it: one entry a line (a receipt's "|" columns apart), in
-     * lower case, letters and digits only, so how a reading caught a mark ("***4417" or "****4417") doesn't count; and
-     * without the line Nodel adds itself ("📷 Receipt from …"), which another reading may word differently.
+     * Returns a document's text as the copy check compares it: its letters and digits in order, in lower case, so how
+     * a reading caught a mark ("***4417" or "****4417") or broke the lines (a letter's sentence on one line or two)
+     * doesn't count; without the line Nodel adds itself ("📷 Receipt from …"), which another reading may word
+     * differently.
      */
-    fun documentLines(text: String): List<String> =
+    fun documentText(text: String): String =
         text.lines().filterNot { it.trimStart().startsWith("📷") || it.trimStart().startsWith("📄") }
-            .flatMap { it.split('|') }.map { l -> l.lowercase().filter { it.isLetterOrDigit() } }.filter { it.isNotEmpty() }
+            .joinToString("") { l -> l.lowercase().filter { it.isLetterOrDigit() } }
 
     /**
-     * Returns whether two documents are one kept twice: the same words and numbers, line for line. Two tickets for
-     * different days, or two versions of a letter, differ in a line, so both are kept.
+     * Returns whether two documents are one kept twice: the same words and numbers in the same order. Two tickets for
+     * different days, or two versions of a letter, differ in a word or a number, so both are kept.
      */
     fun sameDocument(a: String, b: String): Boolean {
-        val la = documentLines(a)
-        return la.sumOf { it.length } >= MIN_CHARS && la == documentLines(b)
+        val ta = documentText(a)
+        return ta.length >= MIN_CHARS && ta == documentText(b)
     }
 
     /**
@@ -120,8 +121,8 @@ object TidyRules {
  *    such as "gig" after the last fact about it went;
  * 3. lists the facts their own messages don't support by today's cue-word rule ([TidyRules.Doubt]), for Home to ask
  *    about, one a day ("Still true: you use Levetiracetam tablets?"); "No" ends the fact as corrected ([correct]);
- * 4. moves a document kept twice ([TidyRules.sameDocument]) to the trash, keeping the first: counted twice, a receipt
- *    made Ask's totals false. Home says so once, with "Put back".
+ * 4. moves a document kept twice ([TidyRules.sameDocument]) to the trash, keeping the one dated earliest: counted
+ *    twice, a receipt made Ask's totals false. Home says so once, with "Put back".
  *
  * It never removes a fact by itself: retiring the facts that fail the rule was the plan, but on Maya's phone the one
  * that fails is true. Putting a backup back isn't in the app yet: copy it over `files/memory.rl` with Nodel stopped.
@@ -215,9 +216,10 @@ class MemoryTidy(private val g: AppGraph, private val context: Context) {
     }.getOrElse { Log.w(TAG, "tidy: memory not copied", it); false }
 
     // Each document whose words and numbers match an earlier one's goes to the trash (memory forgets what only it
-    // taught, the agents' graphs no longer read it); the first kept stays.
+    // taught, the agents' graphs no longer read it). The one dated earliest stays: a copy added later carries the day
+    // it was added, the original its own day; on the same day, the first kept.
     private suspend fun copies(apply: Boolean): List<TidyRules.Copy> {
-        val docs = g.db.notes().documents()
+        val docs = g.db.notes().documents().sortedWith(compareBy({ it.noteDate }, { it.createdAt }, { it.id }))
         val found = mutableListOf<TidyRules.Copy>()
         val zone = java.time.ZoneId.systemDefault()
         val keep = kept()

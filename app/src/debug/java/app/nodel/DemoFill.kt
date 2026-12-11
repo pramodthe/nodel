@@ -16,7 +16,8 @@ import java.time.LocalDate
  *   "What's my name?" has an answer;
  * - her 40 diary notes (the bundled demo notes);
  * - the eight documents of the document benchmark (receipts, a warranty, a clinic letter, a prescription, a train
- *   ticket, an energy bill), drawn on the phone;
+ *   ticket, an energy bill), drawn on the phone; the clinic letter with the dates of her own letter in
+ *   testdata/maya/documents;
  * - any files pushed to `<external files>/demo-import/`, named `<yyyy-MM-dd>_<name>.<pdf|png|jpg>` (the date is when
  *   the document was kept), e.g. Maya's blood test reports.
  *
@@ -41,7 +42,7 @@ object DemoFill {
         val about = if (graph.db.notes().idWithText(ABOUT) == null) { graph.notes.addText(ABOUT, ABOUT_DATE); 1 } else 0
         val notes = DemoMemoryLoader.load(context, graph) + about
         Log.i(TAG, "demo: $notes diary note(s) added")
-        val bench = DocBench(context) { Log.i(TAG, it) }.keepDocuments().size
+        val bench = DocBench(context, { Log.i(TAG, it) }, demo = true).keepDocuments().size
         Log.i(TAG, "demo: $bench benchmark document(s) in Nodel")
         val more = importFolder(context, graph, File(context.getExternalFilesDir(null), "demo-import"))
         Log.i(TAG, "demo: $more pushed document(s) added; done")

@@ -89,8 +89,9 @@ class AppGraph private constructor(val context: Context) {
             // Reading a photo waits for LFM3-Omni; without it, those jobs wait and learning mustn't wait behind them.
             val ocr = if (ai.omni.isInstalled()) listOf(app.nodel.core.data.Job.Kind.OCR) else emptyList()
             val kinds = if (drainer.running) ocr + app.nodel.core.data.Job.Kind.EXTRACT else ocr
-            // Learning also waits while a Live conversation is on (see LiveActivity).
-            app.nodel.live.LiveActivity.on.value ||
+            // Learning also waits while a Live conversation is on (see LiveActivity), and while the phone is hot: at
+            // about 44 °C ColorOS slows Nodel or freezes it (core/Heat).
+            app.nodel.live.LiveActivity.on.value || app.nodel.core.Heat.tooHot(context) ||
                 db.jobs().earliestPending(kinds)?.let { it <= app.nodel.pipeline.ProcessingQueue.now() } == true
         },
         // A document addressed to the user ("Ms Maya Hart") teaches a person of that name: fold it into the user.

@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
  * - `--ez catalog_tour true`: every card of the A2UI catalogue in Ask, for review (never saved).
  * - `--el trash_note <id>` / `--el purge_trashed <id>`: move a note to the trash, then delete it for good.
  * - `--es memory_add "<text>"`, `--ez memory_dump true [--es memory_ask "<question>"]`, `--ez memory_forget true`,
- *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`.
+ *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`, `--el note_trash <id>`.
  * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
@@ -296,6 +296,11 @@ object DebugHooks {
                             java.io.File(dir, "nodel_${how}_trace.jsonl")), patience = 6)
                     }
                 }
+            }
+            // --el note_trash <id>: moves a note to the trash as the app does (memory forgets what only it taught).
+            intent.getLongExtra("note_trash", -1L).takeIf { it >= 0 }?.let { id ->
+                intent.removeExtra("note_trash")
+                graph.scope.launch { graph.notes.trash(id); android.util.Log.i("NodelDebug", "trashed note $id") }
             }
             // --el note_edit <id> --es note_text "<text>": edits a note's text as the note page does (memory learns again).
             intent.getLongExtra("note_edit", -1L).takeIf { it >= 0 }?.let { id ->

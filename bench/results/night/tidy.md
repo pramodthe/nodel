@@ -12,9 +12,9 @@ and graph queries only. Measured on the reference phone with Maya's synthetic da
    them, and no agent's record points to them.
 3. Lists the current facts that their own messages don't support by the cue rule new facts get (`FactCues`). Home
    asks about them, one a day: "Still true: …?", answered Yes, No or Not sure.
-4. Moves a document kept twice to the trash, keeping the first. "Twice" means the same words and numbers, line by
-   line. Marks a reading catches differently ("***4417" or "****4417") and the line Nodel adds itself ("📷 Receipt
-   from …") don't count. Home says so once, with "Put back".
+4. Moves a document kept twice to the trash, keeping the one dated earliest. "Twice" means the same words and numbers
+   in the same order. Marks and line breaks a reading catches differently ("***4417" or "****4417") and the line Nodel
+   adds itself ("📷 Receipt from …") don't count. Home says so once, with "Put back".
 
 ## Why it asks instead of retiring facts
 
@@ -54,8 +54,14 @@ Lighthouse Home Store, where the real total is £52.49, and Your week counted a 
 On the phone: the dry run listed the 6 copies in 0.9 s. The real run moved exactly those 6 (notes 152–155, 157, 160)
 to the trash, and memory forgot the 2 facts only they taught. Finance then held the Lighthouse purchase and the
 Waitrose shop once each, and Your week for 12–18 October said "You spent £10.75 on 1 thing." "Put back" brought all 6
-back and the next dry run didn't flag them; they were then moved to the trash again for the demo. The two versions of
-the clinic letter are still both on the phone, so Ask can quote either date.
+back and the next dry run didn't flag them; they were then moved to the trash again for the demo. 
+
+The two clinic letters disagreed because the demo drew its letter with dates relative to the day it ran (next review
+20 March when drawn on 10 December), while Maya's own letter, which her questions are labelled against, says 12 March.
+The demo now draws the letter with her letter's dates (`DocBench(demo = true)`). The redrawn letter differed from the
+PDF only where a sentence wrapped onto two lines, so the check compares the words and numbers in order, not line by
+line. The next run then kept the redrawn letter (dated 18 November, its own day) and moved the copy added on
+10 December to the trash. One letter is left.
 
 `TidyRulesTest` covers when it runs, the weekly copy, the log's wording and the card. `WeekRulesTest.memorysChangesFromNotes`
 covers the memory lines.
@@ -66,5 +72,5 @@ covers the memory lines.
   space memory takes (566 MB more for Maya).
 - "Changed in memory" was checked only by the unit test, because Maya's notes hold no real change.
 - Home builds its brief when it opens, so a question the tidy adds shows up the next time Home is built.
-- A photo of a receipt taken twice is read a little differently each time, so the copy check, which needs every line
-  the same, may miss it. Sharing the same file twice is caught.
+- A photo of a receipt taken twice is read a little differently each time, so the copy check, which needs every word
+  and number the same, may miss it. Sharing the same file twice is caught.
