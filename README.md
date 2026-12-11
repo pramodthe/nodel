@@ -301,34 +301,32 @@ possible gets one nudge a week, from Thursday evening. These help you; Nodel's g
 
 ## A tour of the app
 
-Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**) and a round **mascot button** labelled *Ask* beside it that opens the assistant from anywhere. The mascot is Nodel's face throughout: on Home, in the assistant, and next to every answer.
+Nodel has four tabs in a floating bottom bar (**Home · Notes · Health · You**) and a round **mascot button** labelled *Ask* beside it that opens the assistant from anywhere. The mascot is Nodel's face throughout: on Home, over each answer in the assistant, and alive in voice mode.
 
 ### Home
 
 - **Greeting and date.**
-- **Nodel remembers for you**: the mascot and one line on what Nodel does. There's no text box on Home, so it's never mistaken for a chat; typing and asking live in one place, **Ask** (the mascot button).
+- **An Ask bar**: the mascot's head, *Ask or tell Nodel anything…* and a microphone. Tap the bar to type in Ask; tap the microphone for voice mode.
   - In Ask, type or say anything. Nodel talks with you and learns what you tell it, answers questions and does phone actions, in one conversation.
   - Add a photo there, and Nodel sorts it on the phone (d1 looks at it: a meal, a document or anything else, in under a second). A meal goes to the health agent; anything else is kept as a note, and LFM3-Omni reads its text on the phone. A photo taken for a meal by mistake is kept as a photo once the meal-photo model says it isn't food.
-- **Nodel suggests**: up to three things, each with one tap.
+- **Nodel suggests**: one thing at a time (*Show all* for the rest), each with one tap.
   - An appointment found in a letter or ticket in the next 7 days → *Add to calendar*.
   - The meal you haven't logged at this time of day, if you log meals → *Log lunch*.
   - Each tap opens a card in the conversation with exactly what will happen, for *Confirm*. *Done* and *Later* hide an item. The suggestions come from deterministic rules over your documents and the health log, not from a model.
-- **Bento tiles**, each opening its page:
-  - **Today**: what's due today and the next appointment.
-  - **Health**: three rings for eaten, steps and moving.
-  - **To-dos** (tick them off in place), **Notes**, **Documents**, **Memory** (the graph browser) and **Privacy** (what left this phone).
-- **Recent notes**.
+- **One card that looks back**: your week, or what you wrote a month ago (*On this day*), or a pattern in your notes; two lines, with *Show more*.
+- **Coming up** (what's due and the next appointment), **Health today** (three rings for eaten, steps and moving), and tiles for **Notes**, **Documents**, **Memory** (the graph browser) and the **Map**. What Home shows follows what you picked when you set Nodel up (You → What Nodel helps with).
 
 ### The assistant
 
 
-- Opens on a pastel hero with the animated mascot: "What should we remember today?", plus suggestion chips built from your own memory (people, to-dos, money, plans).
+- Opens on *What's on your mind?* with a few starters built from your own memory (people, to-dos, money, plans). The box is one light row: +, your words, the microphone, and a round button that opens voice mode (it turns into *Send* when you type).
 - **You** type, tap the mic and speak (LFM3-Omni writes down what you said when you stop, about a second later; nothing leaves the phone), or add a photo. Your messages appear in black bubbles on the right.
 - **Voice mode** (the round button in Ask's box, or the microphone on Home): talk to Nodel hands-free, on a screen of its own. Nodel's mascot sits in the middle and is alive: it waves hello, leans in while you speak, thinks, moves its mouth with its own voice, and reacts when you tap, long-press or swipe it. It listens until you pause, LFM3-Omni writes down what you said, Nodel answers through the same agents as Ask (memory, phone actions, health…), and LFM3-Omni says the reply out loud in its own voice; then it listens again. Turn the camera on (top right) and the ring around the mascot becomes what Nodel sees. Ask about what it sees ("what is this?", "read this"): LFM3-Omni answers from the camera's picture. Everything you say also appears in Ask, where anything that needs a tap (a confirmation, a meal to log) waits. The big button mutes and unmutes, or stops a reply; the keyboard button goes back to typing, and **End** or Back leaves voice mode. Background noise with no words in it is ignored, and so are words that only fill a pause ("yes", "so", "um") unless Nodel has just asked something; a few words it most likely misheard get "Sorry, I didn't catch that". A first version: you can't talk over Nodel to stop it (tap **Stop** to interrupt a reply), it speaks English only, replies are a few sentences, and running three models at once warms the phone.
 - **Each message goes to the right agent** (see [below](#talking-to-nodel-ten-agents-one-assistant)): phone actions, notes and to-dos, questions about your life, your health, or general questions; health records, money, personal details, plans and promises, and what you asked Nodel to do each have an agent that answers from its own part of the graph.
-- **Nodel** answers on the left in white cards:
+- **Nodel** answers under its name (*Nodel answered on this phone in 1.2 s*), straight on the page at full width:
   1. a **cited reply**, where every `[n]` opens the exact note; a health, lab-report or medicine question also gets a card (see the [catalog](#cards-the-component-catalog));
   2. **Looked at**: the notes it used. A meta line says where the answer was made ("Answered on this phone").
+- **Follow-ups you can ask** appear over the box after an answer about places or plans ("Is the first one open?", "How far is the second one?", "What did I promise Priya?").
 - Requests to act ("Remind me to call Daniel tomorrow at 6") get a card that says exactly what will happen. Nothing happens until you confirm; reminders are audited and can be undone, and calendar events open in your calendar app for you to save.
 - One conversation that keeps going, saved on this phone (`conversation.json` in Nodel's private files; Android backup is off). Close Nodel and it is all there when you reopen Ask; scroll up for the past. **⋯ → Clear conversation** removes it, and *Delete everything* does too. Old answers come back with their citations, documents and screens; a reminder or phone command you never confirmed comes back as a one-line record, not live buttons. The model still reads only the last two exchanges, plus your notes.
 
@@ -611,7 +609,7 @@ flowchart TB
     direction LR
     CAP["Capture<br/>type, speak,<br/>share, snap"]
     ASK["Ask<br/>text, voice,<br/>a photo"]
-    LIVE["Live<br/>hands-free<br/>talk, camera"]
+    LIVE["Voice mode<br/>hands-free<br/>talk, camera"]
   end
 
   CAP --> Q[("Job queue<br/>in Room")]
@@ -1137,7 +1135,7 @@ testdata/maya/           the synthetic golden set
 |---|---|
 | **Models (this build)** | Five Liquid AI models on the NPU through llama.cpp, inside the app: LFM3-1.7B, d1-2B, LFM2.5-Embedding-350M, LFM3-Omni-2B and (optional) LFM3-VL-2B; plus (optional) GLiNER2.5 base on the CPU. No cloud tier and no Google model. Measured on the reference phone on 6–9 Dec (see [Benchmarks](#benchmarks-reference-device-synthetic-data)) |
 | Ask over your notes, people cards | Working on the reference device: 95% of the key points on Maya's 25 questions (85–95% over the last six runs), with citations; a "Who is" card opens with a sentence from the notes |
-| Live mode (voice, and the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks |
+| Voice mode (talking, the mascot, the camera) | Working on the reference device: LFM3-Omni hears, reads what the camera sees, and speaks; the mascot reacts to touch and moves its mouth with its voice |
 | Capture, durable pipeline, memory learning (GLiNER2.5 or LFM3, then d1, with cue words), memory graph, suggestions from documents | Working on the reference device |
 | Assistant with cited answers, cards, reminders, privacy ledger | Working on the reference device |
 | Router (rules, then d1) + device agent (40 phone tools, several steps per message, three tiers, undo) + general agent + voice input | Working on the reference device |
