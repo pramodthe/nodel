@@ -60,7 +60,8 @@ import java.util.Locale
  * The Health tab's summary: today's three rings, then one tile per measure. Each tile has its colour, name and when,
  * one big number with its unit, and its own small chart; tapping it opens that measure's page inside Health.
  * Colours match Home's rings, so a measure is the same colour everywhere: eaten mint, steps blue, moving amber,
- * nutrition sky, weight violet, blood tests red.
+ * nutrition sky, weight violet, blood tests red. As on every page, the colour is only on small marks (the icon, the
+ * rings, the chart); names and numbers are in the text colour.
  */
 object HealthColors {
     @Composable fun eaten() = LocalTokens.current.mint
@@ -73,9 +74,8 @@ object HealthColors {
 }
 
 private fun n(v: Int) = "%,d".format(Locale.UK, v)
-private fun Color.deeper() = Color(red * 0.78f, green * 0.78f, blue * 0.78f, alpha)
 
-/** One measure's tile: coloured name and icon, when, a chevron; the big number with its unit and a line under; the chart. */
+/** One measure's tile: its coloured icon and name, when, a chevron; the big number with its unit and a line under; the chart. */
 @Composable
 fun MetricTile(icon: ImageVector, color: Color, title: String, whenText: String, value: String, unit: String?, sub: String?,
                onClick: () -> Unit, chart: @Composable () -> Unit) {
@@ -84,7 +84,7 @@ fun MetricTile(icon: ImageVector, color: Color, title: String, whenText: String,
         .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = color, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = color.deeper(), modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(whenText, style = MaterialTheme.typography.bodySmall, color = t.muted)
             Icon(Icons.Outlined.ChevronRight, null, tint = t.faint, modifier = Modifier.size(18.dp))
         }
@@ -123,7 +123,7 @@ fun WeekBars(values: List<Double>, color: Color, goal: Double? = null, modifier:
 @Composable
 fun TrendLine(values: List<Double>, color: Color, goal: Double? = null, modifier: Modifier = Modifier.fillMaxWidth().height(58.dp)) {
     if (values.size < 2) return
-    val line = LocalTokens.current.faint
+    val line = LocalTokens.current.faint; val dot = LocalTokens.current.card
     Canvas(modifier.padding(vertical = 4.dp)) {
         val all = values + listOfNotNull(goal)
         val lo = all.min() - 0.5; val hi = all.max() + 0.5
@@ -133,7 +133,7 @@ fun TrendLine(values: List<Double>, color: Color, goal: Double? = null, modifier
         drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0f))))
         goal?.let { drawLine(line, Offset(0f, y(it)), Offset(size.width, y(it)), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 7f))) }
         pts.zipWithNext().forEach { (a, b) -> drawLine(color, a, b, 5f, cap = StrokeCap.Round) }
-        drawCircle(color, 7f, pts.last()); drawCircle(Color.White, 3f, pts.last())
+        drawCircle(color, 7f, pts.last()); drawCircle(dot, 3f, pts.last())
     }
 }
 
@@ -150,16 +150,19 @@ fun MacroStrip(p: Double, c: Double, f: Double, modifier: Modifier = Modifier.fi
     }
 }
 
-/** The latest report's counts as three coloured chips: high, low, in range. */
+/** The latest report's counts as three chips, high, low and in range, each with its coloured dot. */
 @Composable
 fun LabCounts(high: Int, low: Int, inRange: Int) {
     val t = LocalTokens.current
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(Triple(high, "high", t.danger), Triple(low, "low", t.link), Triple(inRange, "ok", t.mint)).forEach { (v, label, col) ->
-            Column(Modifier.clip(RoundedCornerShape(16.dp)).background(col.copy(alpha = 0.12f)).padding(horizontal = 9.dp, vertical = 5.dp),
+            Column(Modifier.clip(RoundedCornerShape(16.dp)).background(t.fill).padding(horizontal = 9.dp, vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$v", style = MaterialTheme.typography.titleMedium, color = col.deeper())
-                Text(label, style = MaterialTheme.typography.labelMedium, color = t.muted)
+                Text("$v", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(col)); Spacer(Modifier.width(3.dp))
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = t.muted)
+                }
             }
         }
     }
@@ -186,10 +189,13 @@ fun TodayRings(d: HealthMath.Day, hint: String?, onSetUp: () -> Unit) {
 private fun RingFigure(label: String, color: Color, value: String, of: String) {
     val t = LocalTokens.current
     Column {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = t.muted)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(color)); Spacer(Modifier.width(5.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, color = t.muted)
+        }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(value, style = MaterialTheme.typography.titleLarge, color = color.deeper())
-            Text(of, style = MaterialTheme.typography.bodySmall, color = color.deeper(), modifier = Modifier.padding(start = 2.dp, bottom = 2.dp))
+            Text(value, style = MaterialTheme.typography.titleLarge)
+            Text(of, style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(start = 2.dp, bottom = 2.dp))
         }
     }
 }
@@ -291,7 +297,7 @@ fun MetricWeek(title: String, color: Color, week: List<HealthMath.Day>, values: 
                goalWord: String = "goal") {
     val t = LocalTokens.current
     Column(Modifier.fillMaxWidth().softCard(t).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = color.deeper())
+        Text(title, style = MaterialTheme.typography.titleMedium)
         WeekBars(values, color, goal, Modifier.fillMaxWidth().height(150.dp))
         Row(Modifier.fillMaxWidth()) {
             week.forEachIndexed { i, d ->
@@ -299,7 +305,7 @@ fun MetricWeek(title: String, color: Color, week: List<HealthMath.Day>, values: 
                     Text(d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.UK), style = MaterialTheme.typography.labelMedium, color = t.muted)
                     val v = values[i]
                     Text(when { v <= 0 -> "–"; v < 1000 -> "${v.toInt()}"; else -> "%.1fk".format(Locale.UK, v / 1000) },
-                        style = MaterialTheme.typography.labelMedium, color = if (i == values.lastIndex) color.deeper() else t.faint)
+                        style = MaterialTheme.typography.labelMedium, color = if (i == values.lastIndex) t.text else t.faint)
                 }
             }
         }

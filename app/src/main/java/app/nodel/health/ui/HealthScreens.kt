@@ -311,7 +311,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, startWith: String? = nu
                         Text("Explaining $name on this phone…", style = MaterialTheme.typography.bodyMedium, color = t.muted)
                     }
                     explanation?.first == key -> Column(Modifier.fillMaxWidth().softCard(t).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("In plain words", style = MaterialTheme.typography.titleMedium, color = HealthColors.labs())
+                        Text("In plain words", style = MaterialTheme.typography.titleMedium)
                         Text(explanation!!.second, style = MaterialTheme.typography.bodyLarge)
                         Text("Written on this phone. Nothing was sent. Nodel explains results; it doesn't diagnose.",
                             style = MaterialTheme.typography.bodySmall, color = t.faint)
@@ -695,7 +695,7 @@ private fun ProfileSheet(start: HealthProfile, onDismiss: () -> Unit, onSave: (H
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
 
                 // The result, live.
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(t.mint.copy(alpha = 0.10f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (target == null) {
                         Text("Your daily target", style = MaterialTheme.typography.labelMedium, color = t.muted)
                         Text((HealthMath.missingHint(draft) ?: "Add your height, weight and age") + ".", style = MaterialTheme.typography.titleMedium)
