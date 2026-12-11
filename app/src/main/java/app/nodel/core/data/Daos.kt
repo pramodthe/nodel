@@ -29,6 +29,7 @@ interface NoteDao {
     @Query("SELECT * FROM Note WHERE id = :id") fun observe(id: Long): Flow<Note?>
 
     @Query("UPDATE Note SET status = :status WHERE id = :id") suspend fun setStatus(id: Long, status: String)
+    @Query("SELECT * FROM Note WHERE status = :status") suspend fun withStatus(status: String): List<Note>
     @Query("UPDATE Note SET text = :text WHERE id = :id") suspend fun setText(id: Long, text: String)
 
     @Query(

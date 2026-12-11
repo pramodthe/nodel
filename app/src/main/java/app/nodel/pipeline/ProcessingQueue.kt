@@ -27,8 +27,11 @@ class ProcessingQueue(private val db: NodelDatabase) {
     /** Queues extraction for a note whose text is ready (text/shared, or voice after transcription). */
     suspend fun enqueueExtract(note: Note) {
         val key = "${Job.Kind.EXTRACT}:${note.id}:${sha256(note.text)}"
-        db.jobs().insert(Job(noteId = note.id, kind = Job.Kind.EXTRACT, dedupeKey = key, updatedAt = now()))
+        // The status first: the drainer can claim and finish the job the moment it is inserted, and a "queued" written
+        // after that left an edited note "Organising" for good.
         db.notes().setStatus(note.id, Note.Status.QUEUED)
+        val inserted = db.jobs().insert(Job(noteId = note.id, kind = Job.Kind.EXTRACT, dedupeKey = key, updatedAt = now()))
+        if (inserted == -1L && doneBefore(note.id, key)) db.notes().setStatus(note.id, Note.Status.PROCESSED)
         _wake.tryEmit(Job.Kind.EXTRACT)
         onNoteReady?.invoke(note)
     }
@@ -55,8 +58,22 @@ class ProcessingQueue(private val db: NodelDatabase) {
     /** Puts [job] back as if it hadn't been tried, e.g. when Android wouldn't start the model it needs. */
     suspend fun putBack(job: Job, error: String?) = db.jobs().release(job.id, error, now())
 
-    /** Called once at start-up. */
-    suspend fun recover(): Int = db.jobs().resetRunning()
+    /**
+     * Called once at start-up: jobs cut off mid-run run again, and a note left "queued" though its text was processed
+     * (by the race [enqueueExtract] now avoids) is marked processed.
+     *
+     * @return How many jobs run again.
+     */
+    suspend fun recover(): Int {
+        db.notes().withStatus(Note.Status.QUEUED).forEach { n ->
+            if (doneBefore(n.id, "${Job.Kind.EXTRACT}:${n.id}:${sha256(n.text)}")) db.notes().setStatus(n.id, Note.Status.PROCESSED)
+        }
+        return db.jobs().resetRunning()
+    }
+
+    // True if this note's extraction job with this key (its text's) is done.
+    private suspend fun doneBefore(noteId: Long, key: String) =
+        db.jobs().forNote(noteId).any { it.dedupeKey == key && it.state == Job.State.DONE }
 
     companion object {
         fun now() = System.currentTimeMillis()
