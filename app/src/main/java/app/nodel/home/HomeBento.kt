@@ -35,6 +35,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -110,11 +112,14 @@ const val MOVE_GOAL_KCAL = 300
  */
 @Composable
 fun HomeScreen(summary: HomeSummary, factCount: Int, outstanding: Int, onTell: (String) -> Unit, onListen: () -> Unit, photos: PhotoTaker, onPage: (String) -> Unit,
-               onOpenNote: (Long) -> Unit, onToggleTodo: (Long) -> Unit, brief: @Composable () -> Unit) {
+               onOpenNote: (Long) -> Unit, onToggleTodo: (Long) -> Unit, interests: Set<String>? = null, onType: () -> Unit = { onPage("ask") },
+               brief: @Composable () -> Unit) {
     val t = LocalTokens.current
     val now = LocalTime.now()
     val greet = when { now.hour < 12 -> "Good morning"; now.hour < 18 -> "Good afternoon"; else -> "Good evening" }
     val gap = 12.dp
+    // What the user picked Nodel for in onboarding (or You); null means they never picked: everything shows.
+    fun wants(part: String) = interests == null || part in interests
     LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.home).statusBarsPadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -124,50 +129,54 @@ fun HomeScreen(summary: HomeSummary, factCount: Int, outstanding: Int, onTell: (
                 }
             }
         }
-        // Who Nodel is, in one line. One tap opens Ask, the same place the Ask button goes. No text box, mic or camera
-        // here: typing, speaking and photos all live in Ask, so Home has one way in, not four.
+        // One way in: a slim bar that opens Ask (the keyboard up), with the microphone on it. What Nodel is was said in
+        // onboarding, not here every day.
         item {
             Spacer(Modifier.height(16.dp))
-            NodelIntro(
-                status = if (outstanding > 0) "Organising $outstanding ${if (outstanding == 1) "note" else "notes"} on this phone…"
-                    else if (factCount > 0) "$factCount memories, all on this phone" else "Everything stays on this phone",
-                onAsk = { onPage("ask") })
+            AskBar(status = if (outstanding > 0) "Organising $outstanding ${if (outstanding == 1) "note" else "notes"} on this phone…" else null,
+                onAsk = onType, onListen = onListen)
         }
         // Nodel brings things to you: what's due, what a document says is coming, a meal not logged yet. One tap each.
         item { brief() }
-        // One list of what's ahead (to-dos and appointments), ticks work here; then health; then the places to go.
-        item { Spacer(Modifier.height(gap)); ComingUp(summary, onToggleTodo, onOpenNote) { onPage("actions") } }
-        item { Spacer(Modifier.height(gap)); HealthTile(summary.health, summary.healthHint) { onPage("health") } }
-        item {
-            Spacer(Modifier.height(gap))
-            BentoRow(gap, { m ->
+        // One list of what's ahead (to-dos and appointments), ticks work here; then health; then the places to go. Only
+        // the parts the user picked: what's due always shows when there is something.
+        if (wants("todos") || summary.upcoming.isNotEmpty()) item { Spacer(Modifier.height(gap)); ComingUp(summary, onToggleTodo, onOpenNote) { onPage("actions") } }
+        if (wants("health")) item { Spacer(Modifier.height(gap)); HealthTile(summary.health, summary.healthHint) { onPage("health") } }
+        val tiles = buildList<@Composable (Modifier) -> Unit> {
+            add { m ->
                 Tile(m, { onPage("notes") }) {
                     TileHead(Icons.AutoMirrored.Outlined.Notes, t.link, "Notes")
                     Big("${summary.notes}")
                     summary.recent.firstOrNull()?.let { (n, d) -> Small("Latest: ${listTitle(n, d).first}", 2) }
                 }
-            }, { m ->
+            }
+            if (wants("documents")) add { m ->
                 Tile(m, { onPage("documents") }) {
                     TileHead(Icons.Outlined.Description, t.mint, "Documents")
                     Big("${summary.documents}")
                     Small("Receipts, bills, letters and tickets", 2)
                 }
-            })
-        }
-        item {
-            Spacer(Modifier.height(gap))
-            BentoRow(gap, { m ->
+            }
+            add { m ->
                 Tile(m, { onPage("memory") }) {
                     TileHead(Icons.Outlined.Hub, t.violet, "Memory")
                     Faces(summary.people, summary.peopleCount)
                     Small(if (summary.peopleCount > 0) "${summary.peopleCount} people, and how they connect" else "Who's who, and how they connect", 2)
                 }
-            }, { m ->
-                Tile(m, { onPage("ledger") }) {
-                    TileHead(Icons.Outlined.Lock, t.ok, "Privacy")
-                    Small("See everything that left this phone", 3)
+            }
+            if (wants("places")) add { m ->
+                Tile(m, { onPage("map") }) {
+                    TileHead(Icons.Outlined.Map, t.ok, "Map")
+                    Small("Your places and what's near you, offline", 3)
                 }
-            })
+            }
+        }
+        // Two to a row; an odd one out takes the row.
+        tiles.chunked(2).forEach { row ->
+            item {
+                Spacer(Modifier.height(gap))
+                if (row.size == 2) BentoRow(gap, row[0], row[1]) else row[0](Modifier.fillMaxWidth())
+            }
         }
         if (summary.recent.isNotEmpty()) item {
             Spacer(Modifier.height(gap))
@@ -239,26 +248,25 @@ private fun TickCircle(late: Boolean, onDone: () -> Unit) {
     }
 }
 
-/** Home's top: the mascot and what Nodel does, on the dark glowing card. Tapping it opens Ask; it holds no controls of its own. */
+/**
+ * Home's way into Ask: a slim bar with Nodel's head, like a search field. Tapping it opens Ask ready to type; the
+ * microphone starts listening. [status] is said under it while Nodel is still organising notes.
+ */
 @Composable
-private fun NodelIntro(status: String, onAsk: () -> Unit) {
+private fun AskBar(status: String?, onAsk: () -> Unit, onListen: () -> Unit) {
     val t = LocalTokens.current
-    Column(Modifier.fillMaxWidth().pressBounce().shadow(22.dp, CardRadius, ambientColor = Color(0x333D6BFF), spotColor = Color(0x448B5CF6))
-        .clip(CardRadius).background(t.ink).drawBehind {
-            drawRect(Brush.radialGradient(listOf(Fur.violet.copy(alpha = 0.55f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(40.dp.toPx(), 40.dp.toPx()), radius = 160.dp.toPx()))
-            drawRect(Brush.radialGradient(listOf(Fur.blue.copy(alpha = 0.45f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width, size.height), radius = 190.dp.toPx()))
-            drawRect(Brush.radialGradient(listOf(Fur.pink.copy(alpha = 0.22f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width * 0.62f, 0f), radius = 120.dp.toPx()))
-        }.clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAsk).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Mascot(64.dp)
+    Column {
+        Row(Modifier.fillMaxWidth().pressBounce().shadow(12.dp, RoundedCornerShape(50), ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
+            .clip(RoundedCornerShape(50)).background(t.card).clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAsk)
+            .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            MascotHead(40.dp)
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Nodel remembers for you", style = MaterialTheme.typography.titleLarge, color = Color.White)
-                Text("Write or say anything. Nodel organises it and finds it again when you ask.", style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.78f))
-            }
+            Text("Ask or tell Nodel anything…", style = MaterialTheme.typography.bodyLarge, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+            Box(Modifier.size(44.dp).clip(CircleShape).background(t.ink).clickable(role = Role.Button, onClickLabel = "Speak to Nodel", onClick = onListen),
+                contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Mic, "Speak to Nodel", tint = t.inkLabel, modifier = Modifier.size(20.dp)) }
         }
-        Text(status, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
+        status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(start = 12.dp, top = 8.dp)) }
     }
 }
 

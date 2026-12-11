@@ -262,14 +262,14 @@ class Brief(private val g: AppGraph, private val context: Context) {
 
     suspend fun messages(today: LocalDate = today()): List<String> {
         val items = items(today)
-        // On Sunday and Monday, the week's review, after the suggestions, until "Got it".
+        // After the suggestions, one card at a time, each until "Got it": the week's review (Sunday and Monday), else what
+        // the user wrote this day a month or more ago (it has its day), else a pattern in the notes (the strongest not yet
+        // seen; it comes back only when new notes change its counts). The next one shows once this one is dismissed.
         val week = WeekRules.weekShown(today)?.takeIf { !hidden("week:$it", today) }?.let { runCatching { WeekReview(g).review(it) }.getOrNull() }
-        // What the user wrote this day a month or more ago, and what came of it, until "Got it".
-        val otd = runCatching { OnThisDay(g).review(today) }.getOrNull()?.takeIf { !hidden(it.key, today) }
-        // A pattern in the notes (patterns/PatternRules), the strongest not yet seen, until "Got it"; it comes back only
-        // when new notes change its counts.
-        val pattern = runCatching { app.nodel.patterns.Patterns(g).find() }.getOrNull()?.firstOrNull { !hidden(it.key, today) }
-            ?.let { WeekRules.Review(it.key, "A pattern, in your notes", app.nodel.patterns.PatternRules.lines(it, today)) }
+        val otd = if (week != null) null else runCatching { OnThisDay(g).review(today) }.getOrNull()?.takeIf { !hidden(it.key, today) }
+        val pattern = if (week != null || otd != null) null
+            else runCatching { app.nodel.patterns.Patterns(g).find() }.getOrNull()?.firstOrNull { !hidden(it.key, today) }
+                ?.let { WeekRules.Review(it.key, "A pattern, in your notes", app.nodel.patterns.PatternRules.lines(it, today)) }
         if (items.isEmpty() && week == null && otd == null && pattern == null) return emptyList()
         val record = buildJsonObject {
             put("kind", "brief"); put("about", "today"); put("date", today.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)))

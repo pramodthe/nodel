@@ -210,6 +210,13 @@ object DebugHooks {
             graph.maps.debugHere = v.takeUnless { it == "off" }
             android.util.Log.i("NodelMaps", "here: ${graph.maps.debugHere ?: "the phone's location"}")
         }
+        // --es interests "todos,health,documents,places,voice" | all: what Nodel helps with (settings/Onboarding.interests),
+        // as picked in onboarding; "all" clears the pick, so Home shows everything.
+        intent.getStringExtra("interests")?.let { v ->
+            intent.removeExtra("interests")
+            app.nodel.settings.Onboarding.setInterests(activity, if (v == "all") null else v.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+            android.util.Log.i("NodelDebug", "interests: ${app.nodel.settings.Onboarding.interests(activity) ?: "all"}")
+        }
         // --ez patterns_dump true: the patterns in the notes (patterns/PatternRules), each with its card's lines, to logcat.
         if (intent.getBooleanExtra("patterns_dump", false)) {
             intent.removeExtra("patterns_dump")

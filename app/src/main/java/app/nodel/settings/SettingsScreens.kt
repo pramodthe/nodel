@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hub
@@ -97,128 +99,6 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-// ====================================================================== Onboarding
-
-object Onboarding {
-    private fun prefs(c: Context) = c.getSharedPreferences("nodel", Context.MODE_PRIVATE)
-    fun done(c: Context) = prefs(c).getBoolean("onboarded", false)
-    fun markDone(c: Context) = prefs(c).edit().putBoolean("onboarded", true).apply()
-}
-
-@Composable
-fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var llmStatus by remember { mutableStateOf("checking…") }
-    var modelsProgress by remember { mutableFloatStateOf(-1f) }
-    var embedder by remember { mutableStateOf(if (graph.embedder.isAvailable()) "ready" else "not downloaded") }
-    var embedProgress by remember { mutableFloatStateOf(-1f) }
-    var d1Ok by remember { mutableStateOf(graph.ai.decider.isInstalled()) }
-    var omniOk by remember { mutableStateOf(graph.ai.omni.isInstalled()) }
-    var visionOk by remember { mutableStateOf(graph.ai.vision.isInstalled()) }
-    var visionProgress by remember { mutableFloatStateOf(-1f) }
-    var visionFailed by remember { mutableStateOf(false) }
-    var demo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { llmStatus = graph.ai.modelStatus() }
-
-    val t = LocalTokens.current
-    // Understanding needs all three: LFM3 writes, d1 decides (fact learning scored 0.22 with LFM3 alone, 0.79 with d1),
-    // and LFM3-Omni reads photos and documents and hears voice.
-    val modelsReady = llmStatus == "READY" && d1Ok && omniOk
-    val searchReady = embedder == "ready" || embedder.startsWith("verified") || embedder.startsWith("downloaded")
-    // The phone's language model (LFM3-1.7B) and decision model (d1-2B), 1.8 GB each, and LFM3-Omni (1.5 GB), downloaded
-    // once and together; a download resumes if it is interrupted.
-    val modelSpecs = listOf(app.nodel.core.ai.ModelInstaller.llm(graph.ai.local), app.nodel.core.ai.ModelInstaller.d1(graph.ai.decider),
-        app.nodel.core.ai.ModelInstaller.d1Image(graph.ai.decider)) + app.nodel.core.ai.ModelInstaller.omni(graph.ai.omni)
-    val modelsLeftGb = modelSpecs.filterNot(app.nodel.core.ai.ModelInstaller::installed).sumOf { it.bytes } / 1e9
-    // How many of the three models are still to download (d1 and LFM3-Omni are two files each, one model each).
-    val modelsLeft = listOf(modelSpecs.take(1), modelSpecs.drop(1).take(2), modelSpecs.drop(3))
-        .count { files -> files.any { !app.nodel.core.ai.ModelInstaller.installed(it) } }
-    fun getModels() = scope.launch {
-        modelsProgress = 0f
-        runCatching { app.nodel.core.ai.ModelInstaller.installAll(modelSpecs) { modelsProgress = it } }
-            .onFailure { llmStatus = "download failed"; android.util.Log.w("NodelModels", "model download failed", it) }
-        modelsProgress = -1f
-        d1Ok = graph.ai.decider.isInstalled()
-        omniOk = graph.ai.omni.isInstalled()
-        app.nodel.pipeline.OcrWorker.kick(ctx)   // photos and documents kept before Omni arrived
-        runCatching { graph.ai.warmUp() }
-        if (llmStatus != "download failed") llmStatus = graph.ai.modelStatus()
-    }
-    // Optional: the meal-photo model (LFM3-VL-2B, 2 GB); without it a meal is estimated from words.
-    fun getVision() = scope.launch {
-        visionFailed = false; visionProgress = 0f
-        runCatching { app.nodel.core.ai.ModelInstaller.installAll(app.nodel.core.ai.ModelInstaller.vision(graph.ai.vision)) { visionProgress = it } }
-            .onFailure { visionFailed = true; android.util.Log.w("NodelModels", "meal-photo model download failed", it) }
-        visionProgress = -1f
-        visionOk = graph.ai.vision.isInstalled()
-    }
-    fun getSearch() = scope.launch {
-        embedProgress = 0f
-        embedder = try { app.nodel.core.ai.ModelInstaller.install(app.nodel.core.ai.ModelInstaller.embedder(graph.embedder)) { embedProgress = it } } catch (e: Exception) { embedProgress = -1f; "failed: ${e.message}" }
-        app.nodel.pipeline.EmbedWorker.kick(ctx)
-    }
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.welcome, 0.26f).systemBarsPadding()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Spacer(Modifier.height(24.dp))
-            Mascot(112.dp)
-            Text("Remembers for you.\nTells no one.", style = MaterialTheme.typography.displaySmall)
-            Text("Tell it anything, by voice, text or photo. It keeps it, organises it and finds it again when you ask, all on this phone.",
-                style = MaterialTheme.typography.bodyLarge, color = t.muted)
-            Spacer(Modifier.height(4.dp))
-            Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                SetupRow(Icons.Outlined.PhoneAndroid, "Understands your notes, photos and voice on this phone", when {
-                    modelsReady -> "Ready"; modelsProgress in 0f..0.999f -> "Downloading… ${(modelsProgress * 100).toInt()}%"; llmStatus == "checking…" -> "Checking…"
-                    llmStatus == "download failed" -> "Didn't download. Try again."; else -> "A %.1f GB download, once (%s)".format(modelsLeftGb, listOf("one model", "two models", "three models")[(modelsLeft - 1).coerceIn(0, 2)])
-                }, modelsReady, modelsProgress, if (modelsReady || modelsProgress in 0f..0.999f) null else ("Get it" to { getModels() }))
-                Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
-                SetupRow(Icons.Outlined.Search, "Finds notes by meaning", when {
-                    searchReady -> "Ready"; embedProgress in 0f..0.999f -> "Downloading… ${(embedProgress * 100).toInt()}%"; embedder.startsWith("failed") -> "Didn't download. Try again."
-                    else -> "A 380 MB download, once"
-                }, searchReady, embedProgress, if (searchReady || embedProgress in 0f..0.999f) null else ("Download" to { getSearch() }))
-                Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
-                SetupRow(Icons.Outlined.PhotoCamera, "Reads your meal photos", when {
-                    visionOk -> "Ready"; visionProgress in 0f..0.999f -> "Downloading… ${(visionProgress * 100).toInt()}%"
-                    visionFailed -> "Didn't download. Try again."; else -> "Optional: a 2 GB download. Without it, say what you ate."
-                }, visionOk, visionProgress, if (visionOk || visionProgress in 0f..0.999f) null else ("Download" to { getVision() }))
-                Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(t.line))
-                SetupRow(Icons.Outlined.Lock, "Nothing leaves this phone", "Nodel's models run here. Only the model downloads come from the internet.", true, -1f, null)
-            }
-            // Optional: a ready-made memory to try Nodel with, before writing anything.
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.violet.copy(alpha = 0.08f))
-                .clickable(role = Role.Button, enabled = demo == null) { scope.launch { val n = DemoMemoryLoader.load(ctx, graph); demo = "Added $n demo notes. Nodel is organising them now." } }
-                .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconDisc(Icons.Outlined.AutoAwesome, t.violet, 40.dp); Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (demo == null) "Try it with Maya's notes" else "Maya's notes added", style = MaterialTheme.typography.titleSmall)
-                    Text(demo ?: "40 made-up notes from a demo persona, clearly marked. Optional.", style = MaterialTheme.typography.bodySmall, color = t.muted)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        Text("Start", style = MaterialTheme.typography.labelLarge, color = t.inkLabel, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(t.ink)
-                .clickable(role = Role.Button) { Onboarding.markDone(ctx); onDone() }.padding(vertical = 16.dp))
-    }
-}
-
-@Composable
-private fun SetupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, status: String, done: Boolean, progress: Float, action: Pair<String, () -> Unit>?) {
-    val t = LocalTokens.current
-    Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconDisc(icon, if (done) t.ok else t.link, 40.dp); Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(status, style = MaterialTheme.typography.bodySmall, color = if (status == "Ready") t.ok else t.muted)
-            }
-            action?.let { (label, act) -> InkPill(label, onClick = act) }
-        }
-        if (progress in 0f..0.999f) LinearProgressIndicator(progress = { progress }, color = t.link, trackColor = t.fill2,
-            modifier = Modifier.fillMaxWidth().padding(start = 52.dp).clip(RoundedCornerShape(50)))
-    }
-}
 
 // ====================================================================== Settings
 
@@ -284,6 +164,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var showGoal by remember { mutableStateOf(false) }
         var showTidy by remember { mutableStateOf(false) }
         var showPlaces by remember { mutableStateOf(false) }
+        var showParts by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
             if (ok) { checkins = true; loopScope.launch { app.nodel.agent.loop.Loop.setEnabled(ctx, true) } }
@@ -355,6 +236,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             if (checkins && outcomes) YouRow(Icons.Outlined.TaskAlt, t.violet, "Nodel's goal",
                 "No promise you write down slips by: how it's doing, and what it changed to get there", { showGoal = true })
             if (showGoal) app.nodel.agent.loop.LoopGoalDialog(graph.db.outcomes(), onDismiss = { showGoal = false })
+            YouRow(Icons.Outlined.Tune, t.violet, "What Nodel helps with", "Choose what Home shows: to-dos, health, documents, the map", { showParts = true })
+            if (showParts) PartsDialog(onDismiss = { showParts = false })
             YouRow(Icons.Outlined.History, t.link, "Places", "Reminders when you arrive somewhere: a prescription to collect, an appointment, a to-do there", { showPlaces = true })
             YouRow(Icons.Outlined.Map, t.ok, "Map", "Your places on OpenStreetMap's streets, drawn on this phone", onMap)
             if (showPlaces) app.nodel.places.PlacesDialog(graph, onDismiss = { showPlaces = false })
@@ -745,4 +628,34 @@ private fun TidyLogDialog(lines: List<String>, onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** What the user picked Nodel for ([Onboarding.Part]), to change after onboarding: Home shows what's on. */
+@Composable
+private fun PartsDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val t = LocalTokens.current
+    // Never picked (an older install): everything is on.
+    var picked by remember { mutableStateOf(Onboarding.interests(ctx) ?: Onboarding.Part.entries.map { it.id }.toSet()) }
+    androidx.compose.material3.AlertDialog(onDismissRequest = onDismiss,
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Done") } },
+        title = { Text("What Nodel helps with") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Home shows what's on. Nothing is deleted when you turn one off.", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                Onboarding.Part.entries.filterNot { it.always || it == Onboarding.Part.VOICE }.forEach { p ->
+                    val on = p.id in picked
+                    Row(Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch) { v ->
+                        picked = if (v) picked + p.id else picked - p.id; Onboarding.setInterests(ctx, picked)
+                    }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(p.title, style = MaterialTheme.typography.titleSmall)
+                            Text(p.sub, style = MaterialTheme.typography.bodySmall, color = t.muted)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+                    }
+                }
+            }
+        })
 }

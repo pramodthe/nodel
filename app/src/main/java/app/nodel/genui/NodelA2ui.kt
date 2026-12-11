@@ -349,12 +349,15 @@ object NodelCatalog {
     private object DailyBriefC : RecordComponent("DailyBrief", "Today's brief") {
         @Composable override fun A2uiComponentScope.Draw(d: Any?, title: String?, modifier: Modifier) {
             val rs = list(d); val t = app.nodel.core.ui.LocalTokens.current
+            // One suggestion at a time; the rest open on demand, so Home isn't a stack of cards.
+            var all by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title ?: "Today", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    Text("${rs.size} ${if (rs.size == 1) "thing" else "things"}", style = MaterialTheme.typography.bodySmall, color = t.muted)
+                    if (rs.size > 1) Text(if (all) "Show less" else "Show all ${rs.size}", style = MaterialTheme.typography.labelLarge, color = t.link,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { all = !all }.padding(horizontal = 10.dp, vertical = 12.dp))
                 }
-                rs.forEach { r ->
+                (if (all) rs else rs.take(1)).forEach { r ->
                     val kind = s(r, "kind") ?: ""
                     val (icon, tint) = when (kind) {
                         "overdue" -> Icons.Outlined.ErrorOutline to t.danger
@@ -437,6 +440,10 @@ object NodelCatalog {
     private object WeekReviewC : RecordComponent("WeekReview", "Your week") {
         @Composable override fun A2uiComponentScope.Draw(d: Any?, title: String?, modifier: Modifier) {
             val m = obj(d); val t = app.nodel.core.ui.LocalTokens.current
+            // Closed, the card is its first two lines, two rows each; "Show more" opens the rest.
+            val lines = list(m["lines"])
+            var open by androidx.compose.runtime.remember(m["key"]) { androidx.compose.runtime.mutableStateOf(false) }
+            val long = lines.size > 2 || lines.any { (s(it, "text") ?: "").length > 90 }
             Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title ?: "Your week", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -444,7 +451,7 @@ object NodelCatalog {
                 }
                 Column(Modifier.fillMaxWidth().shadow(18.dp, K.radius, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
                     .clip(K.radius).background(t.card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    list(m["lines"]).forEach { l ->
+                    (if (open || !long) lines else lines.take(2)).forEach { l ->
                         val (icon, tint) = when (s(l, "kind")) {
                             "kept" -> Icons.Outlined.Check to t.ok
                             "todo" -> Icons.Outlined.TaskAlt to t.amber
@@ -461,13 +468,19 @@ object NodelCatalog {
                                 Icon(icon, null, tint = tint, modifier = Modifier.size(17.dp))
                             }
                             Spacer(Modifier.width(12.dp))
-                            Text(s(l, "text") ?: "", style = MaterialTheme.typography.bodyMedium, color = t.text, modifier = Modifier.padding(top = 5.dp))
+                            Text(s(l, "text") ?: "", style = MaterialTheme.typography.bodyMedium, color = t.text, modifier = Modifier.padding(top = 5.dp),
+                                maxLines = if (open || !long) Int.MAX_VALUE else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
-                    Text("Got it", style = MaterialTheme.typography.labelLarge, color = t.text,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
-                            .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to m["key"], "action" to "done"))) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (long) Text(if (open) "Show less" else "Show more", style = MaterialTheme.typography.labelLarge, color = t.inkLabel,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(t.ink)
+                                .clickable(role = Role.Button) { open = !open }.padding(horizontal = 16.dp, vertical = 8.dp))
+                        Text("Got it", style = MaterialTheme.typography.labelLarge, color = t.text,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
+                                .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to m["key"], "action" to "done"))) }
+                                .padding(horizontal = 16.dp, vertical = 8.dp))
+                    }
                 }
             }
         }

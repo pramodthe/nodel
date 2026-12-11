@@ -228,6 +228,9 @@ class MainActivity : ComponentActivity() {
                                 factCount = facts, outstanding = outstanding,
                                 onTell = { text -> attachRequest.value = app.nodel.chat.Attach.Say(text) },
                                 onListen = { listenRequest.value = true }, photos = homePhotos,
+                                // What the user picked Nodel for (onboarding, or You): Home shows those parts.
+                                interests = app.nodel.settings.Onboarding.interests(this@MainActivity),
+                                onType = { typeRequest.value = true },
                                 onOpenNote = { noteId = it; screen = "detail" },
                                 onToggleTodo = { id -> scope.launch {
                                     graph.db.actions().get(id)?.let { a -> graph.reminders.tick(graph.db, a, true) }
