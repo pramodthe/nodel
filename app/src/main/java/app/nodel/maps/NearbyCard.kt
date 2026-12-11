@@ -82,7 +82,7 @@ fun NearbyCard(f: Maps.Focus, graph: AppGraph, onOpenMap: () -> Unit) {
         }
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 10.dp)) {
             Text(f.title, style = MaterialTheme.typography.titleMedium, color = t.text)
-            Text("${f.places.size} ${if (f.places.size == 1) "place" else "places"} · from your map on this phone, works offline",
+            Text("${f.places.size} ${if (f.places.size == 1) "place" else "places"} · walking, from your map on this phone, works offline",
                 style = MaterialTheme.typography.bodySmall, color = t.muted)
             Spacer(Modifier.height(6.dp))
             f.places.forEachIndexed { i, p ->
@@ -95,7 +95,7 @@ fun NearbyCard(f: Maps.Focus, graph: AppGraph, onOpenMap: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${i + 1}. ${p.name}", style = MaterialTheme.typography.titleSmall, color = t.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(listOf(look.name, p.walk?.let { "${WalkRules.distance(it)} · ${WalkRules.minutes(it)} walk" } ?: WalkRules.distance(p.straight)).joinToString(" · "),
+                        Text(listOf(look.name, p.walk?.let { "${WalkRules.distance(it)} · ${WalkRules.mins(it)}" } ?: WalkRules.distance(p.straight)).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     // Directions in the phone's maps app, only when tapped (that sends the place to it, as asking for directions does).

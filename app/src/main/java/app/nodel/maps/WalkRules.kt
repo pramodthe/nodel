@@ -67,6 +67,12 @@ object WalkRules {
     /** "2.1 km", "350 m". */
     fun distance(m: Double) = if (m < 1000) "${((m / 10).toInt() * 10).coerceAtLeast(10)} m" else "%.1f km".format(Locale.UK, m / 1000)
 
+    /** "26 min", "1 h 5 min": the short form, for a card's one line. */
+    fun mins(m: Double): String {
+        val total = Math.round(m / PACE).toInt().coerceAtLeast(1)
+        return if (total < 60) "$total min" else "${total / 60} h" + if (total % 60 == 0) "" else " ${total % 60} min"
+    }
+
     /** "26 minutes", "1 hour 5 minutes", "a minute". */
     fun minutes(m: Double): String {
         val total = Math.round(m / PACE).toInt().coerceAtLeast(1)
