@@ -253,9 +253,13 @@ class MainActivity : ComponentActivity() {
                                                 // One tap on a suggestion: the conversation shows exactly what will happen, for Confirm.
                                                 "brief_act" -> {
                                                     val act = "${c["act"]}"; val key = "${c["key"]}"
-                                                    if (!app.nodel.chat.Attach.waitsForConfirm(act)) { briefer.mark(key, "later"); version++ }
-                                                    if (act == "camera") homePhotos.camera()
-                                                    else app.nodel.chat.Attach.ofAct(act, "${c["title"]}", key)?.let { attachRequest.value = it }
+                                                    // "Put back" on the memory tidy's documents kept twice.
+                                                    if (act.startsWith("restore:")) scope.launch { briefer.putBack(key, act); version++ }
+                                                    else {
+                                                        if (!app.nodel.chat.Attach.waitsForConfirm(act)) { briefer.mark(key, "later"); version++ }
+                                                        if (act == "camera") homePhotos.camera()
+                                                        else app.nodel.chat.Attach.ofAct(act, "${c["title"]}", key)?.let { attachRequest.value = it }
+                                                    }
                                                 }
                                                 "open_note" -> (c["noteId"] as? Number)?.toLong()?.let { noteId = it; screen = "detail" }
                                                 // Same, Different, Not sure on a "maybe the same" question.

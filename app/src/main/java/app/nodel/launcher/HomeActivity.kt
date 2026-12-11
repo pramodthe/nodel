@@ -240,8 +240,12 @@ private fun Suggestions(graph: AppGraph, ctx: android.content.Context, resumes: 
                 }
                 "brief_act" -> {
                     val act = "${c["act"]}"; val key = "${c["key"]}"
-                    if (!app.nodel.chat.Attach.waitsForConfirm(act)) { briefer.mark(key, "later"); version++ }
-                    if (act == "camera") onCamera() else launch { putExtra("nodel_act", act); putExtra("nodel_title", "${c["title"]}"); putExtra("nodel_key", key) }
+                    // "Put back" on the memory tidy's documents kept twice.
+                    if (act.startsWith("restore:")) scope.launch { briefer.putBack(key, act); version++ }
+                    else {
+                        if (!app.nodel.chat.Attach.waitsForConfirm(act)) { briefer.mark(key, "later"); version++ }
+                        if (act == "camera") onCamera() else launch { putExtra("nodel_act", act); putExtra("nodel_title", "${c["title"]}"); putExtra("nodel_key", key) }
+                    }
                 }
                 "open_note" -> (c["noteId"] as? Number)?.toLong()?.let { id -> launch { putExtra("open", "note:$id") } }
                 "open_entity" -> (c["entityId"] as? Number)?.toLong()?.let { id -> launch { putExtra("open", "entity:$id") } }

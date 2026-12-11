@@ -78,6 +78,23 @@ object BriefRules {
             "Memory learned it from $from, whose words don't quite say it" + (if (quote.isNotEmpty()) ": “$quote”" else "."), noteId, null, 1)
     }
 
+    /**
+     * The memory tidy's documents kept twice, for Home, once per run that moved any to the trash: "You kept 6 documents
+     * twice", with which, and "Put back".
+     *
+     * @param day The day of that run, e.g. "2026-12-11" (the item's key).
+     * @return The item, after the questions (rank 2), with act "restore:<id>,<id>…".
+     */
+    fun copies(day: String, copies: List<app.nodel.memory.TidyRules.Copy>): Item {
+        val one = copies.size == 1
+        val names = copies.map { it.title }.distinct()
+        val listed = if (names.size <= 3) names.joinToString(", ") else names.take(3).joinToString(", ") + " and ${names.size - 3} more"
+        return Item("copies:$day", "copies", if (one) "You kept “${copies[0].title}” twice" else "You kept ${copies.size} documents twice",
+            (if (one) "The later copy is in the trash" else "The later copies are in the trash ($listed)") +
+                ", so nothing is counted twice. Each said the same, word for word, as the one you kept.",
+            null, null, 2, "Put back", "restore:" + copies.joinToString(",") { it.noteId.toString() })
+    }
+
     /** When "Remind me" on a promise rings: overdue or undated → tomorrow 9:00; due today → 18:00 (or in an hour); later → that day, 9:00. */
     fun remindAt(kind: String, due: LocalDate?, now: LocalDateTime): LocalDateTime = when {
         // Due today: this evening, or in 30–90 minutes (on the hour) if it's already evening.
@@ -173,6 +190,19 @@ class Brief(private val g: AppGraph, private val context: Context) {
         android.util.Log.i("NodelBrief", "still true on Home: $key → $answer${if (ended) " (ended as corrected)" else ""}")
     }
 
+    /**
+     * "Put back" on the documents kept twice: takes them out of the trash, and the tidy keeps them from now on.
+     *
+     * @param act "restore:<id>,<id>…".
+     */
+    suspend fun putBack(key: String, act: String) {
+        val ids = act.removePrefix("restore:").split(',').mapNotNull { it.trim().toLongOrNull() }
+        ids.forEach { runCatching { g.notes.restore(it) } }
+        app.nodel.memory.MemoryTidy(g, context).keep(ids)
+        mark(key, "done")
+        android.util.Log.i("NodelBrief", "put back ${ids.size} document(s) the tidy took for copies")
+    }
+
     /** Done = hidden for good; Later = hidden until tomorrow. */
     fun mark(key: String, action: String, today: LocalDate = LocalDate.now()) {
         prefs.edit().putString(key, if (action == "done") "done" else "until:${today.plusDays(1)}").apply()
@@ -219,7 +249,12 @@ class Brief(private val g: AppGraph, private val context: Context) {
                     d.written?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, d.said)
             }
         }.getOrNull()
-        return (listOfNotNull(question, same, still) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
+        // The documents the memory tidy found kept twice, once, until Got it or Put back.
+        val copies = runCatching {
+            app.nodel.memory.MemoryTidy(g, context).copies()?.takeIf { (day, list) -> list.isNotEmpty() && !hidden("copies:$day", today) }
+                ?.let { (day, list) -> BriefRules.copies(day, list) }
+        }.getOrNull()
+        return (listOfNotNull(question, same, still, copies) + extras.sortedBy { it.rank }.filterNot { hidden(it.key, today) }).take(max)
     }
 
     /** How many items Home shows; the rest wait for tomorrow's brief or a Done. */

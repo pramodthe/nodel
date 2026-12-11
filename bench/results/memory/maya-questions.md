@@ -32,6 +32,7 @@ Learning the 40 notes took 596 s (LFM3 + d1) and gave 327 facts.
 | 20 | Personal's graph answers detail questions (q06 "Daniel's sister's number" through memory's link to Rosa) | **98%** | **19/20** | 11/20 | 4/5 | 3.3 s |
 | 21 | Finance and Personal write their replies from labelled facts ([agent replies](../agent/agent-replies.md)); q19 also accepts "28 november" | 95% | 18/20 | 11/20 | 3/5 | 3.4 s |
 | 22 | relate-memory 0.2.1 (facts end and start in time order: [memory fixes](../../../docs/memory-fixes.md)); since run 21 the phone has Maya's documents twice (q17 quoted the older clinic letter's 20 March; q21's total, £80.98, counts the Lighthouse receipt twice, a false answer the key points miss) and Plans answers q14 with her own promise day, Sunday | 90% | 17/20 | 10/20 | 3/5 | 3.2 s |
+| 23 | the memory tidy moved the 6 documents kept twice to the trash ([tidy](../night/tidy.md)): q21's total is £52.49, as it should be (£80.98 in run 22); q17 still quotes the drawn letter's 20 March | 90% | 17/20 | 10/20 | 3/5 | 3.3 s |
 
 **Runs 17–18.** Four money questions now come from Finance's part of the graph ([finance](../finance/finance.md)) in
 about 0.2 s, with the note's sentence quoted, so they no longer count as citing it: "cites the evidence" fell from 16 to

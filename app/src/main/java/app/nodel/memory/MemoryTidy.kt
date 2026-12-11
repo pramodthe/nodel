@@ -42,7 +42,38 @@ object TidyRules {
      * @property doubts How many facts wait for "Still true?" on Home.
      * @property dry A test run that changed nothing (debug `--ez tidy_now true --ez dry_run true`).
      */
-    @Serializable data class Run(val day: String, val backup: Boolean, val leftovers: List<String>, val doubts: Int, val dry: Boolean = false)
+    @Serializable data class Run(val day: String, val backup: Boolean, val leftovers: List<String>, val doubts: Int, val dry: Boolean = false,
+                                 val copies: List<String> = emptyList())
+
+    /**
+     * A document kept twice: the later copy, moved to the trash, and the one kept.
+     *
+     * @property title The copy's title, e.g. "Lighthouse Home Store receipt".
+     * @property added The day the copy was added.
+     * @property keptDay The day of the document kept, e.g. "2026-11-14".
+     */
+    @Serializable data class Copy(val noteId: Long, val title: String, val added: String, val keptId: Long, val keptDay: String)
+
+    /** Fewer letters and digits than this, and two documents aren't taken for one: two blank pages aren't a copy. */
+    const val MIN_CHARS = 40
+
+    /**
+     * Returns a document's text as the copy check compares it: one entry a line (a receipt's "|" columns apart), in
+     * lower case, letters and digits only, so how a reading caught a mark ("***4417" or "****4417") doesn't count; and
+     * without the line Nodel adds itself ("📷 Receipt from …"), which another reading may word differently.
+     */
+    fun documentLines(text: String): List<String> =
+        text.lines().filterNot { it.trimStart().startsWith("📷") || it.trimStart().startsWith("📄") }
+            .flatMap { it.split('|') }.map { l -> l.lowercase().filter { it.isLetterOrDigit() } }.filter { it.isNotEmpty() }
+
+    /**
+     * Returns whether two documents are one kept twice: the same words and numbers, line for line. Two tickets for
+     * different days, or two versions of a letter, differ in a line, so both are kept.
+     */
+    fun sameDocument(a: String, b: String): Boolean {
+        val la = documentLines(a)
+        return la.sumOf { it.length } >= MIN_CHARS && la == documentLines(b)
+    }
 
     /**
      * Returns whether the tidy runs now: not yet today, nothing left to learn (it reads what learning wrote) and Live
@@ -69,6 +100,10 @@ object TidyRules {
                 "${it.size} leftover ${if (it.size == 1) "name" else "names"} ${if (r.dry) "to remove" else "removed"} (${it.take(3).joinToString(", ")}" +
                     (if (it.size > 3) " and ${it.size - 3} more" else "") + ")"
             },
+            r.copies.takeIf { it.isNotEmpty() }?.let {
+                "${it.size} ${if (it.size == 1) "document" else "documents"} kept twice, the ${if (it.size == 1) "copy" else "copies"} " +
+                    "${if (r.dry) "to move" else "moved"} to the trash (${it.take(3).joinToString(", ")}" + (if (it.size > 3) " and ${it.size - 3} more" else "") + ")"
+            },
             r.doubts.takeIf { it > 0 }?.let { "$it ${if (it == 1) "fact" else "facts"} to check on Home" },
         )
         return "$day${if (r.dry) " (test, nothing changed)" else ""}: " + (if (parts.isEmpty()) "nothing to tidy" else parts.joinToString("; ")) + "."
@@ -84,7 +119,9 @@ object TidyRules {
  * 2. removes leftover names: entities nothing mentions, states a fact about or links to (not even an agent's record),
  *    such as "gig" after the last fact about it went;
  * 3. lists the facts their own messages don't support by today's cue-word rule ([TidyRules.Doubt]), for Home to ask
- *    about, one a day ("Still true: you use Levetiracetam tablets?"); "No" ends the fact as corrected ([correct]).
+ *    about, one a day ("Still true: you use Levetiracetam tablets?"); "No" ends the fact as corrected ([correct]);
+ * 4. moves a document kept twice ([TidyRules.sameDocument]) to the trash, keeping the first: counted twice, a receipt
+ *    made Ask's totals false. Home says so once, with "Put back".
  *
  * It never removes a fact by itself: retiring the facts that fail the rule was the plan, but on Maya's phone the one
  * that fails is true. Putting a backup back isn't in the app yet: copy it over `files/memory.rl` with Nodel stopped.
@@ -111,9 +148,12 @@ class MemoryTidy(private val g: AppGraph, private val context: Context) {
         val t0 = System.currentTimeMillis()
         val lastBackup = prefs.getString("backup_day", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val backup = !dryRun && TidyRules.backupDue(lastBackup, today) && backUp(today)
+        // Before memory's steps, and outside memory's use: moving a note to the trash makes memory forget it.
+        val copies = runCatching { copies(apply = !dryRun) }.onFailure { Log.w(TAG, "tidy: copies not checked", it) }.getOrDefault(emptyList())
         val (leftovers, doubts) = g.memory.use { m -> leftovers(m, apply = !dryRun) to doubts(m) }
-        val r = TidyRules.Run(today.toString(), backup, leftovers, doubts.size, dryRun)
+        val r = TidyRules.Run(today.toString(), backup, leftovers, doubts.size, dryRun, copies.map { it.title })
         if (!dryRun) prefs.edit().putString("last_day", today.toString()).putString("doubts", json.encodeToString(doubts)).apply()
+        if (!dryRun && copies.isNotEmpty()) prefs.edit().putString("copies", json.encodeToString(copies)).putString("copies_day", today.toString()).apply()
         prefs.edit().putString("log", json.encodeToString((listOf(r) + log()).take(LOG_SIZE))).apply()
         Log.i(TAG, "tidy: ${TidyRules.line(r)} (${System.currentTimeMillis() - t0} ms)")
         return r
@@ -128,6 +168,20 @@ class MemoryTidy(private val g: AppGraph, private val context: Context) {
     fun doubts(): List<TidyRules.Doubt> = runCatching {
         json.decodeFromString<List<TidyRules.Doubt>>(prefs.getString("doubts", null) ?: "[]")
     }.getOrDefault(emptyList())
+
+    /** The documents the last run that found any moved to the trash, and that day, for Home's card. */
+    fun copies(): Pair<String, List<TidyRules.Copy>>? = runCatching {
+        val day = prefs.getString("copies_day", null) ?: return@runCatching null
+        day to json.decodeFromString<List<TidyRules.Copy>>(prefs.getString("copies", null) ?: "[]")
+    }.getOrNull()
+
+    /** Remembers documents the user put back ([app.nodel.genui.Brief.putBack]): the tidy never takes them for copies again. */
+    fun keep(ids: List<Long>) {
+        val all = kept() + ids
+        prefs.edit().putString("keep", all.joinToString(",")).apply()
+    }
+
+    private fun kept(): Set<Long> = prefs.getString("keep", null).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet()
 
     /**
      * Ends a fact the user said is not true (Home's "Still true?" answered No): it stays in memory as history, ended
@@ -159,6 +213,23 @@ class MemoryTidy(private val g: AppGraph, private val context: Context) {
         Log.i(TAG, "tidy: memory copied to ${out.name}, ${out.length() / 1_000_000} MB in ${System.currentTimeMillis() - t0} ms")
         true
     }.getOrElse { Log.w(TAG, "tidy: memory not copied", it); false }
+
+    // Each document whose words and numbers match an earlier one's goes to the trash (memory forgets what only it
+    // taught, the agents' graphs no longer read it); the first kept stays.
+    private suspend fun copies(apply: Boolean): List<TidyRules.Copy> {
+        val docs = g.db.notes().documents()
+        val found = mutableListOf<TidyRules.Copy>()
+        val zone = java.time.ZoneId.systemDefault()
+        val keep = kept()
+        for ((i, n) in docs.withIndex()) {
+            if (n.id in keep) continue
+            val kept = docs.take(i).firstOrNull { k -> found.none { it.noteId == k.id } && TidyRules.sameDocument(k.text, n.text) } ?: continue
+            val title = g.db.docs().get(n.id)?.title?.takeIf { it.isNotBlank() } ?: n.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().take(40)
+            found += TidyRules.Copy(n.id, title, java.time.Instant.ofEpochMilli(n.createdAt).atZone(zone).toLocalDate().toString(), kept.id, kept.noteDate)
+        }
+        if (apply) found.forEach { g.notes.trash(it.noteId) }
+        return found
+    }
 
     // Entities with no relationship but to the user: nothing mentions them, no fact is about them, no agent's record
     // (Finance, Plans, Actions, check-ins) points to them, and none was merged into them.

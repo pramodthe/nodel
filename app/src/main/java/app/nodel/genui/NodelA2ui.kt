@@ -367,6 +367,7 @@ object NodelCatalog {
                         "question" -> Icons.AutoMirrored.Outlined.HelpOutline to t.violet
                         "same" -> Icons.Outlined.People to t.violet
                         "still" -> Icons.AutoMirrored.Outlined.HelpOutline to t.link
+                        "copies" -> Icons.Outlined.TaskAlt to t.mint
                         else -> Icons.Outlined.TaskAlt to t.link
                     }
                     // Icon, title and why on top; the buttons get the card's full width underneath, so they stay on one line.
@@ -415,11 +416,11 @@ object NodelCatalog {
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(t.ink)
                                     .clickable(role = Role.Button) { dispatchAction(event("brief_act", mapOf("key" to r["key"], "act" to r["act"], "title" to r["title"]))) }.padding(horizontal = 16.dp, vertical = 8.dp))
                             // Done hides it for good; a meal or a quiet friend only ever waits for later.
-                            if (kind != "meal" && kind != "quiet") Text(if (kind == "kept") "Got it" else "Done", style = MaterialTheme.typography.labelLarge,
+                            if (kind != "meal" && kind != "quiet") Text(if (kind == "kept" || kind == "copies") "Got it" else "Done", style = MaterialTheme.typography.labelLarge,
                                 color = if (action == null) t.inkLabel else t.text,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(if (action == null) t.ink else t.fill)
                                     .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to r["key"], "action" to "done"))) }.padding(horizontal = 16.dp, vertical = 8.dp))
-                            if (kind != "kept") Text("Later", style = MaterialTheme.typography.labelLarge, color = t.text,
+                            if (kind != "kept" && kind != "copies") Text("Later", style = MaterialTheme.typography.labelLarge, color = t.text,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
                                     .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to r["key"], "action" to "later"))) }.padding(horizontal = 16.dp, vertical = 8.dp))
                         }
