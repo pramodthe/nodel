@@ -8,11 +8,22 @@ const PACE = 80; // metres a minute on foot (4.8 km/h)
 const MAJOR = new Set(["motorway", "trunk", "primary", "secondary", "motorway_link", "trunk_link", "primary_link", "secondary_link"]);
 const PATHS = new Set(["footway", "path", "cycleway", "steps", "pedestrian", "track", "bridleway"]);
 
-// The chips, and each kind's look (as PlaceKinds.kt on the phone): label, OpenStreetMap's kinds, colour, sign.
+// The chips, and each kind's look (as PlaceKinds.kt on the phone): label, OpenStreetMap's kinds, the theme colour
+// (a CSS variable of style.css: amber food, red health, the accent for shops, green) and its sign.
+const ICON = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SIGNS = {
+  restaurant: ICON('<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3zM17 10v11"/>'),
+  cafe: ICON('<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M5 21h11"/>'),
+  pharmacy: ICON('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),
+  shop: ICON('<path d="M4 5h2l2 10h9l2-7H7.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>'),
+  pub: ICON('<path d="M6 4h12l-1.5 9a4.5 4.5 0 0 1-9 0zM12 17.5V21M8.5 21h7M6.6 8h10.8"/>'),
+  gp: ICON('<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="12" r="2"/>'),
+  park: ICON('<path d="M12 3a5 5 0 0 1 4 8 4 4 0 0 1-2.5 7h-3A4 4 0 0 1 8 11a5 5 0 0 1 4-8zM12 12v9"/>'),
+};
 const CHIPS = [
-  ["Restaurants", ["restaurant"], "#E8710A", "🍽"], ["Cafés", ["cafe"], "#E8710A", "☕"],
-  ["Pharmacies", ["pharmacy", "chemist"], "#D93025", "✚"], ["Food shops", ["supermarket", "convenience"], "#1A73E8", "🛒"],
-  ["Pubs", ["pub"], "#E8710A", "🍺"], ["GPs", ["doctors"], "#D93025", "⚕"], ["Parks", ["park"], "#188038", "🌳"],
+  ["Restaurants", ["restaurant"], "--amber", SIGNS.restaurant], ["Cafés", ["cafe"], "--amber", SIGNS.cafe],
+  ["Pharmacies", ["pharmacy", "chemist"], "--danger", SIGNS.pharmacy], ["Food shops", ["supermarket", "convenience"], "--link", SIGNS.shop],
+  ["Pubs", ["pub"], "--amber", SIGNS.pub], ["GPs", ["doctors"], "--danger", SIGNS.gp], ["Parks", ["park"], "--ok", SIGNS.park],
 ];
 const KIND_NAME = { restaurant: "Restaurant", cafe: "Café", pharmacy: "Pharmacy", chemist: "Chemist", supermarket: "Supermarket",
   convenience: "Corner shop", pub: "Pub", doctors: "GP surgery", park: "Park" };
@@ -101,7 +112,8 @@ export async function loadMap({ run, sample }) {
   const canvas = $("map"), ctx = canvas.getContext("2d");
   let scale = 0, ox = 0, oy = 0, picked = null, route = null, results = null, chosen = null;
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const colour = { home: "--accent", saved: "--warn", organisation: "--ok", person: "--muted" };
+  const colour = { home: "--link", saved: "--violet", person: "--amber", organisation: "--ok" };   // as the phone's map
+  const FONT = '"Inter Variable", Inter, system-ui, sans-serif';
   function draw() {
     const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
@@ -114,14 +126,14 @@ export async function loadMap({ run, sample }) {
     if (scale > 0.25) line(paths[2], "--line", 1);
     if (scale > 0.06) line(paths[1], "--line", 2);
     line(paths[0], "--muted", 3.5, 0.55);
-    if (route) { const p = new Path2D(); for (let q = 0; q < route.line.length; q += 2) (q ? p.lineTo : p.moveTo).call(p, X(route.line[q + 1]), Y(route.line[q])); line(p, "#1A73E8", 5); }
+    if (route) { const p = new Path2D(); for (let q = 0; q < route.line.length; q += 2) (q ? p.lineTo : p.moveTo).call(p, X(route.line[q + 1]), Y(route.line[q])); line(p, "--link", 5); }
     ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const at = (lat, lon) => [cx + X(lon) * scale, cy + Y(lat) * scale];
     const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r + 2, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); };
     const taken = [];
     const label = (text, x, y, bold) => {
-      ctx.font = `${bold ? 700 : 500} 12px system-ui, sans-serif`; ctx.textBaseline = "middle";
+      ctx.font = `${bold ? 600 : 500} 12px ${FONT}`; ctx.textBaseline = "middle";
       const w2 = ctx.measureText(text).width, box = [x + 10, y - 9, x + 14 + w2, y + 9];
       if (taken.some((t) => !(box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3]))) return;
       taken.push(box);
@@ -130,14 +142,14 @@ export async function loadMap({ run, sample }) {
     };
     // Maya's own places, home on top.
     const order = [...pins].sort((a, b) => (a.kind === "home") - (b.kind === "home"));
-    for (const p of order) { const [x, y] = at(p.lat, p.lon); dot(x, y, 7, css(colour[p.kind] || "--muted")); }
+    for (const p of order) { const [x, y] = at(p.lat, p.lon); dot(x, y, 7, css(colour[p.kind] || "--ok")); }
     // The places found, numbered as their cards are; the chosen one red and bigger; where the search was, a small dot.
     if (results) {
       const [ax, ay] = at(results.lat, results.lon); dot(ax, ay, 4, css("--text"));
       results.places.map((p, i) => [p, i]).sort((a, b) => (a[1] === chosen) - (b[1] === chosen)).forEach(([p, i]) => {
         const [x, y] = at(p.lat, p.lon), r = i === chosen ? 13 : 10;
-        dot(x, y, r, i === chosen ? "#D93025" : p.colour);
-        ctx.font = `700 ${i === chosen ? 12 : 10}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+        dot(x, y, r, i === chosen ? css("--danger") : p.colour);
+        ctx.font = `600 ${i === chosen ? 12 : 11}px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
         ctx.fillText(String(i + 1), x, y + 0.5); ctx.textAlign = "start";
       });
       if (chosen != null) { const p = results.places[chosen]; const [x, y] = at(p.lat, p.lon); label(p.name, x, y, true); }
@@ -207,8 +219,8 @@ RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS l
     const t0 = performance.now();
     const rows = run(cypher, { kinds: kindList });
     const ms = Math.round(performance.now() - t0);
-    const start = { lat, lon }, sr = search(start);
-    const places = rows.map((r) => ({ name: r.name, kind: r.kind, lat: r.lat, lon: r.lon, colour: hue, sign,
+    const start = { lat, lon }, sr = search(start), tint = css(hue);
+    const places = rows.map((r) => ({ name: r.name, kind: r.kind, lat: r.lat, lon: r.lon, colour: tint, sign,
       straight: metres(lat, lon, r.lat, r.lon), walk: walkFrom(sr, start, r)?.metres ?? null }))
       .sort((a, b) => (a.walk ?? a.straight * 1.4) - (b.walk ?? b.straight * 1.4)).slice(0, 8);
     results = { lat, lon, places, title: `${label} near ${nearHome ? "Maya's street" : "the middle of the map"}`, ms, sr };
@@ -248,7 +260,8 @@ RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS l
   }
   CHIPS.forEach((c) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.label = c[0];
-    b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span aria-hidden="true">${c[3]}</span> ${c[0]}`; b.onclick = () => find(c);
+    b.setAttribute("aria-pressed", "false"); b.innerHTML = `${c[3]}${c[0]}`; b.onclick = () => find(c);
+    b.querySelector("svg").style.color = `var(${c[2]})`;
     $("map-chips").append(b);
   });
   draw();
