@@ -19,7 +19,7 @@ import java.util.Locale
  * something a model reads from a diary sentence. Null when the question isn't about plans or nothing fits: the notes
  * answer it. Limits: a record's "what" is the note's own clause, trimmed by rule; English.
  *
- * The phone's calendar is read too, when the user lets Nodel read it ([PlansCalendar]): its events in the month before
+ * The phone's calendar is read too, when the user lets Nodel read it ([app.nodel.core.time.PhoneCalendar]): its events in the month before
  * and the four after today join the graph's records, with the calendar's exact day and time ("When am I seeing Priya?":
  * "Dinner with Priya, Thursday 17 December at 19:30"). They are read for the question and not kept.
  *
@@ -27,7 +27,7 @@ import java.util.Locale
  * @param today For "coming up"; the phone's date.
  */
 class PlansAsk(private val memory: NodelMemory, private val decider: Decider, private val graph: PlansGraph,
-               private val calendar: PlansCalendar? = null, private val today: () -> LocalDate = { LocalDate.now() }) {
+               private val calendar: app.nodel.core.time.PhoneCalendar? = null, private val today: () -> LocalDate = { LocalDate.now() }) {
     /** Plans' functions, each with what it answers (d1 reads these). */
     enum class Fn(val means: String) {
         WHEN("When something happens or is due: the day and time of a lunch, an appointment, a viewing, an opening, a visit, a promise."),
@@ -81,6 +81,9 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         val topic = stems(q) - names.flatMap { stems(it.lowercase()) }.toSet() - days.flatMap { stems(it.second) }.toSet() -
             (if (seeing) SEEING else emptySet())
         val fn = choose(question, q, days.isNotEmpty()) ?: return null
+        // A bare "When?" or "Who?" names nothing to look for, and every record isn't an answer (it listed a year of plans):
+        // Ask's other steps take it, with the exchange before it.
+        if ((fn == Fn.WHEN || fn == Fn.WHO) && names.isEmpty() && days.isEmpty() && topic.isEmpty()) return null
         Log.i(TAG, "\"$question\" → $fn names=$names days=${days.map { it.first }} topic=$topic")
         fun involves(r: Rec) = names.isEmpty() || names.any { n -> (r.people + listOfNotNull(r.by, r.to)).any { it.equals(n, true) } || n.lowercase() in r.what.lowercase() }
         fun score(r: Rec) = (stems(listOfNotNull(r.what, r.sentence, r.context).joinToString(" ").lowercase()) intersect topic).size
@@ -185,7 +188,7 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
          * Returns [e] as a record: its title is what, its day and time are the calendar's, and the people in it are the
          * names other records have that its title says, or a capitalised name after "with" ("Dinner with Priya").
          */
-        internal fun event(e: CalendarEvent, others: List<Rec>): Rec {
+        internal fun event(e: app.nodel.core.time.CalendarEvent, others: List<Rec>): Rec {
             val known = others.flatMap { it.people + listOfNotNull(it.by, it.to) }.filter { it != PlanWords.ME }.distinct()
             val title = e.title
             val named = known.filter { n -> Regex("(?<![\\p{L}])" + Regex.escape(n) + "(?:'s|’s)?(?![\\p{L}])", RegexOption.IGNORE_CASE).containsMatchIn(title) }
