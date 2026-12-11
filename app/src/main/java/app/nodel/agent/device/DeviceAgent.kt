@@ -40,7 +40,15 @@ class DeviceAgent(
      * @param useDecider False skips d1, to measure the language model alone.
      */
     suspend fun understand(request: String, now: LocalDateTime = LocalDateTime.now(), useRules: Boolean = true,
-                           useDecider: Boolean = true): Understanding = located(understood(request, now, useRules, useDecider))
+                           useDecider: Boolean = true): Understanding = located(named(understood(request, now, useRules, useDecider), request))
+
+    // An action that is never guessed: turning off an alarm needs the word "alarm" ("Turn off." right after the torch went
+    // on was taken for the next alarm, at 0.29, and the alarm was turned off). Asked instead.
+    private fun named(u: Understanding, request: String): Understanding {
+        val plan = (u as? Understanding.Ready)?.plan ?: return u
+        return if (DeviceRules.namesItsObject(plan.tool, request)) u
+            else Understanding.Clarify("Turn off what? Say which, for example \"turn off the flashlight\" or \"turn off my 7am alarm\".", plan.engine)
+    }
 
     /**
      * Finds where a place the user names is, from what Nodel knows ([app.nodel.places.PlaceFinder]); set by AppGraph, null

@@ -127,6 +127,16 @@ object LiveReplies {
     private val ACT = Regex("(?i)\\b(add|save|note|notes|remember|remind|keep|log|write (?:it|this|that) down|put|track|set|text|send|share|call|" +
         "book|schedule|buy|order|list)\\b")
 
+    /** A move the mascot can make when asked in voice mode ("Dance for me!", "Wave"). */
+    enum class Move { DANCE, WAVE }
+
+    /** Returns the move [said] asks the mascot for, or null when it asks for none. */
+    fun move(said: String): Move? {
+        val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a )?(dance|cheer|jump|spin|wave)(?: for (?:me|us))?(?: please)?[.!?]*$")
+            .matchEntire(said.trim()) ?: return null
+        return if (m.groupValues[1].lowercase() == "wave") Move.WAVE else Move.DANCE
+    }
+
     /** True when [said] asks Nodel to do something ("add this to my note", "remind me to buy this"), not just to describe. */
     fun asksToAct(said: String): Boolean = ACT.containsMatchIn(said)
 

@@ -23,4 +23,12 @@ class LiveCameraRequestTest {
         assertEquals("Add it to my notes (it's a green mug).", LiveReplies.withSeen("Add it to my notes.", "It's a green mug"))
         assertEquals("Remember this", LiveReplies.withSeen("Remember this", " "))
     }
+
+    @Test fun `asked to dance or wave, the mascot does`() {
+        assertEquals(LiveReplies.Move.DANCE, LiveReplies.move("Dance for me."))
+        assertEquals(LiveReplies.Move.DANCE, LiveReplies.move("Can you do a dance?"))
+        assertEquals(LiveReplies.Move.WAVE, LiveReplies.move("Wave!"))
+        assertEquals(null, LiveReplies.move("Play some dance music"))
+        assertEquals(null, LiveReplies.move("When is the dance class?"))
+    }
 }

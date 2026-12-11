@@ -53,10 +53,12 @@ enum class MascotMood {
  * Nodel's mascot, alive in voice mode: a clip for each [mood], a mouth that follows its own voice ([speech], 0..1, with
  * five frames rendered from the mascot's 3D file: closed, three steps of open, and an "o"), and reactions to touch. A tap
  * plays a quick face (a wink, a laugh, surprise), a burst of taps makes it dizzy, a long press squeezes it until let go,
- * and a swipe pushes it sideways. [greet] waves once on first showing. With animations off in the system, it holds still.
+ * and a swipe pushes it sideways. [greet] waves once on first showing; a new [cue] (a count, and the move) dances or
+ * waves. With animations off in the system, it holds still.
  */
 @Composable
-fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modifier, greet: Boolean = false) {
+fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modifier, greet: Boolean = false,
+                cue: Pair<Int, LiveReplies.Move?> = 0 to null) {
     val ctx = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
@@ -66,6 +68,12 @@ fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modi
     val taps = remember { ArrayDeque<Long>() }
     var poke by remember { mutableIntStateOf(0) }
     val speaking by rememberUpdatedState(mood == MascotMood.SPEAK)
+    // Asked to dance or wave: it does.
+    var lastCue by remember { mutableIntStateOf(cue.first) }   // a mascot drawn again (the camera turned on) doesn't repeat it
+    LaunchedEffect(cue.first) {
+        if (cue.first > lastCue && !still) reaction = if (cue.second == LiveReplies.Move.WAVE) R.drawable.mascot_anim_wave else R.drawable.mascot_anim_cheer
+        lastCue = cue.first
+    }
 
     // The mouth: the voice's loudness picks one of the frames, with a little hold so it doesn't flutter.
     LaunchedEffect(mood) {

@@ -17,6 +17,16 @@ class DeviceRulesTest {
             .forEach { assertEquals(it, DeviceTool.FLASHLIGHT_OFF, tool(it)) }
     }
 
+    @Test fun bareTurnOffFollowsTheTorchAndAlarmsAreNeverGuessed() {
+        assertEquals("Turn off the flashlight", DeviceRules.followOn("Turn off.", DeviceTool.FLASHLIGHT_ON))
+        assertEquals("Turn on the flashlight", DeviceRules.followOn("switch it on please", DeviceTool.FLASHLIGHT_OFF))
+        assertNull(DeviceRules.followOn("Turn off.", DeviceTool.SET_ALARM))
+        assertNull(DeviceRules.followOn("Turn off the radio", DeviceTool.FLASHLIGHT_ON))
+        assertFalse(DeviceRules.namesItsObject(DeviceTool.DISMISS_ALARM, "Turn off."))
+        assertTrue(DeviceRules.namesItsObject(DeviceTool.DISMISS_ALARM, "turn off my 7am alarm"))
+        assertTrue(DeviceRules.namesItsObject(DeviceTool.FLASHLIGHT_OFF, "Turn off."))
+    }
+
     @Test fun freeTimeInAPartOfTheDay() {
         assertEquals(17 to 22, DeviceRules.partOfDay(arg("am I free on Thursday evening", "day")))
         assertEquals(17 to 23, DeviceRules.partOfDay("tonight"))

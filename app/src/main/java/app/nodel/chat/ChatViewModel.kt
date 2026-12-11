@@ -145,14 +145,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val waiting = turns.lastOrNull()?.device?.takeIf { it.understanding is Understanding.Clarify && it.result == null }
         val answersDevice = force == null && waiting != null && question.split(Regex("\\s+")).size <= 8 && !question.endsWith("?") &&
             DeviceRules.parse(question) == null && !Agent.looksLikeAction(question) && !app.nodel.agent.Agenda.asks(question)
-        val forced = force ?: Intent.DEVICE.takeIf { answersDevice }
+        // "Turn off." right after the torch went on: the torch, not whatever a model guesses (it took the next alarm).
+        val followOn = if (force == null && !answersDevice) turns.lastOrNull()?.device?.let { d -> (d.understanding as? Understanding.Ready)?.plan?.tool }
+            ?.let { DeviceRules.followOn(question, it) } else null
+        val forced = force ?: Intent.DEVICE.takeIf { answersDevice || followOn != null }
         // A date or time right after a to-do preview that has none ("Set a reminder to visit the doctor" → "4 December")
         // dates that preview: the request is planned again with it, and the first preview is replaced.
         val untimed = turns.lastOrNull()?.takeIf { t -> t.done == null && (t.agent as? app.nodel.agent.tasks.AgentOutcome.Preview)
             ?.let { it.tool == app.nodel.agent.tasks.Tool.ADD_ACTION && it.args.dueAt == null } == true }
         val datesTodo = force == null && !answersDevice && untimed != null && question.split(Regex("\\s+")).size <= 6 &&
             !question.endsWith("?") && app.nodel.core.time.DateResolver.resolve(question) != null
-        val request = if (answersDevice) "${waiting!!.request} $question" else question
+        val request = when { answersDevice -> "${waiting!!.request} $question"; followOn != null -> followOn; else -> question }
         // "Search my notes" or "I was asking" under an earlier answer to the same words: that turn's route was wrong.
         val corrects = if (force != null || !allowSave) turns.lastOrNull { it.question == question }?.route else null
         val turn = Turn(question)

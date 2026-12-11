@@ -7,6 +7,29 @@ package app.nodel.agent.device
 object DeviceRules {
 
     /** Lower-cases and strips politeness: "Hey Nodel, could you please turn on the torch for me?" → "turn on the torch". */
+    /**
+     * Whether [text] names what [tool] acts on, for actions that are never guessed: turning off an alarm needs "alarm".
+     * True for every other action.
+     */
+    fun namesItsObject(tool: DeviceTool, text: String): Boolean = when (tool) {
+        DeviceTool.DISMISS_ALARM -> Regex("\\balarms?\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        else -> true
+    }
+
+    /**
+     * The whole request a bare "Turn off." or "Switch it on" means right after a phone action that can be turned on and off
+     * ([last]: the flashlight, Do Not Disturb); null for anything else.
+     */
+    fun followOn(text: String, last: DeviceTool?): String? {
+        val m = Regex("^(?:please )?(?:(?:turn|switch) )?(?:it |that )?(on|off)(?: again)?(?: please)?$").matchEntire(norm(text)) ?: return null
+        val on = m.groupValues[1] == "on"
+        return when (last) {
+            DeviceTool.FLASHLIGHT_ON, DeviceTool.FLASHLIGHT_OFF, DeviceTool.FLASHLIGHT_LEVEL -> if (on) "Turn on the flashlight" else "Turn off the flashlight"
+            DeviceTool.DO_NOT_DISTURB -> if (on) "Turn on Do Not Disturb" else "Turn off Do Not Disturb"
+            else -> null
+        }
+    }
+
     fun norm(text: String): String {
         var s = text.lowercase().replace('’', '\'').replace('“', '"').replace('”', '"').trim()
         s = s.replace(Regex("[.!?]+$"), "").trim()

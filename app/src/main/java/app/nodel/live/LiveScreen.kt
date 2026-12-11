@@ -100,9 +100,14 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
     val t = LocalTokens.current
     val scope = rememberCoroutineScope()
     var preview by remember { mutableStateOf<PreviewView?>(null) }
+    // "Dance for me": the mascot dances, and says so; not a request for the phone ("What should I play?").
+    var cue by remember { mutableStateOf<Pair<Int, LiveReplies.Move?>>(0 to null) }
     val session = remember(graph, chat) {
         LiveSession(scope, ctx.cacheDir, graph.ai.omni,
-            answer = { said -> answerThroughAsk(chat, said) },
+            answer = { said ->
+                LiveReplies.move(said)?.let { m -> cue = (cue.first + 1) to m; if (m == LiveReplies.Move.WAVE) "Hello!" else "Here's my best move!" }
+                    ?: answerThroughAsk(chat, said)
+            },
             look = { said, picture -> if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
             frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider,
             name = { picture -> nameWhatItSees(graph, picture) })
@@ -168,11 +173,11 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                     session.cameraOn = false
                     Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
                 })
-                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp))
+                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp), cue = cue)
             } else {
                 Box(Modifier.size(248.dp).shadow(24.dp, CircleShape, ambientColor = Fur.blue.copy(alpha = 0.10f), spotColor = Fur.blue.copy(alpha = 0.18f))
                     .clip(CircleShape).background(Brush.radialGradient(listOf(t.card, Fur.sky.copy(alpha = 0.14f), Fur.pink.copy(alpha = 0.10f)))))
-                MascotStage(mood, { session.speech }, Modifier.size(196.dp, 240.dp), greet = true)
+                MascotStage(mood, { session.speech }, Modifier.size(196.dp, 240.dp), greet = true, cue = cue)
             }
         }
         // What was said: the user's words large, Nodel's answer under them.
