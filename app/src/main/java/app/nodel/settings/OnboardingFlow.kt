@@ -98,12 +98,12 @@ object Onboarding {
      * @param always True for the part that can't be turned off (notes and memory are what Nodel is).
      */
     enum class Part(val id: String, val title: String, val sub: String, val always: Boolean = false) {
-        MEMORY("memory", "Notes & memory", "Who's who and what you said, found again when you ask", always = true),
-        TODOS("todos", "To-dos & check-ins", "What's due, and whether you did what you said"),
-        HEALTH("health", "Health", "Meals, steps, medicines and lab results"),
-        DOCUMENTS("documents", "Documents", "Receipts, letters and tickets, read from a photo"),
-        PLACES("places", "Places & map", "What's near you and reminders there, offline"),
-        VOICE("voice", "Voice", "Speak your notes and questions out loud"),
+        MEMORY("memory", "Notes & memory", "Found again when you ask", always = true),
+        TODOS("todos", "To-dos", "What's due and what you promised"),
+        HEALTH("health", "Health", "Meals, steps, medicines, lab results"),
+        DOCUMENTS("documents", "Documents", "Receipts, letters and tickets"),
+        PLACES("places", "Places & map", "What's near you, offline"),
+        VOICE("voice", "Voice", "Speak your notes and questions"),
     }
 
     private fun prefs(c: Context) = c.getSharedPreferences("nodel", Context.MODE_PRIVATE)
@@ -198,10 +198,10 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
 }
 
 @Composable
-private fun Title(title: String, sub: String) {
+private fun Title(title: String, sub: String, hero: Boolean = false) {
     val t = LocalTokens.current
-    Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-    Text(sub, style = MaterialTheme.typography.bodyLarge, color = t.muted)
+    Text(title, style = if (hero) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    Text(sub, style = MaterialTheme.typography.bodyMedium, color = t.muted)
 }
 
 // Step 1: what Nodel is, in three lines.
@@ -209,7 +209,7 @@ private fun Title(title: String, sub: String) {
 private fun Promise() {
     val t = LocalTokens.current
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { Mascot(132.dp) }
-    Title("Remembers for you.\nTells no one.", "Tell Nodel anything. It keeps it, organises it and finds it again when you ask.")
+    Title("Remembers for you.\nTells no one.", "Tell Nodel anything. It keeps it, organises it and finds it again when you ask.", hero = true)
     Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
         InfoRow(Icons.Outlined.Mic, t.violet, "Tell it anything", "By voice, text or a photo. No titles, folders or tags.")
         Line()
@@ -223,7 +223,7 @@ private fun Promise() {
 @Composable
 private fun Picks(picked: Set<String>, onChange: (Set<String>) -> Unit) {
     val t = LocalTokens.current
-    Title("What should Nodel help with?", "Pick any. Home shows what you pick, and you can change it later in You.")
+    Title("What can Nodel help with?", "Pick any. You can change this later in You.")
     Onboarding.Part.entries.chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { p ->
@@ -232,9 +232,9 @@ private fun Picks(picked: Set<String>, onChange: (Set<String>) -> Unit) {
                 Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(t.card)
                     .border(if (on) 2.dp else 1.dp, if (on) t.ink else t.line, RoundedCornerShape(22.dp))
                     .toggleable(value = on, enabled = !p.always, role = Role.Checkbox) { onChange(if (it) picked + p.id else picked - p.id) }
-                    .padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        IconDisc(icon, tint, 40.dp)
+                    .padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconDisc(icon, tint, 36.dp)
                         Spacer(Modifier.weight(1f))
                         Box(Modifier.size(24.dp).clip(CircleShape).background(if (on) t.ink else Color.Transparent)
                             .border(1.5.dp, if (on) t.ink else t.line, CircleShape), contentAlignment = Alignment.Center) {
@@ -242,7 +242,7 @@ private fun Picks(picked: Set<String>, onChange: (Set<String>) -> Unit) {
                         }
                     }
                     Text(p.title, style = MaterialTheme.typography.titleSmall)
-                    Text(if (p.always) "${p.sub}. Always on." else p.sub, style = MaterialTheme.typography.bodySmall, color = t.muted)
+                    Text(if (p.always) "${p.sub}. Always on." else p.sub, style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 2)
                 }
             }
         }
