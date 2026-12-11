@@ -100,6 +100,16 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
             return if (best == 0 || best * 2 < topic.size) emptyList() else rs.filter { score(it) == best }
         }
         val promises = recs.filter { it.label == "Promise" }
+        // "When am I seeing Tom?" with nothing coming up: said so, with the last time, not the past as if it were ahead
+        // (the reply model wrote "You need to see Tom on 22 March" from a promise long gone).
+        if (fn == Fn.WHEN && ahead && !next && names.isNotEmpty()) {
+            val theirs = recs.filter(::involves)
+            if (topical(theirs.filter { it.on != null && it.on >= today() }).isEmpty()) {
+                val last = topical(theirs).filter { it.on != null && it.on < today() }.maxByOrNull { it.on!! } ?: return null
+                val said = listOf("Nothing is coming up with ${names.first()} in your calendar or notes.", "The last: ${fact(last)}")
+                return Answer(said.joinToString(" "), fn, said.joinToString("\n") { "- $it" }, last.label == EVENT, names)
+            }
+        }
         val chosen = when (fn) {
             Fn.WHEN -> {
                 val theirs = recs.filter(::involves)
