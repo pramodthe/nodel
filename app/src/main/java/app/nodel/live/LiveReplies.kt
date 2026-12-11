@@ -91,7 +91,9 @@ object LiveReplies {
     }
 
     private fun device(d: DeviceTurn): String = when (val r = d.result) {
-        is DeviceResult.Done -> r.message
+        // The calendar's events and free time are said with their times, not as the card's label ("1 event on Thu 17 Dec").
+        is DeviceResult.Done -> r.events?.takeIf { it.isNotEmpty() }?.let { events(it) }
+            ?: r.free?.takeIf { it.isNotEmpty() }?.let { free(it) } ?: r.message
         is DeviceResult.Opened -> r.message
         is DeviceResult.Failed -> r.reason
         is DeviceResult.NeedsPermission -> "${r.why.trimEnd('.')}. Allow it on the Ask screen."
@@ -125,6 +127,42 @@ object LiveReplies {
         val at = listOf(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(" and ")).max()
         val part = if (at > MAX_CHARS / 3) head.substring(0, at) else head.substringBeforeLast(' ')
         return part.trimEnd(',', ';', ' ', ':') + "."
+    }
+
+    /**
+     * Returns a day's calendar events as said: "On Thursday 17 December: Dinner with Priya at 7:30 pm, at Priya's, and
+     * Christmas at Mum's, all day." At most three; the rest are on the screen.
+     *
+     * @param now For "today" and "tomorrow".
+     */
+    internal fun events(events: List<app.nodel.agent.device.CalEvent>, now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String {
+        val said = events.take(3).map { e ->
+            e.title + (if (e.allDay) ", all day" else " at ${clock(e.start)}") + (e.place?.let { ", at $it" } ?: "")
+        }
+        val list = if (said.size == 1) said[0] else said.dropLast(1).joinToString("; ") + ", and " + said.last()
+        val more = if (events.size > 3) " And ${events.size - 3} more on the screen." else ""
+        return "${day(events.first().start.toLocalDate(), now).replaceFirstChar { it.uppercase() }}: $list.$more"
+    }
+
+    /** Returns free time as said: "On Thursday 17 December you're free from 5 pm to 7:30 pm and from 9:30 pm to 10 pm." */
+    internal fun free(slots: List<Pair<java.time.LocalDateTime, java.time.LocalDateTime>>, now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String {
+        val said = slots.take(3).map { (a, b) -> "from ${clock(a)} to ${clock(b)}" }
+        val list = if (said.size == 1) said[0] else said.dropLast(1).joinToString(", ") + " and " + said.last()
+        return "${day(slots.first().first.toLocalDate(), now).replaceFirstChar { it.uppercase() }} you're free $list."
+    }
+
+    // "7:30 pm", "3 pm", "noon".
+    private fun clock(t: java.time.LocalDateTime): String {
+        if (t.hour == 12 && t.minute == 0) return "noon"
+        val h = if (t.hour % 12 == 0) 12 else t.hour % 12
+        return (if (t.minute == 0) "$h" else "$h:%02d".format(t.minute)) + if (t.hour < 12) " am" else " pm"
+    }
+
+    // "today", "tomorrow", "on Thursday 17 December".
+    private fun day(d: java.time.LocalDate, now: java.time.LocalDateTime): String = when (d) {
+        now.toLocalDate() -> "today"
+        now.toLocalDate().plusDays(1) -> "tomorrow"
+        else -> "on " + d.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.UK))
     }
 
     /** [text] split into sentences, for speaking one at a time; a text without an end mark is one sentence. */

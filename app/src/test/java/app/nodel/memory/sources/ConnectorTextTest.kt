@@ -29,4 +29,11 @@ class ConnectorTextTest {
         assertEquals("Contact (starred): Ken. Birthday: 3 July.", ContactsConnector.text("Ken", listOf("ken"), null, null, "--07-03"))
         assertEquals("Contact (starred): Dr. Okafor. Works at Lewes Clinic.", ContactsConnector.text("Dr. Okafor", emptyList(), "Lewes Clinic", null, null))
     }
+
+    @Test fun `holiday calendars are not learned from`() {
+        org.junit.Assert.assertTrue(CalendarConnector.holidays("en.indian#holiday@group.v.calendar.google.com", "Holidays in India"))
+        org.junit.Assert.assertTrue(CalendarConnector.holidays(null, "Public holidays"))
+        org.junit.Assert.assertFalse(CalendarConnector.holidays("someone@gmail.com", "someone@gmail.com"))
+        org.junit.Assert.assertFalse(CalendarConnector.holidays(null, "Work"))
+    }
 }

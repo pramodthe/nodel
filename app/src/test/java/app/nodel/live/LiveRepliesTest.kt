@@ -25,6 +25,19 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun theCalendarIsSaidWithItsTimes() {
+        val now = java.time.LocalDateTime.of(2026, 12, 12, 10, 0)
+        val dinner = app.nodel.agent.device.CalEvent("Dinner with Priya", java.time.LocalDateTime.of(2026, 12, 17, 19, 30),
+            java.time.LocalDateTime.of(2026, 12, 17, 21, 30), false, "Priya's")
+        assertEquals("On Thursday 17 December: Dinner with Priya at 7:30 pm, at Priya's.", LiveReplies.events(listOf(dinner), now))
+        val call = app.nodel.agent.device.CalEvent("Halcyon review call", java.time.LocalDateTime.of(2026, 12, 14, 15, 0),
+            java.time.LocalDateTime.of(2026, 12, 14, 15, 45), false, null)
+        assertEquals("On Monday 14 December: Halcyon review call at 3 pm.", LiveReplies.events(listOf(call), now))
+        assertEquals("Tomorrow you're free from 5 pm to 7:30 pm and from 9:30 pm to 10 pm.", LiveReplies.free(listOf(
+            java.time.LocalDateTime.of(2026, 12, 13, 17, 0) to java.time.LocalDateTime.of(2026, 12, 13, 19, 30),
+            java.time.LocalDateTime.of(2026, 12, 13, 21, 30) to java.time.LocalDateTime.of(2026, 12, 13, 22, 0)), now))
+    }
+
     @Test fun aLongAnswerIsSaidInTwoSentencesOrOneClause() {
         assertEquals("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's. The rest is on the Ask screen.",
             LiveReplies.forSpeech("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's, and moving into the " +

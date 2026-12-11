@@ -33,13 +33,16 @@ class CalendarConnector(
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
         val cols = arrayOf(CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
-            CalendarContract.Instances.END, CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY)
+            CalendarContract.Instances.END, CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.OWNER_ACCOUNT, CalendarContract.Instances.CALENDAR_DISPLAY_NAME)
         return withContext(Dispatchers.IO) {
             runCatching {
                 CalendarContract.Instances.query(context.contentResolver, cols,
                     now.minusDays(pastDays).toInstant().toEpochMilli(), now.plusDays(aheadDays).toInstant().toEpochMilli())?.use { c ->
                     buildList {
                         while (c.moveToNext()) {
+                            // A public holidays calendar isn't the user's life: learned, "Guru Nanak Jayanti" became a person.
+                            if (holidays(c.getString(6), c.getString(7))) continue
                             val title = c.getString(1)?.trim().orEmpty().ifEmpty { continue }
                             val begin = c.getLong(2); val end = c.getLong(3)
                             val place = c.getString(4)?.trim()?.takeIf { it.isNotEmpty() }
@@ -62,6 +65,17 @@ class CalendarConnector(
 
     companion object {
         const val PREFIX = "event-"
+
+        /**
+         * Whether a calendar is a public one of holidays (Google's "Holidays in India", a phone's "Public holidays"), which
+         * memory doesn't learn from: its days aren't about the user, and their names were taken for people.
+         *
+         * @param owner The calendar's owner account, e.g. "en.indian#holiday@group.v.calendar.google.com".
+         * @param name The calendar's name, e.g. "Holidays in India".
+         */
+        fun holidays(owner: String?, name: String?): Boolean =
+            owner?.contains("#holiday@", ignoreCase = true) == true || owner?.endsWith("holiday@group.v.calendar.google.com", ignoreCase = true) == true ||
+                name?.let { Regex("(?i)\\bholidays?\\b").containsMatchIn(it) } == true
         private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH)
         private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 

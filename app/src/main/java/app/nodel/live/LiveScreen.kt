@@ -75,6 +75,7 @@ import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.pageWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
@@ -122,6 +123,9 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
         session.cameraOn = ok
         if (!ok) Toast.makeText(ctx, "Camera access is off.", Toast.LENGTH_SHORT).show()
     }
+    // The voice model loads in the app's own scope, so leaving voice mode while it loads doesn't throw the work away
+    // (on this screen's scope it was cancelled, "warm-up failed", and started again next time).
+    LaunchedEffect(Unit) { graph.scope.launch(Dispatchers.IO) { runCatching { graph.ai.omni.warmUp() } } }
     LaunchedEffect(session) { if (granted(mic)) session.start() else micStart.launch(mic) }
     LaunchedEffect(session.cameraOn) { if (!session.cameraOn) preview = null }
     DisposableEffect(session) { onDispose { session.stop() } }
