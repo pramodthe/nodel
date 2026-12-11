@@ -204,7 +204,7 @@ internal fun LiveControls(state: LiveState, problem: String?, cameraOn: Boolean,
 internal fun LiveMessage(line: LiveLine) {
     val t = LocalTokens.current
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (line.fromUser) Arrangement.End else Arrangement.Start) {
-        Column(Modifier.widthIn(max = 310.dp).clip(RoundedCornerShape(18.dp))
+        Column(Modifier.widthIn(max = 310.dp).clip(RoundedCornerShape(16.dp))
             .background(if (line.fromUser) t.mine else t.card).padding(horizontal = 14.dp, vertical = 9.dp)) {
             Text(if (line.fromUser) "You" else "Nodel", style = MaterialTheme.typography.labelSmall,
                 color = if (line.fromUser) t.inkLabel else t.link)
@@ -217,7 +217,7 @@ internal fun LiveMessage(line: LiveLine) {
 private fun LiveButton(icon: ImageVector, label: String, action: String = label, enabled: Boolean = true,
                        selected: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
     val t = LocalTokens.current
-    Column(Modifier.clip(RoundedCornerShape(18.dp)).clickable(enabled = enabled, role = Role.Button,
+    Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button,
         onClickLabel = action, onClick = onClick).padding(horizontal = 3.dp, vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val bg = when { danger -> t.dangerBg; selected -> t.ink; enabled -> t.card; else -> t.fill2 }

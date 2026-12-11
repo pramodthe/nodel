@@ -97,7 +97,7 @@ fun DocumentsScreen(graph: AppGraph, onBack: () -> Unit, onOpen: (Long) -> Unit)
         val q = query.trim().lowercase()
         all.filter { d -> (type == null || d.type == type) && (q.isEmpty() || listOfNotNull(d.title, d.merchant, d.text, d.total).any { it.lowercase().contains(q) }) }
     }
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.documents).statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
         item {
             PageHeader("Documents", if (docs == null) null else "${all.size} receipts, letters and photos, read on this phone", onBack = onBack)
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -184,7 +184,7 @@ private fun DocRowItem(d: DocRow, onClick: () -> Unit) {
     val appt = d.appointmentAt?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }?.takeIf { it.isAfter(LocalDateTime.now()) }
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Open $title", onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 60.dp, height = 72.dp).clip(RoundedCornerShape(12.dp)).background(t.fill).border(1.dp, t.line, RoundedCornerShape(12.dp)),
+        Box(Modifier.size(width = 60.dp, height = 72.dp).clip(RoundedCornerShape(16.dp)).background(t.fill).border(1.dp, t.line, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center) {
             val b = bmp
             if (b != null) Image(b.asImageBitmap(), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,

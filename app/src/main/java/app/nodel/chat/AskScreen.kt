@@ -76,7 +76,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.nodel.AppGraph
 import app.nodel.core.ui.IconDisc
 import app.nodel.core.ui.LocalTokens
-import app.nodel.core.ui.askWash
+import app.nodel.core.ui.pageWash
 import app.nodel.core.ui.RoundButton
 import app.nodel.core.ui.UndoBar
 import app.nodel.core.ui.softCard
@@ -197,7 +197,7 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
         if (!live && last != null && !last.busy) { kotlinx.coroutines.delay(120); list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
     }
 
-    Box(Modifier.fillMaxSize().askWash()) {
+    Box(Modifier.fillMaxSize().pageWash(t)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
             ChatWithVisor(graph, chat, live, status = if (live) "Live on this phone" else last?.takeIf { it.busy }?.status,
                 header = { ChatHeader(live = live, canClear = !live && turns.isNotEmpty(), onBack = onBack, onClear = { chat.clear()?.let { cleared = it } }) },
@@ -270,7 +270,7 @@ internal fun ChatHeader(live: Boolean, canClear: Boolean, onBack: () -> Unit, on
 @Composable
 private fun PinnedNote(label: String, onClear: () -> Unit) {
     val t = LocalTokens.current
-    Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+    Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
         .background(Brush.linearGradient(listOf(t.violet.copy(alpha = 0.14f), t.link.copy(alpha = 0.10f)))).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.AutoMirrored.Outlined.Notes, null, tint = t.violet, modifier = Modifier.size(18.dp))

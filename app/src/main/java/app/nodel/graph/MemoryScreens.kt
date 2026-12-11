@@ -66,7 +66,7 @@ fun MemoryScreen(graph: AppGraph, onBack: () -> Unit, onOpenNote: (Long) -> Unit
     var relCounts by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
     var view by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("graph") }
 
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.memory).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding()) {
         // One slim row (back, title, the two views), so the graph keeps the screen: relate-memory's graph viewer, and a
         // Cypher browser over the same memory.
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -152,7 +152,7 @@ fun MemoryScreen(graph: AppGraph, onBack: () -> Unit, onOpenNote: (Long) -> Unit
                 }
                 relCounts.forEach { (label, n) ->
                     Text("$label ($n)", style = MaterialTheme.typography.labelMedium, color = t.text, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 5.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 5.dp))
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp).softCard(t)) {

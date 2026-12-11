@@ -207,7 +207,7 @@ private fun Header(onNodel: () -> Unit) {
             Text(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)), style = MaterialTheme.typography.titleMedium, color = t.muted)
         }
         // The full Nodel app: notes, health, memory.
-        Column(Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "Open Nodel", onClick = onNodel).padding(6.dp),
+        Column(Modifier.clip(RoundedCornerShape(28.dp)).clickable(onClickLabel = "Open Nodel", onClick = onNodel).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Mascot(56.dp)
             Text("Open Nodel", style = MaterialTheme.typography.labelSmall, color = t.muted)
@@ -328,7 +328,7 @@ private fun Dock(dock: List<App>, onOpen: (App) -> Unit, onAllApps: () -> Unit) 
         .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         dock.forEach { a ->
-            Image(a.icon, a.label, Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Open ${a.label}") { onOpen(a) })
+            Image(a.icon, a.label, Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Open ${a.label}") { onOpen(a) })
         }
         Box(Modifier.size(50.dp).clip(CircleShape).background(t.fill).clickable(onClickLabel = "All apps", onClick = onAllApps), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Apps, "All apps", tint = t.text, modifier = Modifier.size(24.dp))
@@ -363,7 +363,7 @@ private fun Drawer(all: List<App>, apps: Apps, onClose: () -> Unit, onOpen: (App
             items(shown, key = { it.key }) { a ->
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = { onOpen(a) }, onLongClick = { menu = true })
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).combinedClickable(onClick = { onOpen(a) }, onLongClick = { menu = true })
                         .padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Image(a.icon, null, Modifier.size(54.dp))
                         Text(a.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,

@@ -32,8 +32,8 @@ import app.nodel.R
 /*
  * Nodel's design system (v3): a light grey canvas (#F2F3F5), white cards with 28 dp corners and a soft shadow, ink
  * (#16181D) for text, pills and the current tab, one blue accent (#2F5BEA) for the assistant and links, and violet /
- * amber / mint / red for kinds of things. Colour goes on the page and in icons, never on a card. Inter throughout;
- * large two-tone headlines. Light only.
+ * amber / mint / red for kinds of things. Colour goes on the page and in icons, never on a card. Inter throughout, in
+ * five sizes (see NodelType); three corner radii (28 cards, 16 inner tiles and fields, 8 small tags) and pills. Light only.
  */
 data class NodelTokens(
     val canvas: Color = Color(0xFFF2F3F5),       // light grey page
@@ -64,20 +64,6 @@ data class NodelTokens(
  */
 val ReplyIndent = 38.dp
 
-/**
- * Ask's page: pink and lavender washed soft across the top, fading down into a warm white, so replies can sit on it
- * with nothing behind them.
- */
-fun Modifier.askWash() = this.drawBehind {
-    val base = Color(0xFFFAF9F8)
-    drawRect(base)
-    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFECE6F3), base), endY = size.height * 0.48f))
-    drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF3CFE2), Color(0x00F3CFE2)),
-        center = androidx.compose.ui.geometry.Offset(0f, size.height * 0.14f), radius = size.width * 0.9f))
-    drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFD6DDF7), Color(0x00D6DDF7)),
-        center = androidx.compose.ui.geometry.Offset(size.width, 0f), radius = size.width * 0.95f))
-}
-
 /** Corner radius for cards ("Apple-round"), and the soft card shadow. */
 val CardRadius = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
 fun Modifier.softCard(t: NodelTokens = NodelTokens()) = this
@@ -88,31 +74,26 @@ fun Modifier.softCard(t: NodelTokens = NodelTokens()) = this
  * The quiet surface: lists, settings, places to go. Flat white with a hairline and smaller corners, so the one raised
  * card on a screen (today's numbers, the thing to act on) is where the eye lands.
  */
-val FlatRadius = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+val FlatRadius = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
 fun Modifier.flatCard(t: NodelTokens = NodelTokens()) = this
     .clip(FlatRadius).background(t.card).border(1.dp, t.line, FlatRadius)
 
 /**
- * The mascot's fur as washes. Each part of Nodel has its own colours, drawn soft across the top of its page, so the
- * colour tells you where you are. Only pages are washed: cards stay plain white, so they stand clear of the page.
+ * The mascot's fur colours. [page] is the one wash every page has, soft across its top; the single colours are for
+ * small marks (an icon, a ring), never a card.
  */
 object Fur {
     val sky = Color(0xFF5AA9F8); val blue = Color(0xFF3D6BFF); val violet = Color(0xFF8B5CF6)
     val pink = Color(0xFFF472B6); val mint = Color(0xFF10B981); val amber = Color(0xFFF59E0B)
-    val home = listOf(blue, violet, pink)
-    val notes = listOf(sky, blue)
-    val documents = listOf(mint, sky)
-    val health = listOf(mint, sky)
-    val todos = listOf(amber, pink)
-    val memory = listOf(violet, blue)
-    val reflect = listOf(blue, violet, mint)
-    val you = listOf(violet, pink)
-    val privacy = listOf(mint, blue)
-    val welcome = listOf(sky, violet, pink, mint)
+    val page = listOf(blue, violet, pink)
 }
 
-/** The page's background: the canvas, with its colours washed soft across the top and fading down into it. */
-fun Modifier.pageWash(t: NodelTokens, colors: List<Color>, strength: Float = 0.22f) = this.drawBehind {
+/**
+ * The page's background, the same on every page: the canvas, with the mascot's colours washed soft across the top and
+ * fading down into it. (Each page used to have its own colours, and Ask a different base: it read as inconsistent.)
+ */
+fun Modifier.pageWash(t: NodelTokens) = this.drawBehind {
+    val colors = Fur.page; val strength = 0.18f
     drawRect(t.canvas)
     val h = minOf(size.height, 380.dp.toPx())
     drawRect(androidx.compose.ui.graphics.Brush.linearGradient(colors.map { it.copy(alpha = strength) },
@@ -167,29 +148,34 @@ val Inter = FontFamily(inter(400), inter(500), inter(600), inter(700))
 val Literata = Inter
 val Instrument = Inter
 
-/** Type scale: 32/38 display, 26/32 and 22/28 headlines, 18/16/14 titles, 15/22 body, 14/20 secondary, 12/16 small. */
+/**
+ * Type scale: five sizes. 22 for page titles and headline numbers, 16 for section and card titles, 14 for body, row
+ * titles and buttons, 12 for secondary text, 11 for the smallest labels. Every style of a kind is the same size, so a
+ * page title is 22 whatever its length. (The launcher's clock keeps Material's large numerals: `displayLarge`.)
+ */
 private val NodelType = Typography().let { t ->
     fun s(size: Int, line: Int, w: FontWeight = FontWeight.Normal, track: Double = 0.0) =
         TextStyle(fontFamily = Inter, fontWeight = w, fontSize = size.sp, lineHeight = line.sp, letterSpacing = (size * track).sp)
+    val title = s(22, 28, FontWeight.SemiBold, -0.02)
+    val section = s(16, 22, FontWeight.SemiBold, -0.01)
     t.copy(
-        displayMedium = s(36, 42, FontWeight.Medium, -0.03),
-        displaySmall = s(32, 38, FontWeight.Medium, -0.025),
-        headlineMedium = s(26, 32, FontWeight.SemiBold, -0.02),
-        headlineSmall = s(22, 28, FontWeight.SemiBold, -0.02),
-        titleLarge = s(18, 24, FontWeight.SemiBold, -0.01),
-        titleMedium = s(16, 22, FontWeight.SemiBold),
+        displayMedium = title, displaySmall = title, headlineLarge = title, headlineMedium = title, headlineSmall = title,
+        titleLarge = section, titleMedium = section,
         titleSmall = s(14, 20, FontWeight.SemiBold),
-        bodyLarge = s(15, 22),
+        bodyLarge = s(14, 22),      // long text (a reply, a field): the body size with more room between lines
         bodyMedium = s(14, 20),
         bodySmall = s(12, 16),
         labelLarge = s(14, 20, FontWeight.Medium),
-        labelMedium = s(13, 16, FontWeight.Medium),
+        labelMedium = s(12, 16, FontWeight.Medium),
         labelSmall = s(11, 16, FontWeight.Medium),
     )
 }
 
 /** The user's own words (notes, quotes). */
-val WordsStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp)
+val WordsStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 22.sp)
+
+/** A note being read or written: the one place text is larger than body, since it is read at length. */
+val NoteStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 25.sp)
 
 @Composable
 fun NodelTheme(content: @Composable () -> Unit) {

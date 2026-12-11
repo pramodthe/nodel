@@ -66,7 +66,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
     val sent = items.count { it.status == "sent" }
 
     val t = LocalTokens.current
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.privacy).statusBarsPadding().navigationBarsPadding(),
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageHeader("What left this phone", "Every request sent off this phone, word for word", onBack = onBack) }
         item {
@@ -119,7 +119,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                     else -> "Waiting for an answer. What was sent:"
                 }, style = MaterialTheme.typography.labelLarge)
                 if (li.payloadText.isNotEmpty()) Text(li.payloadText, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(LocalTokens.current.card).padding(14.dp))
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalTokens.current.card).padding(14.dp))
             }
         }
     }

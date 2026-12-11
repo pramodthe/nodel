@@ -213,7 +213,7 @@ fun HealthScreen(graph: AppGraph, onBack: (() -> Unit)?, startWith: String? = nu
         }
     }
 
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.health).statusBarsPadding().verticalScroll(rememberScrollState(), enabled = true)
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().verticalScroll(rememberScrollState(), enabled = true)
         .padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         when (val page = open) {
             null -> {
@@ -405,7 +405,7 @@ private fun MacroBar(p: Double, c: Double, f: Double) {
 @Composable
 private fun Stat(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier) {
     val t = LocalTokens.current
-    Row(modifier.clip(RoundedCornerShape(18.dp)).background(t.fill).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.clip(RoundedCornerShape(16.dp)).background(t.fill).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(10.dp))
         Column {
             Text(value, style = MaterialTheme.typography.titleMedium)
@@ -417,7 +417,7 @@ private fun Stat(icon: ImageVector, tint: Color, value: String, label: String, m
 @Composable
 private fun ActionTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     val t = LocalTokens.current
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(t.fill).clickable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp),
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(t.fill).clickable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icon, null, tint = t.text, modifier = Modifier.size(22.dp))
         Text(label, style = MaterialTheme.typography.labelMedium)
@@ -448,7 +448,7 @@ fun FoodDraftCard(d: Health.Draft, day: HealthMath.Day?, onLog: (String, Double,
         value = d.photoPath?.let { p -> withContext(Dispatchers.IO) { Health.decode(File(p), 600)?.asImageBitmap() } }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        photo?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp))) }
+        photo?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(28.dp))) }
         SoftField(title, { title = it }, "What it was", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, onCard = true)
         Row(verticalAlignment = Alignment.Bottom) {
             Text("${n(a.kcal)} kcal", style = MaterialTheme.typography.headlineMedium)
@@ -516,7 +516,7 @@ private fun MealRow(m: FoodEntry, last: Boolean, onDelete: () -> Unit) {
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val th = thumb
-        if (th != null) Image(th, null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+        if (th != null) Image(th, null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)))
         else IconDisc(Icons.Outlined.Restaurant, t.amber, 44.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -695,7 +695,7 @@ private fun ProfileSheet(start: HealthProfile, onDismiss: () -> Unit, onSave: (H
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
 
                 // The result, live.
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(t.mint.copy(alpha = 0.10f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(t.mint.copy(alpha = 0.10f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (target == null) {
                         Text("Your daily target", style = MaterialTheme.typography.labelMedium, color = t.muted)
                         Text((HealthMath.missingHint(draft) ?: "Add your height, weight and age") + ".", style = MaterialTheme.typography.titleMedium)
@@ -730,7 +730,7 @@ private fun ProfileSheet(start: HealthProfile, onDismiss: () -> Unit, onSave: (H
                 }
 
                 SheetSection("Every day")
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(t.fill).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Steps", style = MaterialTheme.typography.labelMedium, color = t.muted)
@@ -740,7 +740,7 @@ private fun ProfileSheet(start: HealthProfile, onDismiss: () -> Unit, onSave: (H
                     Spacer(Modifier.width(8.dp))
                     StepButton(Icons.Outlined.Add, "More steps") { steps = (steps + 500).coerceAtMost(30_000) }
                 }
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(t.fill).clickable(role = Role.Button) { ownOn = !ownOn }.padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).clickable(role = Role.Button) { ownOn = !ownOn }.padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Set my own calorie target", style = MaterialTheme.typography.titleSmall)
@@ -768,7 +768,7 @@ private fun SheetSection(title: String) =
 @Composable
 private fun MeasureTile(label: String, value: String, unit: String, modifier: Modifier, onChange: (String) -> Unit) {
     val t = LocalTokens.current
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(t.fill).padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(t.fill).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = t.muted)
         Row(verticalAlignment = Alignment.Bottom) {
             Box(Modifier.weight(1f, fill = false)) {
@@ -802,7 +802,7 @@ private fun Segmented(options: List<Pair<String, String>>, selected: String?, on
 private fun ActivityPicker(selected: String, onPick: (String) -> Unit) {
     val t = LocalTokens.current
     val idx = ACTIVITY_ORDER.indexOf(selected).coerceAtLeast(0)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(t.fill).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().height(44.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             ACTIVITY_ORDER.forEachIndexed { i, k ->
                 Box(Modifier.weight(1f).fillMaxHeight(0.36f + 0.16f * i).clip(RoundedCornerShape(8.dp)).background(if (i <= idx) t.mint else t.fill2)

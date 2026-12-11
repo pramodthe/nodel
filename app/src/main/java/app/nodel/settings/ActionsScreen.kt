@@ -103,7 +103,7 @@ fun ActionsScreen(graph: AppGraph, onOpenNote: (Long) -> Unit = {}, onBack: () -
         scope.launch { graph.db.actions().insert(ActionItem(text = text, createdAt = System.currentTimeMillis())) }
     }
 
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.todos).statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
         item {
             PageHeader("To-dos", when {
                 open.isEmpty() && appts.isNotEmpty() -> "No to-dos · ${appts.size} ${if (appts.size == 1) "appointment" else "appointments"} coming up"

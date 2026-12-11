@@ -101,7 +101,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.nodel.retri
     val title = docName?.title ?: noteTitle(n.text.ifBlank { kindLabel(n.kind) + " note" }).first
     val kindTint = when (n.kind) { Note.Kind.VOICE -> t.violet; Note.Kind.PHOTO -> t.amber; Note.Kind.SHARED -> t.mint; Note.Kind.DOCUMENT -> t.mint; else -> t.link }
 
-    Column(Modifier.fillMaxSize().pageWash(t, listOf(kindTint, Fur.violet), 0.18f).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack)
             Spacer(Modifier.weight(1f))
@@ -110,7 +110,7 @@ fun NoteDetailScreen(graph: AppGraph, noteId: Long, onAskAbout: (app.nodel.retri
             Spacer(Modifier.width(8.dp))
             Box {
                 RoundButton(Icons.Outlined.MoreHoriz, "More") { menu = true }
-                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = t.card) {
+                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(28.dp), containerColor = t.card) {
                     // Straight to the trash, with Undo offered on the page you land on.
                     DropdownMenuItem(text = { Text("Move to trash", color = t.danger) }, onClick = { menu = false; scope.launch { graph.notes.trash(noteId); onTrashed(noteId); onBack() } })
                 }
@@ -254,7 +254,7 @@ private fun HighlightedText(n: Note, facts: List<app.nodel.memory.NoteMemory.Lea
     Column(Modifier.fillMaxWidth().flatCard(t).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (body.isNotBlank()) {
             if (scanned) Text("Text read from it", style = MaterialTheme.typography.titleSmall, color = t.muted)
-            Text(body, style = if (scanned) small else MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 27.sp),
+            Text(body, style = if (scanned) small else app.nodel.core.ui.NoteStyle,
                 maxLines = if (long && !open && selected == null) 8 else Int.MAX_VALUE, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (long && selected == null) Text(if (open) "Show less" else "Show all", style = MaterialTheme.typography.labelLarge, color = t.link,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { open = !open }.padding(vertical = 8.dp))
@@ -274,7 +274,7 @@ private fun FactCard(f: app.nodel.memory.NoteMemory.Learned, selected: Boolean, 
     Column(Modifier.fillMaxWidth().softCard(t).clickable(role = Role.Button, onClick = onClick).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(f.type, style = MaterialTheme.typography.labelMedium, color = t.text, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 4.dp))
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 4.dp))
             if (f.ended) { Spacer(Modifier.width(8.dp)); Text("No longer true", style = MaterialTheme.typography.bodySmall, color = t.muted) }
         }
         Text(FactWords.plain(f.triple), style = MaterialTheme.typography.titleMedium, color = if (f.ended) t.muted else t.text,

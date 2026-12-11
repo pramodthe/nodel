@@ -118,7 +118,7 @@ fun WriteScreen(graph: AppGraph, onDone: (Long?) -> Unit) {
     var date by remember { mutableStateOf(LocalDate.now()) }
     var mood by remember { mutableStateOf<String?>(null) }
     val t = LocalTokens.current
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.notes).statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp),
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SubpageBar("New note", onBack = { onDone(null) }) {
             InkPill("Keep", enabled = text.isNotBlank()) { scope.launch { onDone(graph.notes.addText(text, date, mood)) } }
@@ -126,8 +126,8 @@ fun WriteScreen(graph: AppGraph, onDone: (Long?) -> Unit) {
         DateMoodRow(date, { date = it }, mood, { mood = it })
         // A page to write on: white, no box around it, the words in the note's own type.
         Box(Modifier.fillMaxWidth().weight(1f).clip(CardRadius).background(t.card).padding(20.dp)) {
-            if (text.isEmpty()) Text("What happened? Who did you see? What do you need to remember?", style = WordsStyle.copy(fontSize = 18.sp, lineHeight = 26.sp), color = t.faint)
-            androidx.compose.foundation.text.BasicTextField(text, { text = it }, textStyle = WordsStyle.copy(fontSize = 18.sp, lineHeight = 26.sp, color = t.text),
+            if (text.isEmpty()) Text("What happened? Who did you see? What do you need to remember?", style = app.nodel.core.ui.NoteStyle, color = t.faint)
+            androidx.compose.foundation.text.BasicTextField(text, { text = it }, textStyle = app.nodel.core.ui.NoteStyle.copy(color = t.text),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(t.link), modifier = Modifier.fillMaxSize())
         }
         PrivacyNote()
@@ -182,7 +182,7 @@ fun VoiceScreen(graph: AppGraph, onDone: (Long?) -> Unit) {
     }
 
     val t = LocalTokens.current
-    Box(Modifier.fillMaxSize().pageWash(t, Fur.you)) {
+    Box(Modifier.fillMaxSize().pageWash(t)) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             SubpageBar("Voice note", onBack = { graph.recorder.stop(); onDone(null) })
             DateMoodRow(date, { date = it }, mood, { mood = it })

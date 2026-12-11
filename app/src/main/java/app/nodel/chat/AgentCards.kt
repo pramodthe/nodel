@@ -143,7 +143,7 @@ private fun DocThumb(d: app.nodel.retrieval.FoundDoc, size: androidx.compose.ui.
             }.getOrNull() }
         }
     }
-    Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(t.fill).border(1.dp, t.line, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(t.fill).border(1.dp, t.line, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
         val b = bmp
         if (b != null) androidx.compose.foundation.Image(b.asImageBitmap(), null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             alignment = if (d.type == app.nodel.core.data.NoteDoc.Type.PHOTO) Alignment.Center else Alignment.TopCenter, modifier = Modifier.size(size - 8.dp).clip(RoundedCornerShape(8.dp)))
@@ -272,7 +272,7 @@ private fun PlanBody(p: DevicePlan, d: DeviceTurn, onRun: (DevicePlan, Boolean) 
             if (d.undoFailed) Text("Couldn't undo this: Android didn't allow it. Change it in your phone's settings.",
                 style = MaterialTheme.typography.bodyMedium, color = t.danger)
             r.events?.forEach { e ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.fill).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (e.allDay) "All day" else e.start.format(TIME).lowercase(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(72.dp))
                     Column(Modifier.weight(1f)) {
                         Text(e.title, style = MaterialTheme.typography.bodyLarge)
@@ -282,7 +282,7 @@ private fun PlanBody(p: DevicePlan, d: DeviceTurn, onRun: (DevicePlan, Boolean) 
             }
             r.free?.forEach { (a, b) ->
                 Text("${a.format(TIME).lowercase()} – ${b.format(TIME).lowercase()}", style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.ok.copy(alpha = 0.08f)).padding(12.dp))
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.ok.copy(alpha = 0.08f)).padding(12.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val id = d.auditId

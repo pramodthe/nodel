@@ -194,7 +194,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
                 if (scale > 0.25f) drawPath(paths[MapView.PATH], t.faint, style = Stroke(1.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 if (scale > 0.06f) drawPath(paths[MapView.MINOR], t.line, style = Stroke(2.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 drawPath(paths[MapView.MAJOR], t.muted.copy(alpha = 0.55f), style = Stroke(3.5f * density / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                routePath?.let { drawPath(it, Color(0xFF1A73E8), style = Stroke(6.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+                routePath?.let { drawPath(it, t.link, style = Stroke(6.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
             }
             fun at(lat: Double, lon: Double) = Offset(c.x + x(lon) * scale, c.y + y(lat) * scale)
             val taken = mutableListOf<androidx.compose.ui.geometry.Rect>()
@@ -210,14 +210,14 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
             val order = m.pins.sortedBy { if (it.kind == "home") 1 else 0 }
             order.forEach { p -> val o = at(p.lat, p.lon); drawCircle(Color.White, 9.dp.toPx(), o); drawCircle(colour(p.kind), 7.dp.toPx(), o) }
             // Where the user is, as a maps app shows it: a blue dot with a halo.
-            me?.let { (la, lo) -> val o = at(la, lo); drawCircle(Color(0x331A73E8), 20.dp.toPx(), o); drawCircle(Color.White, 9.dp.toPx(), o); drawCircle(Color(0xFF1A73E8), 7.dp.toPx(), o) }
+            me?.let { (la, lo) -> val o = at(la, lo); drawCircle(t.link.copy(alpha = 0.2f), 20.dp.toPx(), o); drawCircle(Color.White, 9.dp.toPx(), o); drawCircle(t.link, 7.dp.toPx(), o) }
             // The places found, numbered as their cards are; the picked one red and bigger.
             results?.let { f ->
                 if (f.anchor != "you") { val o = at(f.lat, f.lon); drawCircle(t.text, 5.dp.toPx(), o) }
                 f.places.withIndex().sortedBy { it.index == picked }.forEach { (i, p) ->
                     val o = at(p.lat, p.lon); val r = (if (i == picked) 14 else 11).dp.toPx()
-                    drawCircle(Color.White, r + 2.dp.toPx(), o); drawCircle(if (i == picked) Color(0xFFD93025) else PlaceKinds.look(p.kind).colour, r, o)
-                    val n = measurer.measure("${i + 1}", TextStyle(fontSize = if (i == picked) 12.sp else 10.sp, fontWeight = FontWeight.Bold, color = Color.White))
+                    drawCircle(Color.White, r + 2.dp.toPx(), o); drawCircle(if (i == picked) t.danger else PlaceKinds.look(p.kind).colour, r, o)
+                    val n = measurer.measure("${i + 1}", TextStyle(fontSize = if (i == picked) 12.sp else 11.sp, fontWeight = FontWeight.Bold, color = Color.White))
                     drawText(n, topLeft = o - Offset(n.size.width / 2f, n.size.height / 2f))
                 }
                 picked?.let { i -> f.places.getOrNull(i)?.let { p -> label(p.name, at(p.lat, p.lon), bold = true) } }
@@ -246,7 +246,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
             me?.let { (la, lo) ->
                 Box(Modifier.align(Alignment.End).padding(end = 14.dp, bottom = 10.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(t.card)
                     .clickable(role = Role.Button, onClickLabel = "Where I am") { if (area.width > 0) scale = min(area.width, area.height) / 1_000f; centreOn(la, lo) }
-                    .size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.MyLocation, "Where I am", tint = Color(0xFF1A73E8)) }
+                    .size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.MyLocation, "Where I am", tint = t.link) }
             }
             val f = results
             if (f != null && f.places.isNotEmpty() && pin == null) {
@@ -255,7 +255,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
                     itemsIndexed(f.places) { i, p ->
                         val look = PlaceKinds.look(p.kind)
                         val walked = route?.takeIf { it.first == p.name }
-                        Column(Modifier.width(272.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(t.card)
+                        Column(Modifier.width(272.dp).shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(t.card)
                             .clickable(role = Role.Button) { picked = i; centreOn(p.lat, p.lon) }.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(38.dp).clip(CircleShape).background(look.colour.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
@@ -271,7 +271,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
                             when {
                                 walking == p.name -> Text("Working out the walk…", style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(top = 6.dp))
                                 walked != null -> Text(walked.second?.let { "Walk drawn: ${WalkRules.distance(it.metres)}, about ${WalkRules.minutes(it.metres)}" } ?: "No way on foot on your map.",
-                                    style = MaterialTheme.typography.bodySmall, color = Color(0xFF1A73E8), modifier = Modifier.padding(top = 6.dp))
+                                    style = MaterialTheme.typography.bodySmall, color = t.link, modifier = Modifier.padding(top = 6.dp))
                             }
                             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Pill(Icons.Outlined.DirectionsWalk, "Walk", strong = true) { picked = i; walkTo(p.name, p.lat, p.lon, f.lat, f.lon) }
@@ -285,7 +285,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
             pin?.let { p ->
                 val away = home?.takeIf { it != p }?.let { h -> StreetGraph.metres(h.lat, h.lon, p.lat, p.lon) }
                 val walked = route?.takeIf { it.first == p.label }
-                Column(Modifier.fillMaxWidth().padding(12.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(t.card).padding(16.dp),
+                Column(Modifier.fillMaxWidth().padding(12.dp).shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(t.card).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(p.label, style = MaterialTheme.typography.titleMedium)
                     Text(p.why, style = MaterialTheme.typography.bodyMedium, color = t.muted)
@@ -293,7 +293,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
                     when {
                         walking == p.label -> Text("Working out the walk on your map…", style = MaterialTheme.typography.bodyMedium)
                         walked != null -> Text(walked.second?.let { "${WalkRules.distance(it.metres)} on foot from home, about ${WalkRules.minutes(it.metres)}" }
-                            ?: "No way on foot from home on your map.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF1A73E8))
+                            ?: "No way on foot from home on your map.", style = MaterialTheme.typography.bodyMedium, color = t.link)
                     }
                     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (home != null && away != null && walked == null) Pill(Icons.Outlined.DirectionsWalk, "Walk from home", strong = true) { walkTo(p.label, p.lat, p.lon, home.lat, home.lon) }
@@ -309,8 +309,9 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
 @Composable
 private fun Pill(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, strong: Boolean = false, onClick: () -> Unit) {
     val t = LocalTokens.current
-    val bg = if (strong) Color(0xFF1A73E8) else t.fill
-    val fg = if (strong) Color.White else Color(0xFF1A73E8)
+    // As every other pill: ink for the main action, the quiet fill for the other.
+    val bg = if (strong) t.ink else t.fill
+    val fg = if (strong) t.inkLabel else t.text
     Row(Modifier.clip(RoundedCornerShape(50)).background(bg).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp))

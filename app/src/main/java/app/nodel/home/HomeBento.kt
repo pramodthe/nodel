@@ -120,7 +120,7 @@ fun HomeScreen(summary: HomeSummary, factCount: Int, outstanding: Int, onTell: (
     val gap = 12.dp
     // What the user picked Nodel for in onboarding (or You); null means they never picked: everything shows.
     fun wants(part: String) = interests == null || part in interests
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.home).statusBarsPadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column {

@@ -55,9 +55,8 @@ fun PageHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = 
         // The same round white back button as every other page (a note, Ask, New note).
         if (onBack != null) { RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, "Back", onBack); Spacer(Modifier.width(12.dp)) }
         Column(Modifier.weight(1f)) {
-            // Short titles get the large display style; longer ones step down a size so they stay on one line where they can.
-            Text(title, style = when { title.length <= 12 -> MaterialTheme.typography.displaySmall; title.length <= 18 -> MaterialTheme.typography.headlineMedium
-                else -> MaterialTheme.typography.headlineSmall }, maxLines = 2, modifier = Modifier.semantics { heading() })
+            // One size for every page's title, whatever its length.
+            Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, modifier = Modifier.semantics { heading() })
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = t.muted, maxLines = 2) }
         }
         action?.invoke()
@@ -116,7 +115,7 @@ fun SoftField(value: String, onChange: (String) -> Unit, placeholder: String, mo
     val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
     val ime = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     if (autoFocus) androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(300); runCatching { focus.requestFocus(); ime?.show() } }
-    Row(modifier.clip(RoundedCornerShape(18.dp)).background(if (onCard) t.fill else t.card).padding(horizontal = 16.dp, vertical = 14.dp),
+    Row(modifier.clip(RoundedCornerShape(16.dp)).background(if (onCard) t.fill else t.card).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top) {
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(placeholder, style = style, color = t.faint, maxLines = if (singleLine) 1 else 4)
@@ -172,7 +171,7 @@ fun EditSheet(title: String, initial: String, saveLabel: String, onDismiss: () -
             Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 4.dp))
             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(start = 4.dp)) }
             SoftField(text, { text = it }, "", Modifier.fillMaxWidth().heightIn(max = 320.dp), singleLine = false, minLines = minLines,
-                style = WordsStyle.copy(fontSize = 17.sp, lineHeight = 25.sp))
+                style = NoteStyle)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 danger?.let { (label, act) ->
                     Text(label, style = MaterialTheme.typography.labelLarge, color = t.danger,

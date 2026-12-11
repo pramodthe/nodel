@@ -28,8 +28,10 @@ object PlaceKinds {
     /** One kind's look. */
     data class Look(val icon: ImageVector, val colour: Color, val name: String)
 
-    private val FOOD = Color(0xFFE8710A); private val HEALTH = Color(0xFFD93025); private val SHOP = Color(0xFF1A73E8)
-    private val GREEN = Color(0xFF188038); private val PLACE = Color(0xFF7B5CD6)
+    // The theme's own kind colours (never new ones): amber for food, red for health, the accent for shops, green, violet.
+    private val T = app.nodel.core.ui.NodelTokens()
+    private val FOOD = T.amber; private val HEALTH = T.danger; private val SHOP = T.link
+    private val GREEN = T.ok; private val PLACE = T.violet
 
     /** The look of [kind], e.g. "pharmacy" → a red pharmacy cross named "Pharmacy". */
     fun look(kind: String): Look = when (kind) {

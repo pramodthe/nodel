@@ -72,13 +72,13 @@ fun NearbyCard(f: Maps.Focus, graph: AppGraph, onOpenMap: () -> Unit) {
     val radius = ((f.places.maxOfOrNull { it.straight } ?: 300.0) + 120.0).coerceAtLeast(250.0)
     val mini by produceState<MapView?>(null, f) { value = runCatching { graph.maps.view(emptyList(), radiusM = radius + 400, centre = f.lat to f.lon) }.getOrNull() }
     fun open() { graph.maps.focus = f; onOpenMap() }
-    Column(Modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
-        .clip(RoundedCornerShape(22.dp)).background(t.card)) {
+    Column(Modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
+        .clip(RoundedCornerShape(28.dp)).background(t.card)) {
         Box(Modifier.fillMaxWidth().height(190.dp).background(t.canvas).clickable(role = Role.Button, onClickLabel = "Open the map") { open() }) {
             mini?.let { MiniMap(it, f, radius.toFloat(), picked) }
                 ?: CircularProgressIndicator(Modifier.align(Alignment.Center).size(22.dp), strokeWidth = 2.dp)
             Text("© OpenStreetMap contributors", style = MaterialTheme.typography.labelSmall, color = t.muted,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(t.card.copy(alpha = 0.85f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp))
+                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(t.card.copy(alpha = 0.85f), RoundedCornerShape(8.dp)).padding(horizontal = 5.dp))
         }
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 10.dp)) {
             Text(f.title, style = MaterialTheme.typography.titleMedium, color = t.text)
@@ -87,7 +87,7 @@ fun NearbyCard(f: Maps.Focus, graph: AppGraph, onOpenMap: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             f.places.forEachIndexed { i, p ->
                 val look = PlaceKinds.look(p.kind)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (i == picked) t.fill else Color.Transparent)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (i == picked) t.fill else Color.Transparent)
                     .clickable(role = Role.Button) { picked = i }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(look.colour.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
                         Icon(look.icon, null, tint = look.colour, modifier = Modifier.size(21.dp))
@@ -106,10 +106,10 @@ fun NearbyCard(f: Maps.Focus, graph: AppGraph, onOpenMap: () -> Unit) {
                 }
             }
             Row(Modifier.padding(top = 6.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.clip(RoundedCornerShape(50)).background(t.text).clickable(role = Role.Button) { open() }
+                Row(Modifier.clip(RoundedCornerShape(50)).background(t.ink).clickable(role = Role.Button) { open() }
                     .padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Map, null, tint = t.canvas, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                    Text("Show on map", style = MaterialTheme.typography.labelLarge, color = t.canvas)
+                    Icon(Icons.Outlined.Map, null, tint = t.inkLabel, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                    Text("Show on map", style = MaterialTheme.typography.labelLarge, color = t.inkLabel)
                 }
             }
         }
@@ -134,12 +134,12 @@ private fun MiniMap(m: MapView, f: Maps.Focus, radius: Float, picked: Int) {
             drawPath(paths[MapView.MAJOR], t.muted.copy(alpha = 0.5f), style = Stroke(4.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         val here = Offset(c.x + x(f.lon) * scale, c.y + y(f.lat) * scale)
-        drawCircle(Color(0x331A73E8), 16.dp.toPx(), here); drawCircle(Color.White, 8.dp.toPx(), here); drawCircle(Color(0xFF1A73E8), 6.dp.toPx(), here)
+        drawCircle(t.link.copy(alpha = 0.2f), 16.dp.toPx(), here); drawCircle(Color.White, 8.dp.toPx(), here); drawCircle(t.link, 6.dp.toPx(), here)
         f.places.withIndex().sortedBy { it.index == picked }.forEach { (i, p) ->
             val at = Offset(c.x + x(p.lon) * scale, c.y + y(p.lat) * scale)
             val r = (if (i == picked) 13 else 10).dp.toPx()
-            drawCircle(Color.White, r + 2.dp.toPx(), at); drawCircle(if (i == picked) Color(0xFFD93025) else PlaceKinds.look(p.kind).colour, r, at)
-            val n = measurer.measure("${i + 1}", TextStyle(fontSize = if (i == picked) 12.sp else 10.sp, fontWeight = FontWeight.Bold, color = Color.White))
+            drawCircle(Color.White, r + 2.dp.toPx(), at); drawCircle(if (i == picked) t.danger else PlaceKinds.look(p.kind).colour, r, at)
+            val n = measurer.measure("${i + 1}", TextStyle(fontSize = if (i == picked) 12.sp else 11.sp, fontWeight = FontWeight.Bold, color = Color.White))
             drawText(n, topLeft = at - Offset(n.size.width / 2f, n.size.height / 2f))
         }
     }

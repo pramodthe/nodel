@@ -148,7 +148,7 @@ object NodelCatalog {
     // ------------------------------------------------------------------ design system (v3: white 28 dp cards, colour discs, ink pills)
     private object K {
         val radius = RoundedCornerShape(28.dp)
-        val tile = RoundedCornerShape(18.dp)
+        val tile = RoundedCornerShape(16.dp)
         val pad = 18.dp
         val gap = 16.dp
     }
@@ -285,7 +285,7 @@ object NodelCatalog {
             p.size == 2 && p[0].all { it.isDigit() } -> p[1] to p[0]
             else -> null to null
         }
-        Column(Modifier.width(48.dp).clip(RoundedCornerShape(14.dp)).background(T.fill).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.width(48.dp).clip(RoundedCornerShape(16.dp)).background(T.fill).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (mon != null && day != null) {
                 Text(mon.take(3), style = MaterialTheme.typography.labelMedium, color = T.danger)
                 Text(day, style = MaterialTheme.typography.titleMedium)
@@ -703,7 +703,7 @@ object NodelCatalog {
 
     @Composable
     private fun A2uiComponentScope.LabRow(r: Map<String, Any?>) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClickLabel = "Open ${r["name"]}") {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClickLabel = "Open ${r["name"]}") {
             dispatchAction(event("lab_test", mapOf("key" to r["key"], "name" to r["name"])))
         }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -826,7 +826,7 @@ object NodelCatalog {
                     if (i > 0) Hairline()
                     val st = s(r, "status")
                     val col = when (st) { "over" -> T.danger; "soon" -> T.amber; else -> app.nodel.core.ui.Fur.pink }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) {
                         dispatchAction(event("open_note", mapOf("noteId" to r["note"])))
                     }.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1064,7 +1064,7 @@ object NodelCatalog {
                             Column(Modifier.weight(1f).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(date, style = MaterialTheme.typography.labelMedium, color = T.mint.deep())
                                 items.forEach { r ->
-                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { dispatchAction(event("open_note", mapOf("noteId" to r["note"]))) }) {
+                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { dispatchAction(event("open_note", mapOf("noteId" to r["note"]))) }) {
                                         FactText("${r["text"]}", s(r, "changed"))
                                     }
                                 }
@@ -1104,7 +1104,7 @@ object NodelCatalog {
                 if (rs.isEmpty()) Text("Nothing open. You're clear.", style = MaterialTheme.typography.bodyLarge, color = T.muted)
                 Column {
                     rs.forEachIndexed { i, r ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { dispatchAction(event("open_note", mapOf("noteId" to r["note"]))) }
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { dispatchAction(event("open_note", mapOf("noteId" to r["note"]))) }
                             .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(22.dp).clip(CircleShape).border(2.dp, T.fill2, CircleShape))
                             Spacer(Modifier.width(14.dp))

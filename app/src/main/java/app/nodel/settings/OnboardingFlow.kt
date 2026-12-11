@@ -163,7 +163,7 @@ fun OnboardingScreen(graph: AppGraph, onDone: () -> Unit) {
         Onboarding.markDone(ctx); onDone()
     }
 
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.welcome, 0.26f).systemBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().pageWash(t).systemBarsPadding().imePadding()) {
         // Where the user is in the four steps, with Back and Skip.
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(if (step > 0) t.card else Color.Transparent)
@@ -229,8 +229,8 @@ private fun Picks(picked: Set<String>, onChange: (Set<String>) -> Unit) {
             row.forEach { p ->
                 val on = p.always || p.id in picked
                 val (icon, tint) = look(p, t)
-                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(t.card)
-                    .border(if (on) 2.dp else 1.dp, if (on) t.ink else t.line, RoundedCornerShape(22.dp))
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(t.card)
+                    .border(if (on) 2.dp else 1.dp, if (on) t.ink else t.line, RoundedCornerShape(28.dp))
                     .toggleable(value = on, enabled = !p.always, role = Role.Checkbox) { onChange(if (it) picked + p.id else picked - p.id) }
                     .padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -377,7 +377,7 @@ private fun Downloads(graph: AppGraph, onBusy: (Boolean) -> Unit) {
             "The internet is used for these downloads, and for maps if you turn them on. Each request is listed in You.", true, -1f, null, doneLabel = null)
     }
     // Optional: a ready-made memory to try Nodel with, before writing anything.
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.violet.copy(alpha = 0.08f))
+    Row(Modifier.fillMaxWidth().flatCard(t)
         .clickable(role = Role.Button, enabled = demo == null) { scope.launch { val n = DemoMemoryLoader.load(ctx, graph); demo = "Added $n demo notes. Nodel is organising them now." } }
         .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconDisc(Icons.Outlined.AutoAwesome, t.violet, 40.dp); Spacer(Modifier.width(12.dp))

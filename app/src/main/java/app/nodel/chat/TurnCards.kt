@@ -184,9 +184,9 @@ private fun PastReply(text: String, foot: String?) {
 internal fun Mine(turn: Turn) {
     val t = LocalTokens.current
     Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.End) {
-        turn.photo?.let { p -> Box(Modifier.widthIn(max = 220.dp).clip(RoundedCornerShape(24.dp))) { PhotoView(p, maxHeight = 220.dp, maxSide = 640) } }
+        turn.photo?.let { p -> Box(Modifier.widthIn(max = 220.dp).clip(RoundedCornerShape(28.dp))) { PhotoView(p, maxHeight = 220.dp, maxSide = 640) } }
         if (turn.question.isNotBlank()) Text(turn.question, style = MaterialTheme.typography.bodyLarge, color = t.text, modifier = Modifier.widthIn(max = 300.dp)
-            .clip(RoundedCornerShape(24.dp)).background(Color.White.copy(alpha = 0.85f)).padding(horizontal = 18.dp, vertical = 12.dp))
+            .clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = 0.85f)).padding(horizontal = 18.dp, vertical = 12.dp))
         Text(Instant.ofEpochMilli(turn.at).atZone(ZoneId.systemDefault()).format(TIME).lowercase(), style = MaterialTheme.typography.labelSmall,
             color = t.faint, modifier = Modifier.padding(top = 3.dp, end = 8.dp))
     }
@@ -234,7 +234,7 @@ private fun NodelSide(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite: 
         if (turn.busy) Dots()
         turn.done?.let { d ->
             Text(d, style = MaterialTheme.typography.bodyLarge, color = t.ok,
-                modifier = Modifier.padding(start = ReplyIndent).clip(RoundedCornerShape(22.dp)).background(t.ok.copy(alpha = 0.08f)).padding(horizontal = 16.dp, vertical = 10.dp))
+                modifier = Modifier.padding(start = ReplyIndent).clip(RoundedCornerShape(28.dp)).background(t.ok.copy(alpha = 0.08f)).padding(horizontal = 16.dp, vertical = 10.dp))
         }
 
         // What it looked at: the cited notes, as links .
@@ -289,7 +289,7 @@ private fun HowAnswered(calls: List<app.nodel.retrieval.ToolUse>) {
             Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = t.link, modifier = Modifier.size(16.dp))
         }
         if (open) calls.forEach { c ->
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.fill).padding(horizontal = 12.dp, vertical = 8.dp),
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.fill).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Round ${c.round} · ${c.tool}(${toolArguments(c.arguments)})", style = MaterialTheme.typography.labelMedium, color = t.text)
                 Text(if (c.found) c.result.lines().filter { it.isNotBlank() }.take(4).joinToString("\n").take(320) else "Found nothing.",
@@ -441,7 +441,7 @@ private fun Pill(label: String, solid: Boolean, modifier: Modifier = Modifier, o
 private fun ActionCard(a: AgentOutcome, doneAuditId: Long?, undone: Boolean, onConfirm: (AgentOutcome.Preview) -> Unit,
                        onCancel: () -> Unit, onUndo: (Long) -> Unit, onOpenActions: () -> Unit) {
     val t = LocalTokens.current
-    Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(t.theirs).padding(18.dp),
+    Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(t.theirs).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (a) {
             is AgentOutcome.Preview -> {
@@ -475,7 +475,7 @@ private fun NotePhoto(graph: AppGraph, noteId: Long) {
 @Composable
 private fun SameCard(q: SameQuestion, onAnswer: (Boolean) -> Unit) {
     val t = LocalTokens.current
-    Column(Modifier.padding(start = ReplyIndent).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.fill)
+    Column(Modifier.padding(start = ReplyIndent).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(t.fill)
         .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Same ${q.what}?", style = MaterialTheme.typography.titleSmall, color = t.text)
         Text("Your memory has ${q.pair.aName} and ${q.pair.bName}. They may be one ${q.what}.", style = MaterialTheme.typography.bodyMedium, color = t.text)
@@ -493,7 +493,7 @@ private fun SameCard(q: SameQuestion, onAnswer: (Boolean) -> Unit) {
 @Composable
 private fun Learned(facts: List<String>) {
     val t = LocalTokens.current
-    Column(Modifier.padding(start = ReplyIndent).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(t.ok.copy(alpha = 0.08f))
+    Column(Modifier.padding(start = ReplyIndent).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(t.ok.copy(alpha = 0.08f))
         .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Added to your memory", style = MaterialTheme.typography.titleSmall, color = t.ok)
         facts.take(8).forEach { f -> Text("• " + f.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, color = t.text) }

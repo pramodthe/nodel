@@ -785,7 +785,7 @@ internal fun GraphExplorer(
         else if (line != null) RelationshipPanel(line, ex.nodes[line.from]?.caption.orEmpty(), ex.nodes[line.to]?.caption.orEmpty(),
             Modifier.align(Alignment.BottomCenter).padding(10.dp), onClose = { picked = null })
         else if (!loading) Text("Tap for details · double-tap a node to expand it", style = MaterialTheme.typography.labelMedium, color = t.muted, maxLines = 1,
-            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(RoundedCornerShape(18.dp)).background(t.card)
+            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(RoundedCornerShape(16.dp)).background(t.card)
                 .padding(horizontal = 14.dp, vertical = 8.dp))
     }
 }
@@ -827,8 +827,8 @@ private fun PropertyTable(rows: List<Pair<String, String>>) {
 private fun NodePanel(n: XNode, expanded: Boolean, more: String?, canOpen: Boolean, modifier: Modifier,
                       onExpand: () -> Unit, onOpen: () -> Unit, onHide: () -> Unit, onClose: () -> Unit) {
     val t = LocalTokens.current
-    Column(modifier.fillMaxWidth().shadow(24.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x22000000), spotColor = Color(0x3316181D))
-        .clip(RoundedCornerShape(24.dp)).background(t.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().shadow(24.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x22000000), spotColor = Color(0x3316181D))
+        .clip(RoundedCornerShape(28.dp)).background(t.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             n.labels.forEach { label ->
                 Text(label, style = MaterialTheme.typography.labelMedium, color = Color.White,
@@ -853,11 +853,11 @@ private fun NodePanel(n: XNode, expanded: Boolean, more: String?, canOpen: Boole
 @Composable
 private fun RelationshipPanel(e: XEdge, from: String, to: String, modifier: Modifier, onClose: () -> Unit) {
     val t = LocalTokens.current
-    Column(modifier.fillMaxWidth().shadow(24.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x22000000), spotColor = Color(0x3316181D))
-        .clip(RoundedCornerShape(24.dp)).background(t.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().shadow(24.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x22000000), spotColor = Color(0x3316181D))
+        .clip(RoundedCornerShape(28.dp)).background(t.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(e.label, style = MaterialTheme.typography.labelMedium, color = t.text, fontFamily = FontFamily.Monospace,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 4.dp))
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(t.fill2).padding(horizontal = 8.dp, vertical = 4.dp))
             Text("Relationship details", style = MaterialTheme.typography.titleSmall, color = t.muted, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 8.dp))
             Box(Modifier.size(32.dp).clip(CircleShape).background(t.fill).clickable(role = Role.Button, onClickLabel = "Close", onClick = onClose), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Close, "Close", tint = t.text, modifier = Modifier.size(16.dp))

@@ -156,7 +156,7 @@ fun LabCounts(high: Int, low: Int, inRange: Int) {
     val t = LocalTokens.current
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(Triple(high, "high", t.danger), Triple(low, "low", t.link), Triple(inRange, "ok", t.mint)).forEach { (v, label, col) ->
-            Column(Modifier.clip(RoundedCornerShape(12.dp)).background(col.copy(alpha = 0.12f)).padding(horizontal = 9.dp, vertical = 5.dp),
+            Column(Modifier.clip(RoundedCornerShape(16.dp)).background(col.copy(alpha = 0.12f)).padding(horizontal = 9.dp, vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$v", style = MaterialTheme.typography.titleMedium, color = col.deeper())
                 Text(label, style = MaterialTheme.typography.labelMedium, color = t.muted)
@@ -306,7 +306,7 @@ fun MetricWeek(title: String, color: Color, week: List<HealthMath.Day>, values: 
         goal?.let { Text("The dashed line is your ${n(it.toInt())} $unit $goalWord.", style = MaterialTheme.typography.bodySmall, color = t.faint) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             stats.forEach { (v, l) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(t.fill).padding(horizontal = 12.dp, vertical = 12.dp)) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(t.fill).padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Text(v, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     Text(l, style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 2)
                 }

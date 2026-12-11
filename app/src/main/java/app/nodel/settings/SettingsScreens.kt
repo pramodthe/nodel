@@ -128,7 +128,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
     var glinerOk by remember { mutableStateOf(graph.ai.gliner.isInstalled()) }
     var glinerProgress by remember { mutableFloatStateOf(-1f) }
 
-    Column(Modifier.fillMaxSize().pageWash(t, Fur.you).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("You", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
         Row(Modifier.fillMaxWidth().softCard(t).padding(start = 10.dp, end = 18.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -273,7 +273,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                 })
                 tileNote?.let { n ->
                     Text(n, style = MaterialTheme.typography.bodySmall, color = t.text,
-                        modifier = Modifier.padding(start = 52.dp, bottom = 12.dp).clip(RoundedCornerShape(14.dp)).background(t.violet.copy(alpha = 0.08f)).padding(12.dp))
+                        modifier = Modifier.padding(start = 52.dp, bottom = 12.dp).clip(RoundedCornerShape(16.dp)).background(t.violet.copy(alpha = 0.08f)).padding(12.dp))
                 }
             }
             YouRow(Icons.Outlined.Assistant, t.mint, "Make Nodel your assistant", "In Settings › Default apps › Digital assistant app. Then the assist gesture opens Nodel.", {

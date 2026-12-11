@@ -95,8 +95,8 @@ fun NoteThumb(n: NoteRow, size: androidx.compose.ui.unit.Dp = 48.dp, paper: Bool
         }.getOrNull() }
     }
     val b = bmp
-    if (b != null) Box(Modifier.size(size).clip(RoundedCornerShape(14.dp)).background(t.fill)
-        .border(1.dp, t.line, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+    if (b != null) Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(t.fill)
+        .border(1.dp, t.line, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
         // Paper (receipts, letters) is mostly white: inset it on a tinted tile so it reads as a thumbnail, not noise.
         // A receipt or letter: its top (the shop or sender) reads best; a photo: its middle.
         Image(b.asImageBitmap(), null, contentScale = ContentScale.Crop, alignment = if (paper) Alignment.TopCenter else Alignment.Center,
@@ -169,7 +169,7 @@ fun NotesScreen(notes: List<NoteRow>, docs: Map<Long, DocTitle>, onOpen: (Long) 
             (q.isEmpty() || n.text.lowercase().contains(q) || docs[n.id]?.title?.lowercase()?.contains(q) == true) }
     }
     val present = remember(notes) { notes.map { it.kind }.toSet() }
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.notes).statusBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

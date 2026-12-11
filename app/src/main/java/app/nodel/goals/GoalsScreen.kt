@@ -94,7 +94,7 @@ fun GoalsScreen(graph: AppGraph, onBack: () -> Unit) {
         progress = goals.associate { it.id to GoalRules.progress(it, r, today) }
     }
     val met = progress.values.count { it.met }
-    LazyColumn(Modifier.fillMaxSize().pageWash(t, Fur.reflect).statusBarsPadding().navigationBarsPadding(),
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
         item {
             PageHeader("Goals", if (goals.isEmpty()) "Set one, and Nodel keeps count from what it already knows"
