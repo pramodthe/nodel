@@ -176,6 +176,36 @@ object DebugHooks {
                 android.util.Log.i("NodelPlaces", "places on=${app.nodel.places.PlaceFences.on(activity.applicationContext)} permitted=${app.nodel.places.PlaceFences.permitted(activity.applicationContext)}")
             }
         }
+        // --es map_download <region>: downloads the region's OpenStreetMap extract (maps/Maps, e.g. east-sussex), logged in
+        // What left this phone. --es map_build <region>: builds its street graph on the phone; logs each step, counts, size.
+        intent.getStringExtra("map_download")?.let { id ->
+            intent.removeExtra("map_download")
+            val r = app.nodel.maps.Maps.region(id) ?: return@let android.util.Log.w("NodelMaps", "no region $id")
+            graph.scope.launch {
+                runCatching { graph.maps.download(r) { have, total -> android.util.Log.i("NodelMaps", "download: $have of $total bytes") } }
+                    .onSuccess { android.util.Log.i("NodelMaps", "downloaded ${r.id}: ${it.length()} bytes") }
+                    .onFailure { android.util.Log.w("NodelMaps", "download failed", it) }
+            }
+        }
+        intent.getStringExtra("map_build")?.let { id ->
+            intent.removeExtra("map_build")
+            val r = app.nodel.maps.Maps.region(id) ?: return@let android.util.Log.w("NodelMaps", "no region $id")
+            graph.scope.launch {
+                runCatching { graph.maps.build(r) }
+                    .onSuccess { android.util.Log.i("NodelMaps", "built ${r.id}: $it") }
+                    .onFailure { android.util.Log.w("NodelMaps", "build failed", it) }
+            }
+        }
+        // --es map_query "<cypher>" [--es map_region <region>]: runs Cypher on a region's street graph; rows to logcat.
+        intent.getStringExtra("map_query")?.let { q ->
+            val r = app.nodel.maps.Maps.region(intent.getStringExtra("map_region") ?: "east-sussex")!!
+            intent.removeExtra("map_query"); intent.removeExtra("map_region")
+            graph.scope.launch {
+                runCatching { graph.maps.use(r) { db -> db.runRaw(q) } }
+                    .onSuccess { rows -> android.util.Log.i("NodelMaps", "query: ${rows.size} rows"); rows.take(40).forEach { android.util.Log.i("NodelMaps", "  $it") } }
+                    .onFailure { android.util.Log.w("NodelMaps", "query failed", it) }
+            }
+        }
         // --ez web_export true: Maya's memory graph as JSON for the web demo, and its graph page (memory/WebExport), to <external files>.
         if (intent.getBooleanExtra("web_export", false)) {
             intent.removeExtra("web_export")

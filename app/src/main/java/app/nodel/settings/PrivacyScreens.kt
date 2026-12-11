@@ -113,6 +113,7 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
                     "sent" -> "Exactly what was sent:"
                     "on_device" -> "Answered on this phone. Nothing was sent."
                     "blocked" -> "Nodel stopped this before it left the phone. Nothing was sent."
+                    "download" -> "Nodel asked for this map, and nothing else: none of your notes or places were sent."
                     "failed" -> if (li.payloadText.isNotEmpty()) "Nodel tried to send this, but no answer came back. What was sent:"
                         else "Nodel tried to send this, but no answer came back."
                     else -> "Waiting for an answer. What was sent:"
@@ -126,11 +127,11 @@ fun LedgerScreen(graph: AppGraph, onBack: () -> Unit) {
 
 private fun featureLabel(f: String) = when (f) {
     "ask" -> "Question about your notes"; "reflect" -> "Reflect"; "web_search" -> "Web search"; "general" -> "General question"
-    "deep_look" -> "Deep look"; "genui" -> "Answer layout"; "food_photo" -> "Meal photo"; "food_text" -> "Meal estimate"; "device" -> "Phone command"
+    "deep_look" -> "Deep look"; "genui" -> "Answer layout"; "food_photo" -> "Meal photo"; "food_text" -> "Meal estimate"; "device" -> "Phone command"; "map_download" -> "Map download"
     else -> f.replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 private fun statusLabel(s: String) = when (s) {
-    "on_device" -> "stayed on phone"; "sent" -> "sent · redacted"; "blocked" -> "blocked"; "failed" -> "no answer"; "pending" -> "sending"; else -> s
+    "on_device" -> "stayed on phone"; "sent" -> "sent · redacted"; "blocked" -> "blocked"; "failed" -> "no answer"; "pending" -> "sending"; "download" -> "downloaded"; else -> s
 }
 
 // ====================================================================== Consent preview (shared)

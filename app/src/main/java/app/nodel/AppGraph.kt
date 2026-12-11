@@ -162,6 +162,9 @@ class AppGraph private constructor(val context: Context) {
     /** "Did I keep my promises?" answered from that graph. */
     val keptAsk = app.nodel.agent.loop.KeptAsk(memory, outcomesGraph)
     val historyAsk = app.nodel.history.HistoryAsk(memory, db)
+    /** Nodel's own map: an OpenStreetMap region downloaded and built into a street graph on the phone. */
+    val maps by lazy { app.nodel.maps.Maps(context, db) }
+
     /** Where a place the user names is, from what Nodel knows: map and directions requests use it. */
     val placeFinder by lazy { app.nodel.places.PlaceFinder(this) }
     val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d ->
