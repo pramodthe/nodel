@@ -67,6 +67,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     var nearby by mutableStateOf<app.nodel.maps.Maps.Focus?>(null)
     /** The places a near answer (or a follow-up to one) is about, for the next message's follow-up; not saved. */
     var places: app.nodel.maps.PlacesContext? = null
+    /** What Plans answered on this turn, for the next message's follow-up ("And Tom?"); not saved. */
+    var plansAsked: app.nodel.plans.PlansFollow.Asked? = null
     /**
      * The reply as one text, and a saved turn's one-line record of what can't come back live (a phone command, a health
      * answer…). Watched, so a reply that arrives after the answer is first drawn (one a model writes) appears at once.

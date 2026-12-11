@@ -44,8 +44,9 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
      * @property text The agent's own reply, the facts as sentences.
      * @property facts The same, one labelled fact a line, for the reply model ([app.nodel.agent.AgentReplyModel]).
      * @property fromCalendar True when an event in the phone's calendar is among them.
+     * @property names The people the question named, as the records have them ("Priya", "Pri"), for a follow-up ([PlansFollow]).
      */
-    data class Answer(val text: String, val fn: Fn, val facts: String, val fromCalendar: Boolean = false)
+    data class Answer(val text: String, val fn: Fn, val facts: String, val fromCalendar: Boolean = false, val names: List<String> = emptyList())
 
     internal data class Rec(val label: String, val what: String, val on: LocalDate?, val at: String?, val month: Boolean, val by: String?,
                             val to: String?, val people: List<String>, val written: LocalDate, val sentence: String,
@@ -122,8 +123,8 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         // (said plainly, it stopped the agents' replies claiming what wasn't found).
         if (TIME_ASKED.containsMatchIn(q) && chosen.none { it.at != null })
             return Answer("I don't have the time in your notes. " + facts.joinToString(" "), fn,
-                (facts + "No time is noted for it.").joinToString("\n") { "- $it" }, fromCalendar)
-        return Answer(facts.joinToString(" "), fn, facts.joinToString("\n") { "- $it" }, fromCalendar)
+                (facts + "No time is noted for it.").joinToString("\n") { "- $it" }, fromCalendar, names)
+        return Answer(facts.joinToString(" "), fn, facts.joinToString("\n") { "- $it" }, fromCalendar, names)
     }
 
     // The question's words allow the functions that can answer it; d1 chooses among them.

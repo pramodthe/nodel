@@ -175,7 +175,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (nearbyFollow(turn) || keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
+                val handled = forced == null && (nearbyFollow(turn) || plansFollow(turn) || keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
                         personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
@@ -627,6 +627,22 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         return true
     }
 
+    // A short follow-up to what Plans just answered ("And Tom?" after "When am I seeing Priya?", "What about Friday?" after
+    // "What's on Thursday?"; plans/PlansFollow): the whole question, answered by Plans, if it can. Before, "When?" and
+    // "And Tom?" went to the notes, which answered from the conversation with notes that didn't say it.
+    private suspend fun plansFollow(turn: Turn): Boolean {
+        val last = turns.getOrNull(turns.size - 2)?.plansAsked?.takeIf { System.currentTimeMillis() - it.at < FOLLOW_PLACES_MS } ?: return false
+        val asked = app.nodel.plans.PlansFollow.rewrite(turn.question, last) { w ->
+            app.nodel.plans.PlanText.dates(w.lowercase(), java.time.LocalDate.now()).isNotEmpty() } ?: return false
+        val a = runCatching { graph.plansAsk.answer(asked) }.onFailure { Log.w(TAG, "Plans' graph couldn't answer", it) }.getOrNull() ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → PLANS FOLLOW-UP \"$asked\" ${a.fn}")
+        turn.plansAsked = app.nodel.plans.PlansFollow.Asked(asked, a.names, a.fn)
+        turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PLANS, a.facts, a.text, asked)
+        turn.pastFoot = if (a.fromCalendar) "From your calendar and Plans' part of your memory graph, on this phone. Nothing was sent."
+            else "From Plans' part of your memory graph, on this phone. Nothing was sent."
+        return true
+    }
+
     private fun walkTo(p: app.nodel.maps.Maps.Near): app.nodel.agent.device.DevicePlan {
         val call = app.nodel.agent.device.DeviceCall(app.nodel.agent.device.DeviceTool.DIRECTIONS,
             mapOf("destination" to "${p.lat},${p.lon}", "mode" to "walking"), app.nodel.agent.device.Engine.RULES)
@@ -640,6 +656,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         val a = runCatching { graph.plansAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Plans' graph couldn't answer", it) }.getOrNull()
             ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → PLANS GRAPH ${a.fn}")
+        turn.plansAsked = app.nodel.plans.PlansFollow.Asked(turn.question, a.names, a.fn)
         turn.pastReply = written(turn, app.nodel.agent.AgentReplyModel.Agent.PLANS, a.facts, a.text)
         turn.pastFoot = if (a.fromCalendar) "From your calendar and Plans' part of your memory graph, on this phone. Nothing was sent."
             else "From Plans' part of your memory graph, on this phone. Nothing was sent."
@@ -648,12 +665,13 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
 
     // The agent writes its reply for the question from what its query found (agent/AgentReplyModel); its own output is
     // kept on the turn, and shown instead when the written reply fails a check.
-    private suspend fun written(turn: Turn, agent: app.nodel.agent.AgentReplyModel.Agent, facts: String, found: String): String {
+    // [asked] is the question the facts answer: a follow-up's whole question ("When am I seeing Tom?" for "And Tom?").
+    private suspend fun written(turn: Turn, agent: app.nodel.agent.AgentReplyModel.Agent, facts: String, found: String, asked: String = turn.question): String {
         turn.found = found
         turn.facts = facts
         turn.status = "Writing the answer, on this phone"
         val people = runCatching { graph.noteMemory.people() }.getOrDefault(emptyList())
-        return graph.agentReply.write(agent, turn.question, facts, found, people).text
+        return graph.agentReply.write(agent, asked, facts, found, people).text
     }
 
     private suspend fun medicines(turn: Turn): Boolean {
@@ -1234,7 +1252,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         const val TAG = "Nodel"
         const val ROUTER = "NodelRouter"
         const val NEARBY_FOOT = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
-        /** How long after a near answer a message can be a follow-up about its places: as long as the map keeps them. */
+        /** How long after a near (or Plans) answer a message can be a follow-up to it: as long as the map keeps the places. */
         const val FOLLOW_PLACES_MS = 30 * 60_000L
         val CALENDAR_READS = setOf(DeviceTool.READ_CALENDAR, DeviceTool.FREE_TIME)
         val DAY_MONTH_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
