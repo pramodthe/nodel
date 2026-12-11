@@ -63,6 +63,10 @@ pre { margin: 8px 0 0; padding: 12px; background: var(--card); border-radius: 10
 .map-tools button { padding: 6px 10px; min-width: 38px; background: var(--card); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
 .map-credit { position: absolute; left: 8px; bottom: 8px; font-size: 0.75rem; color: var(--muted); background: var(--card); padding: 1px 6px; border-radius: 6px; text-decoration: none; }
 .map-card p { margin: 4px 0; }
+.pattern { padding: 14px 16px; background: var(--accent-soft); border-radius: 14px; margin-bottom: 12px; }
+.pattern-head { margin: 0 0 6px; font-weight: 600; }
+.pattern ul { margin: 0; padding-left: 18px; }
+.pattern li { margin: 4px 0; }
 .map-card .walk { color: var(--accent); font-weight: 600; }
 .map-card button { margin-top: 8px; }
 .card h3 { margin: 0 0 2px; font-size: 1.15rem; }
