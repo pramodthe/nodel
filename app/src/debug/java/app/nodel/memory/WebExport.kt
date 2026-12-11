@@ -96,6 +96,7 @@ object WebExport {
      * Writes Maya's map for the web demo: the streets (with their junctions, lengths and lines), the named places and her
      * pins within [radiusM] of her home's street, from the map file (OpenStreetMap's data, © OpenStreetMap contributors).
      * Her home pin goes at the middle of her street, not at the house: Maya is made up, but her address is a real one.
+     * A place with opening hours on the map carries them as a fifth item.
      * Written to `<external files>/nodel-map-web.json`.
      *
      * @return The file and how many streets it holds.
@@ -116,7 +117,7 @@ object WebExport {
             fun near(v: String) = "point.distance($v.at, point({latitude: %.7f, longitude: %.7f})) < %.1f".format(java.util.Locale.ROOT, cLat, cLon, radiusM)
             val rows = d.runRaw("MATCH (a:Junction) WHERE ${near("a")} MATCH (a)-[s:STREET]->(b:Junction) RETURN a.id AS a, b.id AS b, " +
                 "a.at.latitude AS alat, a.at.longitude AS alon, b.at.latitude AS blat, b.at.longitude AS blon, s.length_m AS len, s.highway AS h, s.name AS name, s.shape AS shape")
-            val pois = d.runRaw("MATCH (p:Poi) WHERE ${near("p")} RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon")
+            val pois = d.runRaw("MATCH (p:Poi) WHERE ${near("p")} RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon, p.hours AS hours")
             // Junctions, kinds and names by position, to keep the file small.
             val junction = LinkedHashMap<Long, Int>(); val jl = mutableListOf<JsonArray>()
             fun j(id: Any?, la: Any?, lo: Any?) = junction.getOrPut((id as Number).toLong()) { jl += JsonArray(listOf(JsonPrimitive(r6(la)), JsonPrimitive(r6(lo)))); jl.size - 1 }
@@ -140,7 +141,9 @@ object WebExport {
                 put("centre", JsonArray(listOf(JsonPrimitive(r6(cLat)), JsonPrimitive(r6(cLon)))))
                 put("junctions", JsonArray(jl)); put("streets", JsonArray(streets))
                 put("kinds", JsonArray(kinds.keys.map(::JsonPrimitive))); put("names", JsonArray(names.keys.map(::JsonPrimitive)))
-                put("pois", JsonArray(pois.map { p -> JsonArray(listOf(JsonPrimitive(p["name"].toString()), JsonPrimitive(p["kind"].toString()), JsonPrimitive(r6(p["lat"])), JsonPrimitive(r6(p["lon"])))) }))
+                // [name, kind, lat, lon] and, when the map has them, OpenStreetMap's opening hours as written.
+                put("pois", JsonArray(pois.map { p -> JsonArray(listOf(JsonPrimitive(p["name"].toString()), JsonPrimitive(p["kind"].toString()), JsonPrimitive(r6(p["lat"])),
+                    JsonPrimitive(r6(p["lon"]))) + listOfNotNull((p["hours"] as? String)?.let(::JsonPrimitive))) }))
                 put("pins", JsonArray(pins))
             }
             val out = File(context.getExternalFilesDir(null), "nodel-map-web.json")

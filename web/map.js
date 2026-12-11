@@ -48,6 +48,62 @@ export function minutes(m) {
   const h = Math.floor(t / 60), r = t % 60;
   return `${h === 1 ? "1 hour" : `${h} hours`}${r ? ` ${r} minutes` : ""}`;
 }
+// ---- Opening hours: OpenStreetMap's, read as the app reads them (maps/OpeningHours.kt) ----
+// Days, times, past midnight, "off", "24/7", a later rule replacing an earlier one; holiday rules left out. Null when the
+// hours use anything else (months, dates, sunrise…).
+const WEEKDAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
+const DAY_PART = /^(?:mo|tu|we|th|fr|sa|su)(?:-(?:mo|tu|we|th|fr|sa|su))?(?:,(?:mo|tu|we|th|fr|sa|su)(?:-(?:mo|tu|we|th|fr|sa|su))?)*$/;
+function weekOf(hours) {
+  const text = hours.trim().toLowerCase().replaceAll("||", ";");
+  if (!text) return null;
+  const whole = [[0, 1440]];
+  if (text === "24/7") return WEEKDAYS.map(() => whole);
+  const week = WEEKDAYS.map(() => []);
+  for (const raw of text.split(";").map((r) => r.trim()).filter(Boolean)) {
+    if (/^(?:ph|sh)\b/.test(raw)) continue;
+    const parts = raw.replace(/\s*,\s*/g, ",").replace(/\s*-\s*/g, "-").replace(/,(?:ph|sh)\b/g, "").replace(/\b(?:ph|sh),/g, "").split(" ").filter(Boolean);
+    let days = [0, 1, 2, 3, 4, 5, 6], rest = parts;
+    if (parts.length && DAY_PART.test(parts[0])) {
+      days = parts[0].split(",").flatMap((part) => {
+        const [a, b = a] = part.split("-"), i = WEEKDAYS.indexOf(a), j = WEEKDAYS.indexOf(b), out = [];
+        for (let d = i; ; d = (d + 1) % 7) { out.push(d); if (d === j) break; }
+        return out;
+      });
+      rest = parts.slice(1);
+    }
+    let spans;
+    if (!rest.length || (rest.length === 1 && rest[0] === "24/7")) spans = whole;
+    else if (rest.length === 1 && (rest[0] === "off" || rest[0] === "closed")) spans = [];
+    else if (rest.length === 1) { spans = rest[0].split(",").map(spanOf); if (spans.some((x) => !x)) return null; }
+    else return null;
+    for (const d of days) week[d] = spans;
+  }
+  return week;
+}
+function spanOf(s) {
+  const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})\+?$|^(\d{1,2}):(\d{2})\+$/.exec(s);
+  if (!m) return null;
+  const start = m[1] != null ? +m[1] * 60 + +m[2] : +m[5] * 60 + +m[6];
+  let end = m[3] != null ? +m[3] * 60 + +m[4] : 1440;
+  if (start > 1440 || end > 1440) return null;
+  if (end <= start) end += 1440;
+  return [start, end];
+}
+// Now in Brighton, where the map is: weekday from Monday = 0, and minutes since midnight.
+function brightonNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { day: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday), min: +p.hour * 60 + +p.minute };
+}
+/** "Open" or "Closed" now in Brighton by a place's hours; null when it has none, or they can't be read. */
+export function openNow(hours, now = brightonNow()) {
+  const week = hours ? weekOf(hours) : null;
+  if (!week) return null;
+  const open = week[now.day].some(([a, b]) => now.min >= a && now.min < b) ||
+    week[(now.day + 6) % 7].some(([a, b]) => b > 1440 && now.min + 1440 >= a && now.min + 1440 < b);
+  return open ? "Open" : "Closed";
+}
+
 const mins = (m) => { const t = Math.max(1, Math.round(m / PACE)); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${t % 60} min`; };
 const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -215,12 +271,12 @@ export async function loadMap({ run, sample }) {
     const cypher = `// ${label} within 1.5 km of the middle of the map, through the point index
 MATCH (p:Poi) WHERE p.kind IN $kinds
   AND point.distance(p.at, point({latitude: ${lat.toFixed(6)}, longitude: ${lon.toFixed(6)}})) < 1500
-RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon`;
+RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon, p.hours AS hours`;
     const t0 = performance.now();
     const rows = run(cypher, { kinds: kindList });
     const ms = Math.round(performance.now() - t0);
     const start = { lat, lon }, sr = search(start), tint = css(hue);
-    const places = rows.map((r) => ({ name: r.name, kind: r.kind, lat: r.lat, lon: r.lon, colour: tint, sign,
+    const places = rows.map((r) => ({ name: r.name, kind: r.kind, lat: r.lat, lon: r.lon, open: openNow(r.hours), colour: tint, sign,
       straight: metres(lat, lon, r.lat, r.lon), walk: walkFrom(sr, start, r)?.metres ?? null }))
       .sort((a, b) => (a.walk ?? a.straight * 1.4) - (b.walk ?? b.straight * 1.4)).slice(0, 8);
     results = { lat, lon, places, title: `${label} near ${nearHome ? "Maya's street" : "the middle of the map"}`, ms, sr };
@@ -241,10 +297,11 @@ RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS l
   function cards() {
     const el = $("map-results");
     if (!results.places.length) { el.innerHTML = `<p>No ${results.title.split(" near ")[0].toLowerCase()} within 1.5 km of here on this map.</p>`; el.hidden = false; return; }
-    el.innerHTML = `<p class="hint">${escape(results.title)}: ${results.places.length} found by Relate in ${results.ms} ms, nearest walk first.</p><div class="places">` +
+    const hours = results.places.some((p) => p.open) ? " Open or closed is now in Brighton, by OpenStreetMap's hours on the map." : "";
+    el.innerHTML = `<p class="hint">${escape(results.title)}: ${results.places.length} found by Relate in ${results.ms} ms, nearest walk first.${hours}</p><div class="places">` +
       results.places.map((p, i) => `<div class="place" data-i="${i}" tabindex="0">
         <span class="sign" style="background:${p.colour}1f;color:${p.colour}">${p.sign}</span>
-        <span class="text"><strong>${i + 1}. ${escape(p.name)}</strong><span>${KIND_NAME[p.kind] || p.kind} · ${p.walk != null ? `${distance(p.walk)} · ${mins(p.walk)}` : distance(p.straight)}</span></span>
+        <span class="text"><strong>${i + 1}. ${escape(p.name)}</strong><span>${KIND_NAME[p.kind] || p.kind} · ${p.walk != null ? `${distance(p.walk)} · ${mins(p.walk)}` : distance(p.straight)}${p.open ? ` · ${p.open}` : ""}</span></span>
         <button type="button" data-walk="${i}">Walk</button><span class="drawn" data-drawn="${i}"></span></div>`).join("") + "</div>";
     el.hidden = false;
     el.querySelectorAll(".place").forEach((c) => {
@@ -275,8 +332,9 @@ RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS l
   batches(m.streets, 2000, (rows) => run("UNWIND $rows AS r MATCH (a:Junction {id: r.a}) MATCH (b:Junction {id: r.b}) " +
     "CREATE (a)-[:STREET {name: r.n, highway: r.h, length_m: r.l}]->(b)",
     { rows: rows.map((s) => ({ a: s[0], b: s[1], l: s[2], h: kinds[s[3]], n: s[4] >= 0 ? names[s[4]] : null })) }));
-  batches(m.pois, 2000, (rows) => run("UNWIND $rows AS r CREATE (:Poi {name: r.n, kind: r.k, at: point({latitude: r.la, longitude: r.lo})})",
-    { rows: rows.map((p) => ({ n: p[0], k: p[1], la: p[2], lo: p[3] })) }));
+  // A place's fifth item, when it has one, is its opening hours as OpenStreetMap writes them.
+  batches(m.pois, 2000, (rows) => run("UNWIND $rows AS r CREATE (:Poi {name: r.n, kind: r.k, hours: r.h, at: point({latitude: r.la, longitude: r.lo})})",
+    { rows: rows.map((p) => ({ n: p[0], k: p[1], la: p[2], lo: p[3], h: p[4] ?? null })) }));
   run("UNWIND $rows AS r CREATE (:MapPin {label: r.label, kind: r.kind, at: point({latitude: r.lat, longitude: r.lon})})", { rows: m.pins });
   run("CREATE POINT INDEX junction_at IF NOT EXISTS FOR (j:Junction) ON (j.at)");
   run("CREATE POINT INDEX poi_at IF NOT EXISTS FOR (p:Poi) ON (p.at)");
@@ -290,6 +348,9 @@ RETURN p.name AS pharmacy, round(point.distance(p.at, h.at)) AS metres ORDER BY 
   sample("Her places, and the nearest café to each", `MATCH (pin:MapPin)
 CALL (pin) { MATCH (c:Poi {kind: 'cafe'}) WITH c, point.distance(c.at, pin.at) AS d ORDER BY d LIMIT 1 RETURN c.name AS cafe, round(d) AS metres }
 RETURN pin.label AS place, cafe, metres`);
+  sample("Cafés near her street, with their opening hours", `MATCH (h:MapPin {kind: 'home'})
+MATCH (p:Poi {kind: 'cafe'}) WHERE p.hours IS NOT NULL AND point.distance(p.at, h.at) < 600
+RETURN p.name AS cafe, p.hours AS hours, round(point.distance(p.at, h.at)) AS metres ORDER BY metres LIMIT 10`);
   sample("The longest streets on the map", `MATCH ()-[s:STREET]->() WHERE s.name IS NOT NULL
 RETURN s.name AS street, round(sum(s.length_m)) AS metres, count(*) AS stretches ORDER BY metres DESC LIMIT 10`);
 }

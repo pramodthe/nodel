@@ -24,8 +24,10 @@ class PhoneCalendarTest {
         assertNull(christmas.location)
     }
 
-    @Test fun `the debug copy is the same as testdata's`() {
-        assertEquals(File("../testdata/maya/calendar.jsonl").readText(), File("src/debug/assets/maya_calendar.jsonl").readText())
+    @Test fun `the debug and web demo copies are the same as testdata's`() {
+        val maya = File("../testdata/maya/calendar.jsonl").readText()
+        assertEquals(maya, File("src/debug/assets/maya_calendar.jsonl").readText())
+        assertEquals(maya, File("../web/maya-calendar.jsonl").readText())
     }
 
     @Test fun `an event is a record with the calendar's day and time and the people it names`() {

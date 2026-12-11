@@ -5,7 +5,7 @@ import init, { RelateDb } from "https://cdn.jsdelivr.net/npm/@relate/relate-wasm
 // Answers are as on the day this memory was exported, so they read the same whenever the page is opened.
 const TODAY = "2026-12-11";
 const $ = (id) => document.getElementById(id);
-let db, known = [], notes = [];
+let db, known = [], notes = [], calendar = [];
 
 function status(text) { $("status").textContent = text; }
 
@@ -54,6 +54,8 @@ async function load() {
   status(`${c.e} people, places and things, ${c.f} facts and ${c.s} notes and documents, rebuilt in ${Math.round(performance.now() - t0)} ms.`);
   known = run(Q.known).map((r) => ({ name: r.name, type: r.type, names: uniq([r.name, ...(r.aliases || []), ...(r.merged || [])]) }));
   notes = run(Q.notes);
+  // Maya's made-up calendar (testdata/maya/calendar.jsonl): what Plans reads from the phone's calendar for a question.
+  calendar = (await (await fetch("maya-calendar.jsonl")).text()).split("\n").filter((l) => l.trim().startsWith("{")).map((l) => JSON.parse(l));
   ready();
 }
 
@@ -213,8 +215,30 @@ function resolve(phrase, used) {
 const said = (ms, names) => (m) => `• ${day(m.day)}: “${sentence(m.text, names) || opening(m.text)}”`;
 const about = (names) => notes.filter((m) => names.some((n) => mentions(m.text, n)));
 
+// ---- The calendar (Plans' answers from the phone's calendar) ----
+const SEEING = /^when\s+(?:am i|are we|will i|do i|shall we)\s+(?:next\s+)?(?:seeing|meeting|see|meet|catching up with|visiting)\s+(.+?)(?:\s+next)?\s*\??$/i;
+const CALENDAR_NOTE = "// No Cypher for this one: on the phone, Plans reads the phone's calendar for the question and doesn't keep it.\n" +
+  "// Here that calendar is Maya's made-up one (maya-calendar.jsonl), as on Fri 11 Dec 2026.";
+const DAY_LONG = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+function calendarAnswer(question) {
+  const m = SEEING.exec(question.trim());
+  if (!m) return null;
+  const who = m[1].trim();
+  const r = resolve(who, []);
+  const names = r && r.k ? r.k.names : [who];
+  const theirs = calendar.filter((e) => names.some((n) => n.length >= 3 && new RegExp(`(?<![\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:'s)?(?![\\p{L}])`, "iu").test(e.title)));
+  const coming = theirs.filter((e) => e.start.slice(0, 10) >= TODAY);
+  const name = r && r.k ? r.k.name : who;
+  if (!coming.length) return { text: theirs.length ? `Nothing coming up with ${name} in your calendar.` : `Your calendar has nothing with ${name}.`, used: [CALENDAR_NOTE] };
+  const line = (e) => `In your calendar: ${e.title}, ${DAY_LONG.format(new Date(e.start.slice(0, 10) + "T12:00:00Z")).replace(",", "")}` +
+    (e.all_day ? " (all day)" : ` at ${e.start.slice(11, 16)}`) + (e.location ? `; at ${e.location}` : "") + ".";
+  return { text: coming.map(line).join("\n"), used: [CALENDAR_NOTE] };
+}
+
 // ---- Answers (HistoryRules' replies) ----
 function answer(question) {
+  const cal = calendarAnswer(question);
+  if (cal) return cal;
   const ask = parse(question);
   const used = [Q.known, Q.notes];
   if (!ask) return { text: "I answer time questions about people and things, like the ones under the box. Try one of those, or ask in their words.", used };
@@ -399,7 +423,7 @@ function runCypher() {
 
 const EXAMPLES = ["When did I meet Daniel?", "Who did I meet in October?", "What happened with Halcyon over time?", "When did I last mention Sam?",
   "What did I know about Rosa before November?", "Where will I live from January?", "Where am I moving from in January?",
-  "Who was my contact at Halcyon in June?", "When did I meet Rosa's husband?", "What happened in the week of 12 October?"];
+  "Who was my contact at Halcyon in June?", "When did I meet Rosa's husband?", "What happened in the week of 12 October?", "When am I seeing Priya?"];
 const SAMPLES = {
   "Maya's facts and their dates": `MATCH (s:Entity {name: 'user'})-[:SUBJECT_OF]->(f:Fact)-[:OBJECT]->(o:Entity)
 RETURN f.type AS fact, o.name AS what, toString(date(f.valid_from)) AS since, toString(date(f.created_at)) AS learned
