@@ -103,6 +103,25 @@ nothing. So the note was never learned. ColorOS kills apps in the background, so
 - When a forgotten note had brought a fact back, the fact ends again as "changed", even if it first ended as a
   correction. It also loses its link to the fact that replaced it.
 
+## 3. A move announced for later ended the old home the day it was written
+
+On 20 November Maya wrote "From 9 January my address will be Flat 2, 14 Marlow Terrace, Brighton". Memory kept the new
+address from 9 January, but ended her current flat, 41 Ditchling Rise, on 20 November: until 9 January it said she
+lived nowhere. d1 said the flat ended, and the naming check let it through ("Flat" and "Brighton" are words of both
+addresses).
+
+**Fix** (relate-memory 0.3.1, "planned endings"). A change whose replacement starts later only plans the ending: the old
+fact stays current, with `ends_at` (the replacement's start), and memory ends it on that day as changed, linked to its
+replacement (`settleEndings`, after each message is learned; Nodel also calls it each time it comes to the front, since
+a day can pass with nothing learned). A correction still ends a fact at once; forgetting the note drops the plan. A fact
+0.3.0 ended this way is current again with the plan the first time it runs.
+
+**On the phone.** Maya's flat is current again, ending on 9 January 2027, when Flat 2, 14 Marlow Terrace starts.
+
+**Tests.** 4 new Python and 3 new Kotlin cases in relate-memory's temporal tests (a move announced for 2099 keeps the old
+home; one announced for 9 January 2021 ends it on that day; forgetting the note drops the plan; a 0.3.0 early ending
+is repaired). Python 114 and Kotlin 110 pass.
+
 ## Not fixed yet
 
 - A fact has one date: when it became true, or for a document, the day it was added. Keeping both, "true from" and

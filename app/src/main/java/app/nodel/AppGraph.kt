@@ -254,6 +254,13 @@ class AppGraph private constructor(val context: Context) {
                         // So do pages and pieces Android wouldn't start a model for in the background.
                         EmbedWorker.kick(context)
                         app.nodel.pipeline.OcrWorker.kick(context)
+                        // A change the user announced for later ("From 9 January my address will be ...") ends the old fact on
+                        // that day: memory settles the ones due (a day can pass with nothing learned).
+                        scope.launch {
+                            runCatching { memory.use { it.settleEndings(app.nodel.memory.NodelMemory.USER) } }
+                                .onSuccess { if (it > 0) android.util.Log.i("NodelMemory", "endings settled: $it") }
+                                .onFailure { android.util.Log.w("NodelMemory", "couldn't settle endings", it) }
+                        }
                         // The map of the user's places grows only while Nodel is open (see Maps); it does nothing when off.
                         scope.launch {
                             runCatching { maps.growToPlaces() }.onSuccess { android.util.Log.i(app.nodel.maps.Maps.TAG, "map: $it") }
