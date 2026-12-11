@@ -67,7 +67,7 @@
 .landing .lead { margin: 0 0 28px; font-size: 14px; line-height: 21px; color: var(--muted); max-width: 46em; }
 
 /* What it does: the app's own screens. */
-.landing .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.landing .screens { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
 .landing .screens img { display: block; width: 100%; height: auto; border: 5px solid var(--ink); border-radius: 30px; box-shadow: var(--shadow); background: var(--ink); }
 .landing .screens figcaption { margin-top: 14px; font-size: 12px; line-height: 17px; color: var(--muted); }
 .landing .screens figcaption strong { display: block; margin-bottom: 2px; font-size: 14px; line-height: 20px; color: var(--text); }
@@ -119,7 +119,7 @@
 
 @media (max-width: 960px) {
   .landing header.hero { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; }
-  .landing .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .landing .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing .stage::after { display: none; }
   .landing .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
