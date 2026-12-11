@@ -175,7 +175,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
+                val handled = forced == null && (nearbyFollow(turn) || keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
                         personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
@@ -597,9 +597,42 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         // list stays the turn's saved reply.
         val focus = graph.maps.focus?.takeIf { it.at >= asked && it.places.isNotEmpty() }
         turn.nearby = focus
+        turn.places = focus?.let { f -> app.nodel.maps.NearbyRules.parse(turn.question)?.let { app.nodel.maps.PlacesContext(f, it) } }
         turn.pastReply = focus?.let { app.nodel.maps.NearbyRules.lead(it) } ?: a
-        turn.pastFoot = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
+        turn.pastFoot = NEARBY_FOOT
         return true
+    }
+
+    // A follow-up about the places just listed ("How far is the second one?", "Is that near home?", "Directions to the
+    // first one", "What about pharmacies?"; maps/NearbyFollowRules), answered from that list and the user's map before any
+    // other step reads it as a question of its own: the walk step didn't know "the second one", the phone agent sent "the
+    // first one" to Maps as a place, and the general model answered "Is that near home?" without the list.
+    private suspend fun nearbyFollow(turn: Turn): Boolean {
+        val last = turns.getOrNull(turns.size - 2)?.places?.takeIf { System.currentTimeMillis() - it.focus.at < FOLLOW_PLACES_MS } ?: return false
+        val f = runCatching { graph.nearbyAsk.follow(turn.question, last) }.onFailure { Log.w(TAG, "Nearby follow-up couldn't answer", it) }.getOrNull()
+            ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → NEARBY FOLLOW-UP")
+        turn.places = f.context
+        f.directions?.let { p ->
+            // Walking directions to the place's spot on the map, as the places card's Directions button opens them.
+            val d = DeviceTurn(turn.question)
+            turn.device = d
+            show(d, Understanding.Ready(walkTo(p)))
+            return true
+        }
+        turn.found = f.text
+        if (f.listed) turn.nearby = f.context.focus
+        turn.pastReply = if (f.listed) app.nodel.maps.NearbyRules.lead(f.context.focus) else f.text
+        turn.pastFoot = NEARBY_FOOT
+        return true
+    }
+
+    private fun walkTo(p: app.nodel.maps.Maps.Near): app.nodel.agent.device.DevicePlan {
+        val call = app.nodel.agent.device.DeviceCall(app.nodel.agent.device.DeviceTool.DIRECTIONS,
+            mapOf("destination" to "${p.lat},${p.lon}", "mode" to "walking"), app.nodel.agent.device.Engine.RULES)
+        val plan = (app.nodel.agent.device.DeviceValidator.validate(call) as Understanding.Ready).plan
+        return plan.copy(summary = "Walking directions to ${p.name}", detail = "Walking, to its spot on your map",
+            text = plan.text + ("label" to p.name))
     }
 
     // Plans and promises from Plans' part of the memory graph (plans/PlansAsk): when something is, who promised what.
@@ -1199,6 +1232,9 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     private companion object {
         const val TAG = "Nodel"
         const val ROUTER = "NodelRouter"
+        const val NEARBY_FOOT = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
+        /** How long after a near answer a message can be a follow-up about its places: as long as the map keeps them. */
+        const val FOLLOW_PLACES_MS = 30 * 60_000L
         val CALENDAR_READS = setOf(DeviceTool.READ_CALENDAR, DeviceTool.FREE_TIME)
         val DAY_MONTH_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
         val REMINDER_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM 'at' HH:mm", Locale.UK)

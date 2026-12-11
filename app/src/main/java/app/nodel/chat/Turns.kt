@@ -66,6 +66,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     /** A saved turn's one-line record of what can't come back live (a phone command, a health answer…). */
     /** A "near" answer's places (maps/NearbyAsk), shown as a card with a small map. */
     var nearby by mutableStateOf<app.nodel.maps.Maps.Focus?>(null)
+    /** The places a near answer (or a follow-up to one) is about, for the next message's follow-up; not saved. */
+    var places: app.nodel.maps.PlacesContext? = null
     var pastReply: String? = null
     var pastFoot: String? = null
     /** What a graph agent's query found, before the agent wrote its reply for the question (agent/AgentReplyModel). */

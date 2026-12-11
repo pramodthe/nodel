@@ -61,6 +61,17 @@ object NearbyRules {
         return Ask(kind.second, kind.third, anchor(where), nearest)
     }
 
+    /**
+     * Returns a near question about the kind of place [words] name, near the user, or null when they name no kind.
+     *
+     * @param words Just the kind, e.g. "pharmacies", "a good café"; "Pharmacies near home" isn't (see [parse]).
+     */
+    fun kind(words: String): Ask? {
+        val w = words.trim().lowercase(Locale.UK).replace(Regex("^(?:a|an|some|any|good)\\s+"), "")
+        val k = KINDS.firstOrNull { it.first.matches(w) } ?: return null
+        return Ask(k.second, k.third, null, false)
+    }
+
     private val ONE = mapOf("restaurants" to "restaurant", "cafés" to "café", "pubs" to "pub", "pharmacies" to "pharmacy",
         "food shops" to "food shop", "GP surgeries" to "GP surgery", "dentists" to "dentist", "hospitals" to "hospital", "banks" to "bank",
         "post offices" to "post office", "libraries" to "library", "hotels" to "hotel", "schools" to "school", "stations" to "station",
