@@ -305,6 +305,84 @@ function showCard(name) {
 }
 const esc2 = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// ---- Patterns, by the same rules as Nodel's Home card (app/src/main/java/app/nodel/patterns/PatternRules.kt) ----
+const P = {
+  things: `// People, organisations and places, each with every name memory has, and the organisations a person works for
+MATCH (e:Entity) WHERE e.type IN ['PERSON', 'ORGANIZATION', 'LOCATION'] AND toLower(e.name) <> 'user' AND NOT (e)-[:MERGED_INTO]->()
+OPTIONAL MATCH (x:Entity)-[:MERGED_INTO]->(e)
+OPTIONAL MATCH (e)-[:SUBJECT_OF]->(f:Fact)-[:OBJECT]->(o:Entity) WHERE f.type IN ['EMPLOYED_BY', 'MEMBER_OF'] AND f.valid_until IS NULL
+RETURN e.name AS name, e.type AS type, coalesce(e.aliases, []) AS aliases, collect(DISTINCT x.name) AS merged, collect(DISTINCT o.name) AS orgs`,
+  medicines: `// Her medicines (Health's records), and the things memory knows, to find every name she writes for them
+MATCH (m:Medicine) RETURN m.name AS name`,
+  objects: `MATCH (e:Entity {type: 'OBJECT'}) RETURN e.name AS name`,
+  texts: `// Every note and document, to see which things a sentence names with medicine words
+MATCH (:Source)-[:HAS_MESSAGE]->(m:Message) RETURN m.content AS text`,
+};
+const SLIP = /\b(missed|miss|forgot|forgotten|skipped|late|didn't take|did not take)\b/i;
+const DOSE_WORDS = ["dose", "doses", "tablet", "tablets", "pill", "pills", "meds", "medication", "medicine", "capsule", "capsules"];
+const LOW = /\b(drained|exhausted|stressed|stress|overwhelmed|anxious|knackered|burn(?:ed|t) out|rough (?:morning|day|night|week)|couldn't sleep|can't sleep|so tired|really tired|completely tired)\b/i;
+const MED_CONTEXT = /\b(\d+\s?mg|dose|doses|tablets?|capsules?|prescription|pharmacy|repeat)\b/i;
+const has = (s, w) => s.toLowerCase().includes(w.toLowerCase()) && mentions(s, w); // the cheap test first
+
+function patterns() {
+  const things = run(P.things).map((r) => ({ name: r.name, type: r.type, orgs: r.orgs || [],
+    names: uniq([r.name, ...(r.aliases || []), ...(r.merged || [])]).filter((n) => n.length >= 3) })).filter((t) => t.name.length >= 3);
+  const health = run(P.medicines).map((r) => r.name);
+  const sentences = run(P.texts).flatMap((r) => String(r.text || "").split(SPLIT));
+  const brands = run(P.objects).map((r) => r.name).filter((o) => o.length >= 3 && sentences.some((s) =>
+    has(s, o) && (MED_CONTEXT.test(s) || health.some((h) => has(s, h)))));
+  const words = [...DOSE_WORDS, ...health, ...brands];
+  const events = [
+    { about: "a missed or late dose", notes: notes.filter((n) => n.text.split(SPLIT).some((s) => SLIP.test(s) && words.some((w) => has(s, w)))) },
+    { about: "feeling drained or stressed", notes: notes.filter((n) => LOW.test(n.text)) },
+  ];
+  const named = new Map(things.map((t) => [t, notes.map((n) => t.names.some((w) => has(n.text, w)))]));
+  const index = new Map(notes.map((n, i) => [n, i]));
+  const out = [];
+  for (const t of things.filter((x) => /^\p{Lu}/u.test(x.name))) {
+    const people = things.filter((p) => p.type === "PERSON" && p.orgs.some((o) => o.toLowerCase() === t.name.toLowerCase()));
+    const direct = (n) => named.get(t)[index.get(n)];
+    const through = (n) => people.filter((p) => named.get(p)[index.get(n)]);
+    const about = (n) => direct(n) || through(n).length > 0;
+    const share = notes.filter(about).length / notes.length;
+    if (t.type === "LOCATION" && share > 0.25) continue; // her own town comes up everywhere
+    const parts = [], evidence = [];
+    for (const e of events.filter((x) => x.notes.length >= 2)) {
+      const hits = e.notes.filter(about), k = hits.length, n = e.notes.length;
+      if (k < 2 || k * 10 < n * 6 || k / n < 2 * share) continue;
+      parts.push({ about: e.about, k, n, via: [...new Set(hits.filter((h) => !direct(h)).flatMap((h) => through(h).map((p) => p.name)))] });
+      for (const h of hits) evidence.push({ day: h.day, text: quote(h.text, direct(h) ? t.names : through(h).flatMap((p) => p.names)) });
+    }
+    if (parts.length) out.push({ thing: t.name, parts, evidence: [...new Map(evidence.map((x) => [x.day + x.text, x])).values()].sort((a, b) => a.day.localeCompare(b.day)) });
+  }
+  return { list: out.sort((a, b) => b.parts.length - a.parts.length || b.parts.reduce((s, p) => s + p.k, 0) - a.parts.reduce((s, p) => s + p.k, 0)),
+    events, medicines: uniq([...health, ...brands]).filter((m) => !/^(medication|medicine|prescription|tablets?|pills?|meds)$/i.test(m)) };
+}
+function quote(text, names) {
+  const s = sentence(text, names) || opening(text);
+  if (names.some((n) => mentions(s.replace(/…$/, ""), n))) return s;
+  const at = Math.min(...names.map((n) => text.toLowerCase().indexOf(n.split(" ").pop().toLowerCase())).filter((i) => i >= 0));
+  if (!isFinite(at)) return s;
+  const from = at - 90 <= 0 ? 0 : text.lastIndexOf(" ", at - 90) + 1, to = text.indexOf(" ", Math.min(text.length, at + 90));
+  return (from > 0 ? "…" : "") + text.slice(from, to < 0 ? text.length : to).trim() + (to >= 0 && to < text.length ? "…" : "");
+}
+function showPatterns() {
+  const t0 = performance.now();
+  const { list, events, medicines } = patterns();
+  const ms = Math.round(performance.now() - t0);
+  const head = (p) => {
+    const parts = p.parts.map((x, i) => `${i ? "in" : "in"} ${x.k} of ${i ? "" : "her "}${x.n} ${i ? "about" : "notes about"} ${x.about}`);
+    const via = [...new Set(p.parts.flatMap((x) => x.via))];
+    return `${p.thing} comes up ${and(parts)}${via.length ? ` (some through ${and(via)}, who memory says ${via.length === 1 ? "works" : "work"} there)` : ""}.`;
+  };
+  $("patterns").innerHTML = (list.length ? list.map((p) => `<div class="pattern"><p class="pattern-head">${esc2(head(p))}</p><ul>` +
+      p.evidence.slice(0, 4).map((e) => `<li>${day(e.day)}: “${esc2(e.text)}”</li>`).join("") + "</ul></div>").join("")
+    : "<p>No pattern in her notes yet.</p>") +
+    `<p class="hint">A link in her notes, not a cause. ${events.map((e) => `${e.notes.length} ${e.notes.length === 1 ? "note" : "notes"} about ${e.about}`).join(", ")}; ` +
+    `her medicines by the names she writes: ${esc2(medicines.join(", "))}. Worked out in your browser in ${ms} ms.</p>`;
+  $("patterns-cypher").textContent = [P.things, P.medicines, P.objects, P.texts, Q.notes].join("\n\n");
+}
+
 // ---- The Cypher console ----
 function runCypher() {
   const out = $("result");
@@ -363,6 +441,7 @@ function ready() {
     $("samples").append(b);
   };
   for (const [label, query] of Object.entries(SAMPLES)) sample(label, query);
+  try { showPatterns(); } catch (e) { $("patterns").textContent = "Couldn't work out the patterns: " + e.message; }
   // Maya's map, drawn here and loaded into the same Relate database (map.js).
   import("./map.js").then(({ loadMap }) => loadMap({ run, sample }))
     .catch((e) => { $("map-status").textContent = "Couldn't load the map: " + e.message; });
