@@ -28,7 +28,8 @@ colours; use the GIFs where GIF is the only option (a README, a chat message).
 (more and more open) and `_o` (an "o"). They were rendered from `Mascot XI.blend` with its build script's own camera
 and framing (`export` setup, 368 x 448, transparent): the rest pose and neutral face, with only the mouth's shape keys
 changed (`Open` 0.3, 0.6, 0.95; `O` 0.7), so switching between them and the animations never moves the mascot. The app
-has them as `drawable-nodpi/mascot_talk_*.webp` (`live/MascotStage`).
+has them as `drawable-nodpi/mascot_talk_*.webp` (`live/MascotStage`). `mascot_look_ring` is the same pose with the
+eyes up and to the viewer's left (gaze -0.8, 0.6; brows up 0.35), for voice mode's camera ring above and left of it.
 
 ## The animations
 

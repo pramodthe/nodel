@@ -16,8 +16,12 @@ import app.nodel.retrieval.AskOutcome
  * Code only, no model.
  */
 object LiveReplies {
-    /** Replies longer than this are cut at a sentence, and the rest is left on the Ask screen. */
-    const val MAX_CHARS = 320
+    /**
+     * What is said out loud is at most this long, about ten seconds, and at most [MAX_SENTENCES] sentences; the rest is left
+     * on the Ask screen. At 320 characters an answer listing someone's plans was read out for 28 seconds.
+     */
+    const val MAX_CHARS = 180
+    const val MAX_SENTENCES = 2
 
     /**
      * The spoken reply to a finished [turn], from whichever agent answered it.
@@ -102,15 +106,25 @@ object LiveReplies {
     }
 
     /**
-     * [text] made fit to say: no citation marks ("[2]"), markdown or links, on one line, and at most [MAX_CHARS]
-     * characters, cut after a sentence, with a pointer to the rest.
+     * [text] made fit to say: no citation marks ("[2]"), markdown or links, on one line, and at most [MAX_SENTENCES]
+     * sentences and [MAX_CHARS] characters, cut after a sentence (or, when the first is too long, after a clause), with a
+     * pointer to the rest.
      */
     fun forSpeech(text: String): String {
         val clean = text.replace(Regex("\\s*\\[\\d+(?:,\\s*\\d+)*]"), "").replace(Regex("https?://\\S+"), "")
             .replace(Regex("[*_#`>|]"), "").replace(Regex("\\s+"), " ").trim()
-        if (clean.length <= MAX_CHARS) return clean.ifEmpty { "Done." }
-        val cut = sentences(clean).fold("") { acc, s -> if ((acc + " " + s).trim().length <= MAX_CHARS) (acc + " " + s).trim() else return@fold acc }
-        return (cut.ifEmpty { clean.take(MAX_CHARS).substringBeforeLast(' ') + "…" }) + " The rest is on the Ask screen."
+        val all = sentences(clean)
+        if (clean.length <= MAX_CHARS && all.size <= MAX_SENTENCES) return clean.ifEmpty { "Done." }
+        val cut = all.take(MAX_SENTENCES).fold("") { acc, s -> if ((acc + " " + s).trim().length <= MAX_CHARS) (acc + " " + s).trim() else return@fold acc }
+        return cut.ifEmpty { clause(all.first()) } + " The rest is on the Ask screen."
+    }
+
+    // A first sentence too long to say whole: up to its last comma, semicolon or "and" that fits, ended as a sentence.
+    private fun clause(sentence: String): String {
+        val head = sentence.take(MAX_CHARS)
+        val at = listOf(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(" and ")).max()
+        val part = if (at > MAX_CHARS / 3) head.substring(0, at) else head.substringBeforeLast(' ')
+        return part.trimEnd(',', ';', ' ', ':') + "."
     }
 
     /** [text] split into sentences, for speaking one at a time; a text without an end mark is one sentence. */

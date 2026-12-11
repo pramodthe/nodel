@@ -110,7 +110,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         // The saved conversation comes back the first time the chat opens, and is saved as it goes.
         ConversationStore.start(graph.context, graph.scope)
         viewModelScope.launch {
-            val person = graph.noteMemory.people().firstOrNull()
+            val person = graph.noteMemory.bestKnownPerson()
             starters = listOfNotNull(person?.let { "Who is $it?" }, "What do I need to do this week?", "Find my latest receipt",
                 "How many calories have I had today?", "What time is it in Tokyo?", "Plan dinner with ${person ?: "a friend"} next Friday")
         }
@@ -869,6 +869,12 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             AgentOutcome.Failed("something went wrong on this phone")
         }
         if (a is AgentOutcome.Navigate && a.tool == Tool.LIST_ACTIONS) {
+            // In voice mode the list is said, not opened: leaving Ask ends the conversation out loud.
+            if (app.nodel.live.LiveActivity.on.value) {
+                turn.pastReply = TodoText.say(graph.db.actions().open().map { it.text })
+                turn.pastFoot = "From your to-dos, on this phone. Nothing was sent."
+                return true
+            }
             events.send(ChatEvent.OpenActions)
             return true
         }

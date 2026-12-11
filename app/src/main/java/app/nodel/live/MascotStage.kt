@@ -54,11 +54,12 @@ enum class MascotMood {
  * five frames rendered from the mascot's 3D file: closed, three steps of open, and an "o"), and reactions to touch. A tap
  * plays a quick face (a wink, a laugh, surprise), a burst of taps makes it dizzy, a long press squeezes it until let go,
  * and a swipe pushes it sideways. [greet] waves once on first showing; a new [cue] (a count, and the move) dances or
- * waves. With animations off in the system, it holds still.
+ * waves. [watching]: it sits below and right of the camera's view and looks up at it while idle or listening (a still
+ * rendered with that gaze, `art/mascot/talk/mascot_look_ring.png`). With animations off in the system, it holds still.
  */
 @Composable
 fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modifier, greet: Boolean = false,
-                cue: Pair<Int, LiveReplies.Move?> = 0 to null) {
+                cue: Pair<Int, LiveReplies.Move?> = 0 to null, watching: Boolean = false) {
     val ctx = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
@@ -92,6 +93,7 @@ fun MascotStage(mood: MascotMood, speech: () -> Float, modifier: Modifier = Modi
         squeezing -> Clip.Once(R.drawable.mascot_anim_squeeze)
         reaction != null -> Clip.Once(reaction!!)
         mood == MascotMood.SPEAK -> Clip.Still(TALK[mouth])
+        watching && (mood == MascotMood.IDLE || mood == MascotMood.LISTEN) -> Clip.Still(R.drawable.mascot_look_ring)
         mood == MascotMood.THINK -> Clip.Loop(R.drawable.mascot_anim_think)
         mood == MascotMood.LISTEN -> Clip.Once(R.drawable.mascot_anim_listen)
         mood == MascotMood.SLEEPY -> Clip.Loop(R.drawable.mascot_anim_face_sleepy)

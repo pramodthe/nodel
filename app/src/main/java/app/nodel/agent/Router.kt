@@ -188,6 +188,9 @@ object RouterRules {
     fun nameKeys(aliases: Collection<String>): List<String> =
         (aliases + app.nodel.core.privacy.NameSpotter.nameParts(aliases)).map { it.lowercase() }.distinct()
 
+    /** The to-do list, asked for however it was heard: "to do"/"to-dos" with "my" or "list" ("my to-dos", "the list of my to do"). */
+    private val TODO_LIST = Regex("\\bmy\\b.*\\bto[- ]?dos?\\b|\\blist\\b.*\\bto[- ]?dos?\\b|\\bto[- ]?dos?\\b.*\\blist\\b")
+
     // Anchored at the start: "remind me to buy flowers before I see Priya" stays a reminder.
     private val WHAT_HAPPENED = Regex("\\bwhat happened\\b")
     private val BRIEF = Regex("^(?:please )?(?:prepare me for|prep me for|brief me on|catch me up on|get me ready for)\\b")
@@ -214,6 +217,8 @@ object RouterRules {
         // "Prepare me for Priya", "catch me up on Daniel", "what happened last week": a briefing from memory, never a message.
         if (BRIEF.containsMatchIn(DeviceRules.norm(text))) return Intent.MEMORY
         if (Agent.looksLikeAction(text)) return Intent.NODEL_ACTION
+        // "What's on my to-do list?", and the same misheard ("table for the list of my to do"): the to-do agent lists them.
+        if (TODO_LIST.containsMatchIn(DeviceRules.norm(text))) return Intent.NODEL_ACTION
         if (DeviceRules.looksLikeDevice(text)) return Intent.DEVICE
         val n = DeviceRules.norm(text)
         // Weather, news, scores, opening hours: the web (on tap), even when it names a place Nodel knows ("weather in Brighton").

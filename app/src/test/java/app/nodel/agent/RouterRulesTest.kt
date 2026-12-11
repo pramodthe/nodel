@@ -158,6 +158,10 @@ class RouterRulesTest {
             .forEach { assertEquals(it, Intent.MEMORY, r(it)) }
         // A lasting fact about yourself is kept, also when it is about health; a passing remark is not.
         listOf("I am allergic to peanuts.", "I'm allergic to penicillin", "I'm vegetarian", "I am from Leeds").forEach { assertEquals(it, Intent.MEMORY, r(it)); assertTrue(it, RouterRules.tells(it)) }
+        // The to-do list, however it was heard.
+        listOf("What's on my to-do list?", "What are my to-dos?", "table for the list of my to do", "Read me my todo list")
+            .forEach { assertEquals(it, Intent.NODEL_ACTION, r(it)) }
+        listOf("What do I have to do today?").forEach { assertNotEquals(it, Intent.SAVE, r(it)) }
         // Asked to keep it at the end: kept, not searched for. Asking whether it was kept is a question.
         listOf("I'm taking Kirkland multivitamins for a few days. Can you add this on my note, please?",
             "Dentist moved to Friday at 3, make a note of that").forEach { assertEquals(it, Intent.SAVE, r(it)) }

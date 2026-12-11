@@ -123,6 +123,16 @@ class NoteMemory(private val memory: NodelMemory, private val sources: SourceSyn
     }.getOrDefault(emptyList())
 
     /**
+     * The person memory knows best, by how many facts are about them, for Ask's starters ("Who is Priya?"); null when
+     * it knows no one. The newest person isn't used: a festival taken for a name ("Guru Nanak Jayanti") was the starter.
+     */
+    suspend fun bestKnownPerson(): String? = runCatching {
+        memory.use { m -> m.client.db.run("MATCH (e:Entity {user_id: ${'$'}user}) WHERE e.type = 'PERSON' AND e.key <> 'user' " +
+            "OPTIONAL MATCH (e)-[r]-() RETURN e.name AS name, count(r) AS n ORDER BY n DESC LIMIT 5", "user" to NodelMemory.USER) }
+            .firstNotNullOfOrNull { it["name"]?.toString()?.let { n -> app.nodel.core.privacy.NameSpotter.tidy(n, "person") } }
+    }.getOrNull()
+
+    /**
      * Where the user lives, as memory knows it: the place of their current "lives in" fact, e.g. "Brighton".
      *
      * @return The place's name, with capitals; null if memory doesn't know or can't be read.

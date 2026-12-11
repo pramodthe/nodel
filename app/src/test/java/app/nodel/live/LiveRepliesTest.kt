@@ -25,6 +25,14 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun aLongAnswerIsSaidInTwoSentencesOrOneClause() {
+        assertEquals("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's. The rest is on the Ask screen.",
+            LiveReplies.forSpeech("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's, and moving into the " +
+                "Kemp Town flat on Saturday 9 January 2027 at 10:00 at Kemp Town flat."))
+        assertEquals("One. Two. The rest is on the Ask screen.", LiveReplies.forSpeech("One. Two. Three."))
+        assertEquals("It's at 10. Bring the forms.", LiveReplies.forSpeech("It's at 10. Bring the forms."))
+    }
+
     @Test fun aWhoIsAnswerSaysWhoTheyAreAndLeavesTheFactsOnScreen() {
         val turn = app.nodel.chat.Turn("Who is Priya?").apply {
             pastReply = "Priya is your friend.\n• Priya knows you: “Priya is my best friend”\n• Priya lent you"

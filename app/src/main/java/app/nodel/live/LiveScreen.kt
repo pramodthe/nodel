@@ -173,7 +173,7 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                     session.cameraOn = false
                     Toast.makeText(ctx, "Camera unavailable. You can keep talking.", Toast.LENGTH_LONG).show()
                 })
-                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp), cue = cue)
+                MascotStage(mood, { session.speech }, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 8.dp).size(104.dp, 128.dp), cue = cue, watching = true)
             } else {
                 Box(Modifier.size(248.dp).shadow(24.dp, CircleShape, ambientColor = Fur.blue.copy(alpha = 0.10f), spotColor = Fur.blue.copy(alpha = 0.18f))
                     .clip(CircleShape).background(Brush.radialGradient(listOf(t.card, Fur.sky.copy(alpha = 0.14f), Fur.pink.copy(alpha = 0.10f)))))
