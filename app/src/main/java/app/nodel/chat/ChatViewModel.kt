@@ -175,7 +175,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || aboutActions && actionsRecords(turn) ||
+                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
                         personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
@@ -583,6 +583,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.found = a
         turn.pastReply = a
         turn.pastFoot = "From your places and your map's streets (© OpenStreetMap contributors), on this phone. Nothing was sent."
+        return true
+    }
+
+    // "Near" questions and requests ("Restaurants near me", maps/NearbyAsk): the places on the user's own map near them, or
+    // near a place Nodel knows, nearest walk first; worked out on the phone, with no internet. Its own sentences.
+    private suspend fun nearbyRecords(turn: Turn): Boolean {
+        val a = runCatching { graph.nearbyAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Nearby couldn't answer", it) }.getOrNull() ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → NEARBY")
+        turn.found = a
+        turn.pastReply = a
+        turn.pastFoot = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
         return true
     }
 

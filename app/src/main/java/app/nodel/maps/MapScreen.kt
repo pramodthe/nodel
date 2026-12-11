@@ -65,21 +65,35 @@ import kotlin.math.min
 fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
     val t = LocalTokens.current
     val ctx = LocalContext.current
+    // The last "near" answer in Ask ("Restaurants near you"), for half an hour: the map centres on it and pins what it found.
+    val focus = remember { graph.maps.focus?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 } }
     val view by produceState<Result<MapView?>?>(null) {
         val t0 = System.nanoTime()
         val wanted = runCatching { graph.placeFinder.wanted() }
         android.util.Log.i(Maps.TAG, "view: places from memory (${(System.nanoTime() - t0) / 1_000_000} ms)")
-        value = wanted.mapCatching { graph.maps.view(it) }
+        val found = focus?.let { f ->
+            fun at(la: Double, lo: Double) = "%.6f,%.6f".format(Locale.ROOT, la, lo)
+            listOfNotNull(if (f.anchor == "you") app.nodel.places.PlaceFinderRules.Wanted("You", at(f.lat, f.lon), "you", "Where you are") else null) +
+                f.places.map { p -> app.nodel.places.PlaceFinderRules.Wanted(p.name, at(p.lat, p.lon), "near",
+                    "${p.kind.replace('_', ' ').replaceFirstChar { it.uppercase() }}, " +
+                        (p.walk?.let { "${WalkRules.distance(it)} walk from ${f.anchor} (${WalkRules.minutes(it)})" } ?: "${WalkRules.distance(p.straight)} from ${f.anchor}")) }
+        }.orEmpty()
+        value = wanted.mapCatching { graph.maps.view(found + it, centre = focus?.let { f -> f.lat to f.lon }) }
     }
     Column(Modifier.fillMaxSize().background(t.canvas).statusBarsPadding().navigationBarsPadding()) {
-        Box(Modifier.padding(horizontal = 16.dp)) { PageHeader("Map", "Your places on OpenStreetMap's streets, drawn on this phone", onBack = onBack) }
+        Box(Modifier.padding(horizontal = 16.dp)) {
+            PageHeader("Map", focus?.let { "${it.title}, from your map on this phone" } ?: "Your places on OpenStreetMap's streets, drawn on this phone", onBack = onBack)
+        }
         when (val v = view) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> v.fold(
                 onSuccess = { m ->
                     if (m == null) Text("No map yet. Turn on “Download maps for my places” in You → Places, on Wi-Fi.",
                         style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
-                    else MapCanvas(m, walk = graph.maps::walk, onDirections = { p ->
+                    else MapCanvas(m, walk = graph.maps::walk,
+                        // Opened from a "near" answer: zoomed so the places it found fill the screen.
+                        fit = focus?.places?.maxOfOrNull { it.straight }?.let { (it + 120.0).coerceAtLeast(250.0).toFloat() },
+                        onDirections = { p ->
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
                             "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking".format(Locale.ROOT, p.lat, p.lon))))
                     })
@@ -91,7 +105,7 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double) -> Maps.Route?, onDirections: (MapView.Pin) -> Unit) {
+private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double) -> Maps.Route?, fit: Float? = null, onDirections: (MapView.Pin) -> Unit) {
     val t = LocalTokens.current
     val measurer = rememberTextMeasurer()
     // The streets as three paths in metres, built once; drawing scales them.
@@ -118,11 +132,12 @@ private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double)
             }
         }
     }
-    fun colour(kind: String): Color = when (kind) { "home" -> t.link; "saved" -> t.violet; "person" -> t.amber; else -> t.ok }
+    fun colour(kind: String): Color = when (kind) { "home" -> t.link; "saved" -> t.violet; "person" -> t.amber; "near" -> t.danger; "you" -> t.text; else -> t.ok }
 
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().clipToBounds()
-            .onSizeChanged { area = it; if (scale == 0f) scale = min(it.width, it.height) / 2_400f } // about 1.2 km each way
+            // About 1.2 km each way, or the places a "near" answer found.
+            .onSizeChanged { area = it; if (scale == 0f) scale = min(it.width, it.height) / (fit?.let { f -> 2 * f } ?: 2_400f) }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     val c = Offset(area.width / 2f, area.height / 2f)

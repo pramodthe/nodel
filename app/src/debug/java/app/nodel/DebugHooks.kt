@@ -203,6 +203,13 @@ object DebugHooks {
                     .onFailure { android.util.Log.w("NodelMaps", "query failed", it) }
             }
         }
+        // --es here "<lat>,<lon>" | off: a made-up "where you are" for "near me" (maps/Maps.here), so tests never read the
+        // phone's real location; "off" goes back to the phone's.
+        intent.getStringExtra("here")?.let { v ->
+            intent.removeExtra("here")
+            graph.maps.debugHere = v.takeUnless { it == "off" }
+            android.util.Log.i("NodelMaps", "here: ${graph.maps.debugHere ?: "the phone's location"}")
+        }
         // --ez patterns_dump true: the patterns in the notes (patterns/PatternRules), each with its card's lines, to logcat.
         if (intent.getBooleanExtra("patterns_dump", false)) {
             intent.removeExtra("patterns_dump")

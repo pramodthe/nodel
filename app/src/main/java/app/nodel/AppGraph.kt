@@ -165,6 +165,9 @@ class AppGraph private constructor(val context: Context) {
     /** Nodel's own map: an OpenStreetMap region downloaded and built into a street graph on the phone. */
     val maps by lazy { app.nodel.maps.Maps(context, db) }
 
+    /** "Near" questions in Ask ("Restaurants near me"), answered from the user's map on the phone. */
+    val nearbyAsk by lazy { app.nodel.maps.NearbyAsk(this) }
+
     /** Walking questions in Ask ("How far is my dentist from home?"), answered on the user's map. */
     val walkAsk by lazy { app.nodel.maps.WalkAsk(this) }
 

@@ -89,9 +89,13 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         } finally { lock.unlock() }
     }
 
-    /** [grow]s the map to the places saved with "I'm here" (Room's `Place`). */
-    suspend fun growToPlaces(force: Boolean = false): String =
-        grow(db.places().all().map { it.name to StreetGraph.Centre(it.lat, it.lon) }, force)
+    /** [grow]s the map to the places saved with "I'm here" (Room's `Place`) and to where the user is now. */
+    suspend fun growToPlaces(force: Boolean = false): String {
+        // Where the user is now counts too, when Nodel may read it: somewhere new gets its map the same way.
+        val here = if (force || auto) runCatching { here() }.getOrNull() else null
+        return grow(db.places().all().map { it.name to StreetGraph.Centre(it.lat, it.lon) } +
+            listOfNotNull(here?.let { "where you are" to StreetGraph.Centre(it.first, it.second) }), force)
+    }
 
     /**
      * Runs [block] on the user's map, opened for this call only.
@@ -138,13 +142,14 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
      *
      * @return Null when there's no map yet.
      */
-    suspend fun view(wanted: List<app.nodel.places.PlaceFinderRules.Wanted>, radiusM: Double = 3_000.0): MapView? = if (!file.exists()) null else use { d ->
+    suspend fun view(wanted: List<app.nodel.places.PlaceFinderRules.Wanted>, radiusM: Double = 3_000.0, centre: Pair<Double, Double>? = null): MapView? =
+        if (!file.exists()) null else use { d ->
         val t0 = System.nanoTime()
         fun ms() = (System.nanoTime() - t0) / 1_000_000
         val pins = wanted.mapNotNull { w -> locateIn(d, w.query)?.let { w to it } }
         Log.i(TAG, "view: ${pins.size} of ${wanted.size} places on the map (${ms()} ms): " + pins.joinToString { "${it.first.label} [${it.first.query} → ${it.second.how}]" })
-        val centre = pins.firstOrNull { it.first.kind == "home" }?.second ?: pins.firstOrNull()?.second
-            ?: readAreas(d).firstOrNull()?.let { Located(it.lat, it.lon, "the area") } ?: return@use null
+        val centre = centre?.let { Located(it.first, it.second, "the spot") } ?: pins.firstOrNull { it.first.kind == "home" }?.second
+            ?: pins.firstOrNull()?.second ?: readAreas(d).firstOrNull()?.let { Located(it.lat, it.lon, "the area") } ?: return@use null
         val k = Math.cos(Math.toRadians(centre.lat))
         fun x(lon: Double) = ((lon - centre.lon) * k * 111_320).toFloat()
         fun y(lat: Double) = (-(lat - centre.lat) * 110_574).toFloat()
@@ -241,6 +246,102 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         points += bLat; points += bLon
         return Route(best, straight, points.toDoubleArray())
     }
+
+    /** A place near a point: what it is, where, and how far, in a straight line and on foot (null when no way was found). */
+    data class Near(val name: String, val kind: String, val lat: Double, val lon: Double, val straight: Double, val walk: Double?)
+
+    /**
+     * The places of [kinds] (OpenStreetMap's, e.g. "restaurant"; empty for any) within [radiusM] of a point, nearest walk
+     * first, at most [limit]. The walks to all of them come from one search along the map's streets.
+     *
+     * @return The places; empty when the map has none there (or doesn't reach there: see [covers]).
+     */
+    suspend fun nearby(lat: Double, lon: Double, kinds: List<String>, radiusM: Double = 1_500.0, limit: Int = 6): List<Near> = use { d ->
+        // The point is written into the query, so the point index is used (see view).
+        val near = "point.distance(p.at, point({latitude: %.7f, longitude: %.7f})) < %.1f".format(Locale.ROOT, lat, lon, radiusM)
+        val rows = d.runRaw("MATCH (p:Poi) WHERE $near" + (if (kinds.isEmpty()) "" else " AND p.kind IN \$kinds") +
+            " RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon", mapOf("kinds" to kinds))
+        val found = rows.map { r ->
+            val la = (r["lat"] as Number).toDouble(); val lo = (r["lon"] as Number).toDouble()
+            Near(r["name"].toString(), r["kind"].toString(), la, lo, StreetGraph.metres(lat, lon, la, lo), null)
+        }.sortedBy { it.straight }.take(limit * 3)
+        val walks = walksIn(d, lat, lon, found.map { it.lat to it.lon })
+        found.mapIndexed { i, n -> n.copy(walk = walks[i]) }.sortedBy { it.walk ?: it.straight * 1.4 }.take(limit)
+    }
+
+    /** Whether the map reaches ([lat], [lon]): it lies within one of the areas built around the user's places. */
+    suspend fun covers(lat: Double, lon: Double): Boolean = areas().any { StreetGraph.metres(lat, lon, it.lat, it.lon) <= it.radiusM }
+
+    // The walk from one point to each of [targets] along the map's streets, in one search (Dijkstra from the junctions
+    // near the start); null for a target with no street within 300 m or no way to it.
+    private fun walksIn(d: Database, aLat: Double, aLon: Double, targets: List<Pair<Double, Double>>): List<Double?> {
+        if (targets.isEmpty()) return emptyList()
+        val pad = 0.008; val padLon = pad / Math.cos(Math.toRadians(aLat))
+        val lats = targets.map { it.first } + aLat; val lons = targets.map { it.second } + aLon
+        val box = "point.withinBBox(a.at, point({latitude: %.7f, longitude: %.7f}), point({latitude: %.7f, longitude: %.7f}))".format(Locale.ROOT,
+            lats.min() - pad, lons.min() - padLon, lats.max() + pad, lons.max() + padLon)
+        val rows = d.runRaw("MATCH (a:Junction)-[s:STREET]->(b:Junction) WHERE $box AND NOT s.highway IN ['motorway', 'motorway_link'] " +
+            "RETURN a.id AS a, b.id AS b, a.at.latitude AS alat, a.at.longitude AS alon, b.at.latitude AS blat, b.at.longitude AS blon, s.length_m AS len")
+        val index = HashMap<Long, Int>(); val lat = ArrayList<Double>(); val lon = ArrayList<Double>()
+        fun node(id: Long, la: Double, lo: Double) = index.getOrPut(id) { lat += la; lon += lo; lat.size - 1 }
+        val adj = ArrayList<MutableList<Pair<Int, Double>>>()
+        rows.forEach { r ->
+            val x = node((r["a"] as Number).toLong(), (r["alat"] as Number).toDouble(), (r["alon"] as Number).toDouble())
+            val y = node((r["b"] as Number).toLong(), (r["blat"] as Number).toDouble(), (r["blon"] as Number).toDouble())
+            while (adj.size < lat.size) adj += mutableListOf<Pair<Int, Double>>()
+            val l = (r["len"] as Number).toDouble(); adj[x] += y to l; adj[y] += x to l
+        }
+        val n = lat.size
+        if (n == 0) return targets.map { null }
+        fun near(la: Double, lo: Double, max: Double) = (0 until n).map { it to StreetGraph.metres(la, lo, lat[it], lon[it]) }
+            .filter { it.second <= max }.sortedBy { it.second }.take(8)
+        val dist = DoubleArray(n) { Double.MAX_VALUE }
+        val queue = java.util.PriorityQueue<Pair<Double, Int>>(compareBy { it.first })
+        near(aLat, aLon, 400.0).forEach { (j, snap) -> if (snap < dist[j]) { dist[j] = snap; queue += snap to j } }
+        while (queue.isNotEmpty()) {
+            val (dd, u) = queue.poll()!!
+            if (dd > dist[u] || dd > 6_000) continue
+            for ((v, l) in adj[u]) if (dd + l < dist[v]) { dist[v] = dd + l; queue += dd + l to v }
+        }
+        return targets.map { (la, lo) -> near(la, lo, 300.0).mapNotNull { (j, snap) -> dist[j].takeIf { it < Double.MAX_VALUE }?.plus(snap) }.minOrNull() }
+    }
+
+    /**
+     * Where the user is now, read on the phone: the phone's location when Nodel may read it (GPS works offline), else
+     * null. Debug builds can set a made-up position instead ([debugHere]), so tests never read the real one.
+     */
+    suspend fun here(): Pair<Double, Double>? {
+        debugHere?.let { v -> COORDS.matchEntire(v)?.let { return it.groupValues[1].toDouble() to it.groupValues[2].toDouble() } }
+        val ok = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (!ok) return null
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                @android.annotation.SuppressLint("MissingPermission")
+                fun now(): Pair<Double, Double>? {
+                    val client = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(context)
+                    com.google.android.gms.tasks.Tasks.await(client.lastLocation, 3, java.util.concurrent.TimeUnit.SECONDS)
+                        ?.takeIf { System.currentTimeMillis() - it.time < 10 * 60_000 }?.let { return it.latitude to it.longitude }
+                    return com.google.android.gms.tasks.Tasks.await(client.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY,
+                        com.google.android.gms.tasks.CancellationTokenSource().token), 10, java.util.concurrent.TimeUnit.SECONDS)?.let { it.latitude to it.longitude }
+                }
+                now()
+            }.getOrNull()
+        }
+    }
+
+    /** Debug builds only: a made-up "where you are", e.g. "50.8240,-0.1430"; null uses the phone's location. */
+    var debugHere: String?
+        get() = prefs.getString("debug_here", null)
+        set(v) { prefs.edit().apply { if (v == null) remove("debug_here") else putString("debug_here", v) }.apply() }
+
+    /**
+     * A "near" answer for the map screen to show next ([NearbyAsk]): what was asked ("Restaurants near you"), the point
+     * it was asked about, and the places found. Kept in memory only, for half an hour.
+     */
+    class Focus(val title: String, val lat: Double, val lon: Double, val anchor: String, val places: List<Near>, val at: Long = System.currentTimeMillis())
+
+    @Volatile var focus: Focus? = null
 
     /** A point on the map and what it is, e.g. "the address". */
     data class Located(val lat: Double, val lon: Double, val how: String)
