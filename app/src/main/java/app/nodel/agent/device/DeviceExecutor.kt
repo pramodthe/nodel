@@ -532,9 +532,11 @@ class DeviceExecutor(private val context: Context) {
         val dayWord = DeviceValidator.dayWord(day, now)
         if (p.tool == DeviceTool.READ_CALENDAR)
             return DeviceResult.Done(if (events.isEmpty()) "Nothing in your calendar $dayWord" else "${events.size} ${if (events.size == 1) "event" else "events"} $dayWord", events = events)
-        // Free time: gaps of at least p.seconds between 8:00 and 20:00 (from now, if today).
-        var cursor = maxOf(day.atTime(8, 0), if (day == now.toLocalDate()) now.withSecond(0).withNano(0).plusMinutes((15 - now.minute % 15).toLong() % 15) else day.atTime(8, 0))
-        val endOfDay = day.atTime(20, 0)
+        // Free time: gaps of at least p.seconds between the plan's hours (8:00 to 20:00, or the part of the day asked about),
+        // from now if today.
+        val opens = day.atTime(p.text["from"]?.toIntOrNull() ?: 8, 0)
+        var cursor = maxOf(opens, if (day == now.toLocalDate()) now.withSecond(0).withNano(0).plusMinutes((15 - now.minute % 15).toLong() % 15) else opens)
+        val endOfDay = day.atStartOfDay().plusHours((p.text["to"]?.toIntOrNull() ?: 20).toLong())
         val free = mutableListOf<Pair<LocalDateTime, LocalDateTime>>()
         events.filter { !it.allDay }.forEach { e ->
             if (e.start.isAfter(cursor) && java.time.Duration.between(cursor, minOf(e.start, endOfDay)).seconds >= (p.seconds ?: 1800)) free += cursor to minOf(e.start, endOfDay)

@@ -54,7 +54,10 @@ object DeviceValidator {
             DeviceTool.FREE_TIME -> {
                 val d = dayOf(c.arg("day"), now)
                 val s = DeviceRules.parseDuration(c.arg("duration")) ?: 1800
-                ready("Free time ${dayWord(d, now)}", "Gaps of at least ${duration(s)} between 8 am and 8 pm", day = d, seconds = s)
+                // "Am I free on Thursday evening?": the evening's hours, not the whole day's.
+                val (from, to) = DeviceRules.partOfDay(c.arg("day")) ?: (8 to 20)
+                ready("Free time ${dayWord(d, now)}", "Gaps of at least ${duration(s)} between ${hour(from)} and ${hour(to)}", day = d, seconds = s,
+                    text = mapOf("from" to "$from", "to" to "$to"))
             }
             DeviceTool.CREATE_CONTACT -> {
                 var first = c.arg("first_name") ?: c.arg("name") ?: return ask("What's the contact's name?")
@@ -307,6 +310,9 @@ object DeviceValidator {
         runCatching { return LocalDate.parse(phrase.trim().take(10)) }
         return DateResolver.resolve(phrase, now)?.at?.toLocalDate() ?: now.toLocalDate()
     }
+
+    // "8 am", "12 pm", "5 pm", "11 pm".
+    private fun hour(h: Int) = when { h == 0 || h == 24 -> "midnight"; h == 12 -> "12 pm"; h < 12 -> "$h am"; else -> "${h - 12} pm" }
 
     fun dayWord(d: LocalDate, now: LocalDateTime) = when (d) {
         now.toLocalDate() -> "today"; now.toLocalDate().plusDays(1) -> "tomorrow"; else -> "on ${d.format(DAY)}"

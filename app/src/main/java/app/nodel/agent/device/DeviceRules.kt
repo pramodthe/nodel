@@ -90,6 +90,24 @@ object DeviceRules {
     private val FREE_C = Regex("^(?:find|get|give)(?: me)? (an? \\w+(?: and a half)?|\\d+ \\w+|half an hour|some|a bit) (?:of )?free time(?: (?:on|for))?(?: (.+))?$")
     private val FREE_B = Regex("^(?:when am i free|find (?:me )?(?:some )?free time|find (?:me )?a free slot|when do i have (?:some )?free time)(?: (?:on|for))?(?: (.+))?$")
 
+    /**
+     * Returns the hours a part of the day in [phrase] covers, for free time: "Thursday evening" → 17 to 22, "tomorrow
+     * morning" → 8 to 12, "tonight" → 17 to 23, "lunchtime" → 12 to 14, "afternoon" → 12 to 17.
+     *
+     * @return The first and last hour; null when [phrase] names no part of the day (the whole day, 8 to 20, is meant).
+     */
+    fun partOfDay(phrase: String?): Pair<Int, Int>? {
+        val p = phrase?.lowercase() ?: return null
+        return when {
+            Regex("\\btonight\\b").containsMatchIn(p) -> 17 to 23
+            Regex("\\bevening\\b").containsMatchIn(p) -> 17 to 22
+            Regex("\\bmorning\\b").containsMatchIn(p) -> 8 to 12
+            Regex("\\blunch(?:time)?\\b").containsMatchIn(p) -> 12 to 14
+            Regex("\\bafternoon\\b").containsMatchIn(p) -> 12 to 17
+            else -> null
+        }
+    }
+
     private val EVENT_A = Regex("^(?:add|put|schedule|create|book|set up|make)(?: an?)?(?: (?:event|meeting|appointment))?(?: (?:for|called))? (.+?) (?:to|in|on|into) (?:my |the )?$CAL(?: (?:for|on|at))?(?: (.+))?$")
     private val EVENT_B = Regex("^(?:add|create|schedule|book|make|set up) (?:an? )?(?:calendar )?(?:event|meeting|appointment)(?: (?:for|called))? (.+)$")
     private val EVENT_C = Regex("^schedule (.+)$")

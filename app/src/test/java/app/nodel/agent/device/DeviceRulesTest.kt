@@ -17,6 +17,21 @@ class DeviceRulesTest {
             .forEach { assertEquals(it, DeviceTool.FLASHLIGHT_OFF, tool(it)) }
     }
 
+    @Test fun freeTimeInAPartOfTheDay() {
+        assertEquals(17 to 22, DeviceRules.partOfDay(arg("am I free on Thursday evening", "day")))
+        assertEquals(17 to 23, DeviceRules.partOfDay("tonight"))
+        assertEquals(8 to 12, DeviceRules.partOfDay("tomorrow morning"))
+        assertEquals(12 to 14, DeviceRules.partOfDay("at lunchtime on Monday"))
+        assertNull(DeviceRules.partOfDay("on Friday"))
+        val plan = (DeviceValidator.validate(DeviceRules.parse("am I free on Thursday evening")!!, java.time.LocalDateTime.of(2026, 12, 12, 10, 0))
+            as Understanding.Ready).plan
+        assertEquals(java.time.LocalDate.of(2026, 12, 17), plan.day)
+        assertEquals("17" to "22", plan.text["from"] to plan.text["to"])
+        assertEquals("Gaps of at least 30 min between 5 pm and 10 pm", plan.detail)
+        assertEquals("Gaps of at least 30 min between 8 am and 8 pm",
+            (DeviceValidator.validate(DeviceRules.parse("am I free on Friday")!!, java.time.LocalDateTime.of(2026, 12, 12, 10, 0)) as Understanding.Ready).plan.detail)
+    }
+
     @Test fun timersParseTheDurationAndLabel() {
         assertEquals("10 minutes", arg("Set a timer for 10 minutes", "duration"))
         assertEquals("pasta", arg("set a timer for 12 minutes for the pasta", "label"))
