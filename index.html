@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nodel: Maya's memory</title>
+  <meta name="description" content="Nodel's memory graph for Maya, a synthetic demo persona, exported from the phone and rebuilt in your browser with Relate.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="disc" aria-hidden="true"></div>
+      <div>
+        <h1>Maya's memory</h1>
+        <p class="lede">The memory graph <a href="https://github.com/pramodthe/nodel">Nodel</a> keeps on the phone, for Maya, a made-up person.
+          It was exported from the phone and is rebuilt here, in your browser, with <a href="https://relatedb.ai">Relate</a> running as WebAssembly.
+          Nothing you do here is sent anywhere.</p>
+      </div>
+    </div>
+    <p id="status" class="status">Loading Relate…</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask about time</h2>
+      <p class="hint">Answered as Nodel's History helper answers on the phone: by rules and Cypher over the graph, as on Fri 11 Dec 2026, the day this memory was exported. No model.</p>
+      <form id="ask" autocomplete="off">
+        <input id="q" type="text" placeholder="When did I meet Daniel?" aria-label="Your question" disabled>
+        <button type="submit" disabled>Ask</button>
+      </form>
+      <div id="examples" class="chips"></div>
+      <div id="answer" class="answer" hidden>
+        <p id="answer-text"></p>
+        <details>
+          <summary>The Cypher it ran</summary>
+          <pre id="answer-cypher"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="who-h">
+      <h2 id="who-h">People, places and things</h2>
+      <p class="hint">Tap one: what memory holds about them, with each fact's own dates, and the notes that name them.</p>
+      <div id="people" class="chips"></div>
+      <div id="card" class="card" hidden></div>
+    </section>
+
+    <section aria-labelledby="file-h">
+      <h2 id="file-h">The memory file</h2>
+      <p class="hint">The same memory as Nodel exports it from the phone (You → Export my memory, "memories only"): one Relate file,
+        <a href="maya-memory.rl" download>maya-memory.rl</a> (2 MB). Open it with Relate 1.6.0 or newer:</p>
+      <pre>relate query --database maya-memory.rl "MATCH (e:Entity)-[:SUBJECT_OF]->(f:Fact) RETURN e.name, f.type LIMIT 10"</pre>
+    </section>
+
+    <section aria-labelledby="cy-h">
+      <h2 id="cy-h">Cypher</h2>
+      <p class="hint">The whole graph is yours to query. It's a copy in your browser, so nothing you run changes Maya's phone.</p>
+      <div id="samples" class="chips"></div>
+      <textarea id="cypher" spellcheck="false" aria-label="Cypher query" disabled>MATCH (s:Entity)-[:SUBJECT_OF]->(f:Fact)-[:OBJECT]->(o:Entity)
+WHERE s.name = 'user'
+RETURN f.type AS fact, o.name AS what, toString(date(f.valid_from)) AS since
+ORDER BY since</textarea>
+      <button id="run" disabled>Run</button>
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Maya and everything she wrote are synthetic. Personal details (ID numbers, passwords, addresses), the chat and the
+      notes' vectors were left out of this export. Source: <code>web/</code> in Nodel's repository.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
