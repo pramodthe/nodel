@@ -9,9 +9,9 @@ import androidx.room.RoomDatabase
     entities = [
         Note::class, NoteFts::class, Chunk::class, Embedding::class,
         ActionItem::class, Reminder::class, AuditLog::class, Job::class, LedgerItem::class, NoteDoc::class,
-        HealthProfile::class, FoodEntry::class, WeightEntry::class, ActivityDay::class, Outcome::class, Goal::class,
+        HealthProfile::class, FoodEntry::class, WeightEntry::class, ActivityDay::class, Outcome::class, Goal::class, Place::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         androidx.room.AutoMigration(from = 1, to = 2),  // v2: Relation table (context graph) — keeps user data
@@ -22,6 +22,7 @@ import androidx.room.RoomDatabase
         androidx.room.AutoMigration(from = 5, to = 6),  // v6: Outcome (follow-ups' answers) — keeps user data
         androidx.room.AutoMigration(from = 6, to = 7),  // v7: Action.done_at (when a to-do was ticked) — keeps user data
         androidx.room.AutoMigration(from = 7, to = 8),  // v8: Goal (the user's goals) — keeps user data
+        androidx.room.AutoMigration(from = 8, to = 9),  // v9: Place (where the user's places are) — keeps user data
     ],
 )
 abstract class NodelDatabase : RoomDatabase() {
@@ -38,6 +39,7 @@ abstract class NodelDatabase : RoomDatabase() {
     abstract fun health(): HealthDao
     abstract fun outcomes(): OutcomeDao
     abstract fun goals(): GoalDao
+    abstract fun places(): PlaceDao
 
     /** v4 to v5: drops the tables Nodel's own extraction wrote, and the vectors of those facts. Notes stay. */
     @androidx.room.DeleteTable.Entries(

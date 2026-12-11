@@ -25,6 +25,9 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Place reminders (places/PlaceFences): geofences need the location while Nodel isn't on screen. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Health: read-only, on the phone. Steps from the phone's own counter when Health Connect has none. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -103,6 +106,13 @@
         </activity-alias>
         <!-- Check-ins (agent/loop): "Not now" and swiping a check-in away come back here. Only Nodel's own notifications reach it. -->
         <receiver android:name=".agent.loop.NudgeReceiver" android:exported="false" />
+        <!-- Place reminders: Play Services says the user arrived at a place; after a restart the places are watched again. -->
+        <receiver android:name=".places.PlaceReceiver" android:exported="false" />
+        <receiver android:name=".places.PlaceBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <!-- Nodel from anywhere: a home-screen widget and a Quick Settings tile (capture/Everywhere.kt). -->
         <receiver
             android:name=".capture.TellWidget"

@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
  * - `--ez catalog_tour true`: every card of the A2UI catalogue in Ask, for review (never saved).
  * - `--el trash_note <id>` / `--el purge_trashed <id>`: move a note to the trash, then delete it for good.
  * - `--es memory_add "<text>"`, `--ez memory_dump true [--es memory_ask "<question>"]`, `--ez memory_forget true`,
- *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`, `--el note_trash <id>`, `--el note_date <id> --es date <day>`.
+ *   `--el memory_drop_chat_since <epoch ms>`, `--el note_edit <id> --es note_text "<text>"`, `--el note_trash <id>`, `--el note_date <id> --es date <day>`, `--es place_add "<name>|<lat>,<lon>"`,
+ *   `--es place_enter "<name>"`, `--ez places_dump true`.
  * - `--es memory_gold phone`: the extraction gold set, on the phone's models.
  * - `--ez memory_backfill true`: save every note that is not in memory yet.
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
@@ -142,6 +143,37 @@ object DebugHooks {
             intent.removeExtra("memory_drop_question_facts"); intent.removeExtra("apply")
             graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { app.nodel.memory.ShortTermCheck.dropQuestionFacts(graph, apply) }.onFailure { android.util.Log.w("NodelSTM", "drop failed", it) }
+            }
+        }
+        // --es place_add "Boots Pharmacy|50.8226,-0.1406": saves a place with a given location (Maya's demo places are
+        // synthetic); --es place_enter "Boots Pharmacy": as if the user arrived there (a geofence's event); --ez places_dump.
+        intent.getStringExtra("place_add")?.let { arg ->
+            intent.removeExtra("place_add")
+            graph.scope.launch {
+                val name = arg.substringBefore('|').trim()
+                val (lat, lon) = arg.substringAfter('|').split(',').map { it.trim().toDouble() }
+                graph.db.places().put(app.nodel.core.data.Place(name = name, lat = lat, lon = lon, source = "demo", createdAt = System.currentTimeMillis()))
+                android.util.Log.i("NodelPlaces", "place added: $name ($lat, $lon); watching ${app.nodel.places.PlaceFences.sync(activity.applicationContext)}")
+            }
+        }
+        intent.getStringExtra("place_enter")?.let { name ->
+            intent.removeExtra("place_enter")
+            graph.scope.launch {
+                val p = graph.db.places().named(name)
+                if (p == null) android.util.Log.i("NodelPlaces", "no place named $name")
+                else { app.nodel.places.PlaceFences.arrived(activity.applicationContext, p.id); android.util.Log.i("NodelPlaces", "arrived at ${p.name}") }
+            }
+        }
+        // --ez places_on true|false: place reminders on or off, as the switch in You → Places does (asks no permission).
+        if (intent.hasExtra("places_on")) {
+            val on = intent.getBooleanExtra("places_on", false); intent.removeExtra("places_on")
+            graph.scope.launch { app.nodel.places.PlaceFences.setOn(activity.applicationContext, on); android.util.Log.i("NodelPlaces", "place reminders ${if (on) "on" else "off"}") }
+        }
+        if (intent.getBooleanExtra("places_dump", false)) {
+            intent.removeExtra("places_dump")
+            graph.scope.launch {
+                graph.db.places().all().forEach { android.util.Log.i("NodelPlaces", "place ${it.id}: ${it.name} (${it.lat}, ${it.lon}) r=${it.radiusM} ${it.source}") }
+                android.util.Log.i("NodelPlaces", "places on=${app.nodel.places.PlaceFences.on(activity.applicationContext)} permitted=${app.nodel.places.PlaceFences.permitted(activity.applicationContext)}")
             }
         }
         // --ez tidy_now true [--ez dry_run true]: runs the memory tidy now (see MemoryTidy), or only says what it would do.

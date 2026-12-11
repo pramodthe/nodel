@@ -282,6 +282,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var showLoop by remember { mutableStateOf(false) }
         var showGoal by remember { mutableStateOf(false) }
         var showTidy by remember { mutableStateOf(false) }
+        var showPlaces by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
         val checkinAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
             if (ok) { checkins = true; loopScope.launch { app.nodel.agent.loop.Loop.setEnabled(ctx, true) } }
@@ -353,6 +354,8 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             if (checkins && outcomes) YouRow(Icons.Outlined.TaskAlt, t.violet, "Nodel's goal",
                 "No promise you write down slips by: how it's doing, and what it changed to get there", { showGoal = true })
             if (showGoal) app.nodel.agent.loop.LoopGoalDialog(graph.db.outcomes(), onDismiss = { showGoal = false })
+            YouRow(Icons.Outlined.History, t.link, "Places", "Reminders when you arrive somewhere: a prescription to collect, an appointment, a to-do there", { showPlaces = true })
+            if (showPlaces) app.nodel.places.PlacesDialog(graph, onDismiss = { showPlaces = false })
             YouRow(Icons.Outlined.History, t.link, "What the memory tidy did", "Once a day, as you leave Nodel: a weekly copy of memory, leftovers cleared, facts to check", { showTidy = true })
             if (showTidy) TidyLogDialog(app.nodel.memory.MemoryTidy(graph, ctx).log().map { app.nodel.memory.TidyRules.line(it) }, onDismiss = { showTidy = false })
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })
@@ -714,6 +717,8 @@ suspend fun deleteEverything(ctx: Context, graph: AppGraph) = withContext(Dispat
     runCatching { graph.forgetMemory() }.onFailure { android.util.Log.w("NodelMemory", "couldn't empty memory", it) }
     listOf("audio", "photos", "docs", "food", app.nodel.memory.MemoryTidy.BACKUPS).forEach { File(ctx.filesDir, it).deleteRecursively() }
     ctx.getSharedPreferences("tidy", Context.MODE_PRIVATE).edit().clear().apply()
+    // The places are gone with the tables; Play Services stops watching them too.
+    runCatching { app.nodel.places.PlaceFences.setOn(ctx, false) }
     withContext(Dispatchers.Main) { ConversationStore.clear(ctx) }
     ctx.cacheDir.deleteRecursively()
 }

@@ -218,7 +218,8 @@ interface LoopDao {
     @Query("UPDATE OutboxMessage SET outcome = :outcome, outcome_at = :at WHERE id = :id AND outcome IS NULL")
     suspend fun outcome(id: Long, outcome: String, at: Long): Int
     /** How many notifications the loop posted since [since] (merged messages count once). */
-    @Query("SELECT COUNT(DISTINCT notification) FROM OutboxMessage WHERE state = 'sent' AND sent_at >= :since")
+    // Place reminders don't count: they come only where the user is, once a day per place (Pacing.decide).
+    @Query("SELECT COUNT(DISTINCT notification) FROM OutboxMessage WHERE state = 'sent' AND sent_at >= :since AND job != 'place'")
     suspend fun notificationsSince(since: Long): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun thought(t: Thought)

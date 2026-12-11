@@ -16,10 +16,10 @@ import java.util.Locale
  */
 object LoopRules {
     /** An appointment a document mentions, e.g. a clinic letter's blood test. [type] is the document's type, e.g. "medical". */
-    data class Appointment(val noteId: Long, val what: String, val at: LocalDateTime, val type: String?)
+    data class Appointment(val noteId: Long, val what: String, val at: LocalDateTime, val type: String?, val title: String? = null)
 
     /** A medicine's next repeat. [ordered] is true when an open to-do already says to order it. */
-    data class Repeat(val key: String, val name: String, val due: LocalDate, val ordered: Boolean)
+    data class Repeat(val key: String, val name: String, val due: LocalDate, val ordered: Boolean, val pharmacy: String? = null)
 
     /**
      * A follow-up question about one of the user's promises or deadlines, with what has happened since.
@@ -64,6 +64,8 @@ object LoopRules {
 
     /** The evening before an appointment: 18:00. */
     const val EVENING = 18
+    /** How long a place reminder may wait to be shown (quiet hours, the budget) before the user has moved on. */
+    const val PLACE_MS = 60 * 60_000L
     /** How many days before a repeat is due Nodel nudges. */
     const val REPEAT_DAYS = 7L
     /** The hour a follow-up question is asked until the user's answers say another ([LoopLearning.askHour]). */
@@ -124,6 +126,7 @@ object LoopRules {
         key.startsWith("appointment:") -> "appointment"
         key.startsWith("repeat:") -> "repeat"
         key.startsWith("outcome:") -> Loop.OUTCOME
+        key.startsWith("place:") -> Loop.PLACE
         else -> key.substringBefore(':')
     }
 
@@ -214,6 +217,11 @@ object LoopRules {
     fun refresh(queued: List<OutboxMessage>, items: Items, now: LocalDateTime): Refreshed {
         val current = mutableListOf<OutboxMessage>(); val stale = mutableListOf<OutboxMessage>()
         for (q in queued) {
+            // A place reminder was written for the moment the user arrived: kept as it is, for an hour, then gone.
+            if (q.job == Loop.PLACE) {
+                if (now.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - q.createdAt < PLACE_MS) current += q else stale += q
+                continue
+            }
             val m = message(q.key, items, now)
             if (m == null) stale += q
             else current += q.copy(title = m.title, text = m.text, actLabel = m.actLabel, act = m.act, actTitle = m.actTitle, why = m.why)
@@ -248,7 +256,8 @@ object Pacing {
     data class Decision(val post: List<OutboxMessage>, val retryAt: LocalDateTime?)
 
     // What goes first when several are ready.
-    private val RANK = mapOf("appointment" to 0, "repeat" to 1, Loop.OUTCOME to 2, "goal" to 3)
+    // A place reminder first: the user is there now.
+    private val RANK = mapOf(Loop.PLACE to -1, "appointment" to 0, "repeat" to 1, Loop.OUTCOME to 2, "goal" to 3)
 
     /** Returns true between 22:00 and 08:00. */
     fun quiet(t: LocalDateTime) = t.hour >= QUIET_FROM || t.hour < QUIET_UNTIL
@@ -278,7 +287,12 @@ object Pacing {
         if (alerts.isNotEmpty()) return Decision(alerts.take(MAX_MERGED), now)
         if (ready.isEmpty()) return Decision(emptyList(), later)
         if (quiet(now)) return Decision(emptyList(), nextMorning(now))
-        if (sentToday >= budget) return Decision(emptyList(), now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0))
+        // A place reminder is of use only while the user is there, and comes once a day per place: the budget doesn't
+        // hold it back (quiet hours do), and it doesn't use the budget up (LoopDao.notificationsSince).
+        if (sentToday >= budget) {
+            val places = ready.filter { it.job == Loop.PLACE }
+            return Decision(places.take(MAX_MERGED), now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0))
+        }
         val post = if (ready.first().job == Loop.OUTCOME) ready.take(1) else ready.filter { it.job != Loop.OUTCOME }.take(MAX_MERGED)
         // More than fits in one notification: again now if the budget allows another today, else tomorrow morning.
         val rest = if (sentToday + 1 < budget) now else now.toLocalDate().plusDays(1).atTime(QUIET_UNTIL, 0)

@@ -120,6 +120,9 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.5")
     ksp("androidx.room:room-compiler:2.8.5")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
+    // Geofences for place reminders (places/PlaceFences): Play Services watches the user's places and wakes Nodel on
+    // arrival. No model and no data leaves the phone through it; where places are is learned on the phone.
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.lifecycle:lifecycle-process:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.compose.material:material-icons-extended")

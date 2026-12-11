@@ -310,3 +310,22 @@ data class ActivityDay(
     val source: String,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
+
+/**
+ * A place the user goes, with where it is: learned from where the user was ("I'm here" on a place memory knows), never
+ * looked up online. [name] is how memory names it, e.g. "Boots Pharmacy". Check-ins remind the user of what's due there
+ * when they arrive ([app.nodel.places.PlaceRules]).
+ *
+ * @property radiusM How close counts as there, in metres.
+ * @property source How Nodel learned where it is: "here" (the user was there) or "demo" (Maya's synthetic places).
+ */
+@Entity(tableName = "Place", indices = [Index(value = ["name"], unique = true)])
+data class Place(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "radius_m") val radiusM: Int = 150,
+    val source: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)

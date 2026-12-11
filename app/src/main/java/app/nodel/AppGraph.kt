@@ -225,6 +225,8 @@ class AppGraph private constructor(val context: Context) {
                 }.onFailure { android.util.Log.w(app.nodel.memory.sources.SourceSync.TAG, "source sync failed", it) }
             }
             queue.recover()
+            // Place reminders: Play Services forgets geofences when the phone restarts or Nodel is updated.
+            launch { runCatching { app.nodel.places.PlaceFences.sync(context) }.onFailure { android.util.Log.w(app.nodel.places.PlaceFences.TAG, "places not watched", it) } }
             launch { runCatching { app.nodel.agent.loop.Loop.start(context) }.onFailure { android.util.Log.w(app.nodel.agent.loop.Loop.TAG, "start failed", it) } }
             launch { policy.policy.collect { ranker.weights = it.ranker } }
             reembedIfModelChanged()

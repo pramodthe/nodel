@@ -53,6 +53,8 @@ object Loop {
     const val IGNORED = "ignored"
     /** A follow-up question's job, and its three answers (its buttons Done, Not yet, Drop it). */
     const val OUTCOME = "outcome"
+    /** The user arrived at a place memory knows (places/PlaceFences): what's due there, if anything. */
+    const val PLACE = "place"
     const val KEPT = "kept"
     const val NOT_YET = "not_yet"
     const val DROPPED = "dropped"

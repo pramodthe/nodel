@@ -195,6 +195,17 @@ interface ActionDao {
 }
 
 @Dao
+interface PlaceDao {
+    @Query("SELECT * FROM Place ORDER BY name") suspend fun all(): List<Place>
+    @Query("SELECT * FROM Place ORDER BY name") fun observe(): Flow<List<Place>>
+    @Query("SELECT * FROM Place WHERE id = :id") suspend fun get(id: Long): Place?
+    @Query("SELECT * FROM Place WHERE name = :name COLLATE NOCASE LIMIT 1") suspend fun named(name: String): Place?
+    /** Saves [p]; a place of the same name is replaced (it moved, or the user stood somewhere better). */
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(p: Place): Long
+    @Query("DELETE FROM Place WHERE id = :id") suspend fun delete(id: Long)
+}
+
+@Dao
 interface GoalDao {
     @Query("SELECT * FROM Goal ORDER BY created_at") suspend fun all(): List<Goal>
     @Query("SELECT * FROM Goal ORDER BY created_at") fun observe(): Flow<List<Goal>>

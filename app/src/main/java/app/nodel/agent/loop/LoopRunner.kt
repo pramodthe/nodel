@@ -61,6 +61,7 @@ class LoopRunner(private val graph: AppGraph) {
         Loop.PLAN -> plan()
         Loop.FIRE -> fire(e.payload)
         Loop.REPLY -> reply(e.payload)
+        Loop.PLACE -> place(e.payload)
         Loop.DISPATCH -> "Looked at what waits to be shown"
         else -> "Unknown kind ${e.kind}: skipped"
     }
@@ -222,6 +223,21 @@ class LoopRunner(private val graph: AppGraph) {
     }
 
     /**
+     * The user arrived at a place ([e.payload] its id, from places/PlaceFences): what's due there, if anything, is queued
+     * now ([app.nodel.places.PlaceRules]), once a day per place, within check-ins' quiet hours and budget.
+     */
+    private suspend fun place(payload: String): String {
+        val p = graph.db.places().get(payload.toLongOrNull() ?: return "Bad place: $payload") ?: return "That place was removed"
+        val items = items() ?: throw IllegalStateException("records unreadable")
+        if (Loop.PLACE in items.paused) return "Not sent: place reminders are paused"
+        val todos = graph.db.actions().open().map { it.text }
+        val m = app.nodel.places.PlaceRules.message(p.id, p.name, items, todos, LocalDateTime.now()) ?: return "At ${p.name}: nothing due there"
+        val id = dao.queue(OutboxMessage(key = m.key, job = m.job, title = m.title, text = m.text, actLabel = m.actLabel, act = m.act,
+            actTitle = m.actTitle, why = m.why, createdAt = System.currentTimeMillis()))
+        return if (id == -1L) "Already said at ${p.name} today" else "Queued: ${m.title}"
+    }
+
+    /**
      * The user answered a notification ("4,5|later"): the answer is recorded for each of its messages once, and moves
      * the budget once (decision 16 counts notifications, not the messages merged into them).
      */
@@ -302,12 +318,12 @@ class LoopRunner(private val graph: AppGraph) {
             val todos = graph.db.actions().open()
             val appointments = graph.db.docs().stored().mapNotNull { d ->
                 val at = d.appointmentAt?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
-                LoopRules.Appointment(d.noteId, d.appointmentWhat ?: d.title ?: "Appointment", at, d.type)
+                LoopRules.Appointment(d.noteId, d.appointmentWhat ?: d.title ?: "Appointment", at, d.type, d.title)
             }.distinctBy { it.noteId to it.at }
             val repeats = graph.medicines.current().mapNotNull { c ->
                 val due = c.med.repeatDue ?: c.med.runsOut ?: return@mapNotNull null
                 val ordered = todos.any { t -> t.text.contains(c.med.name, ignoreCase = true) && ORDER.containsMatchIn(t.text) }
-                LoopRules.Repeat(c.med.key, c.med.name, due, ordered)
+                LoopRules.Repeat(c.med.key, c.med.name, due, ordered, c.pharmacy)
             }
             val zone = java.time.ZoneId.systemDefault()
             val asks = if (!Loop.outcomesOn(context)) emptyList() else graph.db.outcomes().all().filter { it.question.isNotEmpty() }.map { o ->
