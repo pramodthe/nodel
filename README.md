@@ -12,12 +12,13 @@
 
 No Snapdragon phone? The browser demo rebuilds the memory graph Nodel keeps for its synthetic demo persona, Maya, with Relate's WebAssembly build.
 
-<img src="docs/screens/home.jpg" width="190" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
-<img src="docs/screens/ask-near-me.jpg" width="190" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times and directions">
-<img src="docs/screens/map.jpg" width="190" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
-<img src="docs/screens/memory-graph.jpg" width="190" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
+<img src="docs/screens/live-camera.jpg" width="150" alt="Live with the camera on: Nodel's visor shows two bottles, the user asks out loud &quot;What is this?&quot; and Nodel answers &quot;These are two bottles of Coca-Cola Classic.&quot;">
+<img src="docs/screens/home.jpg" width="150" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
+<img src="docs/screens/ask-near-me.jpg" width="150" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times and directions">
+<img src="docs/screens/map.jpg" width="150" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
+<img src="docs/screens/memory-graph.jpg" width="150" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
 
-*On the phone, with Maya's synthetic data: Home, "cafés near me" from Nodel's own offline map, the map, the memory graph.*
+*On the phone: Live with the camera on ("What is this?"), then, with Maya's synthetic data, Home, "cafés near me" from Nodel's own offline map, the map, the memory graph.*
 
 *A node for your noodle. Nodel was called Brain2 until December 2026.*
 

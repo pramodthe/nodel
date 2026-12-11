@@ -204,18 +204,19 @@ private fun Title(title: String, sub: String, hero: Boolean = false) {
     Text(sub, style = MaterialTheme.typography.bodyMedium, color = t.muted)
 }
 
-// Step 1: what Nodel is, in three lines.
+// Step 1: what Nodel is (the pitch on the landing page and README), in three lines.
 @Composable
 private fun Promise() {
     val t = LocalTokens.current
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { Mascot(132.dp) }
-    Title("Remembers for you.\nTells no one.", "Tell Nodel anything. It keeps it, organises it and finds it again when you ask.", hero = true)
+    Title("The personal assistant that never leaves your phone.",
+        "Talk to it, show it things with the camera, or snap a photo. It remembers what matters and gets things done.", hero = true)
     Column(Modifier.fillMaxWidth().flatCard(t).padding(horizontal = 16.dp, vertical = 4.dp)) {
-        InfoRow(Icons.Outlined.Mic, t.violet, "Tell it anything", "By voice, text or a photo. No titles, folders or tags.")
+        InfoRow(Icons.Outlined.Mic, t.violet, "Talk, type or show it", "By voice, text, the camera or a photo. No titles, folders or tags.")
         Line()
-        InfoRow(Icons.Outlined.Search, t.link, "Ask in your own words", "“What did I promise Tom?” It answers from your notes, and shows why.")
+        InfoRow(Icons.Outlined.Search, t.link, "It answers and acts", "“What did I promise Tom?” It answers from what you told it, and sets alarms, reminders and texts.")
         Line()
-        InfoRow(Icons.Outlined.Lock, t.ok, "It stays on this phone", "The AI runs here. No account and no cloud.")
+        InfoRow(Icons.Outlined.Lock, t.ok, "It never leaves this phone", "The AI runs here. Once set up, it works without the internet. No account.")
     }
 }
 
