@@ -63,13 +63,16 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     var restored = false
     /** "Asking about: …" — where a note or insight was pinned; drawn as a marker in the stream, not a question. */
     var marker: String? = null
-    /** A saved turn's one-line record of what can't come back live (a phone command, a health answer…). */
     /** A "near" answer's places (maps/NearbyAsk), shown as a card with a small map. */
     var nearby by mutableStateOf<app.nodel.maps.Maps.Focus?>(null)
     /** The places a near answer (or a follow-up to one) is about, for the next message's follow-up; not saved. */
     var places: app.nodel.maps.PlacesContext? = null
-    var pastReply: String? = null
-    var pastFoot: String? = null
+    /**
+     * The reply as one text, and a saved turn's one-line record of what can't come back live (a phone command, a health
+     * answer…). Watched, so a reply that arrives after the answer is first drawn (one a model writes) appears at once.
+     */
+    var pastReply by mutableStateOf<String?>(null)
+    var pastFoot by mutableStateOf<String?>(null)
     /** What a graph agent's query found, before the agent wrote its reply for the question (agent/AgentReplyModel). */
     var found: String? = null
     /** The same as labelled facts, one a line: what the agent's reply is written from. */
