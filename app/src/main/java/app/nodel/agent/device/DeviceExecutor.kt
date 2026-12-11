@@ -124,14 +124,17 @@ class DeviceExecutor(private val context: Context) {
             }
             DeviceTool.SHOW_MAP -> {
                 val q = a["query"].orEmpty()
-                if (start(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q)))) ||
-                    start(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(q))))) DeviceResult.Opened("Opened $q in Maps")
+                val name = a["label"] ?: q
+                // A saved place is its coordinates: a pin with its name ("geo:0,0?q=lat,lon(Seafront Dental Practice)").
+                val geo = if (COORDS.matches(q)) "$q($name)" else q
+                if (start(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(geo)))) ||
+                    start(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(q))))) DeviceResult.Opened("Opened $name in Maps")
                 else DeviceResult.Failed("No maps app found.")
             }
             DeviceTool.DIRECTIONS -> {
                 val d = a["destination"].orEmpty()
                 val url = "https://www.google.com/maps/dir/?api=1&destination=${Uri.encode(d)}&travelmode=${a["mode"] ?: "driving"}"
-                if (start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))) DeviceResult.Opened("Opened directions to $d") else DeviceResult.Failed("No maps app found.")
+                if (start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))) DeviceResult.Opened("Opened directions to ${a["label"] ?: d}") else DeviceResult.Failed("No maps app found.")
             }
             DeviceTool.OPEN_WIFI -> if (start(Intent(Settings.Panel.ACTION_WIFI)) || start(Intent(Settings.ACTION_WIFI_SETTINGS))) DeviceResult.Opened("Opened Wi-Fi settings") else DeviceResult.Failed("Couldn't open Wi-Fi settings.")
             DeviceTool.OPEN_SETTINGS -> {
@@ -544,6 +547,8 @@ class DeviceExecutor(private val context: Context) {
     }
 
     private companion object {
+        // "50.820800,-0.145200": a saved place's coordinates, as PlaceFinder gives them.
+        val COORDS = Regex("^-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?$")
         val TIME: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.UK)
         val MUSIC_APPS = mapOf("spotify" to "com.spotify.music", "youtube music" to "com.google.android.apps.youtube.music",
             "yt music" to "com.google.android.apps.youtube.music", "apple music" to "com.apple.android.music", "deezer" to "deezer.android.app",

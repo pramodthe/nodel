@@ -40,7 +40,31 @@ class DeviceAgent(
      * @param useDecider False skips d1, to measure the language model alone.
      */
     suspend fun understand(request: String, now: LocalDateTime = LocalDateTime.now(), useRules: Boolean = true,
-                           useDecider: Boolean = true): Understanding {
+                           useDecider: Boolean = true): Understanding = located(understood(request, now, useRules, useDecider))
+
+    /**
+     * Finds where a place the user names is, from what Nodel knows ([app.nodel.places.PlaceFinder]); set by AppGraph, null
+     * in tests, where Maps gets the words as typed.
+     */
+    var places: (suspend (String) -> app.nodel.places.PlaceFinderRules.Result?)? = null
+
+    // A map or directions plan goes to the place memory knows ("my dentist" → the user's dentist), with where Nodel knew it
+    // from shown on the card; a home memory has no address for is said, not sent to Maps.
+    private suspend fun located(u: Understanding): Understanding {
+        val plan = (u as? Understanding.Ready)?.plan ?: return u
+        val key = when (plan.tool) { DeviceTool.SHOW_MAP -> "query"; DeviceTool.DIRECTIONS -> "destination"; else -> return u }
+        val asked = plan.text[key] ?: return u
+        return when (val r = places?.invoke(asked)) {
+            null -> u
+            is app.nodel.places.PlaceFinderRules.Result.Missing -> Understanding.NotUnderstood(r.why)
+            is app.nodel.places.PlaceFinderRules.Result.Found -> Understanding.Ready(plan.copy(
+                summary = if (plan.tool == DeviceTool.DIRECTIONS) "Directions to ${r.label}" else "Show ${r.label} on the map",
+                detail = listOfNotNull(plan.detail, r.why.replaceFirstChar { it.uppercase() }).joinToString(" · "),
+                text = plan.text + mapOf(key to r.maps, "label" to r.label)))
+        }
+    }
+
+    private suspend fun understood(request: String, now: LocalDateTime, useRules: Boolean, useDecider: Boolean): Understanding {
         if (useRules) DeviceRules.parse(request)?.let { return DeviceValidator.validate(it, now) }
         if (useDecider && ai.decider.isInstalled()) return withDecider(request, now)
         val r = try { ai.deviceIntent(request, today(now)) } catch (e: AiException) {
@@ -85,7 +109,7 @@ class DeviceAgent(
 
     /** One understanding per step: several when the rules split the message ("turn on the torch and set a timer for 5 minutes"). */
     suspend fun understandAll(request: String, now: LocalDateTime = LocalDateTime.now()): List<Pair<String, Understanding>> =
-        DeviceRules.steps(request)?.map { it.text to DeviceValidator.validate(it.call, now) } ?: listOf(request to understand(request, now))
+        DeviceRules.steps(request)?.map { it.text to located(DeviceValidator.validate(it.call, now)) } ?: listOf(request to understand(request, now))
 
     /** Runs a plan and writes the audit entry (with an undo payload when Android allows one). */
     suspend fun run(plan: DevicePlan, fallback: Boolean = false): Pair<DeviceResult, Long?> {

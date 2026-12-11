@@ -162,7 +162,12 @@ class AppGraph private constructor(val context: Context) {
     /** "Did I keep my promises?" answered from that graph. */
     val keptAsk = app.nodel.agent.loop.KeptAsk(memory, outcomesGraph)
     val historyAsk = app.nodel.history.HistoryAsk(memory, db)
-    val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d -> agent.deviceUndo = { d.undo(it) } }
+    /** Where a place the user names is, from what Nodel knows: map and directions requests use it. */
+    val placeFinder by lazy { app.nodel.places.PlaceFinder(this) }
+    val device = app.nodel.agent.device.DeviceAgent(context, db, ai, agent).also { d ->
+        agent.deviceUndo = { d.undo(it) }
+        d.places = { placeFinder.find(it) }
+    }
 
     private fun start() {
         // The opt-in morning brief survives "Delete everything" (which cancels all scheduled work) and app updates.
