@@ -447,6 +447,16 @@ function ready() {
     .catch((e) => { $("map-status").textContent = "Couldn't load the map: " + e.message; });
   $("ask").onsubmit = (e) => { e.preventDefault(); show($("q").value); };
   $("run").onclick = runCypher;
+  // Why Relate: each point's link scrolls to its section (a plain anchor) and, once the graph is loaded, tries it there.
+  const chip = (box, label) => [...document.querySelectorAll(`#${box} .chip`)].find((b) => (b.dataset.label || b.textContent) === label);
+  for (const a of document.querySelectorAll("#why a[data-ask], #why a[data-person], #why a[data-sample], #why a[data-chip]")) {
+    a.addEventListener("click", () => {
+      if (a.dataset.ask) { $("q").value = a.dataset.ask; show(a.dataset.ask); }
+      if (a.dataset.person) showCard(a.dataset.person);
+      if (a.dataset.sample) chip("samples", a.dataset.sample)?.click();
+      if (a.dataset.chip) chip("map-chips", a.dataset.chip)?.click();   // the map loads after the graph: until then, it only scrolls
+    });
+  }
 }
 
 function show(question) {

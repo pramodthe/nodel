@@ -37,6 +37,13 @@ section { background: var(--card); border-radius: var(--r-card); box-shadow: var
 .hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 16px; max-width: 78ch; }
 strong { font-weight: 600; }
 
+/* Why Relate: one tile per reason, each with something to try further down the page. */
+.why-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.why-list li { background: var(--fill); border-radius: var(--r-inner); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.why-list strong { font-size: 14px; line-height: 20px; }
+.why-list p { margin: 0; color: var(--muted); font-size: 12px; line-height: 17px; }
+.why-list a { margin-top: auto; padding-top: 6px; font-size: 12px; line-height: 16px; font-weight: 500; }
+
 /* Fields: a quiet fill inside a white card, as the app's. */
 form { display: flex; gap: 8px; }
 input, textarea {
@@ -126,6 +133,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 @media (max-width: 560px) {
   section { padding: 16px; }
+  .why-list { grid-template-columns: 1fr; }
   form { flex-direction: column; }
   .graph { height: 520px; }
   #map { height: 420px; }

@@ -25,6 +25,46 @@
   </header>
 
   <main>
+    <section id="why" aria-labelledby="why-h">
+      <h2 id="why-h">Why Relate</h2>
+      <p class="hint">Nodel keeps Maya's memory in <a href="https://github.com/relatedb/relate">Relate</a>, Neo4j's embedded graph
+        database, inside the app on her phone. Each point has something to try on this page.</p>
+      <ul class="why-list">
+        <li><strong>A graph database inside the app</strong>
+          <p>Relate runs in Nodel's own process, with no server: with no network, the whole memory is still there and answers
+            Cypher. This page runs the same engine, as WebAssembly.</p>
+          <a href="#cy-h" data-sample="Who knows whom">Run a query</a></li>
+        <li><strong>One file per store, like drives</strong>
+          <p>Memory, the map, a weekly backup and each export are separate Relate files. Each can be copied or handed over by
+            itself, and read without Nodel: a laptop's <code>relate</code> tool opens it.</p>
+          <a href="#file-h">Get Maya's memory file</a></li>
+        <li><strong>A map that needs no internet</strong>
+          <p>OpenStreetMap's streets around Maya's places are a graph in a Relate file of their own. "Cafés near me" is one query
+            on a point index, and walks follow the streets.</p>
+          <a href="#map-h" data-chip="Cafés">Find cafés near Maya</a></li>
+        <li><strong>Secrets that stay on the phone</strong>
+          <p>Passwords, codes and ID numbers are records copied exactly as written, shown but never spoken in Live, and left out
+            of an export unless chosen, as they are out of this one.</p>
+          <a href="#about">What this page leaves out</a></li>
+        <li><strong>A model picks the query; Cypher answers</strong>
+          <p>For health and money questions a small model only chooses one of a few fixed queries, so amounts and dates come from
+            the graph: 100% of key points, against 45% and 60% from the documents and notes. Here, rules choose.</p>
+          <a href="#ask-h" data-ask="What happened with Halcyon over time?">Ask one and see its Cypher</a></li>
+        <li><strong>Facts with dates</strong>
+          <p>Each fact keeps when it began, when it ended and what replaced it, so a question about January gets January's
+            answer.</p>
+          <a href="#ask-h" data-ask="Where will I live from January?">Where will I live from January?</a></li>
+        <li><strong>Questions that follow links</strong>
+          <p>Memory's links work out who "Daniel's sister" is, and a note about Gemma counts for Halcyon in a pattern because the
+            graph says she works there.</p>
+          <a href="#ask-h" data-ask="When did I meet Daniel's sister?">When did I meet Daniel's sister?</a></li>
+        <li><strong>Every fact traceable</strong>
+          <p>A fact keeps its exact quote and the note it came from, and Relate's graph type refuses a record that breaks its
+            agent's ontology.</p>
+          <a href="#who-h" data-person="Priya">See Priya's facts and notes</a></li>
+      </ul>
+    </section>
+
     <section aria-labelledby="graph-h">
       <h2 id="graph-h">The graph</h2>
       <p class="hint">The page Nodel's Memory screen shows: Maya's people, places and things (circles), and what Nodel's agents read
@@ -114,7 +154,7 @@ ORDER BY since</textarea>
     </section>
   </main>
 
-  <footer>
+  <footer id="about">
     <p>Maya and everything she wrote are synthetic, the same notes as <code>testdata/maya</code> in Nodel's repository. Left out of
       this export: the records Nodel's Personal agent keeps (ID numbers, passwords, addresses), the Ask chat, and the notes' vectors.
       The notes keep Maya's words, so a note that gives her made-up NHS number still shows it. The map's streets and places are
