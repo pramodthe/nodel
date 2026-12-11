@@ -27,6 +27,21 @@ Every fact is backed by an exact quote from your own note.
 
 Every note and document is a **source** of that graph: edit a note and memory follows, delete it and memory forgets only what it taught. Ask, and Nodel answers on the phone from your own notes, with the graph showing it where to look, and cites them ([how it works](#architecture), [the models](#the-models-what-runs-where-and-why)).
 
+### Why Relate
+
+Nodel stands on [Relate](https://github.com/relatedb/relate), Neo4j's embedded graph database: through [relate-memory](https://github.com/pramodthe/relate-memory), the author's own memory library, and directly from each agent. What that makes possible:
+
+- **A graph database inside the app.** Relate runs in Nodel's own process, with no server to reach: a phone with no network still has its whole memory and can query it in Cypher. Nodel uses Relate's official Android package (`ai.relatedb:relate-android` 1.6.0), which Neo4j built from the recipe and loader change the author gave in [relatedb/relate#957](https://github.com/relatedb/relate/issues/957). The same engine rebuilds Maya's memory in your browser ([the live demo](https://pramodthe.github.io/nodel/), on Relate's WebAssembly build) and opens an export on a laptop ([how the app talks to Relate](#how-the-app-talks-to-relate)).
+- **Files that stack like drives.** Each store is one Relate file: `memory.rl` (what Nodel knows about you), `my-map.rl` (the streets around your places), a weekly backup, and exports made of the blocks you choose. Each can be copied, kept or handed over by itself. What is in them is plain graph data you can read without Nodel or its models: a laptop's `relate` tool queries an export in Cypher, and Relate's read-only MCP server lets another assistant answer from it ([how](docs/memory-on-laptop.md)).
+- **A small model picks a query, and Cypher gives the answer.** For health and money questions, d1-2B only chooses one of a few fixed Cypher functions (8 for Health, 12 for Finance) and code fills in the names from the graph, so the amounts, dates and results in a reply are the graph's. Health questions score 100% of key points from the graph, against 45% when the same answers are re-read from the documents; Finance 100% against 60% from the notes ([results](#results-at-a-glance)).
+- **Facts with dates.** Every fact keeps when it became true, when it ended and what replaced it. So Nodel answers "Where will I live from January?" and "Who was my contact at Halcyon in June?", and a move planned for 9 January isn't true before that day.
+- **Questions that follow links.** "Daniel's sister" is Rosa because memory links them; a pattern counts a note about Gemma for Halcyon because the graph says she works there; and "which notes did Finance read Halcyon's invoices from, and who else do they mention?" is one Cypher query.
+- **Every fact traceable, every record checked.** A fact keeps its exact quote and the note it came from, and each agent's record is joined to the note it was read from, so deleting a note forgets only what it taught. Each agent's ontology (Neo4j Ontology Graph Spec) is added to Relate's graph type, which then refuses a lab result that isn't a number.
+- **A map that works with no internet.** OpenStreetMap's streets around your places are a graph in a Relate file of their own: junctions, stretches of street, house numbers and named places, on Relate's point indexes. "Restaurants near me" is one query on the point index, and distances are walked along the streets, not drawn as a straight line. For Maya's four places that is 53,219 stretches of street, 63,972 addresses and 2,526 named places in 73 MB, built on the phone in 78 s. Two limits: the walk itself is worked out in Kotlin, because Relate's `SHORTEST` counts streets, not metres; and the map is only as complete as OpenStreetMap, which often has a street but not its house numbers.
+- **Secrets that stay on one device.** A Wi-Fi password, a door code or an NHS number is a record in Personal's part of the graph, copied exactly as written: rules find it, and no model writes a value. It sits in the app's private storage with Android backups off, is shown but never spoken in Live, and stays out of an export unless you put it in.
+
+In use from Relate: Cypher, graph types from ontologies, point indexes, vector and full-text indexes (through relate-memory), the Android package, the WebAssembly build, the `relate` tool and the read-only MCP server.
+
 **Everything runs on the phone. Nothing you write leaves it.**
 
 - **Five small Liquid AI models, each doing what it is good at.** **LFM3-1.7B** writes (answers, names, the fields of a request), **d1-2B** decides (is this fact stated? which agent? which phone action?), **LFM2.5-Embedding** finds notes and memories by meaning, **LFM3-Omni-2B** reads the text in photos and documents and hears your voice, and **LFM3-VL-2B** looks at meal photos (optional). They run in llama.cpp inside the app, on the Snapdragon NPU. An optional sixth, **GLiNER2.5 base** (194M parameters, on the CPU), marks the names in a note for memory.
@@ -78,6 +93,7 @@ The full tables and caveats are under [Benchmarks](#benchmarks-reference-device-
 
 ## Contents
 
+- [Why Relate](#why-relate): what the graph database makes possible, in eight points
 - [Why](#why)
 - [Nodel as a persistent agent](#nodel-as-a-persistent-agent): always on, a goal of its own, better from past runs, many surfaces, and its limits
 - [A tour of the app](#a-tour-of-the-app)
