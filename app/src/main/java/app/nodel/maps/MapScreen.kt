@@ -4,23 +4,40 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +47,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -41,10 +60,13 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.nodel.AppGraph
@@ -57,32 +79,26 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * The map of the user's places, drawn on the phone from their map's street graph ([Maps.view]): no map tiles, nothing
- * fetched. Streets around home in three weights, the places Nodel knows as pins; drag to move, pinch to zoom, tap a pin
- * for what it is and how far it is from home. Without a map yet, it says how to get one.
+ * Nodel's map, laid out the way a maps app is: the streets drawn on the phone from the user's own map (no tiles,
+ * nothing fetched), the places Nodel knows as pins, chips to find restaurants, cafés, pharmacies… around the user (or
+ * the middle of the map), the places found numbered on the map and in a row of cards along the bottom (Walk draws the
+ * way there; Directions opens the phone's maps app), and a button to come back to where the user is. Opened from a
+ * "near" answer in Ask, it shows that answer. Without a map yet, it says how to get one.
  */
 @Composable
 fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
     val t = LocalTokens.current
-    val ctx = LocalContext.current
-    // The last "near" answer in Ask ("Restaurants near you"), for half an hour: the map centres on it and pins what it found.
+    // The last "near" answer in Ask ("Cafés near you"), for half an hour: the map opens on it.
     val focus = remember { graph.maps.focus?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 } }
     val view by produceState<Result<MapView?>?>(null) {
-        val t0 = System.nanoTime()
         val wanted = runCatching { graph.placeFinder.wanted() }
-        android.util.Log.i(Maps.TAG, "view: places from memory (${(System.nanoTime() - t0) / 1_000_000} ms)")
-        val found = focus?.let { f ->
-            fun at(la: Double, lo: Double) = "%.6f,%.6f".format(Locale.ROOT, la, lo)
-            listOfNotNull(if (f.anchor == "you") app.nodel.places.PlaceFinderRules.Wanted("You", at(f.lat, f.lon), "you", "Where you are") else null) +
-                f.places.map { p -> app.nodel.places.PlaceFinderRules.Wanted(p.name, at(p.lat, p.lon), "near",
-                    "${p.kind.replace('_', ' ').replaceFirstChar { it.uppercase() }}, " +
-                        (p.walk?.let { "${WalkRules.distance(it)} walk from ${f.anchor} (${WalkRules.minutes(it)})" } ?: "${WalkRules.distance(p.straight)} from ${f.anchor}")) }
-        }.orEmpty()
-        value = wanted.mapCatching { graph.maps.view(found + it, centre = focus?.let { f -> f.lat to f.lon }) }
+        value = wanted.mapCatching { graph.maps.view(it, centre = focus?.let { f -> f.lat to f.lon }) }
     }
+    val me by produceState<Pair<Double, Double>?>(null) { value = runCatching { graph.maps.here() }.getOrNull() }
+    var title by remember { mutableStateOf(focus?.title) }
     Column(Modifier.fillMaxSize().background(t.canvas).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.padding(horizontal = 16.dp)) {
-            PageHeader("Map", focus?.let { "${it.title}, from your map on this phone" } ?: "Your places on OpenStreetMap's streets, drawn on this phone", onBack = onBack)
+            PageHeader("Map", title?.let { "$it, from your map on this phone" } ?: "Your places on OpenStreetMap's streets, drawn on this phone", onBack = onBack)
         }
         when (val v = view) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -90,13 +106,7 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
                 onSuccess = { m ->
                     if (m == null) Text("No map yet. Turn on “Download maps for my places” in You → Places, on Wi-Fi.",
                         style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
-                    else MapCanvas(m, walk = graph.maps::walk,
-                        // Opened from a "near" answer: zoomed so the places it found fill the screen.
-                        fit = focus?.places?.maxOfOrNull { it.straight }?.let { (it + 120.0).coerceAtLeast(250.0).toFloat() },
-                        onDirections = { p ->
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
-                            "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking".format(Locale.ROOT, p.lat, p.lon))))
-                    })
+                    else MapBody(graph, m, focus, me, onTitle = { title = it })
                 },
                 onFailure = { Text("Couldn't open the map: ${it.message}", modifier = Modifier.padding(16.dp), color = t.danger) },
             )
@@ -105,54 +115,76 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double) -> Maps.Route?, fit: Float? = null, onDirections: (MapView.Pin) -> Unit) {
+private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Double, Double>?, onTitle: (String?) -> Unit) {
     val t = LocalTokens.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     val measurer = rememberTextMeasurer()
-    // The streets as three paths in metres, built once; drawing scales them.
+    val k = cos(Math.toRadians(m.lat0))
+    fun x(lon: Double) = ((lon - m.lon0) * k * 111_320).toFloat()
+    fun y(lat: Double) = (-(lat - m.lat0) * 110_574).toFloat()
     val paths = remember(m) {
         List(3) { Path() }.also { ps -> m.streets.forEach { l -> val p = ps[l.kind]; p.moveTo(l.yx[1], l.yx[0]); for (i in 2 until l.yx.size step 2) p.lineTo(l.yx[i + 1], l.yx[i]) } }
     }
-    var scale by remember { mutableFloatStateOf(0f) } // pixels per metre
+    var results by remember { mutableStateOf(focus) }
+    var chip by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<Int?>(null) }        // a place found
+    var pin by remember { mutableStateOf<MapView.Pin?>(null) }   // one of the user's own places
+    var route by remember { mutableStateOf<Pair<String, Maps.Route?>?>(null) }
+    var walking by remember { mutableStateOf<String?>(null) }
+    var scale by remember { mutableFloatStateOf(0f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    var picked by remember { mutableStateOf<MapView.Pin?>(null) }
+    var area by remember { mutableStateOf(IntSize.Zero) }
+    val cards = rememberLazyListState()
     val home = m.pins.firstOrNull { it.kind == "home" }
-    val scope = rememberCoroutineScope()
-    // The walk from home to a pin, once asked for; null while there's none or it's being worked out.
-    var route by remember { mutableStateOf<Pair<MapView.Pin, Maps.Route?>?>(null) }
-    var walking by remember { mutableStateOf<MapView.Pin?>(null) }
+    fun colour(kind: String): Color = when (kind) { "home" -> t.link; "saved" -> t.violet; "person" -> t.amber; else -> t.ok }
+    fun centreOn(lat: Double, lon: Double) { if (scale > 0f) offset = Offset(-x(lon) * scale, -y(lat) * scale) }
+    // Opened on a "near" answer: zoomed so its places fill the screen.
+    fun fit(f: Maps.Focus?) = f?.places?.maxOfOrNull { it.straight }?.let { (it + 120.0).coerceAtLeast(250.0).toFloat() }
     val routePath = remember(route) {
-        route?.second?.let { r ->
-            val k = cos(Math.toRadians(m.lat0))
-            Path().apply {
-                for (i in 0 until r.points.size step 2) {
-                    val x = ((r.points[i + 1] - m.lon0) * k * 111_320).toFloat(); val y = (-(r.points[i] - m.lat0) * 110_574).toFloat()
-                    if (i == 0) moveTo(x, y) else lineTo(x, y)
-                }
-            }
+        route?.second?.let { r -> Path().apply { for (i in 0 until r.points.size step 2) { val px = x(r.points[i + 1]); val py = y(r.points[i]); if (i == 0) moveTo(px, py) else lineTo(px, py) } } }
+    }
+    LaunchedEffect(picked) { picked?.let { i -> runCatching { cards.animateScrollToItem(i) } } }
+
+    // Places of a kind around the user, or the middle of the map ("search this area").
+    fun search(label: String, kinds: List<String>, plural: String) {
+        chip = label; busy = true; picked = null; pin = null; route = null
+        val (lat, lon, near) = me?.let { Triple(it.first, it.second, "you") }
+            ?: Triple(m.lat0 - (-offset.y / scale) / 110_574.0, m.lon0 + (-offset.x / scale) / (k * 111_320.0), "here")
+        scope.launch {
+            val found = runCatching { graph.maps.nearby(lat, lon, kinds, radiusM = 1_500.0, limit = 8) }.getOrDefault(emptyList())
+            val f = Maps.Focus("${plural.replaceFirstChar { it.uppercase() }} near $near", lat, lon, near, found)
+            results = f; graph.maps.focus = f; onTitle(f.title); busy = false
+            fit(f)?.let { r -> if (area.width > 0) scale = min(area.width, area.height) / (2 * r) }
+            centreOn(lat, lon)
         }
     }
-    fun colour(kind: String): Color = when (kind) { "home" -> t.link; "saved" -> t.violet; "person" -> t.amber; "near" -> t.danger; "you" -> t.text; else -> t.ok }
+    fun walkTo(name: String, lat: Double, lon: Double, fromLat: Double, fromLon: Double) {
+        walking = name
+        scope.launch { route = name to runCatching { graph.maps.walk(fromLat, fromLon, lat, lon) }.getOrNull(); walking = null }
+    }
+    fun directions(lat: Double, lon: Double) = runCatching {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking".format(Locale.ROOT, lat, lon))))
+    }
 
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().clipToBounds()
-            // About 1.2 km each way, or the places a "near" answer found.
-            .onSizeChanged { area = it; if (scale == 0f) scale = min(it.width, it.height) / (fit?.let { f -> 2 * f } ?: 2_400f) }
+            .onSizeChanged { area = it; if (scale == 0f) scale = min(it.width, it.height) / (fit(results)?.let { r -> 2 * r } ?: 2_400f) }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     val c = Offset(area.width / 2f, area.height / 2f)
-                    // Zoom about the fingers: the point under them stays put.
-                    val newScale = (scale * zoom).coerceIn(0.02f, 8f)
-                    val k = newScale / scale
-                    offset = (offset - (centroid - c)) * k + (centroid - c) + pan
-                    scale = newScale
+                    val n = (scale * zoom).coerceIn(0.02f, 8f); val r = n / scale
+                    offset = (offset - (centroid - c)) * r + (centroid - c) + pan; scale = n
                 }
             }
-            .pointerInput(m) {
+            .pointerInput(m, results) {
                 detectTapGestures { tap ->
                     val c = Offset(area.width / 2f, area.height / 2f) + offset
-                    picked = m.pins.minByOrNull { p -> hypot(c.x + p.x * scale - tap.x, c.y + p.y * scale - tap.y) }
-                        ?.takeIf { p -> hypot(c.x + p.x * scale - tap.x, c.y + p.y * scale - tap.y) < 32.dp.toPx() }
+                    fun d(lat: Double, lon: Double) = hypot(c.x + x(lon) * scale - tap.x, c.y + y(lat) * scale - tap.y)
+                    val near = results?.places?.withIndex()?.minByOrNull { d(it.value.lat, it.value.lon) }?.takeIf { d(it.value.lat, it.value.lon) < 30.dp.toPx() }
+                    val mine = m.pins.minByOrNull { d(it.lat, it.lon) }?.takeIf { d(it.lat, it.lon) < 30.dp.toPx() }
+                    if (near != null) { picked = near.index; pin = null } else { pin = mine; if (mine != null) picked = null }
                 }
             }) {
             if (scale == 0f) return@Canvas
@@ -162,55 +194,126 @@ private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double)
                 if (scale > 0.25f) drawPath(paths[MapView.PATH], t.faint, style = Stroke(1.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 if (scale > 0.06f) drawPath(paths[MapView.MINOR], t.line, style = Stroke(2.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 drawPath(paths[MapView.MAJOR], t.muted.copy(alpha = 0.55f), style = Stroke(3.5f * density / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                routePath?.let { drawPath(it, t.link, style = Stroke(5.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+                routePath?.let { drawPath(it, Color(0xFF1A73E8), style = Stroke(6.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
             }
-            // Home last, so it's on top; labels home first, and one that would overlap a label already drawn is left out.
-            val order = m.pins.sortedBy { if (it.kind == "home") 1 else 0 }
-            for (p in order) {
-                val at = Offset(c.x + p.x * scale, c.y + p.y * scale)
-                if (at.x < -50 || at.y < -50 || at.x > area.width + 50 || at.y > area.height + 50) continue
-                drawCircle(Color.White, 9.dp.toPx(), at)
-                drawCircle(colour(p.kind), 7.dp.toPx(), at)
-            }
+            fun at(lat: Double, lon: Double) = Offset(c.x + x(lon) * scale, c.y + y(lat) * scale)
             val taken = mutableListOf<androidx.compose.ui.geometry.Rect>()
-            for (p in order.reversed()) {
-                if (scale <= 0.15f && p != picked && p.kind != "home") continue
-                val at = Offset(c.x + p.x * scale, c.y + p.y * scale)
-                val text = measurer.measure(p.label, TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = t.text))
-                val box = androidx.compose.ui.geometry.Rect(at + Offset(11.dp.toPx(), -8.dp.toPx()),
-                    androidx.compose.ui.geometry.Size(text.size.width.toFloat(), text.size.height.toFloat()))
-                if (taken.any { it.overlaps(box) }) continue
+            fun label(text: String, p: Offset, bold: Boolean = false) {
+                val tl = measurer.measure(text, TextStyle(fontSize = 12.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium, color = t.text))
+                val box = androidx.compose.ui.geometry.Rect(p + Offset(13.dp.toPx(), -8.dp.toPx()), androidx.compose.ui.geometry.Size(tl.size.width.toFloat(), tl.size.height.toFloat()))
+                if (taken.any { it.overlaps(box) }) return
                 taken += box
-                drawText(text, topLeft = box.topLeft)
+                drawRoundRect(t.card.copy(alpha = 0.85f), box.topLeft - Offset(3f, 1f), androidx.compose.ui.geometry.Size(box.width + 6f, box.height + 2f), androidx.compose.ui.geometry.CornerRadius(6f))
+                drawText(tl, topLeft = box.topLeft)
+            }
+            // The user's own places, home on top.
+            val order = m.pins.sortedBy { if (it.kind == "home") 1 else 0 }
+            order.forEach { p -> val o = at(p.lat, p.lon); drawCircle(Color.White, 9.dp.toPx(), o); drawCircle(colour(p.kind), 7.dp.toPx(), o) }
+            // Where the user is, as a maps app shows it: a blue dot with a halo.
+            me?.let { (la, lo) -> val o = at(la, lo); drawCircle(Color(0x331A73E8), 20.dp.toPx(), o); drawCircle(Color.White, 9.dp.toPx(), o); drawCircle(Color(0xFF1A73E8), 7.dp.toPx(), o) }
+            // The places found, numbered as their cards are; the picked one red and bigger.
+            results?.let { f ->
+                if (f.anchor != "you") { val o = at(f.lat, f.lon); drawCircle(t.text, 5.dp.toPx(), o) }
+                f.places.withIndex().sortedBy { it.index == picked }.forEach { (i, p) ->
+                    val o = at(p.lat, p.lon); val r = (if (i == picked) 14 else 11).dp.toPx()
+                    drawCircle(Color.White, r + 2.dp.toPx(), o); drawCircle(if (i == picked) Color(0xFFD93025) else PlaceKinds.look(p.kind).colour, r, o)
+                    val n = measurer.measure("${i + 1}", TextStyle(fontSize = if (i == picked) 12.sp else 10.sp, fontWeight = FontWeight.Bold, color = Color.White))
+                    drawText(n, topLeft = o - Offset(n.size.width / 2f, n.size.height / 2f))
+                }
+                picked?.let { i -> f.places.getOrNull(i)?.let { p -> label(p.name, at(p.lat, p.lon), bold = true) } }
+            }
+            if (scale > 0.15f || results == null) order.reversed().forEach { p -> label(p.label, at(p.lat, p.lon)) }
+        }
+
+        // Chips along the top, as a maps app has them.
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlaceKinds.CHIPS.forEach { (label, kinds, plural) ->
+                val on = chip == label || (chip == null && results?.title?.startsWith(plural.replaceFirstChar { it.uppercase() }) == true)
+                val look = PlaceKinds.look(kinds.first())
+                Row(Modifier.shadow(3.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(if (on) t.text else t.card)
+                    .clickable(role = Role.Button) { search(label, kinds, plural) }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(look.icon, null, tint = if (on) t.canvas else look.colour, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                    Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) t.canvas else t.text)
+                }
             }
         }
         Text("© OpenStreetMap contributors", style = MaterialTheme.typography.labelSmall, color = t.muted,
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(t.canvas.copy(alpha = 0.8f)).padding(horizontal = 4.dp))
-        picked?.let { p ->
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(t.card, RoundedCornerShape(16.dp)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(p.label, style = MaterialTheme.typography.titleMedium)
-                Text(p.why, style = MaterialTheme.typography.bodyMedium, color = t.muted)
-                val away = home?.takeIf { it != p }?.let { h -> StreetGraph.metres(h.lat, h.lon, p.lat, p.lon) }
-                Text(listOfNotNull("Placed at ${p.how} on your map", away?.let { "${distance(it)} from home in a straight line" }).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall, color = t.muted)
-                val walked = route?.takeIf { it.first == p }
-                when {
-                    walking == p -> Text("Working out the walk on your map…", style = MaterialTheme.typography.bodyMedium)
-                    walked != null -> Text(walked.second?.let { r -> "${WalkRules.distance(r.metres)} on foot from home, about ${WalkRules.minutes(r.metres)}" }
-                        ?: "No way on foot from home on your map.", style = MaterialTheme.typography.bodyMedium, color = t.link)
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp, end = 8.dp).background(t.canvas.copy(alpha = 0.8f)).padding(horizontal = 4.dp))
+        if (busy) CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp)
+
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            // Back to where the user is.
+            me?.let { (la, lo) ->
+                Box(Modifier.align(Alignment.End).padding(end = 14.dp, bottom = 10.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(t.card)
+                    .clickable(role = Role.Button, onClickLabel = "Where I am") { if (area.width > 0) scale = min(area.width, area.height) / 1_000f; centreOn(la, lo) }
+                    .size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.MyLocation, "Where I am", tint = Color(0xFF1A73E8)) }
+            }
+            val f = results
+            if (f != null && f.places.isNotEmpty() && pin == null) {
+                LazyRow(state = cards, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(bottom = 12.dp)) {
+                    itemsIndexed(f.places) { i, p ->
+                        val look = PlaceKinds.look(p.kind)
+                        val walked = route?.takeIf { it.first == p.name }
+                        Column(Modifier.width(272.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(t.card)
+                            .clickable(role = Role.Button) { picked = i; centreOn(p.lat, p.lon) }.padding(14.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(38.dp).clip(CircleShape).background(look.colour.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
+                                    Icon(look.icon, null, tint = look.colour, modifier = Modifier.size(20.dp))
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("${i + 1}. ${p.name}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(listOf(look.name, p.walk?.let { "${WalkRules.distance(it)} · ${WalkRules.minutes(it)}" } ?: WalkRules.distance(p.straight)).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            when {
+                                walking == p.name -> Text("Working out the walk…", style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(top = 6.dp))
+                                walked != null -> Text(walked.second?.let { "Walk drawn: ${WalkRules.distance(it.metres)}, about ${WalkRules.minutes(it.metres)}" } ?: "No way on foot on your map.",
+                                    style = MaterialTheme.typography.bodySmall, color = Color(0xFF1A73E8), modifier = Modifier.padding(top = 6.dp))
+                            }
+                            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Pill(Icons.Outlined.DirectionsWalk, "Walk", strong = true) { picked = i; walkTo(p.name, p.lat, p.lon, f.lat, f.lon) }
+                                Pill(Icons.Outlined.Directions, "Directions") { directions(p.lat, p.lon) }
+                            }
+                        }
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (home != null && p != home && walked == null && walking != p) TextButton(onClick = {
-                        walking = p
-                        scope.launch { val r = runCatching { walk(home.lat, home.lon, p.lat, p.lon) }.getOrNull(); route = p to r; walking = null }
-                    }) { Text("Walk from home") }
-                    TextButton(onClick = { onDirections(p) }) { Text("Directions") }
-                    TextButton(onClick = { picked = null }) { Text("Close") }
+            }
+            // One of the user's own places: what it is, how far from home, the walk there.
+            pin?.let { p ->
+                val away = home?.takeIf { it != p }?.let { h -> StreetGraph.metres(h.lat, h.lon, p.lat, p.lon) }
+                val walked = route?.takeIf { it.first == p.label }
+                Column(Modifier.fillMaxWidth().padding(12.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(t.card).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(p.label, style = MaterialTheme.typography.titleMedium)
+                    Text(p.why, style = MaterialTheme.typography.bodyMedium, color = t.muted)
+                    away?.let { Text("${WalkRules.distance(it)} from home in a straight line", style = MaterialTheme.typography.bodySmall, color = t.muted) }
+                    when {
+                        walking == p.label -> Text("Working out the walk on your map…", style = MaterialTheme.typography.bodyMedium)
+                        walked != null -> Text(walked.second?.let { "${WalkRules.distance(it.metres)} on foot from home, about ${WalkRules.minutes(it.metres)}" }
+                            ?: "No way on foot from home on your map.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF1A73E8))
+                    }
+                    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (home != null && away != null && walked == null) Pill(Icons.Outlined.DirectionsWalk, "Walk from home", strong = true) { walkTo(p.label, p.lat, p.lon, home.lat, home.lon) }
+                        Pill(Icons.Outlined.Directions, "Directions") { directions(p.lat, p.lon) }
+                        TextButton(onClick = { pin = null }) { Text("Close") }
+                    }
                 }
             }
         }
     }
 }
 
-private fun distance(m: Double) = if (m < 1000) "${(m / 10).toInt() * 10} m" else "%.1f km".format(Locale.UK, m / 1000)
+@Composable
+private fun Pill(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, strong: Boolean = false, onClick: () -> Unit) {
+    val t = LocalTokens.current
+    val bg = if (strong) Color(0xFF1A73E8) else t.fill
+    val fg = if (strong) Color.White else Color(0xFF1A73E8)
+    Row(Modifier.clip(RoundedCornerShape(50)).background(bg).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
+    }
+}

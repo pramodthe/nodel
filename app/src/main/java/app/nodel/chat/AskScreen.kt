@@ -105,7 +105,7 @@ import java.time.ZoneId
 @Composable
 fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOpenNote: (Long) -> Unit, onOpenActions: () -> Unit = {},
               onShowGraph: (Set<Long>) -> Unit = {}, onOpenHealth: () -> Unit = {}, onLedger: () -> Unit = {},
-              attach: Attach? = null, listen: Boolean = false, type: Boolean = false, onConsumed: () -> Unit = {}) {
+              attach: Attach? = null, listen: Boolean = false, type: Boolean = false, onConsumed: () -> Unit = {}, onOpenMap: () -> Unit = {}) {
     val chat = viewModel { ChatViewModel(graph) }
     val t = LocalTokens.current
     val ctx = LocalContext.current
@@ -231,7 +231,8 @@ fun AskScreen(graph: AppGraph, initial: String? = null, onBack: () -> Unit, onOp
                         item(key = "q-${turn.at}") { Mine(turn) }
                         item(key = "a-${turn.at}") {
                             TurnAnswer(chat, graph, turn, onCite = { c -> if (!turn.restored) trace = c else if (c.result.noteId > 0) onOpenNote(c.result.noteId) },
-                                onOpenNote = onOpenNote, onOpenActions = onOpenActions, onOpenHealth = onOpenHealth, onLedger = onLedger, onAllow = ::allow)
+                                onOpenNote = onOpenNote, onOpenActions = onOpenActions, onOpenHealth = onOpenHealth, onLedger = onLedger, onAllow = ::allow,
+                                onOpenMap = onOpenMap)
                         }
                     }
                     if (session != null) items(session.lines.size, key = { "live-$it" }) { i -> LiveMessage(session.lines[i]) }

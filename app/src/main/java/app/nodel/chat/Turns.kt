@@ -64,6 +64,8 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     /** "Asking about: …" — where a note or insight was pinned; drawn as a marker in the stream, not a question. */
     var marker: String? = null
     /** A saved turn's one-line record of what can't come back live (a phone command, a health answer…). */
+    /** A "near" answer's places (maps/NearbyAsk), shown as a card with a small map. */
+    var nearby by mutableStateOf<app.nodel.maps.Maps.Focus?>(null)
     var pastReply: String? = null
     var pastFoot: String? = null
     /** What a graph agent's query found, before the agent wrote its reply for the question (agent/AgentReplyModel). */

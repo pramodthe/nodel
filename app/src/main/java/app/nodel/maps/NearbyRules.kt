@@ -88,6 +88,13 @@ object NearbyRules {
         return lead + head + "\n" + places.mapIndexed { i, p -> "${i + 1}. ${name(p)}, ${far(p)}" }.joinToString("\n") + "\nThey're on your map too: You → Map."
     }
 
+    /** One line over the places card: "Cafés near you: the nearest is The Blue Man, a 40 m walk (a minute)." */
+    fun lead(f: Maps.Focus): String {
+        val first = f.places.first()
+        return "${f.title}: the nearest is ${first.name}, " +
+            (first.walk?.let { "a ${WalkRules.distance(it)} walk (${WalkRules.minutes(it)})" } ?: "${WalkRules.distance(first.straight)} away") + "."
+    }
+
     // The user's own position, or a place as written: "my dentist", "Boots".
     private fun anchor(where: String): String? = where.trim().removePrefix("the ").takeIf { it.isNotEmpty() && !ME.matches(it) }
 }

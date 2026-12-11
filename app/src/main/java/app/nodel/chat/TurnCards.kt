@@ -81,9 +81,10 @@ import java.util.Locale
 @Composable
 internal fun TurnAnswer(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite: (Citation) -> Unit, onOpenNote: (Long) -> Unit,
                         onOpenActions: () -> Unit, onOpenHealth: () -> Unit, onLedger: () -> Unit,
-                        onAllow: (DeviceTurn, app.nodel.agent.device.DevicePlan, List<String>) -> Unit) {
+                        onAllow: (DeviceTurn, app.nodel.agent.device.DevicePlan, List<String>) -> Unit, onOpenMap: () -> Unit = {}) {
     val ctx = LocalContext.current
     turn.pastReply?.let { r -> Box(Modifier.padding(top = 8.dp)) { PastReply(r, turn.pastFoot) } }
+    turn.nearby?.let { f -> Box(Modifier.padding(top = 10.dp, start = ReplyIndent)) { app.nodel.maps.NearbyCard(f, graph, onOpenMap) } }
     (listOfNotNull(turn.device) + turn.moreDevices).forEach { d ->
         Box(Modifier.padding(top = 8.dp)) {
             DeviceCard(d,

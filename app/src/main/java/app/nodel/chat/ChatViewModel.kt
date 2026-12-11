@@ -589,10 +589,15 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     // "Near" questions and requests ("Restaurants near me", maps/NearbyAsk): the places on the user's own map near them, or
     // near a place Nodel knows, nearest walk first; worked out on the phone, with no internet. Its own sentences.
     private suspend fun nearbyRecords(turn: Turn): Boolean {
+        val asked = System.currentTimeMillis()
         val a = runCatching { graph.nearbyAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Nearby couldn't answer", it) }.getOrNull() ?: return false
         Log.i(ROUTER, "\"${turn.question}\" → NEARBY")
         turn.found = a
-        turn.pastReply = a
+        // With places found, a card shows them (a small map, each place with its walk) under a one-line reply; the full
+        // list stays the turn's saved reply.
+        val focus = graph.maps.focus?.takeIf { it.at >= asked && it.places.isNotEmpty() }
+        turn.nearby = focus
+        turn.pastReply = focus?.let { app.nodel.maps.NearbyRules.lead(it) } ?: a
         turn.pastFoot = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."
         return true
     }

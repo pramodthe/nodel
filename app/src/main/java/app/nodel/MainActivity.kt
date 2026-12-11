@@ -159,6 +159,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenNote = { noteId = it; screen = "detail" }, onOpenActions = { screen = "actions" },
                                 onShowGraph = { screen = "memory" },
                                 onOpenHealth = { healthStart = null; screen = "health" }, onLedger = { screen = "ledger" },
+                                onOpenMap = { screen = "map" },
                                 attach = pendingAttach, listen = pendingListen, type = pendingType,
                                 onConsumed = { attachRequest.value = null; listenRequest.value = false; typeRequest.value = false },
                                 )
