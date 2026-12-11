@@ -9,13 +9,13 @@
 **No Snapdragon phone? [Try Maya's memory in your browser](https://pramodthe.github.io/nodel/):** the memory graph Nodel keeps for its synthetic demo persona, rebuilt with Relate's WebAssembly build and asked about with the same rules as on the phone.
 
 <p>
-  <img src="docs/screens/ask-near-me.jpg" width="190" alt="Ask: restaurants near me, answered from the phone's own map with a small map, walking times and directions">
+  <img src="docs/screens/home.jpg" width="190" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
+  <img src="docs/screens/ask-near-me.jpg" width="190" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times and directions">
   <img src="docs/screens/map.jpg" width="190" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
-  <img src="docs/screens/pattern.jpg" width="190" alt="A pattern on Home: Halcyon comes up around missed doses and drained weeks, with the notes it rests on">
   <img src="docs/screens/memory-graph.jpg" width="190" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
 </p>
 
-*On the phone, with Maya's synthetic data: "restaurants near me" from Nodel's own offline map, the map, a pattern on Home, the memory graph.*
+*On the phone, with Maya's synthetic data: Home, "cafés near me" from Nodel's own offline map, the map, the memory graph.*
 
 **Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 

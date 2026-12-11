@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import app.nodel.AppGraph
 import app.nodel.core.ui.LocalTokens
 import app.nodel.core.ui.PageHeader
+import app.nodel.core.ui.pageWash
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.cos
@@ -96,7 +97,7 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
     }
     val me by produceState<Pair<Double, Double>?>(null) { value = runCatching { graph.maps.here() }.getOrNull() }
     var title by remember { mutableStateOf(focus?.title) }
-    Column(Modifier.fillMaxSize().background(t.canvas).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().pageWash(t).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.padding(horizontal = 16.dp)) {
             PageHeader("Map", title?.let { "$it, from your map on this phone" } ?: "Your places on OpenStreetMap's streets, drawn on this phone", onBack = onBack)
         }
@@ -168,7 +169,7 @@ private fun MapBody(graph: AppGraph, m: MapView, focus: Maps.Focus?, me: Pair<Do
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking".format(Locale.ROOT, lat, lon))))
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(t.canvas)) {
         Canvas(Modifier.fillMaxSize().clipToBounds()
             .onSizeChanged { area = it; if (scale == 0f) scale = min(it.width, it.height) / (fit(results)?.let { r -> 2 * r } ?: 2_400f) }
             .pointerInput(Unit) {
