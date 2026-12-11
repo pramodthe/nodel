@@ -203,6 +203,16 @@ object DebugHooks {
                     .onFailure { android.util.Log.w("NodelMaps", "query failed", it) }
             }
         }
+        // --ez patterns_dump true: the patterns in the notes (patterns/PatternRules), each with its card's lines, to logcat.
+        if (intent.getBooleanExtra("patterns_dump", false)) {
+            intent.removeExtra("patterns_dump")
+            graph.scope.launch {
+                runCatching { app.nodel.patterns.Patterns(graph).find() }.onSuccess { list ->
+                    android.util.Log.i("NodelPatterns", "${list.size} patterns")
+                    list.forEach { p -> app.nodel.patterns.PatternRules.lines(p, java.time.LocalDate.now()).forEach { android.util.Log.i("NodelPatterns", "  ${it.kind}: ${it.text}") } }
+                }.onFailure { android.util.Log.w("NodelPatterns", "patterns failed", it) }
+            }
+        }
         // --ez web_export true: Maya's memory graph as JSON for the web demo, and its graph page (memory/WebExport), to <external files>.
         if (intent.getBooleanExtra("web_export", false)) {
             intent.removeExtra("web_export")

@@ -266,7 +266,11 @@ class Brief(private val g: AppGraph, private val context: Context) {
         val week = WeekRules.weekShown(today)?.takeIf { !hidden("week:$it", today) }?.let { runCatching { WeekReview(g).review(it) }.getOrNull() }
         // What the user wrote this day a month or more ago, and what came of it, until "Got it".
         val otd = runCatching { OnThisDay(g).review(today) }.getOrNull()?.takeIf { !hidden(it.key, today) }
-        if (items.isEmpty() && week == null && otd == null) return emptyList()
+        // A pattern in the notes (patterns/PatternRules), the strongest not yet seen, until "Got it"; it comes back only
+        // when new notes change its counts.
+        val pattern = runCatching { app.nodel.patterns.Patterns(g).find() }.getOrNull()?.firstOrNull { !hidden(it.key, today) }
+            ?.let { WeekRules.Review(it.key, "A pattern, in your notes", app.nodel.patterns.PatternRules.lines(it, today)) }
+        if (items.isEmpty() && week == null && otd == null && pattern == null) return emptyList()
         val record = buildJsonObject {
             put("kind", "brief"); put("about", "today"); put("date", today.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)))
             put("items", JsonArray(items.map { i ->
@@ -291,11 +295,18 @@ class Brief(private val g: AppGraph, private val context: Context) {
                     put("lines", JsonArray(o.lines.map { l -> buildJsonObject { put("kind", l.kind); put("text", l.text) } }))
                 })
             }
+            pattern?.let { p ->
+                put("pattern", buildJsonObject {
+                    put("kind", "week"); put("key", p.key); put("title", p.title)
+                    put("lines", JsonArray(p.lines.map { l -> buildJsonObject { put("kind", l.kind); put("text", l.text) } }))
+                })
+            }
         })
         return GenUiEngine.compile(listOfNotNull(
             items.takeIf { it.isNotEmpty() }?.let { Part("brief", "DailyBrief", "d.brief", "Nodel suggests") },
             week?.let { Part("week", "WeekReview", "d.week", "Your week") },
             otd?.let { Part("otd", "WeekReview", "d.otd", "On this day") },
+            pattern?.let { Part("pattern", "WeekReview", "d.pattern", "A pattern") },
         ), d)
     }
 }
