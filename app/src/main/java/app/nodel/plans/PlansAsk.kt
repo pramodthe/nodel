@@ -90,7 +90,9 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         fun score(r: Rec) = (stems(listOfNotNull(r.what, r.sentence, r.context).joinToString(" ").lowercase()) intersect topic).size
         // "my next dentist appointment": from today on. "When am I seeing Priya?": from today on if anything is coming up.
         val next = NEXT.containsMatchIn(q)
-        val ahead = next || FUTURE.containsMatchIn(q)
+        // Seeing someone, unless it's in the past, is about what's coming: speech writes "When am I seeing Priya?" down as
+        // "When I'm seeing Priya.", and without "am I" every past plan with her was read out for 28 seconds.
+        val ahead = next || FUTURE.containsMatchIn(q) || (seeing && !PAST.containsMatchIn(q))
         fun onDays(r: Rec) = r.on != null && days.any { (d, _, month) -> if (month) r.on.year == d.year && r.on.month == d.month else r.on == d }
         // The records about the question's words: those with the most of them, and at least half. One shared word isn't
         // enough ("When is Priya moving out of her flat?" found the flat viewing), and then the notes answer.
@@ -224,7 +226,8 @@ class PlansAsk(private val memory: NodelMemory, private val decider: Decider, pr
         private val KEPT = Regex("\\b(?:did i keep|have i kept|did i do|have i done|did i finish|have i finished|did i send|have i sent)\\b")
         private val TIME_ASKED = Regex("\\bwhat time\\b|\\bat what time\\b|\\bhow late\\b")
         private val NEXT = Regex("\\b(?:next|upcoming|coming)\\b")
-        private val FUTURE = Regex("\\b(?:am i|are we|will i|will we|shall we|i'll|we'll|going to)\\b")
+        private val FUTURE = Regex("\\b(?:am i|are we|will i|will we|shall we|i'll|we'll|going to|i'm|i am|we're)\\b")
+        private val PAST = Regex("\\b(?:did|was|were|had|last|ago|saw|met|visited)\\b")
         private val SEEING = setOf("see", "meet", "catch", "visit", "hang", "out")
         private val TO_DO = Regex("\\b(?:need to|have to|must|to do|deadline|before the|by when)\\b")
         private val STOP = setOf("when", "what", "time", "date", "day", "until", "the", "and", "did", "does", "do", "is", "are", "was", "were", "my", "me", "you",
