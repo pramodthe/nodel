@@ -1,21 +1,27 @@
-<img src="app/src/main/res/drawable-nodpi/mascot.png" width="120" alt="Nodel's mascot, a small robot astronaut with a white helmet and big blue eyes">
+<div align="center">
 
-# Nodel — The personal assistant that never leaves your phone
+<img src="app/src/main/res/drawable-nodpi/mascot.png" width="140" alt="Nodel's mascot, a small robot astronaut with a white helmet and big blue eyes">
+
+# Nodel
+
+### The personal assistant that never leaves your phone
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE) ![Android 12+, arm64](https://img.shields.io/badge/Android-12%2B%20arm64-3DDC84?logo=android&logoColor=white) ![Every model on the phone](https://img.shields.io/badge/AI-every%20model%20on%20the%20phone-0E7C86) ![Kotlin and Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white) [![Memory: Relate graph](https://img.shields.io/badge/memory-Relate%20graph%20%C2%B7%20Cypher-4C8EDA)](https://github.com/pramodthe/relate-memory)
 
-*A node for your noodle.* Nodel was called Brain2 until December 2026.
+**[Website](https://pramodthe.github.io/nodel/) · [Try Maya's memory in your browser](https://pramodthe.github.io/nodel/demo.html) · [Why Relate](#why-relate) · [Setup](#setup)**
 
-**No Snapdragon phone? [Try Maya's memory in your browser](https://pramodthe.github.io/nodel/demo.html):** the memory graph Nodel keeps for its synthetic demo persona, rebuilt with Relate's WebAssembly build and asked about with the same rules as on the phone.
+No Snapdragon phone? The browser demo rebuilds the memory graph Nodel keeps for its synthetic demo persona, Maya, with Relate's WebAssembly build.
 
-<p>
-  <img src="docs/screens/home.jpg" width="190" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
-  <img src="docs/screens/ask-near-me.jpg" width="190" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times and directions">
-  <img src="docs/screens/map.jpg" width="190" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
-  <img src="docs/screens/memory-graph.jpg" width="190" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
-</p>
+<img src="docs/screens/home.jpg" width="190" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
+<img src="docs/screens/ask-near-me.jpg" width="190" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times and directions">
+<img src="docs/screens/map.jpg" width="190" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
+<img src="docs/screens/memory-graph.jpg" width="190" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
 
 *On the phone, with Maya's synthetic data: Home, "cafés near me" from Nodel's own offline map, the map, the memory graph.*
+
+*A node for your noodle. Nodel was called Brain2 until December 2026.*
+
+</div>
 
 **Talk to Nodel, show it things with the camera, or snap a photo. It remembers what matters, answers from what it knows, and gets things done: alarms, reminders, texts, directions. Once set up, it works without the internet, so you can trust it with the private stuff: your health, your money, your friends' secrets.** Nodel is a personal assistant for Android. Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
