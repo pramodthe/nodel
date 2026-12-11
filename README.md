@@ -1,6 +1,6 @@
 <img src="app/src/main/res/drawable-nodpi/mascot.png" width="120" alt="Nodel's mascot, a small robot astronaut with a white helmet and big blue eyes">
 
-# Nodel — Remembers for you. Tells no one.
+# Nodel — The personal assistant that never leaves your phone
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE) ![Android 12+, arm64](https://img.shields.io/badge/Android-12%2B%20arm64-3DDC84?logo=android&logoColor=white) ![Every model on the phone](https://img.shields.io/badge/AI-every%20model%20on%20the%20phone-0E7C86) ![Kotlin and Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white) [![Memory: Relate graph](https://img.shields.io/badge/memory-Relate%20graph%20%C2%B7%20Cypher-4C8EDA)](https://github.com/pramodthe/relate-memory)
 
@@ -17,7 +17,7 @@
 
 *On the phone, with Maya's synthetic data: Home, "cafés near me" from Nodel's own offline map, the map, the memory graph.*
 
-**Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
+**Talk to Nodel, show it things with the camera, or snap a photo. It remembers what matters, answers from what it knows, and gets things done: alarms, reminders, texts, directions. Once set up, it works without the internet, so you can trust it with the private stuff: your health, your money, your friends' secrets.** Nodel is a personal assistant for Android. Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
 - who and what is in your notes: people, places, organisations and things, and the facts between them, like "Rosa is Daniel's sister";
 - what is true now, and what it replaced;
