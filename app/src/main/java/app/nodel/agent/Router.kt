@@ -76,7 +76,27 @@ object RouterRules {
         return raw.endsWith("?") || QUESTION.containsMatchIn(n) || REQUEST.containsMatchIn(n)
     }
 
-    fun isSave(text: String) = SAVE_START.containsMatchIn(DeviceRules.norm(text))
+    /**
+     * A request to keep what was just said, anywhere in the message: "I'm taking these vitamins for a week. Can you add
+     * this on my note?", "…, make a note of that", "…, put it in my notes". (Asked at the end, it read as a question and
+     * was searched for in the notes instead.)
+     */
+    private val SAVE_REQUEST = Regex("(?:^|[.!?,;]\\s*|\\b(?:can|could|would|will) you (?:please )?|\\bplease )(?:" +
+        "(?:add|put|save|keep|write|jot) (?:this|that|it)(?: down)? (?:on|to|in|into|onto) (?:my |the )?(?:notes?|memory)\\b|" +
+        "make (?:a )?note of (?:this|that|it)\\b|note (?:this|that|it) down\\b|(?:add|save) (?:this|that|it) as a note\\b)")
+
+    fun isSave(text: String) = SAVE_START.containsMatchIn(DeviceRules.norm(text)) || saveRequest(text)
+
+    /** True when [text] asks, anywhere in it, to keep what it says ("…, can you add this on my note?"). */
+    fun saveRequest(text: String) = SAVE_REQUEST.containsMatchIn(text.lowercase().replace('’', '\''))
+
+    // The request itself, with what joins it to the rest: removed, so the note keeps only what was said.
+    private val SAVE_REQUEST_CLAUSE = Regex("(?i)(?:^|[\\s.!?,;]+)(?:(?:can|could|would|will) you (?:please )?|please )?(?:" +
+        "(?:add|put|save|keep|write|jot) (?:this|that|it)(?: down)? (?:on|to|in|into|onto) (?:my |the )?(?:notes?|memory)|" +
+        "make (?:a )?note of (?:this|that|it)|note (?:this|that|it) down|(?:add|save) (?:this|that|it) as a note)(?:,? please)?[.!?]*\\s*$")
+
+    /** Returns [text] without a request at its end to keep it: "I'm taking these vitamins. Can you add this on my note?" → "I'm taking these vitamins." */
+    fun withoutSaveRequest(text: String): String = text.replace('’', '\'').replace(SAVE_REQUEST_CLAUSE, "").trim()
 
     /** True when [text] is in the first person ("my", "I", "we"); "remind me", "tell me" and the like don't count. */
     fun inFirstPerson(text: String): Boolean = FIRST_PERSON.containsMatchIn(DeviceRules.norm(text).replace(HELPER_ME, " "))
@@ -103,7 +123,7 @@ object RouterRules {
         "(?:add|take|make|create|write|new) (?:a |an |another )?(?:quick )?note\\b|save (?:this|that)\\b|keep (?:this|that)\\b)")
 
     /** True for an explicit request to write a note ("Add a note to call my parents", "Note: gate code 4590"). */
-    fun isNote(text: String) = NOTE_START.containsMatchIn(DeviceRules.norm(text))
+    fun isNote(text: String) = NOTE_START.containsMatchIn(DeviceRules.norm(text)) || saveRequest(text)
 
     /**
      * True if [text] tells Nodel something about the user's life rather than asking or requesting: "My name is Pramod,

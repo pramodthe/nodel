@@ -55,6 +55,9 @@ data class LiveLine(val fromUser: Boolean, val text: String)
  * @param look The answer to a question about [frame]'s picture; null to answer it through [answer] instead.
  * @param frame The camera's current picture, or null when the camera is off or not ready.
  * @param decider d1, which tells whether what was heard is English; null to answer it whatever the language.
+ * @param name What the camera's picture shows, in a few words ("Kirkland Signature Daily Multi multivitamins"), for a
+ *   request about it ("add this to my note"), which then goes through [answer] with the name in; null, or a null result,
+ *   sends the request through [answer] as heard.
  */
 class LiveSession(
     private val scope: CoroutineScope,
@@ -64,6 +67,7 @@ class LiveSession(
     private val look: suspend (String, Bitmap) -> String?,
     private val frame: suspend () -> Bitmap?,
     private val decider: Decider? = null,
+    private val name: (suspend (Bitmap) -> String?)? = null,
 ) {
     var state by mutableStateOf(LiveState.STARTING)
         private set
@@ -194,7 +198,15 @@ class LiveSession(
             val heard = SystemClock.elapsedRealtime()
             lines += LiveLine(true, said.replaceFirstChar { it.uppercase() })
             val picture = if (cameraOn && LiveReplies.asksAboutWhatItSees(said)) frame() else null
-            val reply = (picture?.let { look(said, it) } ?: answer(said)).let(LiveReplies::forSpeech)
+            val reply = when {
+                // A request about what's in view ("add this to my note", "remind me to buy this"): the picture is named,
+                // and the request goes through Ask, which can do it. LFM3-Omni alone only talks: asked to add a note, it
+                // said "I've added a note" and none was saved.
+                picture != null && LiveReplies.asksToAct(said) ->
+                    answer(name?.invoke(picture)?.let { LiveReplies.withSeen(said, it) } ?: said)
+                picture != null -> look(said, picture) ?: answer(said)
+                else -> answer(said)
+            }.let(LiveReplies::forSpeech)
             val answered = SystemClock.elapsedRealtime()
             lines += LiveLine(false, reply)
             state = LiveState.SPEAKING

@@ -104,7 +104,8 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
         LiveSession(scope, ctx.cacheDir, graph.ai.omni,
             answer = { said -> answerThroughAsk(chat, said) },
             look = { said, picture -> if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
-            frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider)
+            frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider,
+            name = { picture -> nameWhatItSees(graph, picture) })
     }
     val mic = Manifest.permission.RECORD_AUDIO
     val cam = Manifest.permission.CAMERA
@@ -255,6 +256,18 @@ internal suspend fun answerThroughAsk(chat: ChatViewModel, said: String): String
     val turn = chat.turns.last()
     withTimeoutOrNull(120_000) { snapshotFlow { turn.busy }.first { !it } } ?: return@withContext "That's taking a while. It's on the Ask screen."
     LiveReplies.spoken(turn, said)
+}
+
+/** What the camera's picture mainly shows, named by LFM3-Omni in a few words; null when it can't say. */
+internal suspend fun nameWhatItSees(graph: AppGraph, picture: Bitmap): String? = try {
+    graph.ai.omni.ask(picture, "What is the main thing in this picture? Answer with its name only, in a few words, " +
+        "for example \"Kirkland Signature Daily Multi multivitamins\" or \"a green mug\".", null, 24, 512).first.trim()
+        .lineSequence().firstOrNull()?.trim()?.trim('"')?.takeIf { it.isNotBlank() && it.length < 80 }
+} catch (cancelled: kotlinx.coroutines.CancellationException) {
+    throw cancelled
+} catch (failure: Exception) {
+    android.util.Log.w("NodelLive", "Could not name what the camera sees", failure)
+    null
 }
 
 /** A question about the camera's picture, answered by LFM3-Omni in a sentence or two. */

@@ -2,6 +2,7 @@ package app.nodel.agent
 
 import app.nodel.agent.tasks.Agent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -157,6 +158,13 @@ class RouterRulesTest {
             .forEach { assertEquals(it, Intent.MEMORY, r(it)) }
         // A lasting fact about yourself is kept, also when it is about health; a passing remark is not.
         listOf("I am allergic to peanuts.", "I'm allergic to penicillin", "I'm vegetarian", "I am from Leeds").forEach { assertEquals(it, Intent.MEMORY, r(it)); assertTrue(it, RouterRules.tells(it)) }
+        // Asked to keep it at the end: kept, not searched for. Asking whether it was kept is a question.
+        listOf("I'm taking Kirkland multivitamins for a few days. Can you add this on my note, please?",
+            "Dentist moved to Friday at 3, make a note of that").forEach { assertEquals(it, Intent.SAVE, r(it)) }
+        assertEquals("I'm taking Kirkland multivitamins for a few days",
+            app.nodel.agent.tasks.Agent.cleanSave("I'm taking Kirkland multivitamins for a few days. Can you add this on my note, please?"))
+        assertEquals("Dentist moved to Friday at 3", app.nodel.agent.tasks.Agent.cleanSave("Dentist moved to Friday at 3, make a note of that"))
+        listOf("Did I add this to my notes?", "What did I put in my notes about the dentist?").forEach { assertFalse(it, RouterRules.isSave(it)) }
         listOf("I'm tired", "I am hungry", "Am I allergic to anything?").forEach { assertTrue(it, r(it) != Intent.SAVE && !RouterRules.tells(it)) }
         // Not kept: chit-chat and requests that happen to contain a past-tense word.
         listOf("That sounded good", "I need to get the car serviced").forEach { assertTrue(it, r(it) != Intent.SAVE && !RouterRules.tells(it)) }

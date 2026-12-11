@@ -123,6 +123,30 @@ object LiveReplies {
     /** True when [said] asks about what the camera sees ("what is this?", "read this", "what colour is it?"). */
     fun asksAboutWhatItSees(said: String): Boolean = ABOUT_VIEW.containsMatchIn(said)
 
+    // Asking Nodel to do something, not only to say something: keep, note, remind, log, send, buy…
+    private val ACT = Regex("(?i)\\b(add|save|note|notes|remember|remind|keep|log|write (?:it|this|that) down|put|track|set|text|send|share|call|" +
+        "book|schedule|buy|order|list)\\b")
+
+    /** True when [said] asks Nodel to do something ("add this to my note", "remind me to buy this"), not just to describe. */
+    fun asksToAct(said: String): Boolean = ACT.containsMatchIn(said)
+
+    // The words that point at what's in view: "this medication", "that", "these", "it".
+    private val POINTER = Regex("(?i)\\b(?:this|that|these|those)(?:\\s+(?:medication|medicine|tablets?|pills?|vitamins?|bottle|box|book|thing|one|item|stuff|product|plant|food))?\\b")
+
+    /**
+     * Returns [said] with what the camera shows in place of the first word pointing at it: "I'm taking this medication
+     * for a few days, add it to my note" with "Kirkland Signature Daily Multi multivitamins" becomes "I'm taking Kirkland
+     * Signature Daily Multi multivitamins for a few days, add it to my note". With no pointing word, the name is added.
+     *
+     * @param seen What the camera shows, as LFM3-Omni named it.
+     */
+    fun withSeen(said: String, seen: String): String {
+        val thing = seen.trim().trimEnd('.', '!').removePrefix("It's ").removePrefix("it's ").trim()
+        if (thing.isEmpty()) return said
+        val m = POINTER.find(said) ?: return "${said.trim().trimEnd('.')} (it's $thing)."
+        return said.replaceRange(m.range, thing)
+    }
+
     /** What Nodel says when what it heard was most likely heard wrong. */
     const val DIDNT_CATCH = "Sorry, I didn't catch that. Could you say it again?"
 

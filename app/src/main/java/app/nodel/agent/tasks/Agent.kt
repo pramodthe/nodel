@@ -261,6 +261,7 @@ class Agent(
         private val SAVE_WORDS = Regex("^(?:(?:hey|hi|ok|okay)\\b,?\\s*)?(?:nodel\\b,?\\s*)?(?:please\\s+)?(?:remember(?:\\s+that)?|don't forget that|note to self|note(?:\\s+that)?|jot (?:this |that )?down|write (?:this |that )?down|(?:add|take|make|create|write|new)\\s+(?:a |an |another )?(?:quick\\s+)?note(?:\\s+(?:to self|for me))?|save (?:this|that)|keep (?:this|that))\\b\\s*(?:(?:to|that|saying|about)\\b|[:,-])?\\s*",
             RegexOption.IGNORE_CASE)
         /** What to keep when the user says "Remember that Mum's birthday is 3 March": "Mum's birthday is 3 March". */
-        fun cleanSave(text: String): String = text.trim().replace(SAVE_WORDS, "").trim().trimEnd('.').replaceFirstChar { it.uppercase() }
+        fun cleanSave(text: String): String = app.nodel.agent.RouterRules.withoutSaveRequest(text.trim()).replace(SAVE_WORDS, "").trim().trimEnd('.')
+            .replaceFirstChar { it.uppercase() }
     }
 }
