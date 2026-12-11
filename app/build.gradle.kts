@@ -112,7 +112,7 @@ dependencies {
     // arm64-v8a, from Maven Central) supplies it. Until 1.6.0, relate-memory-android bundled a build of Relate 1.4.0
     // made with cargo-ndk; Relate's package is built the same way. Relate 1.6.0 upgrades a 1.4.0 memory file when it
     // opens it, and 1.4.0 can't read it after: going back needs a backup of files/memory.rl.
-    implementation("io.github.pramodthe:relate-memory-core:0.2.0")
+    implementation("io.github.pramodthe:relate-memory-core:0.2.1")
     implementation("ai.relatedb:relate-android:1.6.0")
 
     // Persistence and background work
