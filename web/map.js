@@ -1,10 +1,21 @@
 // Maya's map: OpenStreetMap's streets around her street, exported from Nodel's map on the phone (maya-map.json), drawn
 // here from the street graph itself, and loaded into the same Relate database as her memory so Cypher can ask about it.
-// Walks are worked out in the browser as on the phone: the shortest way along the streets by length (Dijkstra).
+// Laid out like a maps app, as on the phone: chips find restaurants, cafés, pharmacies… around the middle of the map
+// with a Cypher query on Relate's point index, the places found are numbered pins and a row of cards, and Walk draws
+// the way there. Walks are worked out in the browser as on the phone: the shortest way along the streets by length.
 
 const PACE = 80; // metres a minute on foot (4.8 km/h)
 const MAJOR = new Set(["motorway", "trunk", "primary", "secondary", "motorway_link", "trunk_link", "primary_link", "secondary_link"]);
 const PATHS = new Set(["footway", "path", "cycleway", "steps", "pedestrian", "track", "bridleway"]);
+
+// The chips, and each kind's look (as PlaceKinds.kt on the phone): label, OpenStreetMap's kinds, colour, sign.
+const CHIPS = [
+  ["Restaurants", ["restaurant"], "#E8710A", "🍽"], ["Cafés", ["cafe"], "#E8710A", "☕"],
+  ["Pharmacies", ["pharmacy", "chemist"], "#D93025", "✚"], ["Food shops", ["supermarket", "convenience"], "#1A73E8", "🛒"],
+  ["Pubs", ["pub"], "#E8710A", "🍺"], ["GPs", ["doctors"], "#D93025", "⚕"], ["Parks", ["park"], "#188038", "🌳"],
+];
+const KIND_NAME = { restaurant: "Restaurant", cafe: "Café", pharmacy: "Pharmacy", chemist: "Chemist", supermarket: "Supermarket",
+  convenience: "Corner shop", pub: "Pub", doctors: "GP surgery", park: "Park" };
 
 // Google's encoded polyline (5 decimals) to [lat, lon, lat, lon, ...].
 function decode(s) {
@@ -26,6 +37,8 @@ export function minutes(m) {
   const h = Math.floor(t / 60), r = t % 60;
   return `${h === 1 ? "1 hour" : `${h} hours`}${r ? ` ${r} minutes` : ""}`;
 }
+const mins = (m) => { const t = Math.max(1, Math.round(m / PACE)); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${t % 60} min`; };
+const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /**
  * Loads the map, draws it in #map, and loads it into Relate.
@@ -52,41 +65,41 @@ export async function loadMap({ run, sample }) {
   const pins = m.pins.map((p) => ({ ...p, x: X(p.lon), y: Y(p.lat) }));
   const home = pins.find((p) => p.kind === "home");
 
-  // ---- Walks: Dijkstra over the streets (not motorways), from the 8 junctions within 400 m of each end ----
+  // ---- Walks: Dijkstra over the streets (not motorways), from the 8 junctions within 400 m of the start ----
   const adj = J.map(() => []);
   m.streets.forEach((s, e) => { if (!kinds[s[3]].startsWith("motorway")) { adj[s[0]].push(e); adj[s[1]].push(e); } });
-  function walk(a, b) {
-    const near = (la, lo) => J.map((j, i) => [i, metres(la, lo, j[0], j[1])]).filter((x) => x[1] <= 400).sort((x, y) => x[1] - y[1]).slice(0, 8);
-    const starts = near(a.lat, a.lon), ends = new Map(near(b.lat, b.lon));
-    if (!starts.length || !ends.size) return null;
+  const near = (la, lo, max) => J.map((j, i) => [i, metres(la, lo, j[0], j[1])]).filter((x) => x[1] <= max).sort((x, y) => x[1] - y[1]).slice(0, 8);
+  function search(a) {
     const dist = new Float64Array(J.length).fill(Infinity), via = new Int32Array(J.length).fill(-1);
-    const heap = []; // [distance, junction], a binary heap
+    const heap = [];
     const push = (d, v) => { heap.push([d, v]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let s = i; if (l < heap.length && heap[l][0] < heap[s][0]) s = l; if (r < heap.length && heap[r][0] < heap[s][0]) s = r; if (s === i) break; [heap[s], heap[i]] = [heap[i], heap[s]]; i = s; } } return top; };
-    for (const [s, d] of starts) if (d < dist[s]) { dist[s] = d; push(d, s); }
-    let best = Infinity, end = -1;
+    for (const [s, d] of near(a.lat, a.lon, 400)) if (d < dist[s]) { dist[s] = d; push(d, s); }
     while (heap.length) {
       const [d, u] = pop();
-      if (d > dist[u]) continue;
-      if (d >= best) break;
-      if (ends.has(u) && d + ends.get(u) < best) { best = d + ends.get(u); end = u; }
-      for (const e of adj[u]) {
-        const s = m.streets[e], v = s[0] === u ? s[1] : s[0], nd = d + s[2];
-        if (nd < dist[v]) { dist[v] = nd; via[v] = e; push(nd, v); }
-      }
+      if (d > dist[u] || d > 6000) continue;
+      for (const e of adj[u]) { const s = m.streets[e], v = s[0] === u ? s[1] : s[0], nd = d + s[2]; if (nd < dist[v]) { dist[v] = nd; via[v] = e; push(nd, v); } }
     }
+    return { dist, via };
+  }
+  // The walk to [b] from a search's start: its length, and its line (from b back to the start).
+  function walkFrom(sr, a, b) {
+    let best = Infinity, end = -1;
+    for (const [j, snap] of near(b.lat, b.lon, 300)) if (sr.dist[j] + snap < best) { best = sr.dist[j] + snap; end = j; }
     if (end < 0) return null;
     const line = [b.lat, b.lon]; let v = end;
-    while (via[v] >= 0) { const e = via[v], s = m.streets[e], pts = shapes[e]; const forward = s[1] === v; // came along it from s[0] to v
+    while (sr.via[v] >= 0) {
+      const e = sr.via[v], s = m.streets[e], pts = shapes[e], forward = s[1] === v;
       for (let q = forward ? pts.length - 2 : 0; forward ? q >= 0 : q < pts.length; q += forward ? -2 : 2) line.push(pts[q], pts[q + 1]);
-      v = s[0] === v ? s[1] : s[0]; }
+      v = s[0] === v ? s[1] : s[0];
+    }
     line.push(a.lat, a.lon);
     return { metres: best, line };
   }
 
   // ---- Drawing ----
   const canvas = $("map"), ctx = canvas.getContext("2d");
-  let scale = 0, ox = 0, oy = 0, picked = null, route = null;
+  let scale = 0, ox = 0, oy = 0, picked = null, route = null, results = null, chosen = null;
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const colour = { home: "--accent", saved: "--warn", organisation: "--ok", person: "--muted" };
   function draw() {
@@ -97,29 +110,39 @@ export async function loadMap({ run, sample }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * cx, dpr * cy);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    const line = (path, colourVar, px, alpha = 1) => { ctx.globalAlpha = alpha; ctx.strokeStyle = css(colourVar); ctx.lineWidth = px / scale; ctx.stroke(path); };
+    const line = (path, colourVar, px, alpha = 1) => { ctx.globalAlpha = alpha; ctx.strokeStyle = colourVar.startsWith("#") ? colourVar : css(colourVar); ctx.lineWidth = px / scale; ctx.stroke(path); };
     if (scale > 0.25) line(paths[2], "--line", 1);
     if (scale > 0.06) line(paths[1], "--line", 2);
     line(paths[0], "--muted", 3.5, 0.55);
-    if (route) { const p = new Path2D(); for (let q = 0; q < route.line.length; q += 2) (q ? p.lineTo : p.moveTo).call(p, X(route.line[q + 1]), Y(route.line[q])); line(p, "--accent", 5); }
+    if (route) { const p = new Path2D(); for (let q = 0; q < route.line.length; q += 2) (q ? p.lineTo : p.moveTo).call(p, X(route.line[q + 1]), Y(route.line[q])); line(p, "#1A73E8", 5); }
     ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const at = (lat, lon) => [cx + X(lon) * scale, cy + Y(lat) * scale];
+    const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r + 2, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); };
     const taken = [];
-    const order = [...pins].sort((a, b) => (a.kind === "home") - (b.kind === "home"));
-    for (const p of order) {
-      const x = cx + p.x * scale, y = cy + p.y * scale;
-      ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y, 7, 0, 2 * Math.PI); ctx.fillStyle = css(colour[p.kind] || "--muted"); ctx.fill();
-    }
-    ctx.font = "500 12px system-ui, sans-serif"; ctx.textBaseline = "middle";
-    for (const p of order.reverse()) {
-      const x = cx + p.x * scale + 12, y = cy + p.y * scale, w2 = ctx.measureText(p.label).width;
-      const box = [x - 2, y - 9, x + w2 + 2, y + 9];
-      if (taken.some((t) => !(box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3]))) continue;
+    const label = (text, x, y, bold) => {
+      ctx.font = `${bold ? 700 : 500} 12px system-ui, sans-serif`; ctx.textBaseline = "middle";
+      const w2 = ctx.measureText(text).width, box = [x + 10, y - 9, x + 14 + w2, y + 9];
+      if (taken.some((t) => !(box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3]))) return;
       taken.push(box);
       ctx.fillStyle = css("--card"); ctx.globalAlpha = 0.85; ctx.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.globalAlpha = 1;
-      ctx.fillStyle = css("--text"); ctx.fillText(p.label, x, y);
+      ctx.fillStyle = css("--text"); ctx.fillText(text, x + 12, y);
+    };
+    // Maya's own places, home on top.
+    const order = [...pins].sort((a, b) => (a.kind === "home") - (b.kind === "home"));
+    for (const p of order) { const [x, y] = at(p.lat, p.lon); dot(x, y, 7, css(colour[p.kind] || "--muted")); }
+    // The places found, numbered as their cards are; the chosen one red and bigger; where the search was, a small dot.
+    if (results) {
+      const [ax, ay] = at(results.lat, results.lon); dot(ax, ay, 4, css("--text"));
+      results.places.map((p, i) => [p, i]).sort((a, b) => (a[1] === chosen) - (b[1] === chosen)).forEach(([p, i]) => {
+        const [x, y] = at(p.lat, p.lon), r = i === chosen ? 13 : 10;
+        dot(x, y, r, i === chosen ? "#D93025" : p.colour);
+        ctx.font = `700 ${i === chosen ? 12 : 10}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+        ctx.fillText(String(i + 1), x, y + 0.5); ctx.textAlign = "start";
+      });
+      if (chosen != null) { const p = results.places[chosen]; const [x, y] = at(p.lat, p.lon); label(p.name, x, y, true); }
     }
+    if (scale > 0.15 || !results) for (const p of [...order].reverse()) { const [x, y] = at(p.lat, p.lon); label(p.label, x, y); }
   }
 
   // ---- Moving about: drag, pinch, Ctrl/⌘ + wheel (plain scrolling scrolls the page) ----
@@ -129,6 +152,7 @@ export async function loadMap({ run, sample }) {
     const n = Math.min(8, Math.max(0.02, scale * f)), r = n / scale, w = canvas.clientWidth / 2, h = canvas.clientHeight / 2;
     ox = (ox - (px - w)) * r + (px - w); oy = (oy - (py - h)) * r + (py - h); scale = n; draw();
   }
+  const centreOn = (lat, lon) => { ox = -X(lon) * scale; oy = -Y(lat) * scale; draw(); };
   canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.offsetX, e.offsetY]); moved = false; });
   canvas.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -145,12 +169,16 @@ export async function loadMap({ run, sample }) {
   $("map-home").onclick = () => { scale = 0; ox = 0; oy = 0; draw(); };
   new ResizeObserver(draw).observe(canvas);
 
-  // ---- A place's card ----
   function tap(x, y) {
     const cx = canvas.clientWidth / 2 + ox, cy = canvas.clientHeight / 2 + oy;
-    const hit = pins.map((p) => [p, Math.hypot(cx + p.x * scale - x, cy + p.y * scale - y)]).filter((h) => h[1] < 24).sort((a, b) => a[1] - b[1])[0];
+    const d = (p) => Math.hypot(cx + X(p.lon) * scale - x, cy + Y(p.lat) * scale - y);
+    const found = results?.places.map((p, i) => [i, d(p)]).filter((h) => h[1] < 24).sort((a, b) => a[1] - b[1])[0];
+    if (found) { choose(found[0]); return; }
+    const hit = pins.map((p) => [p, d(p)]).filter((h) => h[1] < 24).sort((a, b) => a[1] - b[1])[0];
     picked = hit ? hit[0] : null; card(); draw();
   }
+
+  // ---- One of Maya's places: its card ----
   function card() {
     const el = $("map-card");
     if (!picked) { el.hidden = true; return; }
@@ -162,14 +190,67 @@ export async function loadMap({ run, sample }) {
         : away != null ? `<button type="button" id="walk">Walk from home</button>` : "");
     el.hidden = false;
     const b = document.getElementById("walk");
-    if (b) b.onclick = () => {
-      const r = walk(home, picked);
-      route = r ? { ...r, to: picked } : null;
-      if (!r) el.insertAdjacentHTML("beforeend", "<p>No way on foot on this map.</p>"); else card();
-      draw();
-    };
+    if (b) b.onclick = () => { const r = walkFrom(search(home), home, picked); route = r ? { ...r, to: picked } : null; if (!r) el.insertAdjacentHTML("beforeend", "<p>No way on foot on this map.</p>"); else card(); draw(); };
   }
-  const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---- Chips: places of a kind around the middle of the map, by Cypher on Relate's point index ----
+  let ready = false;
+  function find([label, kindList, hue, sign]) {
+    if (!ready) return;
+    picked = null; card(); route = null; chosen = null;
+    const lat = lat0 - (-oy / scale) / 110574, lon = lon0 + (-ox / scale) / (k * 111320);
+    const nearHome = home && metres(lat, lon, home.lat, home.lon) < 200;
+    const cypher = `// ${label} within 1.5 km of the middle of the map, through the point index
+MATCH (p:Poi) WHERE p.kind IN $kinds
+  AND point.distance(p.at, point({latitude: ${lat.toFixed(6)}, longitude: ${lon.toFixed(6)}})) < 1500
+RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon`;
+    const t0 = performance.now();
+    const rows = run(cypher, { kinds: kindList });
+    const ms = Math.round(performance.now() - t0);
+    const start = { lat, lon }, sr = search(start);
+    const places = rows.map((r) => ({ name: r.name, kind: r.kind, lat: r.lat, lon: r.lon, colour: hue, sign,
+      straight: metres(lat, lon, r.lat, r.lon), walk: walkFrom(sr, start, r)?.metres ?? null }))
+      .sort((a, b) => (a.walk ?? a.straight * 1.4) - (b.walk ?? b.straight * 1.4)).slice(0, 8);
+    results = { lat, lon, places, title: `${label} near ${nearHome ? "Maya's street" : "the middle of the map"}`, ms, sr };
+    document.querySelectorAll("#map-chips .chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.label === label)));
+    const far = places.reduce((x, p) => Math.max(x, p.straight), 0);
+    if (far) scale = Math.min(canvas.clientWidth, canvas.clientHeight) / (2 * (far + 120));
+    centreOn(lat, lon);
+    cards();
+    $("map-cypher").textContent = cypher.replace("$kinds", JSON.stringify(kindList));
+    $("map-cypher-box").hidden = false;
+  }
+  function choose(i) {
+    chosen = i; draw();
+    const c = document.querySelector(`#map-results [data-i="${i}"]`);
+    document.querySelectorAll("#map-results .place").forEach((e) => e.classList.toggle("on", e === c));
+    c?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }
+  function cards() {
+    const el = $("map-results");
+    if (!results.places.length) { el.innerHTML = `<p>No ${results.title.split(" near ")[0].toLowerCase()} within 1.5 km of here on this map.</p>`; el.hidden = false; return; }
+    el.innerHTML = `<p class="hint">${escape(results.title)}: ${results.places.length} found by Relate in ${results.ms} ms, nearest walk first.</p><div class="places">` +
+      results.places.map((p, i) => `<div class="place" data-i="${i}" tabindex="0">
+        <span class="sign" style="background:${p.colour}1f;color:${p.colour}">${p.sign}</span>
+        <span class="text"><strong>${i + 1}. ${escape(p.name)}</strong><span>${KIND_NAME[p.kind] || p.kind} · ${p.walk != null ? `${distance(p.walk)} · ${mins(p.walk)}` : distance(p.straight)}</span></span>
+        <button type="button" data-walk="${i}">Walk</button><span class="drawn" data-drawn="${i}"></span></div>`).join("") + "</div>";
+    el.hidden = false;
+    el.querySelectorAll(".place").forEach((c) => {
+      c.onclick = (e) => { if (e.target.dataset.walk == null) { const i = Number(c.dataset.i); choose(i); centreOn(results.places[i].lat, results.places[i].lon); } };
+      c.onkeydown = (e) => { if (e.key === "Enter") c.click(); };
+    });
+    el.querySelectorAll("button[data-walk]").forEach((b) => b.onclick = () => {
+      const i = Number(b.dataset.walk), p = results.places[i], r = walkFrom(results.sr, results, p);
+      route = r ? { ...r, to: null } : null; choose(i); draw();
+      el.querySelectorAll(".drawn").forEach((d) => d.textContent = "");
+      el.querySelector(`[data-drawn="${i}"]`).textContent = r ? `Walk drawn: ${distance(r.metres)}, about ${minutes(r.metres)}` : "No way on foot on this map.";
+    });
+  }
+  CHIPS.forEach((c) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.label = c[0];
+    b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span aria-hidden="true">${c[3]}</span> ${c[0]}`; b.onclick = () => find(c);
+    $("map-chips").append(b);
+  });
   draw();
 
   // ---- The same map in Relate, for Cypher ----
@@ -186,6 +267,7 @@ export async function loadMap({ run, sample }) {
   run("UNWIND $rows AS r CREATE (:MapPin {label: r.label, kind: r.kind, at: point({latitude: r.lat, longitude: r.lon})})", { rows: m.pins });
   run("CREATE POINT INDEX junction_at IF NOT EXISTS FOR (j:Junction) ON (j.at)");
   run("CREATE POINT INDEX poi_at IF NOT EXISTS FOR (p:Poi) ON (p.at)");
+  ready = true;
   $("map-status").textContent = `${J.length.toLocaleString("en-GB")} junctions, ${m.streets.length.toLocaleString("en-GB")} stretches of street and ` +
     `${m.pois.length.toLocaleString("en-GB")} named places within ${m.about.match(/\d+ m/)?.[0] ?? "2.5 km"} of Maya's street, in Relate in ${Math.round(performance.now() - t0)} ms.`;
 
