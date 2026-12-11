@@ -213,6 +213,9 @@ object DebugHooks {
                 runCatching { app.nodel.memory.WebExport.graphPage(activity.applicationContext, graph) }
                     .onSuccess { (f, n) -> android.util.Log.i("NodelDebug", "web graph: $n shown, ${f.length()} bytes → $f") }
                     .onFailure { android.util.Log.w("NodelDebug", "web graph failed", it) }
+                runCatching { app.nodel.memory.WebExport.mapJson(activity.applicationContext, graph) }
+                    .onSuccess { (f, n) -> android.util.Log.i("NodelDebug", "web map: $n streets, ${f.length()} bytes → $f") }
+                    .onFailure { android.util.Log.w("NodelDebug", "web map failed", it) }
             }
         }
         // --ez tidy_now true [--ez dry_run true]: runs the memory tidy now (see MemoryTidy), or only says what it would do.

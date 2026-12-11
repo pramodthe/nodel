@@ -30,6 +30,24 @@
       <iframe class="graph" src="graph.html" title="Maya's memory graph" loading="lazy"></iframe>
     </section>
 
+    <section aria-labelledby="map-h">
+      <h2 id="map-h">The map</h2>
+      <p class="hint">Nodel's own map of Maya's places, from OpenStreetMap, as the phone downloads and keeps it: the streets are
+        drawn from its street graph, with no map service. Tap a place, then “Walk from home”. Drag to move; pinch, or
+        Ctrl + scroll, to zoom.</p>
+      <div class="map-wrap">
+        <canvas id="map" aria-label="Map of Maya's places on Brighton's streets"></canvas>
+        <div class="map-tools">
+          <button type="button" id="map-in" aria-label="Zoom in">+</button>
+          <button type="button" id="map-out" aria-label="Zoom out">−</button>
+          <button type="button" id="map-home">Centre</button>
+        </div>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      </div>
+      <div id="map-card" class="card map-card" hidden></div>
+      <p id="map-status" class="status">Loading the map…</p>
+    </section>
+
     <section aria-labelledby="ask-h">
       <h2 id="ask-h">Ask about time</h2>
       <p class="hint">Answered as Nodel's History helper answers on the phone: by rules and Cypher over the graph, as on Fri 11 Dec 2026, the day this memory was exported. No model.</p>
@@ -77,7 +95,8 @@ ORDER BY since</textarea>
   <footer>
     <p>Maya and everything she wrote are synthetic, the same notes as <code>testdata/maya</code> in Nodel's repository. Left out of
       this export: the records Nodel's Personal agent keeps (ID numbers, passwords, addresses), the Ask chat, and the notes' vectors.
-      The notes keep Maya's words, so a note that gives her made-up NHS number still shows it. Source: <code>web/</code>.</p>
+      The notes keep Maya's words, so a note that gives her made-up NHS number still shows it. The map's streets and places are
+      OpenStreetMap's (© OpenStreetMap contributors, ODbL); Maya's home pin is on her street, not at a house. Source: <code>web/</code>.</p>
   </footer>
   <script type="module" src="app.js"></script>
 </body>

@@ -92,6 +92,63 @@ object WebExport {
         out to shown
     }
 
+    /**
+     * Writes Maya's map for the web demo: the streets (with their junctions, lengths and lines), the named places and her
+     * pins within [radiusM] of her home's street, from the map file (OpenStreetMap's data, © OpenStreetMap contributors).
+     * Her home pin goes at the middle of her street, not at the house: Maya is made up, but her address is a real one.
+     * Written to `<external files>/nodel-map-web.json`.
+     *
+     * @return The file and how many streets it holds.
+     * @throws IllegalStateException If there's no map on the phone.
+     */
+    suspend fun mapJson(context: Context, graph: app.nodel.AppGraph, radiusM: Double = 2_500.0): Pair<File, Int> = withContext(Dispatchers.IO) {
+        val wanted = graph.placeFinder.wanted()
+        // Only to place the pins (a tiny radius: no streets needed here).
+        val view = graph.maps.view(wanted, radiusM = 50.0) ?: error("there's no map on this phone")
+        val street = wanted.firstOrNull { it.label == "Home" }?.query?.split(',')?.map { it.trim() }
+            ?.firstNotNullOfOrNull { Regex("^\\d+[A-Za-z]?\\s+(.+)$").matchEntire(it)?.groupValues?.get(1) }
+        fun r6(v: Any?) = Math.round((v as Number).toDouble() * 1e6) / 1e6
+        graph.maps.use { d ->
+            val mid = street?.let { d.runRaw("MATCH (a:Junction)-[s:STREET]->() WHERE s.name = \$s RETURN avg(a.at.latitude) AS lat, avg(a.at.longitude) AS lon",
+                mapOf("s" to it)).firstOrNull()?.takeIf { r -> r["lat"] != null } }
+            val cLat = (mid?.get("lat") as? Number)?.toDouble() ?: view.lat0
+            val cLon = (mid?.get("lon") as? Number)?.toDouble() ?: view.lon0
+            fun near(v: String) = "point.distance($v.at, point({latitude: %.7f, longitude: %.7f})) < %.1f".format(java.util.Locale.ROOT, cLat, cLon, radiusM)
+            val rows = d.runRaw("MATCH (a:Junction) WHERE ${near("a")} MATCH (a)-[s:STREET]->(b:Junction) RETURN a.id AS a, b.id AS b, " +
+                "a.at.latitude AS alat, a.at.longitude AS alon, b.at.latitude AS blat, b.at.longitude AS blon, s.length_m AS len, s.highway AS h, s.name AS name, s.shape AS shape")
+            val pois = d.runRaw("MATCH (p:Poi) WHERE ${near("p")} RETURN p.name AS name, p.kind AS kind, p.at.latitude AS lat, p.at.longitude AS lon")
+            // Junctions, kinds and names by position, to keep the file small.
+            val junction = LinkedHashMap<Long, Int>(); val jl = mutableListOf<JsonArray>()
+            fun j(id: Any?, la: Any?, lo: Any?) = junction.getOrPut((id as Number).toLong()) { jl += JsonArray(listOf(JsonPrimitive(r6(la)), JsonPrimitive(r6(lo)))); jl.size - 1 }
+            val kinds = LinkedHashMap<String, Int>(); val names = LinkedHashMap<String, Int>()
+            val streets = rows.map { r ->
+                JsonArray(listOf(JsonPrimitive(j(r["a"], r["alat"], r["alon"])), JsonPrimitive(j(r["b"], r["blat"], r["blon"])), JsonPrimitive((r["len"] as Number).toDouble()),
+                    JsonPrimitive(kinds.getOrPut(r["h"].toString()) { kinds.size }),
+                    JsonPrimitive(r["name"]?.toString()?.let { n -> names.getOrPut(n) { names.size } } ?: -1), JsonPrimitive(r["shape"].toString())))
+            }
+            val pins = view.pins.filter { it.kind != "home" || it.label == "Home" }.map { p ->
+                val home = p.label == "Home" && mid != null
+                buildJsonObject {
+                    put("label", if (home) "Home ($street)" else p.label); put("kind", p.kind)
+                    put("why", if (home) "Maya's street. She's made up, but her address is a real one, so the pin is on the street, not at a house." else p.why)
+                    put("lat", if (home) r6(cLat) else r6(p.lat)); put("lon", if (home) r6(cLon) else r6(p.lon))
+                }
+            }
+            val json = buildJsonObject {
+                put("about", "Maya's map from Nodel: OpenStreetMap's streets and places within ${radiusM.toInt()} m of her street, and her pins (synthetic demo).")
+                put("attribution", "© OpenStreetMap contributors (ODbL)")
+                put("centre", JsonArray(listOf(JsonPrimitive(r6(cLat)), JsonPrimitive(r6(cLon)))))
+                put("junctions", JsonArray(jl)); put("streets", JsonArray(streets))
+                put("kinds", JsonArray(kinds.keys.map(::JsonPrimitive))); put("names", JsonArray(names.keys.map(::JsonPrimitive)))
+                put("pois", JsonArray(pois.map { p -> JsonArray(listOf(JsonPrimitive(p["name"].toString()), JsonPrimitive(p["kind"].toString()), JsonPrimitive(r6(p["lat"])), JsonPrimitive(r6(p["lon"])))) }))
+                put("pins", JsonArray(pins))
+            }
+            val out = File(context.getExternalFilesDir(null), "nodel-map-web.json")
+            out.writeText(json.toString())
+            out to streets.size
+        }
+    }
+
     // "props": the plain properties; "dates": the names of those that are date-times.
     private fun kotlinx.serialization.json.JsonObjectBuilder.putProps(raw: Any?) {
         val triples = (raw as? List<*>).orEmpty().mapNotNull { it as? List<*> }
