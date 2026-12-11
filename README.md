@@ -6,6 +6,8 @@
 
 *A node for your noodle.* Nodel was called Brain2 until December 2026.
 
+**No Snapdragon phone? [Try Maya's memory in your browser](https://pramodthe.github.io/nodel/):** the memory graph Nodel keeps for its synthetic demo persona, rebuilt with Relate's WebAssembly build and asked about with the same rules as on the phone.
+
 **Nodel is a private second brain for Android: it decides with you, and shows why.** Speak, type, share or photograph anything, with no titles, folders or tags. **Liquid AI's models, running on the phone's NPU,** organise it into a **memory graph** stored only on the device ([relate-memory](https://github.com/pramodthe/relate-memory), one embedded graph file you can query in Cypher). That graph holds:
 
 - who and what is in your notes: people, places, organisations and things, and the facts between them, like "Rosa is Daniel's sister";
