@@ -22,6 +22,14 @@ File names are already valid Android resource names (`mascot_...`, lower case, u
 so it works on the black screen and on any other. GIF has no soft transparency and only 256
 colours; use the GIFs where GIF is the only option (a README, a chat message).
 
+## Talking frames
+
+`talk/` holds five stills for a mouth that moves with Nodel's voice: `mascot_talk_0` (closed), `_1`, `_2`, `_3`
+(more and more open) and `_o` (an "o"). They were rendered from `Mascot XI.blend` with its build script's own camera
+and framing (`export` setup, 368 x 448, transparent): the rest pose and neutral face, with only the mouth's shape keys
+changed (`Open` 0.3, 0.6, 0.95; `O` 0.7), so switching between them and the animations never moves the mascot. The app
+has them as `drawable-nodpi/mascot_talk_*.webp` (`live/MascotStage`).
+
 ## The animations
 
 All animations run at 80 ms a frame (12.5 frames a second).

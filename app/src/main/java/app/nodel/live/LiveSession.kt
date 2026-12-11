@@ -19,6 +19,7 @@ import app.nodel.core.ai.Decider
 import app.nodel.core.ai.LocalOmni
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -69,6 +70,12 @@ class LiveSession(
     val lines = mutableStateListOf<LiveLine>()
     /** The microphone's level, 0..1, for a meter. */
     var level by mutableFloatStateOf(0f)
+        private set
+    /**
+     * How loud Nodel's own voice is where the speaker is playing it now, 0..1: the mascot's mouth follows it. Measured as
+     * speech is made and read at the speaker's position, since a whole reply is made ahead of what plays.
+     */
+    var speech by mutableFloatStateOf(0f)
         private set
     /** True while the camera's picture goes with questions about what it sees. */
     var cameraOn by mutableStateOf(false)
@@ -220,12 +227,22 @@ class LiveSession(
         var frames = 0L
         var playing = 0L
         fun started() { if (playing == 0L && t.playbackHeadPosition > 0) playing = SystemClock.elapsedRealtime() }
+        // The voice's loudness, measured as speech is made and read at the speaker's position while it plays.
+        val envelope = SpeechEnvelope(rate)
+        fun measure(pcm: ByteArray) = envelope.add(pcm)
+        val meter = launch {
+            while (isActive) {
+                val v = envelope.at(t.playbackHeadPosition.toLong())
+                withContext(Dispatchers.Main) { speech = v }
+                delay(40)
+            }
+        }
         try {
             t.play()
             val start = SystemClock.elapsedRealtime()
             for (sentence in LiveReplies.sentences(text)) {
                 coroutineContext.ensureActive()
-                omni.speak(sentence) { pcm -> started(); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
+                omni.speak(sentence) { pcm -> started(); measure(pcm); t.write(pcm, 0, pcm.size); frames += pcm.size / 2 }
             }
             val made = SystemClock.elapsedRealtime() - start
             t.setStartThresholdInFrames(1)   // a reply shorter than START_MS plays too
@@ -234,6 +251,8 @@ class LiveSession(
             if (playing != 0L) Log.i(TAG, "speech: ${"%.1f".format(frames / rate.toFloat())} s made in $made ms, played over " +
                 "${SystemClock.elapsedRealtime() - playing} ms; the speaker ran dry ${t.underrunCount} times")
         } finally {
+            meter.cancel()
+            withContext(NonCancellable + Dispatchers.Main) { speech = 0f }
             if (track === t) track = null
             runCatching { t.stop() }; t.release()
         }
@@ -270,4 +289,31 @@ class LiveSession(
         /** Speech waiting before the speaker starts playing, so a slow moment in making it doesn't leave a gap. */
         const val START_MS = 500
     }
+}
+
+/**
+ * Speech's loudness every 40 ms, 0..1, from 16-bit mono PCM as it is made, so it can be read later at whatever frame
+ * the speaker has reached. Safe to add from one thread while another reads.
+ *
+ * @param rate Frames a second, e.g. 24,000.
+ */
+internal class SpeechEnvelope(rate: Int) {
+    private val step = (rate / 25).coerceAtLeast(1)
+    private val levels = java.util.Collections.synchronizedList(ArrayList<Float>())
+    private var sum = 0.0
+    private var count = 0
+
+    /** Adds [pcm]: 16-bit little-endian samples. */
+    fun add(pcm: ByteArray) {
+        var i = 0
+        while (i + 1 < pcm.size) {
+            val v = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xFF)).toShort().toDouble()
+            sum += v * v; count++
+            if (count == step) { levels += (kotlin.math.sqrt(sum / count) / 5000.0).toFloat().coerceIn(0f, 1f); sum = 0.0; count = 0 }
+            i += 2
+        }
+    }
+
+    /** Returns the loudness at [frame], 0..1; 0 past what has been measured. */
+    fun at(frame: Long): Float = (frame / step).toInt().let { if (it in 0 until levels.size) levels[it] else 0f }
 }
