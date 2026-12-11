@@ -159,6 +159,89 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
         MapView(centre.lat, centre.lon, lines, pins.map { (w, at) -> MapView.Pin(w.label, w.kind, w.why, at.how, at.lat, at.lon, x(at.lon), y(at.lat)) })
     }
 
+    /**
+     * A walk along the map's streets.
+     *
+     * @param metres Its length, from the start to the end (the first and last few metres in a straight line, to and
+     *   from the nearest junction).
+     * @param straight The distance in a straight line.
+     * @param points Its line, latitude and longitude pairs, from start to end.
+     */
+    class Route(val metres: Double, val straight: Double, val points: DoubleArray)
+
+    /**
+     * The shortest walk from one point to another along the map's streets and paths (not motorways; trunk roads, like
+     * the A23 through Brighton, have pavements in towns),
+     * found on the phone (Dijkstra over the streets in a box around both, by length; Relate's SHORTEST counts streets,
+     * not metres).
+     *
+     * @return The walk; null when either point is more than 400 m from a street on the map, or no way on foot joins them.
+     */
+    suspend fun walk(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): Route? = use { d -> walkIn(d, fromLat, fromLon, toLat, toLon) }
+
+    private fun walkIn(d: Database, aLat: Double, aLon: Double, bLat: Double, bLon: Double): Route? {
+        val straight = StreetGraph.metres(aLat, aLon, bLat, bLon)
+        // The box around both, with 1.3 km more each way: a walk rarely strays further than that.
+        val pad = 0.012; val padLon = pad / Math.cos(Math.toRadians(aLat))
+        val box = "point.withinBBox(a.at, point({latitude: %.7f, longitude: %.7f}), point({latitude: %.7f, longitude: %.7f}))".format(Locale.ROOT,
+            minOf(aLat, bLat) - pad, minOf(aLon, bLon) - padLon, maxOf(aLat, bLat) + pad, maxOf(aLon, bLon) + padLon)
+        val rows = d.runRaw("MATCH (a:Junction)-[s:STREET]->(b:Junction) WHERE $box AND NOT s.highway IN ['motorway', 'motorway_link'] " +
+            "RETURN a.id AS a, b.id AS b, a.at.latitude AS alat, a.at.longitude AS alon, b.at.latitude AS blat, b.at.longitude AS blon, s.length_m AS len")
+        val index = HashMap<Long, Int>(); val lat = ArrayList<Double>(); val lon = ArrayList<Double>(); val ids = ArrayList<Long>()
+        fun node(id: Long, la: Double, lo: Double) = index.getOrPut(id) { ids += id; lat += la; lon += lo; ids.size - 1 }
+        val from = IntArray(rows.size); val to = IntArray(rows.size); val len = DoubleArray(rows.size)
+        rows.forEachIndexed { i, r ->
+            from[i] = node((r["a"] as Number).toLong(), (r["alat"] as Number).toDouble(), (r["alon"] as Number).toDouble())
+            to[i] = node((r["b"] as Number).toLong(), (r["blat"] as Number).toDouble(), (r["blon"] as Number).toDouble())
+            len[i] = (r["len"] as Number).toDouble()
+        }
+        val n = ids.size
+        if (n == 0) return null
+        // Several junctions near each end, not only the nearest: the nearest can sit on a scrap of path that joins the rest
+        // of the streets only outside the map (Maya's home to her dentist found no way from the nearest alone).
+        fun near(la: Double, lo: Double) = (0 until n).map { it to StreetGraph.metres(la, lo, lat[it], lon[it]) }
+            .filter { it.second <= 400 }.sortedBy { it.second }.take(8)
+        val starts = near(aLat, aLon); val ends = near(bLat, bLon).toMap()
+        if (starts.isEmpty() || ends.isEmpty()) { Log.i(TAG, "walk: no street within 400 m of ${if (starts.isEmpty()) "the start" else "the end"}"); return null }
+        // Both ways along every stretch: on foot, one-way streets go both ways.
+        val adj = Array(n) { ArrayList<Int>(4) }
+        for (e in from.indices) { adj[from[e]] += e; adj[to[e]] += e }
+        val dist = DoubleArray(n) { Double.MAX_VALUE }; val via = IntArray(n) { -1 }
+        val queue = java.util.PriorityQueue<Pair<Double, Int>>(compareBy { it.first })
+        for ((s0, snap) in starts) { if (snap < dist[s0]) { dist[s0] = snap; queue += snap to s0 } }
+        var best = Double.MAX_VALUE; var end = -1
+        while (queue.isNotEmpty()) {
+            val (dd, u) = queue.poll()!!
+            if (dd > dist[u]) continue
+            if (dd >= best) break
+            ends[u]?.let { snap -> if (dd + snap < best) { best = dd + snap; end = u } }
+            for (e in adj[u]) {
+                val v = if (from[e] == u) to[e] else from[e]
+                val nd = dd + len[e]
+                if (nd < dist[v]) { dist[v] = nd; via[v] = e; queue += nd to v }
+            }
+        }
+        Log.i(TAG, "walk: ${rows.size} stretches, ${starts.size} starts, ${ends.size} ends, ${if (end < 0) "no way" else "${best.toInt()} m"}")
+        if (end < 0) return null
+        // The junctions along the way, start to end, then each stretch's own line.
+        val steps = ArrayList<Int>(); var v = end
+        while (via[v] >= 0) { steps += v; val e = via[v]; v = if (from[e] == v) to[e] else from[e] }
+        steps += v; steps.reverse()
+        val pairs = steps.zipWithNext().flatMap { (x, y) -> listOf(mapOf("a" to ids[x], "b" to ids[y]), mapOf("a" to ids[y], "b" to ids[x])) }
+        val shapes = HashMap<Pair<Long, Long>, String>()
+        d.runRaw("UNWIND \$pairs AS p MATCH (a:Junction {id: p.a})-[s:STREET]->(b:Junction {id: p.b}) RETURN p.a AS a, p.b AS b, s.shape AS shape", mapOf("pairs" to pairs))
+            .forEach { r -> shapes.putIfAbsent((r["a"] as Number).toLong() to (r["b"] as Number).toLong(), r["shape"].toString()) }
+        val points = ArrayList<Double>().apply { add(aLat); add(aLon) }
+        for ((x, y) in steps.zipWithNext()) {
+            val forward = shapes[ids[x] to ids[y]]?.let { StreetGraph.decode(it) }
+            val line = forward ?: shapes[ids[y] to ids[x]]?.let { back -> StreetGraph.decode(back).let { p -> DoubleArray(p.size) { i -> p[p.size - 2 - (i / 2) * 2 + i % 2] } } }
+                ?: doubleArrayOf(lat[x], lon[x], lat[y], lon[y])
+            line.forEach { points += it }
+        }
+        points += bLat; points += bLon
+        return Route(best, straight, points.toDoubleArray())
+    }
+
     /** A point on the map and what it is, e.g. "the address". */
     data class Located(val lat: Double, val lon: Double, val how: String)
 

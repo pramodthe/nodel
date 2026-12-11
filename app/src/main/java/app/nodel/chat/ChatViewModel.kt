@@ -175,7 +175,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || aboutActions && actionsRecords(turn) ||
+                val handled = forced == null && (keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || aboutActions && actionsRecords(turn) ||
                     records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
                         personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
                     docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
@@ -571,6 +571,18 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.found = a.text
         turn.pastReply = a.text
         turn.pastFoot = "From your dated notes and who your memory graph says they name, on this phone. Nothing was sent."
+        return true
+    }
+
+    // Walking questions ("How far is my dentist from home?", maps/WalkAsk): the walk along the user's own map's streets,
+    // worked out on the phone. Its own sentences.
+    private suspend fun walkRecords(turn: Turn): Boolean {
+        if (!app.nodel.agent.RouterRules.isQuestion(turn.question)) return false
+        val a = runCatching { graph.walkAsk.answer(turn.question) }.onFailure { Log.w(TAG, "Walk couldn't answer", it) }.getOrNull() ?: return false
+        Log.i(ROUTER, "\"${turn.question}\" → WALK")
+        turn.found = a
+        turn.pastReply = a
+        turn.pastFoot = "From your places and your map's streets (© OpenStreetMap contributors), on this phone. Nothing was sent."
         return true
     }
 

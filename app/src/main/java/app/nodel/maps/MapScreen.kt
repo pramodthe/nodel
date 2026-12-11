@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +50,9 @@ import androidx.compose.ui.unit.sp
 import app.nodel.AppGraph
 import app.nodel.core.ui.LocalTokens
 import app.nodel.core.ui.PageHeader
+import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -76,7 +79,7 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
                 onSuccess = { m ->
                     if (m == null) Text("No map yet. Turn on “Download maps for my places” in You → Places, on Wi-Fi.",
                         style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
-                    else MapCanvas(m, onDirections = { p ->
+                    else MapCanvas(m, walk = graph.maps::walk, onDirections = { p ->
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
                             "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking".format(Locale.ROOT, p.lat, p.lon))))
                     })
@@ -88,7 +91,7 @@ fun MapScreen(graph: AppGraph, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MapCanvas(m: MapView, onDirections: (MapView.Pin) -> Unit) {
+private fun MapCanvas(m: MapView, walk: suspend (Double, Double, Double, Double) -> Maps.Route?, onDirections: (MapView.Pin) -> Unit) {
     val t = LocalTokens.current
     val measurer = rememberTextMeasurer()
     // The streets as three paths in metres, built once; drawing scales them.
@@ -100,6 +103,21 @@ private fun MapCanvas(m: MapView, onDirections: (MapView.Pin) -> Unit) {
     var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     var picked by remember { mutableStateOf<MapView.Pin?>(null) }
     val home = m.pins.firstOrNull { it.kind == "home" }
+    val scope = rememberCoroutineScope()
+    // The walk from home to a pin, once asked for; null while there's none or it's being worked out.
+    var route by remember { mutableStateOf<Pair<MapView.Pin, Maps.Route?>?>(null) }
+    var walking by remember { mutableStateOf<MapView.Pin?>(null) }
+    val routePath = remember(route) {
+        route?.second?.let { r ->
+            val k = cos(Math.toRadians(m.lat0))
+            Path().apply {
+                for (i in 0 until r.points.size step 2) {
+                    val x = ((r.points[i + 1] - m.lon0) * k * 111_320).toFloat(); val y = (-(r.points[i] - m.lat0) * 110_574).toFloat()
+                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+                }
+            }
+        }
+    }
     fun colour(kind: String): Color = when (kind) { "home" -> t.link; "saved" -> t.violet; "person" -> t.amber; else -> t.ok }
 
     Box(Modifier.fillMaxSize()) {
@@ -129,6 +147,7 @@ private fun MapCanvas(m: MapView, onDirections: (MapView.Pin) -> Unit) {
                 if (scale > 0.25f) drawPath(paths[MapView.PATH], t.faint, style = Stroke(1.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 if (scale > 0.06f) drawPath(paths[MapView.MINOR], t.line, style = Stroke(2.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 drawPath(paths[MapView.MAJOR], t.muted.copy(alpha = 0.55f), style = Stroke(3.5f * density / scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                routePath?.let { drawPath(it, t.link, style = Stroke(5.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
             }
             // Home last, so it's on top; labels home first, and one that would overlap a label already drawn is left out.
             val order = m.pins.sortedBy { if (it.kind == "home") 1 else 0 }
@@ -160,7 +179,17 @@ private fun MapCanvas(m: MapView, onDirections: (MapView.Pin) -> Unit) {
                 val away = home?.takeIf { it != p }?.let { h -> StreetGraph.metres(h.lat, h.lon, p.lat, p.lon) }
                 Text(listOfNotNull("Placed at ${p.how} on your map", away?.let { "${distance(it)} from home in a straight line" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = t.muted)
+                val walked = route?.takeIf { it.first == p }
+                when {
+                    walking == p -> Text("Working out the walk on your map…", style = MaterialTheme.typography.bodyMedium)
+                    walked != null -> Text(walked.second?.let { r -> "${WalkRules.distance(r.metres)} on foot from home, about ${WalkRules.minutes(r.metres)}" }
+                        ?: "No way on foot from home on your map.", style = MaterialTheme.typography.bodyMedium, color = t.link)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (home != null && p != home && walked == null && walking != p) TextButton(onClick = {
+                        walking = p
+                        scope.launch { val r = runCatching { walk(home.lat, home.lon, p.lat, p.lon) }.getOrNull(); route = p to r; walking = null }
+                    }) { Text("Walk from home") }
                     TextButton(onClick = { onDirections(p) }) { Text("Directions") }
                     TextButton(onClick = { picked = null }) { Text("Close") }
                 }
