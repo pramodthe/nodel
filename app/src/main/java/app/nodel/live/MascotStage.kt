@@ -147,8 +147,14 @@ internal fun mouthFor(level: Float, tick: Int): Int = when {
 
 /** The clip for a [LiveReplies.Move] (`art/mascot/README.md`). */
 private fun clipFor(m: LiveReplies.Move): Int = when (m) {
-    LiveReplies.Move.DANCE -> R.drawable.mascot_anim_cheer
+    LiveReplies.Move.DANCE -> R.drawable.mascot_anim_dance
+    LiveReplies.Move.CHEER -> R.drawable.mascot_anim_cheer
     LiveReplies.Move.SWAY -> R.drawable.mascot_anim_lean
+    LiveReplies.Move.NOD -> R.drawable.mascot_anim_nod
+    LiveReplies.Move.SHAKE -> R.drawable.mascot_anim_shake
+    LiveReplies.Move.SHRUG -> R.drawable.mascot_anim_shrug
+    LiveReplies.Move.BOW -> R.drawable.mascot_anim_bow
+    LiveReplies.Move.SPIN -> R.drawable.mascot_anim_spin
     LiveReplies.Move.WAVE -> R.drawable.mascot_anim_wave
     LiveReplies.Move.GIGGLE -> R.drawable.mascot_anim_giggle
     LiveReplies.Move.HAPPY -> R.drawable.mascot_anim_face_happy

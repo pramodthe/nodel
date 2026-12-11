@@ -196,16 +196,53 @@ object LiveReplies {
      * A move the mascot makes in voice mode: asked for ("Dance for me!", "Wave"), or as a reaction (a giggle at "thank
      * you", a happy face when someone the user is close to comes up, dizzy at what it didn't catch).
      */
-    enum class Move { DANCE, SWAY, WAVE, GIGGLE, HAPPY, SURPRISED, SAD, DIZZY, LOOK }
+    enum class Move { DANCE, CHEER, SWAY, WAVE, NOD, SHAKE, SHRUG, BOW, SPIN, GIGGLE, HAPPY, SURPRISED, SAD, DIZZY, LOOK }
+
+    /**
+     * The mascot's reaction to Nodel's own spoken [reply]: a nod when it did or saved something ("Saved to your notes.",
+     * "Done.", "Reminder set…"), a head shake when it hasn't got it ("I don't have that", "Your notes don't mention…"),
+     * a shrug when it didn't catch what was said.
+     *
+     * @param reply What Nodel says, as spoken.
+     * @return The move, or null for any other reply.
+     */
+    fun reaction(reply: String): Move? {
+        val r = reply.trim()
+        return when {
+            r == DIDNT_CATCH -> Move.SHRUG
+            DID.containsMatchIn(r) -> Move.NOD
+            HASNT.containsMatchIn(r) -> Move.SHAKE
+            else -> null
+        }
+    }
+
+    private val DID = Regex("(?i)^(?:saved|done|got it|noted|added|reminder set|i've (?:added|saved|set|noted|turned)|turned (?:on|off)|ok(?:ay)?, (?:i've|done|saved))\\b")
+    private val HASNT = Regex("(?i)^(?:i don't have|i couldn't find|i can't find|your notes don't|nothing in your notes|i didn't find|sorry, i don't)\\b")
 
     /** True when [said] thanks Nodel ("Thank you", "Thanks a lot", "Cheers"). */
     fun thanks(said: String): Boolean = Regex("(?i)^(?:thank you|thanks|thank u|cheers|ta)\\b").containsMatchIn(said.trim())
 
     /** Returns the move [said] asks the mascot for, or null when it asks for none. */
     fun move(said: String): Move? {
-        val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a )?(dance|cheer|jump|spin|wave|sway|groove)(?: for (?:me|us))?(?: please)?[.!?]*$")
+        val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a |take a )?" +
+            "(dance|cheer|jump|spin|turn around|wave|sway|groove|nod|shake your head|shrug|bow)(?: for (?:me|us))?(?: please)?[.!?]*$")
             .matchEntire(said.trim()) ?: return null
-        return when (m.groupValues[1].lowercase()) { "wave" -> Move.WAVE; "sway", "groove" -> Move.SWAY; else -> Move.DANCE }
+        return when (m.groupValues[1].lowercase()) {
+            "wave" -> Move.WAVE; "sway", "groove" -> Move.SWAY; "cheer", "jump" -> Move.CHEER; "spin", "turn around" -> Move.SPIN
+            "nod" -> Move.NOD; "shake your head" -> Move.SHAKE; "shrug" -> Move.SHRUG; "bow" -> Move.BOW
+            else -> Move.DANCE
+        }
+    }
+
+    /** What Nodel says as it makes a move it was asked for ("Here's my best move!" for a dance). */
+    fun moveLine(m: Move): String = when (m) {
+        Move.WAVE -> "Hello!"
+        Move.NOD -> "Yes, yes."
+        Move.SHAKE -> "No, no, no."
+        Move.SHRUG -> "Who knows?"
+        Move.BOW -> "Thank you, thank you."
+        Move.SPIN -> "Here I go!"
+        else -> "Here's my best move!"
     }
 
     /** True when [said] asks Nodel to do something ("add this to my note", "remind me to buy this"), not just to describe. */

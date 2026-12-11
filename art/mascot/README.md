@@ -31,6 +31,15 @@ changed (`Open` 0.3, 0.6, 0.95; `O` 0.7), so switching between them and the anim
 has them as `drawable-nodpi/mascot_talk_*.webp` (`live/MascotStage`). `mascot_look_ring` is the same pose with the
 eyes up and to the viewer's left (gaze -0.8, 0.6; brows up 0.35), for voice mode's camera ring above and left of it.
 
+## Extra moves
+
+`moves/` holds six more animations made for voice mode, in the same style and through the same camera:
+`nod` (1.3 s, "yes" or "got it"), `shake` (1.5 s, a head shake for "I don't have that"), `shrug` (1.8 s, "I didn't
+catch that"), `bow` (2.0 s, "thank you"), `spin` (1.7 s, a hop and a full turn) and `dance` (3.2 s, bouncing on the
+beat with the arms pumping in turn). Each starts and ends at rest. `render_moves.py` defines them with the build
+script's own helpers and renders them in Blender (on a copy of `Mascot XI.blend`); `encode_moves.sh` makes the
+WebPs and warns when a frame leaves the picture. The app has them as `drawable-nodpi/mascot_anim_<name>.webp`.
+
 ## The animations
 
 All animations run at 80 ms a frame (12.5 frames a second).

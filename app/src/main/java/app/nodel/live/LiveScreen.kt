@@ -97,6 +97,9 @@ import kotlin.math.sin
  * @param onEnd Leaves voice mode (End, Back, or Nodel leaving the screen).
  * @param onKeyboard Leaves voice mode for typing in Ask.
  */
+/** What "Dance for me" plays, in turn, when asked again and again. */
+private val DANCES = listOf(LiveReplies.Move.DANCE, LiveReplies.Move.SPIN, LiveReplies.Move.CHEER, LiveReplies.Move.SWAY)
+
 @Composable
 internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit, onKeyboard: () -> Unit) {
     val ctx = LocalContext.current
@@ -112,9 +115,9 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
         LiveSession(scope, ctx.cacheDir, graph.ai.omni,
             answer = { said ->
                 LiveReplies.move(said)?.let { m ->
-                    // A dance is the cheer and the sway in turn.
-                    play(if (m == LiveReplies.Move.DANCE && danced++ % 2 == 1) LiveReplies.Move.SWAY else m)
-                    if (m == LiveReplies.Move.WAVE) "Hello!" else "Here's my best move!"
+                    // Asked to dance again and again: the dance, a spin, the cheer and the sway in turn.
+                    play(if (m == LiveReplies.Move.DANCE) DANCES[danced++ % DANCES.size] else m)
+                    LiveReplies.moveLine(m)
                 } ?: answerThroughAsk(chat, said)
             },
             look = { said, picture -> if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
@@ -143,14 +146,19 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
     // Who the user is close to, from the memory graph (the people with the most facts): the mascot looks pleased when one
     // comes up. A thank-you gets a giggle, what it didn't catch makes it dizzy, a problem makes it sad.
     var close by remember { mutableStateOf<List<List<String>>>(emptyList()) }
+    var thanked by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { close = graph.noteMemory.closePeople() }
     LaunchedEffect(session.lines.size) {
         val line = session.lines.lastOrNull() ?: return@LaunchedEffect
         when {
-            line.fromUser && LiveReplies.thanks(line.text) -> play(LiveReplies.Move.GIGGLE)
+            // A thank-you gets a bow, then a giggle, in turn.
+            line.fromUser && LiveReplies.thanks(line.text) -> play(if (thanked++ % 2 == 0) LiveReplies.Move.BOW else LiveReplies.Move.GIGGLE)
             line.fromUser && close.any { names -> names.any { n -> Regex("(?i)\\b${Regex.escape(n)}\\b").containsMatchIn(line.text) } } ->
                 play(LiveReplies.Move.HAPPY)
-            !line.fromUser && line.text == LiveReplies.DIDNT_CATCH -> play(LiveReplies.Move.DIZZY)
+            // A nod for what it did or saved, a head shake for what it hasn't got, a shrug for what it didn't catch. A move
+            // it was asked for has been played already.
+            !line.fromUser && LiveReplies.move(session.lines.getOrNull(session.lines.size - 2)?.text.orEmpty()) == null ->
+                LiveReplies.reaction(line.text)?.let { play(it) }
         }
     }
     LaunchedEffect(session.problem) { if (session.problem != null) play(LiveReplies.Move.SAD) }
