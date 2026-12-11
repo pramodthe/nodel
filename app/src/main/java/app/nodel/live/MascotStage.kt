@@ -164,6 +164,13 @@ private fun clipFor(m: LiveReplies.Move): Int = when (m) {
     LiveReplies.Move.LOOK -> R.drawable.mascot_anim_look
 }
 
+/** How long a move's clip plays, in milliseconds (its frames at 80 ms), so several asked for together play in turn. */
+internal fun moveMillis(m: LiveReplies.Move): Long = 80L * when (m) {
+    LiveReplies.Move.DANCE -> 41; LiveReplies.Move.CHEER -> 22; LiveReplies.Move.SWAY -> 32; LiveReplies.Move.WAVE -> 43
+    LiveReplies.Move.NOD -> 17; LiveReplies.Move.SHAKE -> 20; LiveReplies.Move.SHRUG -> 23; LiveReplies.Move.BOW -> 26
+    LiveReplies.Move.SPIN -> 22; else -> 14
+}
+
 /** The mouth frames, closed to wide, then "o" (`art/mascot/talk/`). */
 private val TALK = intArrayOf(R.drawable.mascot_talk_0, R.drawable.mascot_talk_1, R.drawable.mascot_talk_2, R.drawable.mascot_talk_3, R.drawable.mascot_talk_o)
 

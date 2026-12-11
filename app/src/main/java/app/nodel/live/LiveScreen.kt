@@ -114,11 +114,15 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
     val session = remember(graph, chat) {
         LiveSession(scope, ctx.cacheDir, graph.ai.omni,
             answer = { said ->
-                LiveReplies.move(said)?.let { m ->
+                val moves = LiveReplies.moves(said)
+                when {
+                    moves.isEmpty() -> answerThroughAsk(chat, said)
                     // Asked to dance again and again: the dance, a spin, the cheer and the sway in turn.
-                    play(if (m == LiveReplies.Move.DANCE) DANCES[danced++ % DANCES.size] else m)
-                    LiveReplies.moveLine(m)
-                } ?: answerThroughAsk(chat, said)
+                    moves.size == 1 -> moves[0].let { m ->
+                        play(if (m == LiveReplies.Move.DANCE) DANCES[danced++ % DANCES.size] else m); LiveReplies.moveLine(m) }
+                    // Several at once: one after another.
+                    else -> { scope.launch { moves.forEach { m -> play(m); delay(moveMillis(m)) } }; "Here goes!" }
+                }
             },
             look = { said, picture -> if (chat.busy) null else lookAt(graph, said, picture)?.also { reply -> chat.recordCameraReply(said, reply) } },
             frame = { withContext(Dispatchers.Main) { preview?.bitmap } }, decider = graph.ai.decider,
@@ -157,7 +161,7 @@ internal fun VoiceScreen(graph: AppGraph, chat: ChatViewModel, onEnd: () -> Unit
                 play(LiveReplies.Move.HAPPY)
             // A nod for what it did or saved, a head shake for what it hasn't got, a shrug for what it didn't catch. A move
             // it was asked for has been played already.
-            !line.fromUser && LiveReplies.move(session.lines.getOrNull(session.lines.size - 2)?.text.orEmpty()) == null ->
+            !line.fromUser && LiveReplies.moves(session.lines.getOrNull(session.lines.size - 2)?.text.orEmpty()).isEmpty() ->
                 LiveReplies.reaction(line.text)?.let { play(it) }
         }
     }

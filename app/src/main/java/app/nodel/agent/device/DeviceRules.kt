@@ -17,6 +17,49 @@ object DeviceRules {
     }
 
     /**
+     * Whether [text] names the action [tool] takes, in the words people use for it ("ring" or "find my phone" for ringing
+     * the phone, "photo" or "camera" for a photo). d1's choice is acted on below [UNSURE] only when it does: voice mode
+     * heard "Take a bow, spin, nod…" as "…not seek your head, surge.", d1 chose ringing the phone at 0.21, and the phone
+     * rang at alarm volume; "Take a bowl." opened the camera at 0.28.
+     *
+     * @param tool The action d1 chose.
+     * @param text The request.
+     * @return True when the request says what the action is.
+     */
+    fun namesAction(tool: DeviceTool, text: String): Boolean = ACTION_WORDS[tool]?.containsMatchIn(norm(text)) ?: true
+
+    /** Below this, d1's choice of action is used only when the request names it ([namesAction]). */
+    const val UNSURE = 0.5
+
+    private val DAYS = "today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week"
+    private val ACTION_WORDS: Map<DeviceTool, Regex> = mapOf(
+        DeviceTool.FLASHLIGHT_ON to "flash|torch|light", DeviceTool.FLASHLIGHT_OFF to "flash|torch|light", DeviceTool.FLASHLIGHT_LEVEL to "flash|torch|light|bright",
+        DeviceTool.SET_TIMER to "timer|countdown|minute|second|hour", DeviceTool.SET_ALARM to "alarm|wake|get up",
+        DeviceTool.SHOW_ALARMS to "alarm|timer", DeviceTool.DISMISS_ALARM to "alarm", DeviceTool.SNOOZE_ALARM to "alarm|snooze",
+        DeviceTool.CREATE_EVENT to "calendar|event|meeting|appointment|schedule|diary|book|$DAYS",
+        DeviceTool.READ_CALENDAR to "calendar|event|meeting|appointment|schedule|diary|plans|on|$DAYS",
+        DeviceTool.MOVE_EVENT to "calendar|event|meeting|appointment|move|reschedule|push|$DAYS",
+        DeviceTool.DELETE_EVENT to "calendar|event|meeting|appointment|cancel|delete|remove",
+        DeviceTool.FREE_TIME to "free|busy|available|time",
+        DeviceTool.CREATE_CONTACT to "contact|number|save|add", DeviceTool.LOOKUP_CONTACT to "contact|number|email|address|phone",
+        DeviceTool.CALL to "call|ring|phone|dial", DeviceTool.SEND_MESSAGE to "text|message|sms|whatsapp|tell|send|let \\w+ know|ask",
+        DeviceTool.SEND_EMAIL to "e-?mail|mail", DeviceTool.SHOW_MAP to "map|where|show|find",
+        DeviceTool.DIRECTIONS to "direction|take me|navigate|way|route|get to|go to|drive|walk|home",
+        DeviceTool.OPEN_WIFI to "wi-?fi|internet|network", DeviceTool.OPEN_SETTINGS to "setting|bluetooth|display|storage|location|privacy|battery",
+        DeviceTool.MEDIA to "play|pause|skip|next|previous|resume|stop|music|song|track|podcast",
+        DeviceTool.PLAY_MUSIC to "play|put on|music|song|track|playlist|album|listen",
+        DeviceTool.VOLUME to "volume|louder|quieter|loud|quiet|up|down|mute", DeviceTool.OPEN_APP to "open|launch|start|app",
+        DeviceTool.TAKE_PHOTO to "photo|picture|pic|snap|selfie|camera", DeviceTool.RECORD_VIDEO to "video|record|film|camera",
+        DeviceTool.OPEN_WEBSITE to "website|site|web|\\.com|\\.org|\\.co|open|go to",
+        DeviceTool.SEARCH_APP to "search|look up|look for|find|google|youtube|spotify|amazon|wikipedia|play store",
+        DeviceTool.VIBRATE to "vibrat|buzz", DeviceTool.RING to "ring|find (?:my )?phone|where(?:'s| is) my phone|lost",
+        DeviceTool.RINGER_MODE to "silent|silence|vibrat|ring|sound|mute", DeviceTool.BATTERY to "battery|charge|charging|power",
+        DeviceTool.SHARE_TEXT to "share|send", DeviceTool.COPY_TEXT to "copy|clipboard",
+        DeviceTool.DO_NOT_DISTURB to "disturb|dnd|focus|quiet", DeviceTool.BRIGHTNESS to "bright|dim|screen",
+        DeviceTool.AUTO_ROTATE to "rotat|landscape|portrait", DeviceTool.SHARE_LOCATION to "location|where i am|share",
+    ).mapValues { Regex("\\b(?:${it.value})") }
+
+    /**
      * The whole request a bare "Turn off." or "Switch it on" means right after a phone action that can be turned on and off
      * ([last]: the flashlight, Do Not Disturb); null for anything else.
      */

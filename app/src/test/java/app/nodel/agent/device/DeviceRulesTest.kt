@@ -194,4 +194,12 @@ class DeviceRulesTest {
         assertNull(DeviceRules.steps("Why did I turn down the Leeds job and move to Brighton?"))
         assertNull(DeviceRules.steps("Call mum and dad"))
     }
+
+    @Test fun `an unsure action is used only when the request names it`() {
+        assertFalse(DeviceRules.namesAction(DeviceTool.RING, "Take a bow, spin, not seek your head, surge."))
+        assertFalse(DeviceRules.namesAction(DeviceTool.TAKE_PHOTO, "Take a bowl."))
+        assertTrue(DeviceRules.namesAction(DeviceTool.RING, "Where's my phone?"))
+        assertTrue(DeviceRules.namesAction(DeviceTool.TAKE_PHOTO, "Snap a picture of this"))
+        assertTrue(DeviceRules.namesAction(DeviceTool.READ_CALENDAR, "What have I got on Thursday?"))
+    }
 }

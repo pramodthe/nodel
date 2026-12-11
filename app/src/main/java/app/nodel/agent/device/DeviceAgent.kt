@@ -95,6 +95,9 @@ class DeviceAgent(
         val (id, p) = probs.maxByOrNull { it.value } ?: return Understanding.NotUnderstood("The model on this phone didn't answer")
         Log.i("NodelDevice", "d1 \"$request\" → $id (%.2f)".format(p))
         val tool = DeviceTool.of(id) ?: return Understanding.NotUnderstood("That doesn't look like something I can do on this phone")
+        // An unsure choice is acted on only when the request names the action: a misheard sentence rang the phone at 0.21.
+        if (p < DeviceRules.UNSURE && !DeviceRules.namesAction(tool, request))
+            return Understanding.NotUnderstood("I wasn't sure which phone action you meant, so I didn't do anything")
         val needsText = !DevicePrompts.TOOLS[tool.id]?.fields.isNullOrEmpty() && tool.id !in DevicePrompts.OPTION_ONLY
         var fields = if (!needsText) DeviceIntent(tool = tool.id) else try {
             ai.deviceArgs(request, today(now), tool.id).value.also { Log.i("NodelDevice", "phone model fields → $it") }

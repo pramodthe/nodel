@@ -225,12 +225,41 @@ object LiveReplies {
     /** Returns the move [said] asks the mascot for, or null when it asks for none. */
     fun move(said: String): Move? {
         val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a |take a )?" +
-            "(dance|cheer|jump|spin|turn around|wave|sway|groove|nod|shake your head|shrug|bow)(?: for (?:me|us))?(?: please)?[.!?]*$")
+            "(dance|cheer|jump|spin|turn around|wave|sway|groove|nod|shake your head|shrug|bow|(?<=take a )bowl)(?: for (?:me|us))?(?: please)?[.!?]*$")
             .matchEntire(said.trim()) ?: return null
         return when (m.groupValues[1].lowercase()) {
             "wave" -> Move.WAVE; "sway", "groove" -> Move.SWAY; "cheer", "jump" -> Move.CHEER; "spin", "turn around" -> Move.SPIN
-            "nod" -> Move.NOD; "shake your head" -> Move.SHAKE; "shrug" -> Move.SHRUG; "bow" -> Move.BOW
+            "nod" -> Move.NOD; "shake your head" -> Move.SHAKE; "shrug" -> Move.SHRUG; "bow", "bowl" -> Move.BOW
             else -> Move.DANCE
+        }
+    }
+
+    /**
+     * The moves in a request for several ("Take a bow, spin, nod and shrug"), in order, as voice mode hears them: once the
+     * first is a clear move, a later one may be misheard ("not" for nod, "seek your head" for shake your head, "surge" for
+     * shrug), and words that are no move are left out.
+     *
+     * @param said The request as written down.
+     * @return The moves; a single move for a request of one ([move]); empty when the request doesn't start with a move.
+     */
+    fun moves(said: String): List<Move> {
+        move(said)?.let { return listOf(it) }
+        val parts = said.trim().trimEnd('.', '!', '?').split(Regex("(?i)\\s*(?:,|;|\\band then\\b|\\bthen\\b|\\band\\b)\\s*")).filter { it.isNotBlank() }
+        if (parts.size < 2) return emptyList()
+        val first = move(parts.first()) ?: return emptyList()
+        return listOf(first) + parts.drop(1).mapNotNull { move(it) ?: misheard(it) }
+    }
+
+    // How a move is heard wrong when said in a list.
+    private fun misheard(part: String): Move? {
+        val p = part.trim().lowercase()
+        return when {
+            Regex("^(?:a )?(?:nod|not|knot|nought|nodd?)$").matches(p) -> Move.NOD
+            Regex("\\b(?:shake|shook|seek|check|shaking|shake) (?:your|my|the) head\\b").containsMatchIn(p) -> Move.SHAKE
+            Regex("^(?:a )?(?:shrug|shrugs|surge|shrub|trug)$").matches(p) -> Move.SHRUG
+            Regex("^(?:a )?(?:bow|bowl|bough)$").matches(p) -> Move.BOW
+            Regex("^(?:a )?(?:spin|spinning|spend)$").matches(p) -> Move.SPIN
+            else -> null
         }
     }
 
