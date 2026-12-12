@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
+import androidx.compose.material.icons.outlined.ThumbsUpDown
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Key
@@ -164,6 +165,7 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
         var showLoop by remember { mutableStateOf(false) }
         var showGoal by remember { mutableStateOf(false) }
         var showTidy by remember { mutableStateOf(false) }
+        var showVerdicts by remember { mutableStateOf(false) }
         var showPlaces by remember { mutableStateOf(false) }
         var showParts by remember { mutableStateOf(false) }
         val loopScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -242,6 +244,9 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
             YouRow(Icons.Outlined.History, t.link, "Places", "Reminders when you arrive somewhere: a prescription to collect, an appointment, a to-do there", { showPlaces = true })
             YouRow(Icons.Outlined.Map, t.ok, "Map", "Your places on OpenStreetMap's streets, drawn on this phone", onMap)
             if (showPlaces) app.nodel.places.PlacesDialog(graph, onDismiss = { showPlaces = false })
+            YouRow(Icons.Outlined.ThumbsUpDown, t.link, "Answers you marked", "Thumbs up and down Nodel remembers, so an answer you marked wrong isn't given again",
+                { showVerdicts = true })
+            if (showVerdicts) VerdictsDialog(graph, onDismiss = { showVerdicts = false })
             YouRow(Icons.Outlined.History, t.link, "What the memory tidy did", "Once a day, as you leave Nodel: a weekly copy of memory, leftovers cleared, facts to check", { showTidy = true })
             if (showTidy) TidyLogDialog(app.nodel.memory.MemoryTidy(graph, ctx).log().map { app.nodel.memory.TidyRules.line(it) }, onDismiss = { showTidy = false })
             if (checkins) YouRow(Icons.Outlined.History, t.link, "What check-ins did", "What's coming up, and each time Nodel woke", { showLoop = true })

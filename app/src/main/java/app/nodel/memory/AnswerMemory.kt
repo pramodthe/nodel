@@ -112,6 +112,58 @@ class AnswerMemory(private val memory: NodelMemory, private val context: Context
         null
     }
 
+    /**
+     * One verdict, as You → Answers you marked lists it.
+     *
+     * @property id The trace's id, for [forget].
+     * @property question What the user asked.
+     * @property answer What Nodel answered.
+     * @property verdict "up" or "down".
+     * @property on The day it was given; null if memory didn't keep it.
+     */
+    data class Verdict(val id: String, val question: String, val answer: String, val verdict: String, val on: java.time.LocalDate?)
+
+    /**
+     * The user's verdicts, newest first.
+     *
+     * @param limit The most to return, e.g. 100.
+     * @return The verdicts; empty when there are none or memory can't be read.
+     */
+    suspend fun all(limit: Int = 100): List<Verdict> = try {
+        if (prefs().getInt(COUNT, 0) == 0) emptyList() else memory.use { m ->
+            m.client.db.run("MATCH (:User {id: ${'$'}u})-[:HAS_TRACE]->(t:ReasoningTrace {session_id: ${'$'}s}) WHERE t.feedback IN ['up', 'down'] " +
+                "RETURN t.id AS id, t.task AS task, t.outcome AS outcome, t.feedback AS fb, coalesce(t.feedback_at, t.completed_at) AS at " +
+                "ORDER BY at DESC LIMIT ${'$'}n", "u" to NodelMemory.USER, "s" to SESSION, "n" to limit.toLong())
+                .mapNotNull { r ->
+                    Verdict(r["id"]?.toString() ?: return@mapNotNull null, r["task"]?.toString().orEmpty(), r["outcome"]?.toString().orEmpty(),
+                        r["fb"]?.toString() ?: return@mapNotNull null,
+                        r["at"]?.toString()?.take(10)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() })
+                }
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "couldn't list the verdicts: ${e.message}")
+        emptyList()
+    }
+
+    /**
+     * Forgets one verdict: its trace leaves memory's graph, so the answer is treated as never judged.
+     *
+     * @param traceId From [all] or [record].
+     * @return True if it was removed.
+     */
+    suspend fun forget(traceId: String): Boolean = try {
+        memory.use { m ->
+            m.client.db.runRaw("MATCH (:User {id: ${'$'}u})-[:HAS_TRACE]->(t:ReasoningTrace {id: ${'$'}id, session_id: ${'$'}s}) DETACH DELETE t",
+                mapOf("u" to NodelMemory.USER, "id" to traceId, "s" to SESSION))
+        }
+        prefs().edit().remove(META + traceId).apply()
+        Log.i(TAG, "verdict forgotten")
+        true
+    } catch (e: Exception) {
+        Log.w(TAG, "couldn't forget a verdict: ${e.message}")
+        false
+    }
+
     /** Forgets the verdicts' step names and note pieces (Delete everything; the traces go with memory). */
     fun forget() { prefs().edit().clear().apply() }
 
