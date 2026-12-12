@@ -25,6 +25,11 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun noToDosAndWhatTheDocumentsHaveAreSaid() {
+        assertEquals("You have no open to-dos. Coming up in your documents: Fri 4 Dec, 9:15am, Blood test.",
+            LiveReplies.forSpeech("You have no open to-dos.\nComing up in your documents:\n• Fri 4 Dec, 9:15am · Blood test"))
+    }
+
     @Test fun aBulletedListIsSaidAsASentence() {
         assertEquals("Coming up: Tue 15 Dec, 8:12am, Departure; Tue 19 Jan, 10:40am, Check-up; and Fri 12 Mar, 10:30am, Review.",
             LiveReplies.forSpeech("Coming up:\n• Tue 15 Dec, 8:12am · Departure (from a document)\n• Tue 19 Jan, 10:40am · Check-up (from a document)\n" +

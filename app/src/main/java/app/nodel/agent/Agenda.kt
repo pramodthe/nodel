@@ -34,6 +34,15 @@ object Agenda {
         return SEE.containsMatchIn(t) || COMING_UP.containsMatchIn(t) || WHEN_VISIT.containsMatchIn(t)
     }
 
+    /**
+     * True when [text] asks about the user's to-dos or reminders ("What's on my to-do list?", "Show my reminders"), not
+     * what's coming up in general or an appointment: the answer then says the to-dos first, or that there are none.
+     */
+    fun asksTodos(text: String): Boolean = TODOS.containsMatchIn(text.lowercase().replace('’', '\'')) &&
+        !Regex("\\b(?:appointments?|agenda|plans|coming up|upcoming)\\b").containsMatchIn(text.lowercase())
+
+    private val TODOS = Regex("\\b(?:to-?dos?|to do(?: list)?|tasks|reminders?)\\b")
+
     /** One thing coming up: [at] is null for a to-do without a time. */
     data class Item(val at: LocalDateTime?, val what: String, val fromDocument: Boolean)
 
@@ -70,17 +79,34 @@ object Agenda {
      *
      * @param items From [items].
      * @param now The current time, for "Today", "Tomorrow" and "overdue".
-     * @return The answer; "Nothing coming up …" if [items] is empty.
+     * @param todosFirst True for a question about to-dos ([asksTodos]): the to-dos, or "You have no open to-dos.", then
+     *     at most three appointments from the documents, as a part of their own.
+     * @return The answer; "Nothing coming up …" (or "You have no open to-dos.") if [items] is empty.
      */
-    fun answer(items: List<Item>, now: LocalDateTime): String {
+    fun answer(items: List<Item>, now: LocalDateTime, todosFirst: Boolean = false): String {
+        if (todosFirst) return todosAnswer(items, now)
         if (items.isEmpty()) return "Nothing coming up: no open to-dos, and no appointments in your documents."
-        val shown = items.take(MAX)
-        val lines = shown.joinToString("\n") { i ->
-            val whenText = i.at?.let { at -> if (at.isBefore(now)) "Overdue (${day(at.toLocalDate(), now.toLocalDate())})" else "${day(at.toLocalDate(), now.toLocalDate())}, ${clock(at)}" }
-            "• " + listOfNotNull(whenText, i.what.trim() + if (i.fromDocument) " (from a document)" else "").joinToString(" · ")
-        }
         val more = if (items.size > MAX) "\n…and ${items.size - MAX} more on the To-dos page." else ""
-        return "Coming up:\n$lines$more"
+        return "Coming up:\n${lines(items.take(MAX), now, marked = true)}$more"
+    }
+
+    // The to-dos first, or that there are none; then what the documents have coming up, as a part of its own.
+    private fun todosAnswer(items: List<Item>, now: LocalDateTime): String {
+        val todos = items.filter { !it.fromDocument }
+        val docs = items.filter { it.fromDocument }
+        val head = when (todos.size) {
+            0 -> "You have no open to-dos."
+            else -> "Your to-dos:\n" + lines(todos.take(MAX), now, marked = false) +
+                (if (todos.size > MAX) "\n…and ${todos.size - MAX} more on the To-dos page." else "")
+        }
+        if (docs.isEmpty()) return head
+        return head + "\n" + (if (todos.isEmpty()) "Coming up in your documents:" else "Also coming up in your documents:") + "\n" +
+            lines(docs.take(3), now, marked = false)
+    }
+
+    private fun lines(items: List<Item>, now: LocalDateTime, marked: Boolean) = items.joinToString("\n") { i ->
+        val whenText = i.at?.let { at -> if (at.isBefore(now)) "Overdue (${day(at.toLocalDate(), now.toLocalDate())})" else "${day(at.toLocalDate(), now.toLocalDate())}, ${clock(at)}" }
+        "• " + listOfNotNull(whenText, i.what.trim() + if (marked && i.fromDocument) " (from a document)" else "").joinToString(" · ")
     }
 
     private const val MAX = 6

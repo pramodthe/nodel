@@ -309,7 +309,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         if (named.isNotEmpty() && items.none { i -> named.any { it in i.what.lowercase() } }) return false
         val g = GeneralTurn(turn.question)
         turn.general = g
-        g.reply = GeneralAgent.Reply.Text(app.nodel.agent.Agenda.answer(items, now), by = "agenda")
+        // "What's on my to-do list?" says the to-dos first, or that there are none; it was answered with the appointments.
+        g.reply = GeneralAgent.Reply.Text(app.nodel.agent.Agenda.answer(items, now, todosFirst = app.nodel.agent.Agenda.asksTodos(turn.question)), by = "agenda")
         return true
     }
 
