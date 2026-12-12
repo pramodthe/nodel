@@ -60,10 +60,16 @@ object WebSearch {
         val helper = FormService.instance
             ?: return Answer("To search the web, Nodel reads the results in Chrome with its screen helper: turn it on in the phone's Settings, Accessibility, Nodel screen helper.")
         val t0 = System.currentTimeMillis()
-        val url = WebRules.searchUrl(query)
+        // A local question searches for the user's town, from Nodel's own idea of home (memory, then Personal), and its
+        // country from a UK postcode or else from Nodel's offline map: "Will it rain tomorrow Brighton" got Brighton-Le-Sands.
+        val home = if (WebRules.local(query)) graph.placeFinder.home()?.let { WebRules.home(it.address, it.others) }
+            ?.let { (town, country) -> town to (country ?: graph.maps.country()) } else null
+        val searched = home?.let { (town, country) -> WebRules.localise(query, town, country) } ?: query
+        val url = WebRules.searchUrl(searched)
+        if (app.nodel.BuildConfig.DEBUG) Log.i(TAG, "searching: $searched")   // debug builds only, for measuring
         withContext(Dispatchers.IO) {
             graph.db.ledger().insert(LedgerItem(at = System.currentTimeMillis(), feature = "Web search", consentLevel = "you turned on web search",
-                model = "Google, opened in Chrome", payloadText = "Search: $query", payloadBytes = query.length, responseBytes = 0,
+                model = "Google, opened in Chrome", payloadText = "Search: $searched", payloadBytes = searched.length, responseBytes = 0,
                 assertionReportJson = "{}", status = "sent"))
         }
         val opened = withContext(Dispatchers.Main) {
@@ -72,14 +78,14 @@ object WebSearch {
             }.isSuccess
         }
         if (!opened) return Answer("Nodel couldn't open Chrome to search.")
-        val lines = withContext(Dispatchers.Main) { read(helper, query) }
+        val lines = withContext(Dispatchers.Main) { read(helper, searched) }
         // Back to Nodel before the model runs: the phone starts a model only while Nodel is on the screen.
         withContext(Dispatchers.Main) {
             runCatching {
                 context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
             }
         }
-        val page = WebRules.pageText(lines, query)
+        val page = WebRules.pageText(lines, searched)
         Log.i(TAG, "read ${lines.size} lines, ${page.length} characters in ${System.currentTimeMillis() - t0} ms")
         if (page.length < 40) return Answer("Nodel couldn't read the search results. They're open in Chrome.")
         if (Regex("(?i)before you continue|unusual traffic|not a robot|accept all").containsMatchIn(page))
@@ -115,8 +121,10 @@ object WebSearch {
             val root = helper.screen()?.takeIf { it.packageName == CHROME }
             if (root != null) {
                 val lines = texts(root)
-                val joined = lines.joinToString(" ").lowercase(Locale.UK)
-                val ready = lines.size > 15 && (words.isEmpty() || words.any { joined.contains(it) })
+                // Results, not just the page's top: Google's own search box repeats the words at once, so the words
+                // alone don't show the results are in (a half-loaded page read 18 lines). Enough text beyond the box.
+                val results = lines.filterNot { l -> words.isNotEmpty() && words.all { l.lowercase(Locale.UK).contains(it) } }
+                val ready = results.sumOf { it.length } >= 700 && lines.size >= 30
                 if (ready && lines.size == last.size) return lines   // the same twice: the page has settled
                 last = lines
             }

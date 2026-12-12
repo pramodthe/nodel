@@ -38,6 +38,25 @@ class RegionIndex(val regions: List<Region>) {
     fun containing(lat: Double, lon: Double): Region? = regions.filter { it.contains(lat, lon) }.minByOrNull { it.area }
 
     companion object {
+        /**
+         * The country of one of Geofabrik's extracts, from its address, written as a search would name it.
+         *
+         * @param pbf E.g. "https://download.geofabrik.de/europe/united-kingdom/england/west-sussex-latest.osm.pbf".
+         * @return E.g. "UK"; "USA" for "north-america/us/…", "New Zealand" for ".../new-zealand-latest.osm.pbf"; null for
+         *     a continent's own extract or an address of another shape.
+         */
+        fun country(pbf: String): String? {
+            val parts = pbf.substringAfter("geofabrik.de/", "").split('/').filter { it.isNotEmpty() }
+            if (parts.size < 2) return null
+            val slug = parts[1].removeSuffix(".osm.pbf").removeSuffix("-latest")
+            return when (slug) {
+                "united-kingdom", "great-britain" -> "UK"
+                "us" -> "USA"
+                "ireland-and-northern-ireland" -> "Ireland"
+                else -> slug.split('-').joinToString(" ") { w -> if (w == "and") w else w.replaceFirstChar(Char::uppercase) }
+            }
+        }
+
         /** Reads Geofabrik's `index-v1.json`. Regions without an extract or a boundary are left out. */
         fun parse(json: String): RegionIndex = RegionIndex(Json.parseToJsonElement(json).jsonObject["features"]!!.jsonArray.mapNotNull { f ->
             val p = f.jsonObject["properties"]?.jsonObject ?: return@mapNotNull null

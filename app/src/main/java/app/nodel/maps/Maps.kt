@@ -354,6 +354,21 @@ class Maps(private val context: Context, private val db: NodelDatabase) {
     /** Deletes the map and Nodel's copy of the region list; the switch stays as it is. */
     suspend fun delete() = withContext(Dispatchers.IO) { lock.withLock { file.delete(); File(dir, "regions.json").delete(); index = null } }
 
+    /**
+     * The country the user's map is in ([RegionIndex.country] of the regions its places are in), from the region list
+     * already on the phone: nothing is fetched, so with no map or no list it's null.
+     *
+     * @return E.g. "UK"; where the places are in more than one country, the one with the most.
+     */
+    suspend fun country(): String? = withContext(Dispatchers.IO) {
+        if (!File(dir, "regions.json").exists()) return@withContext null
+        val areas = runCatching { areas() }.getOrDefault(emptyList())
+        if (areas.isEmpty()) return@withContext null
+        val index = runCatching { regions() }.getOrNull() ?: return@withContext null
+        areas.mapNotNull { a -> index.containing(a.lat, a.lon)?.pbf?.let(RegionIndex::country) }
+            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+    }
+
     /** A line for the screen: what the map covers and its size, or that there's none yet. */
     suspend fun status(): String {
         val areas = runCatching { areas() }.getOrDefault(emptyList())

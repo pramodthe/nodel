@@ -27,7 +27,26 @@ class WebRulesTest {
             "Brighton - BBC Weather", "12°C", "People also ask", "Feedback"), "weather brighton")
         assertEquals("Brighton, UK\n12°C\nLight rain · Wind: 19 km/h\nBBC Weather\nwww.bbc.co.uk › weather › 2654710\nBrighton - BBC Weather", page)
         assertEquals(listOf("bbc.co.uk"), WebRules.sites(page))
+        assertEquals("Tomorrow it is expected to be cloudy with a 70% chance of rain",
+            WebRules.pageText(listOf("Tomorrow [Highlight start]it is expected to be cloudy with a 70% chance of rain[Highlight end]"), "x"))
         assertTrue(WebRules.pageText(List(400) { "result line number $it with some words" }, "x").length <= WebRules.MAX_CHARS)
+    }
+
+    @Test fun localQuestionsSearchForTheUsersTown() {
+        assertEquals("Brighton" to "UK", WebRules.home("Flat 2, 14 Marlow Terrace, Brighton BN2 1AB"))
+        assertEquals("Brighton" to null, WebRules.home("41 Ditchling Rise, Brighton"))
+        // Memory's address without a postcode, Personal's with one: the country is the UK, but only for the same town.
+        assertEquals("Brighton" to "UK", WebRules.home("14 Marlow Terrace, Brighton", listOf("Flat 2, 14 Marlow Terrace, Brighton BN2 1AB")))
+        assertEquals("Brighton" to null, WebRules.home("14 Marlow Terrace, Brighton", listOf("3 Park Road, Leeds LS1 4AB")))
+        assertEquals("Will it rain today Brighton UK", WebRules.localise("Will it rain today?", "Brighton", "UK"))
+        assertEquals("Will it rain in Brighton today UK", WebRules.localise("Will it rain in Brighton today?", "Brighton", "UK"))
+        assertEquals("Is Boots open now Brighton UK", WebRules.localise("Is Boots open now?", "Brighton", "UK"))
+        // Another place, a country already named, or nothing local: as it was.
+        assertEquals("What's the weather in Paris?", WebRules.localise("What's the weather in Paris?", "Brighton", "UK"))
+        assertEquals("weather in london tomorrow", WebRules.localise("weather in london tomorrow", "Brighton", "UK"))
+        assertEquals("Brighton weather UK", WebRules.localise("Brighton weather UK", "Brighton", "UK"))
+        assertEquals("Who won the World Cup?", WebRules.localise("Who won the World Cup?", "Brighton", "UK"))
+        assertEquals("Restaurants near me Brighton UK", WebRules.localise("Restaurants near me", "Brighton", "UK"))
     }
 
     @Test fun anAnswerKeepsToThePagesNumbers() {

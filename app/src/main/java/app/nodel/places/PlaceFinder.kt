@@ -217,6 +217,19 @@ object PlaceFinderRules {
     // An address, not a fragment of one: a number and a comma, or a number in three words or more ("Flat 3" isn't one).
     private fun address(place: String) = place.any(Char::isDigit) && (place.contains(',') || place.trim().split(' ').size >= 3)
 
+    /**
+     * The user's home now, for a web search that needs their town.
+     *
+     * @property address Their home address now (memory's dated RESIDES_AT facts, else Personal's one address).
+     * @property others Every address Personal holds as theirs, which may carry the postcode memory's address lacks.
+     */
+    data class YourHome(val address: String, val others: List<String>)
+
+    /** The user's home now ([YourHome]); null when Nodel doesn't know it. */
+    fun yourHome(f: Facts, today: LocalDate): YourHome? = home(USER, f, today, upcoming = false)?.let { address ->
+        YourHome(address, f.addresses.filter { (w, _) -> w.equals("me", true) }.map { it.second }.distinct())
+    }
+
     private fun town(f: Facts, today: LocalDate): String? = home(USER, f, today, upcoming = false)
         ?.split(',')?.map { it.trim() }?.lastOrNull { it.isNotEmpty() && it.none(Char::isDigit) }
 
@@ -272,6 +285,10 @@ class PlaceFinder(private val graph: AppGraph) {
         }
         return found.copy(maps = "%.6f,%.6f".format(Locale.ROOT, at.lat, at.lon), why = why)
     }
+
+    /** The user's home now ([PlaceFinderRules.yourHome]); null when Nodel doesn't know it. */
+    suspend fun home(now: LocalDateTime = LocalDateTime.now()): PlaceFinderRules.YourHome? =
+        runCatching { PlaceFinderRules.yourHome(facts(now), now.toLocalDate()) }.getOrNull()
 
     /** The places Nodel knows that could go on the map ([PlaceFinderRules.wanted]). */
     suspend fun wanted(now: LocalDateTime = LocalDateTime.now()): List<PlaceFinderRules.Wanted> = PlaceFinderRules.wanted(facts(now), now)

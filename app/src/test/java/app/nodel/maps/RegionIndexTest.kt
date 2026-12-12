@@ -17,6 +17,14 @@ class RegionIndexTest {
     ]}"""
     private val index = RegionIndex.parse(json)
 
+    @Test fun `an extract's address names its country`() {
+        assertEquals("UK", RegionIndex.country("https://download.geofabrik.de/europe/united-kingdom/england/west-sussex-latest.osm.pbf"))
+        assertEquals("USA", RegionIndex.country("https://download.geofabrik.de/north-america/us/california-latest.osm.pbf"))
+        assertEquals("New Zealand", RegionIndex.country("https://download.geofabrik.de/australia-oceania/new-zealand-latest.osm.pbf"))
+        assertNull(RegionIndex.country("https://download.geofabrik.de/europe-latest.osm.pbf"))
+        assertNull(RegionIndex.country("https://example.com/x.osm.pbf"))
+    }
+
     @Test fun `the smallest region holding a place is chosen`() {
         assertEquals("small", index.containing(lat = 2.0, lon = 2.0)?.id)
         assertEquals("big", index.containing(lat = 5.0, lon = 5.0)?.id)
