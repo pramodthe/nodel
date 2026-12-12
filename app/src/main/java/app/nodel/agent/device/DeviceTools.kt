@@ -124,6 +124,8 @@ enum class Engine(val label: String) {
     RULES("Understood instantly on this phone"),
     D1("Understood on this phone: d1 chose it, LFM3 filled it in"),
     LFM3("Understood on this phone by LFM3"),
+    /** Asked on the Nodel desk device and passed on by the hub (link/LinkActions): the phone only checks it. */
+    LINKED("Asked on your Nodel device, checked on this phone"),
 }
 
 /** A proposed call, before validation. Argument values are strings exactly as the model or rule produced them. */

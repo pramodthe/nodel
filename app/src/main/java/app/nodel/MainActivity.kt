@@ -297,6 +297,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The Nodel device link runs as a foreground service, which Android lets Nodel start only while it is on screen.
+        app.nodel.link.Link.startIfLinked(this)
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -309,12 +315,15 @@ class MainActivity : ComponentActivity() {
         // Shortcuts, the widget, the tile and the assist gesture only open the box, the mic or the camera.
         val trusted = BuildConfig.DEBUG || intent.getStringExtra(InternalIntent.EXTRA) == InternalIntent.token
         intent.removeExtra(InternalIntent.EXTRA)
-        if (!trusted) listOf("note", "seed", "ask", "photo", "attach", "say", "attach_uri", "attach_mime", "nodel_act", "nodel_title", "nodel_key", "document")
+        if (!trusted) listOf("note", "seed", "ask", "photo", "attach", "say", "attach_uri", "attach_mime", "nodel_act", "nodel_title", "nodel_key", "document",
+            app.nodel.link.Link.EXTRA_CALL)
             .forEach { intent.removeExtra(it) }
         val note = intent.getStringExtra("note")
         val date = intent.getStringExtra("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
         val seed = intent.getBooleanExtra("seed", false)
         intent.getStringExtra("ask")?.let { askRequest.value = it }
+        // An action from the Nodel device, tapped in its notification (link/LinkService): its card in Ask.
+        intent.getStringExtra(app.nodel.link.Link.EXTRA_CALL)?.let { raw -> app.nodel.link.Link.attachOf(raw)?.let { attachRequest.value = it } }
         // Shortcuts, the widget, the Quick Settings tile and the assist gesture (Nodel as the digital assistant app).
         when {
             intent.action == android.content.Intent.ACTION_ASSIST -> listenRequest.value = true

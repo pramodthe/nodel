@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only (release keeps main's: plain HTTP to 127.0.0.1 alone). The Nodel device link (link/LinkService)
+     reaches the hub on the user's computer over plain ws on the home network, at an address that changes with the
+     network, so plain traffic is allowed here; a release build will need the hub to speak wss. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

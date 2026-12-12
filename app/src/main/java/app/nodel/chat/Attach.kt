@@ -14,6 +14,11 @@ sealed interface Attach {
     data class Event(val title: String, val at: String, val briefKey: String? = null) : Attach
     /** "Ask about this": a note or a Reflect insight pinned to the conversation, so questions are answered from it. */
     data class About(val focus: app.nodel.retrieval.Focus, val id: Long = System.nanoTime()) : Attach
+    /**
+     * A phone action asked for on the Nodel device and tapped in its notification (`link/LinkService`): [said] as the
+     * user said it, [tool] Nodel's id for the action ("call"), [args] its details as said; shown as its card.
+     */
+    data class Device(val said: String, val tool: String, val args: Map<String, String>, val id: Long = System.nanoTime()) : Attach
 
     companion object {
         /**

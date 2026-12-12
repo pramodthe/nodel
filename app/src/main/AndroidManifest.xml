@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17 keeps apps off the home network without it: the Nodel device link reaches the hub there (link/). -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Live mode's camera, asked for only when the user turns it on. -->
     <uses-permission android:name="android.permission.CAMERA" />
@@ -194,6 +196,13 @@
              still installs on phones without them (it then runs the model on the CPU). -->
         <uses-native-library android:name="libcdsprpc.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <!-- The link to the Nodel device's hub on the user's computer (link/LinkService): a websocket while linked. -->
+        <service
+            android:name=".link.LinkService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the link to the user's Nodel desk device" />
+        </service>
         <!-- The language model's engine: llama.cpp in a process of its own (stopping it ends the process). -->
         <service
             android:name=".core.ai.engine.LlmEngineService"

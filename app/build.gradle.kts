@@ -114,6 +114,8 @@ dependencies {
     // opens it, and 1.4.0 can't read it after: going back needs a backup of files/memory.rl.
     implementation("io.github.pramodthe:relate-memory-core:0.3.1")
     implementation("ai.relatedb:relate-android:1.6.0")
+    // The Nodel device link's websocket (link/LinkService). relate-memory already brings this version along.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Persistence and background work
     implementation("androidx.room:room-runtime:2.8.5")

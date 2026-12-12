@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
  * - `--es source_relearn "note-66,note-67"`: forget what those sources taught and learn them again.
  * - `--ez memory_drop_unstated true [--ez apply true]`: list (or remove) facts no message states.
  * - `--ez tidy_now true [--ez dry_run true]`: run the memory tidy now, or say what it would do.
+ * - `--es hub_link "ws://<computer>:8765/phone|<code>"`: link to the Nodel device's hub (link/LinkService); `off` unlinks.
  * - `--ez health_demo true|false`: today's Health for Maya, steps as a stand-in (see [DemoHealth]).
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
@@ -63,6 +64,15 @@ object DebugHooks {
 
     /** Runs the hooks named in [intent], removing their extras so they run once. */
     fun handle(activity: Activity, intent: Intent, graph: AppGraph) {
+        intent.getStringExtra("hub_link")?.let { v ->
+            intent.removeExtra("hub_link")
+            if (v == "off") app.nodel.link.Link.clear(activity)
+            else v.split('|', limit = 2).let { app.nodel.link.Link.set(activity, it[0], it.getOrElse(1) { "" }) }
+            // Android 17: the user allows Nodel onto the home network (the link connects once Nodel is back on screen).
+            if (v != "off" && !app.nodel.link.Link.canReach(activity)) activity.requestPermissions(arrayOf(app.nodel.link.Link.LOCAL_NETWORK), 4410)
+            // The address only: the code stays out of the log.
+            android.util.Log.i("NodelDebug", "hub link: ${if (v == "off") "off" else v.substringBefore('|')}")
+        }
         // --ez graph_export true: the memory graph viewer page (Nodel's look) and its data, to <external files>/graph-export.*,
         // for publishing the demo graph.
         intent.getStringExtra("memory_export")?.let { how ->

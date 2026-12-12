@@ -1060,6 +1060,24 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         show(d, DeviceValidator.validate(DeviceCall(DeviceTool.CREATE_EVENT, mapOf("title" to title, "datetime" to at), Engine.RULES)))
     }
 
+    /**
+     * A phone action asked for on the Nodel device and tapped in its notification (`link/LinkService`): its card, checked
+     * on this phone and confirmed here like any other (T0 runs at once, T1 waits for a tap, T2 opens the app on a tap).
+     *
+     * @param said What the user said to the device, e.g. "Call Mum"; the turn's words.
+     * @param toolId The action, e.g. "call" (a [DeviceTool] id); an unknown one is ignored.
+     * @param args Its details as said, e.g. mapOf("person" to "Mum").
+     */
+    fun fromDevice(said: String, toolId: String, args: Map<String, String>) {
+        val tool = DeviceTool.entries.firstOrNull { it.id == toolId } ?: return
+        val turn = Turn(said)
+        turn.busy = false
+        turns += turn
+        val d = DeviceTurn(turn.question)
+        turn.device = d
+        show(d, DeviceValidator.validate(DeviceCall(tool, args, Engine.LINKED)))
+    }
+
     /** "Add to calendar" on a found document with an appointment in it. */
     fun addToCalendar(doc: FoundDoc) {
         val at = doc.appointmentAt ?: return
