@@ -517,9 +517,11 @@ internal fun GraphExplorer(
     // The result is the graph: everything the query returned goes on the canvas.
     LaunchedEffect(view) {
         loading = true
+        val started = System.currentTimeMillis()
         data.all(ex)
         // Conversations are laid out as they read (a column per chat, messages in order); anything else settles by force.
         ex.conversations(visibleKeys(ex))
+        android.util.Log.i("NodelGraph", "laid out ${ex.nodes.size} nodes in ${System.currentTimeMillis() - started} ms")
         ex.scale = 1f; ex.pan = Offset.Zero; ex.autoFit = true; ex.selected = null
         loading = false
         onSummary(ex)

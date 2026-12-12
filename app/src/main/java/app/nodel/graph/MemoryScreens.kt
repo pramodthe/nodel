@@ -94,10 +94,18 @@ fun MemoryScreen(graph: AppGraph, onBack: () -> Unit, onOpenNote: (Long) -> Unit
                 value = null
                 value = try {
                     val writes = app.nodel.memory.MemoryQuery.writeClause(query) != null
+                    val started = System.currentTimeMillis()
                     val r = app.nodel.memory.MemoryQuery.run(graph.memory, query, allowWrites = writes && confirmed == query)
+                    val ran = System.currentTimeMillis()
                     if (writes) confirmed = null   // one confirmation runs the query once
-                    QueryOutcome(MemoryMap.of(r), r.rows, r.values, null, changed = writes)
-                } catch (e: Exception) { QueryOutcome(null, 0, emptyList(), e.message ?: e.javaClass.simpleName) }
+                    QueryOutcome(MemoryMap.of(r), r.rows, r.values, null, changed = writes).also {
+                        android.util.Log.i("NodelGraph", "query: ${r.rows} rows, ${r.nodes.size} nodes, ${r.relationships.size} relationships; " +
+                            "run and read ${ran - started} ms, view ${System.currentTimeMillis() - ran} ms")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("NodelGraph", "query failed: ${e.message ?: e.javaClass.simpleName}")
+                    QueryOutcome(null, 0, emptyList(), e.message ?: e.javaClass.simpleName)
+                }
             }
             fun run(text: String) { asking = null; draft = text; query = text; runs++; hiddenKinds = emptySet(); keyboard?.hide() }
             /** Run from the box: a query that would change memory is asked about first. */
