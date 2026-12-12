@@ -602,6 +602,8 @@ suspend fun deleteEverything(ctx: Context, graph: AppGraph) = withContext(Dispat
     runCatching { graph.forgetMemory() }.onFailure { android.util.Log.w("NodelMemory", "couldn't empty memory", it) }
     listOf("audio", "photos", "docs", "food", app.nodel.memory.MemoryTidy.BACKUPS).forEach { File(ctx.filesDir, it).deleteRecursively() }
     ctx.getSharedPreferences("tidy", Context.MODE_PRIVATE).edit().clear().apply()
+    // Which step answered each judged answer (memory/AnswerMemory); the verdicts themselves go with memory.
+    graph.answers.forget()
     // The places are gone with the tables; Play Services stops watching them too.
     runCatching { app.nodel.places.PlaceFences.setOn(ctx, false) }
     withContext(Dispatchers.Main) { ConversationStore.clear(ctx) }

@@ -266,6 +266,11 @@ object DebugHooks {
                     .onFailure { android.util.Log.w("NodelDebug", "web map failed", it) }
             }
         }
+        // --ez answers_clear true: removes every verdict on Nodel's answers (memory/AnswerMemory), e.g. a test's.
+        if (intent.getBooleanExtra("answers_clear", false)) {
+            intent.removeExtra("answers_clear")
+            graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) { android.util.Log.i("NodelDebug", "answers cleared: ${graph.answers.clearAll()} verdict(s)") }
+        }
         // --ez tidy_now true [--ez dry_run true]: runs the memory tidy now (see MemoryTidy), or only says what it would do.
         if (intent.getBooleanExtra("tidy_now", false)) {
             val dry = intent.getBooleanExtra("dry_run", false)

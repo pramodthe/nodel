@@ -70,6 +70,8 @@ object ConversationStore {
         val reply: String? = null, val replyFoot: String? = null,
         /** Memory's record of an answer and the user's verdict on it ("up" or "down"). */
         val trace: String? = null, val feedback: String? = null,
+        /** The step that answered ("notes", "plans", "device"…) and the trace of the user's verdict on it (memory/AnswerMemory). */
+        val by: String? = null, val answerTrace: String? = null,
         /** The memory tools the agent called for the answer, and how long it took. */
         val calls: List<app.nodel.retrieval.ToolUse> = emptyList(), val seconds: Double? = null,
         /**
@@ -146,7 +148,7 @@ object ConversationStore {
             savedNoteId = t.saved?.noteId, savedText = t.saved?.text, savedPhoto = t.saved?.photoPath, savedUndone = t.saved?.undone ?: false,
             reply = t.pastReply ?: summary(t) ?: "Offered a form; it wasn't submitted.".takeIf { screen != null && app.nodel.genui.GenCatalog.hasForm(screen.messages) },
             replyFoot = t.pastFoot ?: summaryFoot(t),
-            trace = (o as? AskOutcome.Answer)?.traceId, feedback = t.feedback,
+            trace = (o as? AskOutcome.Answer)?.traceId, feedback = t.feedback, by = t.by, answerTrace = t.answerTrace,
             calls = (o as? AskOutcome.Answer)?.calls.orEmpty(), seconds = (o as? AskOutcome.Answer)?.seconds,
             health = t.health != null || t.screen != null || HealthWords.matches(t.question),
             device = t.device != null,
@@ -252,5 +254,7 @@ object ConversationStore {
         pastReply = s.reply
         pastFoot = s.replyFoot
         feedback = s.feedback
+        by = s.by
+        answerTrace = s.answerTrace
     }
 }

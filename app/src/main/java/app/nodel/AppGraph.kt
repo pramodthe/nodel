@@ -65,6 +65,8 @@ class AppGraph private constructor(val context: Context) {
         ontology = app.nodel.memory.NodelOntology.load(context), valueFacts = { app.nodel.memory.MemoryPrefs.valueFacts(context) })
     /** The router's memory: each message's route, and the routes the user corrected, in memory's graph. */
     val routes = app.nodel.agent.RouteMemory(memory, context)
+    /** The user's verdicts on answers (thumbs up or down), so a wrong answer isn't given again as it was. */
+    val answers = app.nodel.memory.AnswerMemory(memory, context)
     /** The user's notes and documents, as memory's sources. */
     val notesConnector = app.nodel.memory.sources.NotesConnector(db)
     /**

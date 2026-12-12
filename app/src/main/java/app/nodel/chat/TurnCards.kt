@@ -283,7 +283,9 @@ private fun NodelSide(chat: ChatViewModel, graph: AppGraph, turn: Turn, onCite: 
         if (meta.isNotEmpty() && !turn.busy) Text(meta.joinToString(". ") + ".", style = MaterialTheme.typography.bodySmall, color = t.faint,
             modifier = Modifier.padding(start = ReplyIndent + 4.dp, end = 12.dp))
         (o as? AskOutcome.Answer)?.calls?.takeIf { it.isNotEmpty() && !turn.busy }?.let { HowAnswered(it) }
-        (o as? AskOutcome.Answer)?.traceId?.takeIf { !turn.busy }?.let { AnswerFeedback(turn) { verdict -> chat.feedback(turn, it, verdict) } }
+        turn.verdictNote?.takeIf { !turn.busy }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted,
+            modifier = Modifier.padding(start = ReplyIndent + 4.dp, end = 12.dp)) }
+        if (chat.rateable(turn)) AnswerFeedback(turn) { verdict -> chat.feedback(turn, verdict) }
     }
 }
 
@@ -323,8 +325,9 @@ private fun toolArguments(json: String): String = runCatching {
 }.getOrDefault(json)
 
 /**
- * Thumbs up and down under an answer. The verdict goes to memory, which uses it when a similar question comes up; after a
- * thumbs-down the stored facts the answer relied on are listed, so the user can see which one was wrong.
+ * Thumbs up and down under an answer. The verdict goes to memory (memory/AnswerMemory), which uses it when a question
+ * like it comes up: an answer marked wrong isn't given again as it was. Under a reply of memory's own agent, a thumbs-down
+ * lists the stored facts the reply relied on, so the user can see which one was wrong.
  */
 @Composable
 private fun AnswerFeedback(turn: Turn, onVerdict: (String) -> Unit) {
@@ -340,6 +343,10 @@ private fun AnswerFeedback(turn: Turn, onVerdict: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Thumb(Icons.Outlined.ThumbUp, "Right answer", turn.feedback == "up", t.ok) { send("up") }
             Thumb(Icons.Outlined.ThumbDown, "Wrong answer", turn.feedback == "down", t.danger) { send("down") }
+        }
+        if (turn.factsUsed == null) turn.feedback?.let { v ->
+            Text(if (v == "down") "Thanks. Next time I'll look again instead of giving this answer." else "Thanks. I'll remember this was right.",
+                style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(start = 10.dp))
         }
         turn.factsUsed?.let { used ->
             Column(Modifier.padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

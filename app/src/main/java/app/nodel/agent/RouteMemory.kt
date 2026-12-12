@@ -3,10 +3,6 @@ package app.nodel.agent
 import android.util.Log
 import app.nodel.agent.device.DeviceRules
 import app.nodel.memory.NodelMemory
-import io.github.pramodthe.relatememory.memory.StepRecord
-import io.github.pramodthe.relatememory.memory.ToolCallRecord
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import kotlinx.coroutines.async
 import java.time.OffsetDateTime
 
@@ -16,8 +12,9 @@ import java.time.OffsetDateTime
  *
  * A correction ("Search my notes" under a general answer, "I was asking" under something kept) writes two traces in the
  * session [SESSION]: `(:User)-[:HAS_TRACE]->(:ReasoningTrace {task: the message, outcome: the route, feedback})`, the
- * route the router took marked "down" and the one the user gave marked "up", each with a `route` call holding who chose
- * it ("rules", "d1", "user") and d1's probability. Queryable in Cypher like the rest of memory. Only corrections are
+ * route the router took marked "down" and the one the user gave marked "up" (who chose it and d1's probability are
+ * logged, not kept: a step would be a `Tool` node, which Actions' ontology reserves for the phone's tools, and the trace
+ * was refused). Queryable in Cypher like the rest of memory. Only corrections are
  * written: a write per message would mean an embedding and a graph write for every message, on the phone.
  *
  * A route is reused ([precedent]) only when the user gave it ("up"), the new message is a close rewording (score
@@ -47,10 +44,12 @@ class RouteMemory(private val memory: NodelMemory, private val context: android.
     suspend fun corrected(message: String, wrong: Route, wrongBy: String, wrongConfidence: Double?, right: Route): String? = try {
         memory.use { m ->
             suspend fun trace(route: Route, by: String, p: Double?, verdict: String): String {
-                val call = ToolCallRecord("route", buildJsonObject { put("by", by); p?.let { put("p", it) } },
-                    outcome(route), "success", 0L, emptyList(), true, true, emptyList())
+                // No step: relate-memory writes a step's call as a (:Tool) node, and since Actions' ontology every Tool
+                // must have a tier (they are the phone's tools), so the trace with a `route` call was refused and no
+                // correction was kept. Who chose the route is logged instead.
+                Log.i(TAG, "route correction: \"$message\" ${outcome(route)} $verdict (chosen by $by${p?.let { ", %.2f".format(it) }.orEmpty()})")
                 val id = m.client.reasoning.recordTrace(NodelMemory.USER, SESSION, message, outcome(route), true,
-                    listOf(StepRecord(1, mutableListOf(call))), OffsetDateTime.now(), null)
+                    emptyList(), OffsetDateTime.now(), null)
                 m.setFeedback(NodelMemory.USER, id, verdict)
                 return id
             }

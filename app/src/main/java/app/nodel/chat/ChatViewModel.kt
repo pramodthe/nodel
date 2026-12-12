@@ -64,6 +64,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -141,6 +143,19 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         // "Hey Nodel, who is Priya?" is asked as "Who is Priya?": the name is how the user calls the app, not the request.
         val question = RouterRules.withoutWakeWord(text.trim())
         if (question.isBlank() || busy) return false
+        // "That's wrong" or "That's right" right after an answer: the verdict on it, as the thumbs give (memory/AnswerMemory).
+        AnswerVerdicts.verdict(question)?.let { v ->
+            val last = turns.lastOrNull()
+            if (force == null && last != null && rateable(last) && System.currentTimeMillis() - last.at < VERDICT_MS) {
+                val turn = Turn(question).also { it.by = "verdict" }
+                turns += turn
+                launch(turn) {
+                    if (last.feedback != v) feedback(last, v)
+                    turn.pastReply = if (v == "down") AnswerVerdicts.SORRY else AnswerVerdicts.THANKS
+                }
+                return true
+            }
+        }
         // A short reply to the device agent's question finishes that request ("Set an alarm" → "What time?" → "6:30").
         val waiting = turns.lastOrNull()?.device?.takeIf { it.understanding is Understanding.Clarify && it.result == null }
         val answersDevice = force == null && waiting != null && question.split(Regex("\\s+")).size <= 8 && !question.endsWith("?") &&
@@ -165,6 +180,11 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         launch(turn) {
             turn.status = "Working out what you need, on this phone"
             val pin = focus
+            // The user's verdict on an answer to a question like this one, looked up while it is answered (memory/AnswerMemory).
+            // Memory's calls block their thread, so it runs on the IO threads, beside the answer.
+            val earlier = async(Dispatchers.IO) { graph.answers.precedent(turn.question) }
+            // Which step answered, for the thumbs and for an earlier verdict.
+            suspend fun step(name: String, run: suspend () -> Boolean): Boolean = run().also { if (it) turn.by = name }
             if (datesTodo) {
                 untimed!!.agent = null
                 untimed.done = "Replaced below, with the date."
@@ -178,14 +198,19 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 val aboutActions = forced == null && app.nodel.agent.RouterRules.isQuestion(turn.question) && graph.actionsAsk.asks(turn.question)
                 // "Did I send Tom the Leeds deck?" first, from what check-ins asked and the user answered (a question about
                 // paying waits for Finance, which answers it from its own records, and gets a turn after it).
-                val handled = forced == null && (nearbyFollow(turn) || plansFollow(turn) || keptRecords(turn, money = false) || historyRecords(turn) || walkRecords(turn) || nearbyRecords(turn) || aboutActions && actionsRecords(turn) ||
-                    records && (twoParts(turn, pin) || actionsRecords(turn) || healthRecords(turn) || financeRecords(turn) || keptRecords(turn, money = true) ||
-                        personalRecords(turn) || historyRecords(turn, live = true) || plansRecords(turn)) ||
-                    docFact(turn) || agenda(turn) || whoIs(turn) || form(turn) || textTask(turn, pin) || medicines(turn) || labs(turn))
+                val handled = forced == null && (step("near-follow") { nearbyFollow(turn) } || step("plans-follow") { plansFollow(turn) } ||
+                    step("kept") { keptRecords(turn, money = false) } || step("history") { historyRecords(turn) } || step("walk") { walkRecords(turn) } ||
+                    step("nearby") { nearbyRecords(turn) } || aboutActions && step("actions") { actionsRecords(turn) } ||
+                    records && (step("two-parts") { twoParts(turn, pin) } || step("actions") { actionsRecords(turn) } || step("health") { healthRecords(turn) } ||
+                        step("finance") { financeRecords(turn) } || step("kept") { keptRecords(turn, money = true) } || step("personal") { personalRecords(turn) } ||
+                        step("history") { historyRecords(turn, live = true) } || step("plans") { plansRecords(turn) }) ||
+                    step("doc-fact") { docFact(turn) } || step("agenda") { agenda(turn) } || step("who-is") { whoIs(turn) } || step("form") { form(turn) } ||
+                    step("text-task") { textTask(turn, pin) } || step("medicines") { medicines(turn) } || step("labs") { labs(turn) })
                 // "Who is Priya?" about someone memory doesn't know yet still goes to memory, which searches the notes too
                 // and says plainly when it finds nothing; the router's model sent it to the general agent.
                 if (!handled) route(turn, request, forced ?: Intent.MEMORY.takeIf { app.nodel.memory.WhoIs.asks(request) != null }, allowSave, pin, corrects)
             }
+            revisit(turn, withTimeoutOrNull(app.nodel.memory.AnswerMemory.LOOKUP_MS) { earlier.await() }, pin)
             // Every turn goes into memory; one that tells Nodel something is learned from, whichever agent answered.
             remember(turn)
         }
@@ -744,12 +769,16 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         if (corrects != null && corrects.first != route) graph.scope.launch(Dispatchers.IO) {
             graph.routes.corrected(q, corrects.first, corrects.second, corrects.third, route)
         }
+        turn.by = when (intent) {
+            Intent.DEVICE -> "device"; Intent.HEALTH -> "health-log"; Intent.SAVE -> "save"; Intent.GENERAL -> "general"
+            Intent.NODEL_ACTION -> "action"; Intent.MEMORY -> if (pin == null && !asked && RouterRules.tells(q)) "told" else "notes"
+        }
         when (intent) {
             Intent.DEVICE -> device(turn, request)
             Intent.HEALTH -> health(turn)
             Intent.SAVE -> save(turn)
             Intent.GENERAL -> general(turn)
-            Intent.NODEL_ACTION -> if (!nodelAction(turn)) memory(turn, pin)
+            Intent.NODEL_ACTION -> if (!nodelAction(turn)) { turn.by = "notes"; memory(turn, pin) }
             // Told, not asked ("My name is Pramod, I'm an engineer"): memory learns it; Nodel replies.
             Intent.MEMORY -> if (pin == null && !asked && RouterRules.tells(q)) told(turn) else memory(turn, pin)
         }
@@ -854,7 +883,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         if (!app.nodel.retrieval.AskEngine.declined(said) || app.nodel.agent.RouterRules.needsWeb(turn.question)) return
         turn.status = "Looking in your notes"
         val o = try { graph.ask.ask(turn.question, history = history(turn)) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
-        if (o is AskOutcome.Answer) { turn.general = null; turn.outcome = o; Log.i(ROUTER, "\"${turn.question}\" → GENERAL declined; answered from the notes") }
+        if (o is AskOutcome.Answer) { turn.general = null; turn.outcome = o; turn.by = "notes"; Log.i(ROUTER, "\"${turn.question}\" → GENERAL declined; answered from the notes") }
     }
 
     // A to-do or reminder: a preview to confirm. False when the agent says it is a question for memory after all.
@@ -1163,14 +1192,76 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
      *
      * @param verdict "up" or "down".
      */
-    fun feedback(turn: Turn, traceId: String, verdict: String) {
+    fun feedback(turn: Turn, verdict: String) {
         val next = if (turn.feedback == verdict) null else verdict
         turn.feedback = next
         if (next != "down") turn.factsUsed = null
+        val told = (turn.outcome as? AskOutcome.Answer)?.traceId
         launch {
-            val used = runCatching { graph.memoryAgent.feedback(traceId, next) }.onFailure { Log.w(TAG, "feedback failed", it) }.getOrNull()
-            if (next == "down" && turn.feedback == "down") turn.factsUsed = used.orEmpty()
+            if (told != null) {
+                // A reply of memory's own agent (something the user told Nodel): its trace, and the facts it relied on.
+                val used = runCatching { graph.memoryAgent.feedback(told, next) }.onFailure { Log.w(TAG, "feedback failed", it) }.getOrNull()
+                if (next == "down" && turn.feedback == "down") turn.factsUsed = used.orEmpty()
+                return@launch
+            }
+            // Any other answer: a trace of its own, written on the first verdict and changed after (memory/AnswerMemory).
+            val id = turn.answerTrace
+            if (id != null) graph.answers.change(id, next)
+            else if (next != null) answerText(turn)?.let { a -> turn.answerTrace = graph.answers.record(turn.question, a, turn.by ?: "notes", chunksOf(turn), next) }
         }
+    }
+
+    /**
+     * Whether [turn] is an answer the user can give a verdict on: a reply of memory's own agent, or an answer from the notes,
+     * a graph agent or the general model; not a phone command, a saved note or a to-do.
+     */
+    fun rateable(turn: Turn): Boolean {
+        if (turn.busy || turn.tour) return false
+        if ((turn.outcome as? AskOutcome.Answer)?.traceId != null) return true
+        val by = turn.by
+        // A turn from a save made before steps were named: only a notes answer can be told apart.
+        if (by == null) return turn.outcome is AskOutcome.Answer || turn.outcome is AskOutcome.NotFound
+        return by !in AnswerVerdicts.NOT_ANSWERS && answerText(turn) != null
+    }
+
+    // The answer as one text, as the saved chat and voice mode say it; null when the turn isn't an answer.
+    private fun answerText(turn: Turn): String? {
+        (turn.general?.reply as? app.nodel.agent.general.GeneralAgent.Reply.Text)?.let { return it.text }
+        return when (val o = turn.outcome) {
+            is AskOutcome.Answer -> listOfNotNull(turn.pastReply, o.text).joinToString(" ")
+            is AskOutcome.NotFound -> turn.pastReply ?: NOT_FOUND_REPLY
+            else -> turn.pastReply
+        }?.takeIf { it.isNotBlank() }
+    }
+
+    // The note pieces a notes answer was written from (its cited sources); empty for any other answer.
+    private fun chunksOf(turn: Turn): Set<Long> = (turn.outcome as? AskOutcome.Answer)?.let { a ->
+        a.citations.filter { it.n in a.cited }.map { it.result.ref.id }.toSet()
+    }.orEmpty()
+
+    /**
+     * What Nodel does with the user's earlier verdict on a question like this one, once it has answered: an answer they
+     * said was wrong isn't given again as it was (the notes are asked again, leaving out the pieces and the words it came
+     * from), and an answer they confirmed says so. Phone commands, saves and to-dos are left alone.
+     */
+    private suspend fun revisit(turn: Turn, past: AnswerVerdicts.Past?, pin: Focus?) {
+        val by = turn.by ?: return
+        if (past == null || by in AnswerVerdicts.NOT_ANSWERS) return
+        val now = answerText(turn) ?: return
+        val same = AnswerVerdicts.same(now, past.answer) || (by == past.by && past.chunks.isNotEmpty() && past.chunks == chunksOf(turn))
+        Log.i(ROUTER, "\"${turn.question}\" is like \"${past.question}\", answered ${past.verdict} before (${if (same) "same" else "a different"} answer now)")
+        if (past.verdict == "up" || !same) { turn.verdictNote = AnswerVerdicts.note(past, same); return }
+        turn.status = "Looking again: you said my earlier answer to this was wrong"
+        val again = try {
+            graph.ask.ask(turn.question, history = history(turn), focus = pin, avoid = past.chunks + chunksOf(turn), avoidText = past.answer)
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "looking again failed", e); null }
+        val better = (again as? AskOutcome.Answer)?.takeIf { !AnswerVerdicts.same(it.text, past.answer) && !AnswerVerdicts.same(it.text, now) }
+        if (better == null) { turn.verdictNote = AnswerVerdicts.note(past, sameAnswer = true); return }
+        // The new answer replaces the one the user said was wrong.
+        turn.pastReply = null; turn.pastFoot = null; turn.general = null; turn.screen = null; turn.nearby = null
+        turn.outcome = better
+        turn.by = "notes"
+        turn.verdictNote = AnswerVerdicts.note(past, sameAnswer = false, lookedAgain = true)
     }
 
     // ------------------------------------------------------------------ the conversation
@@ -1259,6 +1350,8 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     private companion object {
+        /** How long after an answer "That's wrong" or "That's right" is taken as the verdict on it. */
+        const val VERDICT_MS = 10 * 60_000L
         const val TAG = "Nodel"
         const val ROUTER = "NodelRouter"
         const val NEARBY_FOOT = "From your map (© OpenStreetMap contributors) and where you are, read on this phone. Nothing was sent."

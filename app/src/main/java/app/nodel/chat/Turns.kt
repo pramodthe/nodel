@@ -59,6 +59,12 @@ class Turn(val question: String, photo: String? = null, val at: Long = System.cu
     val moreDevices = androidx.compose.runtime.mutableStateListOf<DeviceTurn>()
     /** The user's verdict on this answer: "up", "down" or null. */
     var feedback by mutableStateOf<String?>(null)
+    /** The step that answered, e.g. "notes", "plans", "general" or "device" (steps in [AnswerVerdicts.NOT_ANSWERS] don't answer). */
+    var by: String? = null
+    /** Memory's record of the user's verdict on this answer ([app.nodel.memory.AnswerMemory]); null until one is given. */
+    var answerTrace: String? = null
+    /** What Nodel did with the user's earlier verdict on a question like this one, shown under the answer. */
+    var verdictNote by mutableStateOf<String?>(null)
     /** After a thumbs-down: the stored facts the answer relied on, each with whether it is still current. */
     var factsUsed by mutableStateOf<List<Pair<String, Boolean>>?>(null)
     /** Loaded from the saved conversation: shown as it was, with citations opening their notes. */

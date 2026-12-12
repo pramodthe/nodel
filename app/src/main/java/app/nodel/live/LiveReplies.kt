@@ -210,6 +210,8 @@ object LiveReplies {
         val r = reply.trim()
         return when {
             r == DIDNT_CATCH -> Move.SHRUG
+            r == app.nodel.chat.AnswerVerdicts.SORRY -> Move.SAD
+            r == app.nodel.chat.AnswerVerdicts.THANKS -> Move.NOD
             DID.containsMatchIn(r) -> Move.NOD
             HASNT.containsMatchIn(r) -> Move.SHAKE
             else -> null

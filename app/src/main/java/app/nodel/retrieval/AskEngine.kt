@@ -39,11 +39,13 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
     /**
      * [history]: the last exchanges (question, answer), so a follow-up ("and what about her?") is searched with what came
      * before. [focus]: a note the user pinned; its text comes first in the sources. [quoteOnly]: answer only with the
-     * user's own sentence when d1 is sure one answers, never with LFM3's wording; otherwise not found.
+     * user's own sentence when d1 is sure one answers, never with LFM3's wording; otherwise not found. [avoid] and
+     * [avoidText]: the note pieces and the words of an answer the user said was wrong, left out when Ask looks again.
      */
     suspend fun ask(question: String, today: LocalDate = LocalDate.now(), onParsed: (Query) -> Unit = {},
-                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false): AskOutcome =
-        askInternal(question, today, onParsed, history, focus, quoteOnly).also { o ->
+                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false,
+                    avoid: Set<Long> = emptySet(), avoidText: String? = null): AskOutcome =
+        askInternal(question, today, onParsed, history, focus, quoteOnly, avoid, avoidText).also { o ->
             val head = when (o) {
                 is AskOutcome.Answer -> "ANSWER[${o.source}] cited=${o.cited} ${o.text}"
                 is AskOutcome.NotFound -> "NOT_FOUND"; is AskOutcome.Found -> "FOUND"; is AskOutcome.Documents -> "DOCS ${o.query.types}${o.query.kinds} about=${o.query.about} ${o.query.from}..${o.query.to} → ${o.docs.map { it.noteId }}"; is AskOutcome.Failed -> "FAILED ${o.message}"
@@ -52,7 +54,8 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         }
 
     private suspend fun askInternal(question: String, today: LocalDate, onParsed: (Query) -> Unit = {},
-                                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false): AskOutcome {
+                                    history: List<Pair<String, String>> = emptyList(), focus: Focus? = null, quoteOnly: Boolean = false,
+                                    avoid: Set<Long> = emptySet(), avoidText: String? = null): AskOutcome {
         val t = LinkedHashMap<String, Long>()
         var t0 = System.currentTimeMillis()
         val pinned = if (focus == null) emptyList() else pinnedResults(focus)
@@ -87,7 +90,9 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         val q = if (linked.isEmpty()) parsed else parsed.copy(keywords = (parsed.keywords + linked).distinct())
         t0 = System.currentTimeMillis()
         val pinnedRefs = pinned.map { it.ref }.toSet()
-        val results = pinned + ranker.rank(q, k = 12, today = today).filterNot { it.ref in pinnedRefs }; t["retrieve"] = System.currentTimeMillis() - t0
+        // [avoid]: the note pieces an answer the user said was wrong came from (ChatViewModel.revisit), left out.
+        val results = (pinned + ranker.rank(q, k = 12, today = today).filterNot { it.ref in pinnedRefs }).filterNot { it.ref.id in avoid }
+        t["retrieve"] = System.currentTimeMillis() - t0
         val fromNotes = assemble(results, budgetChars = contextChars())
         // Then what the user said in the chat, numbered after the notes: memory learned it, but no note holds it.
         val told = if (focus != null || FIND.containsMatchIn(question) || toldInChat == null) emptyList() else try { toldInChat.invoke(question) }
@@ -106,7 +111,8 @@ class AskEngine(private val db: NodelDatabase, private val ai: AiClient, val ran
         t0 = System.currentTimeMillis()
         quote(question, citations)?.let { (n, text) ->
             t["quote"] = System.currentTimeMillis() - t0
-            if (givesReason(question, text)) {
+            // The sentence the user said was the wrong answer isn't quoted again.
+            if (givesReason(question, text) && (avoidText == null || !app.nodel.chat.AnswerVerdicts.same(text, avoidText))) {
                 Log.i(TAG, "quoted [$n]: $text")
                 return AskOutcome.Answer(text, app.nodel.core.ai.Source.ON_DEVICE, citations, setOf(n), t,
                     Verifier.check(text, citations.associate { c -> c.n to c.line }))
