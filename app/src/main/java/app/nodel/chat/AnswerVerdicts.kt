@@ -23,7 +23,7 @@ object AnswerVerdicts {
     data class Past(val question: String, val answer: String, val verdict: String, val by: String, val chunks: Set<Long>, val on: LocalDate?)
 
     /** Steps that do something rather than answer: no thumbs under them, and an earlier verdict doesn't apply. */
-    val NOT_ANSWERS = setOf("device", "save", "action", "form", "text-task", "health-log", "told", "verdict")
+    val NOT_ANSWERS = setOf("device", "save", "action", "form", "text-task", "health-log", "told", "verdict", "shop")
 
     /**
      * True when [question] is a greeting, thanks or small talk ("Thank you.", "Hello"): Nodel's reply to it isn't an answer

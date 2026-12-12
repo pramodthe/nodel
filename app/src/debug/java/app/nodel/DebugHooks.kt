@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
  * - `--ez memory_drop_unstated true [--ez apply true]`: list (or remove) facts no message states.
  * - `--ez tidy_now true [--ez dry_run true]`: run the memory tidy now, or say what it would do.
  * - `--es hub_link "ws://<computer>:8765/phone|<code>"`: link to the Nodel device's hub (link/LinkService); `off` unlinks.
+ * - `--es shop_store "http://localhost:8000/shop.html?q={q}"`: the shopping agent searches this test shop (in Chrome) instead of the real one; `off` goes back.
  * - `--ez health_demo true|false`: today's Health for Maya, steps as a stand-in (see [DemoHealth]).
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
@@ -64,6 +65,11 @@ object DebugHooks {
 
     /** Runs the hooks named in [intent], removing their extras so they run once. */
     fun handle(activity: Activity, intent: Intent, graph: AppGraph) {
+        intent.getStringExtra("shop_store")?.let { v ->
+            intent.removeExtra("shop_store")
+            app.nodel.shop.Shopping.debugSearch = v.takeUnless { it == "off" }
+            android.util.Log.i("NodelDebug", "shop store: $v")
+        }
         intent.getStringExtra("hub_link")?.let { v ->
             intent.removeExtra("hub_link")
             if (v == "off") app.nodel.link.Link.clear(activity)

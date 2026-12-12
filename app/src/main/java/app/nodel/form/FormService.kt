@@ -72,7 +72,8 @@ import kotlinx.coroutines.withContext
  * and date pickers are left, and apps that hide their fields from accessibility (many banking apps) can't be filled.
  */
 class FormService : AccessibilityService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    /** The service's coroutines, on the main thread (overlays and the accessibility tree are used from it). */
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var overlay: View? = null
     private var owner: OverlayOwner? = null
 
@@ -131,23 +132,48 @@ class FormService : AccessibilityService() {
     }
 
     private fun show(plan: List<FieldPlan>, nodes: Map<String, AccessibilityNodeInfo>) {
+        showOverlay {
+            FormCard(plan, onFill = { chosen -> Log.i(TAG, "Fill tapped (${chosen.size})"); fill(chosen, nodes) },
+                onCancel = { Log.i(TAG, "Cancel tapped"); hide() })
+        }
+        Log.i(TAG, "card shown")
+    }
+
+    /**
+     * Shows [content] in a card window over whatever is on the screen, at the bottom, replacing any card shown before.
+     * Only the card takes touches; the app under it keeps the rest. Call on the main thread.
+     *
+     * @param touchable False for a line that only informs (taps go through to the app).
+     */
+    internal fun showOverlay(touchable: Boolean = true, content: @Composable () -> Unit) {
         hide()
         val o = OverlayOwner().also { owner = it }
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(o)
             setViewTreeSavedStateRegistryOwner(o)
-            setContent { NodelTheme { FormCard(plan, onFill = { chosen -> Log.i(TAG, "Fill tapped (${chosen.size})"); fill(chosen, nodes) },
-                onCancel = { Log.i(TAG, "Cancel tapped"); hide() }) } }
+            setContent { NodelTheme { content() } }
         }
         o.start()
+        val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            (if (touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT)
-            .apply { gravity = Gravity.BOTTOM }
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, flags, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.BOTTOM }
         getSystemService(WindowManager::class.java).addView(view, lp)
         overlay = view
-        Log.i(TAG, "card shown")
     }
+
+    /** Shows [text] as a short line over the screen for [ms], then takes it away. */
+    internal fun note(text: String, ms: Long = 4_000) {
+        showOverlay(touchable = false) { Note(text) }
+        val shown = overlay
+        scope.launch { delay(ms); if (overlay === shown) hide() }
+    }
+
+    /** Takes the card away. */
+    internal fun hideOverlay() = hide()
+
+    /** The window on the screen now, unless it is Nodel's own; null when there is none. */
+    internal fun screen(): AccessibilityNodeInfo? = rootInActiveWindow?.takeIf { it.packageName != packageName }
 
     private fun fill(chosen: List<FieldPlan.Fill>, nodes: Map<String, AccessibilityNodeInfo>) {
         var done = 0
@@ -158,29 +184,7 @@ class FormService : AccessibilityService() {
             if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) done++
         }
         Log.i(TAG, "filled $done of ${chosen.size} fields")
-        hide()
-        scope.launch {
-            showNote("Filled $done field${if (done == 1) "" else "s"}. Check the form, then send it yourself.")
-            delay(3_500)
-            hide()
-        }
-    }
-
-    // A short line in the same place after filling.
-    private fun showNote(text: String) {
-        val o = OverlayOwner().also { owner = it }
-        val view = ComposeView(this).apply {
-            setViewTreeLifecycleOwner(o)
-            setViewTreeSavedStateRegistryOwner(o)
-            setContent { NodelTheme { Note(text) } }
-        }
-        o.start()
-        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT)
-            .apply { gravity = Gravity.BOTTOM }
-        getSystemService(WindowManager::class.java).addView(view, lp)
-        overlay = view
+        note("Filled $done field${if (done == 1) "" else "s"}. Check the form, then send it yourself.", 3_500)
     }
 
     private fun hide() {
@@ -203,7 +207,7 @@ class FormService : AccessibilityService() {
          * @return The state and line for the hub; "failed" with how to turn it on when the service is off.
          */
         suspend fun request(): Pair<String, String> = withContext(Dispatchers.Main) {
-            instance?.offer() ?: ("failed" to "Turn on Nodel's form filling first: the phone's Settings, Accessibility, Nodel form filling.")
+            instance?.offer() ?: ("failed" to "Turn on Nodel's screen helper first: the phone's Settings, Accessibility, Nodel screen helper.")
         }
     }
 }

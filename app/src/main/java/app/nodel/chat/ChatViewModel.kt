@@ -156,6 +156,15 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
                 return true
             }
         }
+        // "Buy me a kettle under £40": the shopping agent (shop/Shopping) opens the shop and, with Nodel's screen helper on,
+        // reads the results and offers the few that fit; it stops at the basket. Its rules take no other agent's messages
+        // (ShopRulesTest sweeps Maya's sets), and a bare "buy milk" stays a to-do.
+        if (force == null) app.nodel.shop.ShopRules.parse(question)?.let { req ->
+            val turn = Turn(question).also { it.by = "shop" }
+            turns += turn
+            launch(turn) { turn.pastReply = app.nodel.shop.Shopping.start(graph.context, req) }
+            return true
+        }
         // A short reply to the device agent's question finishes that request ("Set an alarm" → "What time?" → "6:30").
         val waiting = turns.lastOrNull()?.device?.takeIf { it.understanding is Understanding.Clarify && it.result == null }
         val answersDevice = force == null && waiting != null && question.split(Regex("\\s+")).size <= 8 && !question.endsWith("?") &&
