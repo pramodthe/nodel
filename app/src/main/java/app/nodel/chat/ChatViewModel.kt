@@ -1216,7 +1216,7 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
      * a graph agent or the general model; not a phone command, a saved note or a to-do.
      */
     fun rateable(turn: Turn): Boolean {
-        if (turn.busy || turn.tour) return false
+        if (turn.busy || turn.tour || AnswerVerdicts.social(turn.question)) return false
         if ((turn.outcome as? AskOutcome.Answer)?.traceId != null) return true
         val by = turn.by
         // A turn from a save made before steps were named: only a notes answer can be told apart.

@@ -227,11 +227,11 @@ object LiveReplies {
     /** Returns the move [said] asks the mascot for, or null when it asks for none. */
     fun move(said: String): Move? {
         val m = Regex("(?i)^(?:(?:can|could|will) you |please )?(?:do a |do the |give (?:me|us) a |take a )?" +
-            "(dance|cheer|jump|spin|turn around|wave|sway|groove|nod|shake your head|shrug|bow|(?<=take a )bowl)(?: for (?:me|us))?(?: please)?[.!?]*$")
+            "(dance|cheer|jump|spin|turn around|wave|sway|groove|nod|nord|shake your head|shrug|bow|(?<=take a )bowl)(?: (?:for|with) (?:me|us))?(?: please)?[.!?]*$")
             .matchEntire(said.trim()) ?: return null
         return when (m.groupValues[1].lowercase()) {
             "wave" -> Move.WAVE; "sway", "groove" -> Move.SWAY; "cheer", "jump" -> Move.CHEER; "spin", "turn around" -> Move.SPIN
-            "nod" -> Move.NOD; "shake your head" -> Move.SHAKE; "shrug" -> Move.SHRUG; "bow", "bowl" -> Move.BOW
+            "nod", "nord" -> Move.NOD; "shake your head" -> Move.SHAKE; "shrug" -> Move.SHRUG; "bow", "bowl" -> Move.BOW
             else -> Move.DANCE
         }
     }

@@ -17,6 +17,11 @@ class AnswerVerdictsTest {
             .forEach { assertNull(it, AnswerVerdicts.verdict(it)) }
     }
 
+    @Test fun `a reply to thanks or a greeting isn't an answer to judge`() {
+        listOf("Thank you.", "Thanks so much!", "Hello", "Good morning, Nodel").forEach { assertTrue(it, AnswerVerdicts.social(it)) }
+        listOf("Who is Gandalf?", "Thank you for finding it, when is it due?", "Hello Fresh order total").forEach { assertFalse(it, AnswerVerdicts.social(it)) }
+    }
+
     @Test fun `the same answer whatever its citations and marks`() {
         assertTrue(AnswerVerdicts.same("You're seeing Priya on Thursday [3].", "you're seeing priya on thursday"))
         assertFalse(AnswerVerdicts.same("You're seeing Priya on Thursday.", "You're seeing Priya on Friday."))

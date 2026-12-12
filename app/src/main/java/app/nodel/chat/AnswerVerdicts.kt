@@ -25,6 +25,15 @@ object AnswerVerdicts {
     /** Steps that do something rather than answer: no thumbs under them, and an earlier verdict doesn't apply. */
     val NOT_ANSWERS = setOf("device", "save", "action", "form", "text-task", "health-log", "told", "verdict")
 
+    /**
+     * True when [question] is a greeting, thanks or small talk ("Thank you.", "Hello"): Nodel's reply to it isn't an answer
+     * to judge, so it has no thumbs and "That's wrong" after it isn't a verdict on it.
+     */
+    fun social(question: String): Boolean = SOCIAL.matches(question.trim().lowercase(Locale.ROOT).replace('’', '\'').trimEnd('.', '!', '?', ' '))
+
+    private val SOCIAL = Regex("(?:hi|hello|hey|hiya|thanks?(?: you)?(?: so much| very much| a lot)?|thank u|cheers|ta|bye|goodbye|see you|" +
+        "good (?:morning|afternoon|evening|night)|how are you(?: doing)?|ok(?:ay)?|sorry|great|nice|cool|wow)(?:,? nodel)?")
+
     /** What Nodel says after "That's wrong" about its last answer. */
     const val SORRY = "Sorry about that. I'll remember that answer was wrong, and look again next time."
 

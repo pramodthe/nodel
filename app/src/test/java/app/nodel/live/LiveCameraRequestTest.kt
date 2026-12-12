@@ -33,6 +33,8 @@ class LiveCameraRequestTest {
         assertEquals(LiveReplies.Move.SPIN, LiveReplies.move("Can you spin?"))
         assertEquals(LiveReplies.Move.SHAKE, LiveReplies.move("Shake your head"))
         assertEquals(LiveReplies.Move.BOW, LiveReplies.move("Take a bowl."))
+        assertEquals(LiveReplies.Move.DANCE, LiveReplies.move("Dance with me."))
+        assertEquals(LiveReplies.Move.NOD, LiveReplies.move("Nord."))
         assertEquals(listOf(LiveReplies.Move.BOW, LiveReplies.Move.SPIN, LiveReplies.Move.SHAKE, LiveReplies.Move.SHRUG),
             LiveReplies.moves("Take a bow, spin, not seek your head, surge."))
         assertEquals(listOf(LiveReplies.Move.DANCE, LiveReplies.Move.NOD), LiveReplies.moves("Dance and then nod"))
