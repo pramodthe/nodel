@@ -30,10 +30,12 @@ import androidx.compose.ui.unit.sp
 import app.nodel.R
 
 /*
- * Nodel's design system (v3): a light grey canvas (#F2F3F5), white cards with 28 dp corners and a soft shadow, ink
- * (#16181D) for text, pills and the current tab, one blue accent (#2F5BEA) for the assistant and links, and violet /
- * amber / mint / red for kinds of things. Colour goes on the page and in icons, never on a card. Inter throughout, in
- * five sizes (see NodelType); three corner radii (28 cards, 16 inner tiles and fields, 8 small tags) and pills. Light only.
+ * Nodel's design system (v4): a calm light grey canvas (#F2F3F5) with no colour wash, white cards with 28 dp corners and
+ * a very soft shadow, ink (#16181D) for text, pills and the current tab, one blue accent (#2F5BEA) for links, and violet /
+ * amber / mint / red only on small marks (an icon, a dot). The mascot is the one bold thing: its sky blue ([Fur.sky])
+ * glows round it on Home and in voice mode. Inter throughout, in five sizes (see NodelType) and one display size for
+ * Home's greeting ([DisplayType]); three corner radii (28 cards, 16 inner tiles and fields, 8 small tags) and pills.
+ * Light only.
  */
 data class NodelTokens(
     val canvas: Color = Color(0xFFF2F3F5),       // light grey page
@@ -71,7 +73,8 @@ fun Modifier.softShadow(shape: androidx.compose.ui.graphics.Shape, elevation: an
     this.shadow(elevation, shape, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
 
 fun Modifier.softCard(t: NodelTokens = NodelTokens()) = this
-    .shadow(18.dp, CardRadius, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
+    // Soft enough to read as a lift, not a drop shadow: the darker 18 dp one made every card shout.
+    .shadow(10.dp, CardRadius, ambientColor = Color(0x0D000000), spotColor = Color(0x1416181D))
     .clip(CardRadius).background(t.card)
 
 /**
@@ -93,17 +96,13 @@ object Fur {
 }
 
 /**
- * The page's background, the same on every page: the canvas, with the mascot's colours washed soft across the top and
- * fading down into it. (Each page used to have its own colours, and Ask a different base: it read as inconsistent.)
+ * The page's background, the same on every page: the canvas, a little lighter at the top, with no colour. (The mascot's
+ * colours used to be washed across the top: with coloured icons and links on it, too many colours competed.)
  */
 fun Modifier.pageWash(t: NodelTokens) = this.drawBehind {
-    val colors = Fur.page; val strength = 0.18f
     drawRect(t.canvas)
-    val h = minOf(size.height, 380.dp.toPx())
-    drawRect(androidx.compose.ui.graphics.Brush.linearGradient(colors.map { it.copy(alpha = strength) },
-        start = androidx.compose.ui.geometry.Offset.Zero, end = androidx.compose.ui.geometry.Offset(size.width, h * 0.7f)),
-        size = androidx.compose.ui.geometry.Size(size.width, h))
-    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(t.canvas.copy(alpha = 0f), t.canvas), startY = h * 0.25f, endY = h),
+    val h = minOf(size.height, 420.dp.toPx())
+    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), t.canvas.copy(alpha = 0f)), startY = 0f, endY = h),
         size = androidx.compose.ui.geometry.Size(size.width, h))
 }
 
@@ -148,6 +147,12 @@ private val Light = lightColorScheme(
 
 private fun inter(w: Int) = Font(R.font.inter, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 val Inter = FontFamily(inter(400), inter(500), inter(600), inter(700))
+/**
+ * The one size above the five: Home's greeting ("Hey Maya, / what's on your mind?"), 32 sp, tight. Nowhere else, so
+ * Home opens with something to read before anything to scan.
+ */
+val DisplayType = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.9).sp)
+
 /** Older screens refer to these names; everything is Inter now. */
 val Literata = Inter
 val Instrument = Inter

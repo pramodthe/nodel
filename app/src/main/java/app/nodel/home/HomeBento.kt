@@ -79,6 +79,19 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import app.nodel.core.ui.DisplayType
+import app.nodel.core.ui.softShadow
+import app.nodel.notes.timeOf
 
 /** One open to-do as Home shows it. */
 data class TodoLine(val id: Long, val text: String, val due: String?, val late: Boolean)
@@ -107,47 +120,41 @@ data class HomeSummary(
 const val MOVE_GOAL_KCAL = 300
 
 /**
- * Home as a bento grid: white tiles of different sizes, each a live view of one area that opens its page. Health leads
- * with three rings (eat, steps, move); to-dos can be ticked off in place; the rest summarise and link.
+ * Home: a greeting by name, then one hero, voice mode with Nodel's live mascot (it waves, and answers a tap, a long press
+ * or a swipe), three things to do (Ask, Scan, Note), what Nodel suggests, what's coming up, the latest notes as rows, and
+ * last the places to go (Health, Notes, Documents, Memory, Map). Only the parts the user picked show (onboarding or You).
  */
 @Composable
 fun HomeScreen(summary: HomeSummary, factCount: Int, outstanding: Int, onTell: (String) -> Unit, onListen: () -> Unit, photos: PhotoTaker, onPage: (String) -> Unit,
                onOpenNote: (Long) -> Unit, onToggleTodo: (Long) -> Unit, interests: Set<String>? = null, onType: () -> Unit = { onPage("ask") },
                brief: @Composable () -> Unit) {
     val t = LocalTokens.current
-    val now = LocalTime.now()
-    val greet = when { now.hour < 12 -> "Good morning"; now.hour < 18 -> "Good afternoon"; else -> "Good evening" }
+    val ctx = LocalContext.current
+    val name = remember { app.nodel.memory.MemoryPrefs.yourName(ctx)?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() } }
     val gap = 12.dp
     // What the user picked Nodel for in onboarding (or You); null means they never picked: everything shows.
     fun wants(part: String) = interests == null || part in interests
-    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-        item {
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(greet, style = MaterialTheme.typography.bodyMedium, color = t.muted)
-                    Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-                }
-            }
-        }
-        // One way in: a slim bar that opens Ask (the keyboard up), with the microphone on it. What Nodel is was said in
-        // onboarding, not here every day.
-        item {
-            Spacer(Modifier.height(16.dp))
-            AskBar(status = if (outstanding > 0) "Organising $outstanding ${if (outstanding == 1) "note" else "notes"} on this phone…" else null,
-                onAsk = onType, onListen = onListen)
+    LazyColumn(Modifier.fillMaxSize().pageWash(t).statusBarsPadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+        item { HomeHeader(name) { onPage("settings") } }
+        item { Greeting(name) }
+        item { Spacer(Modifier.height(20.dp)); VoiceHero(onListen) }
+        item { Spacer(Modifier.height(gap)); QuickActions(onAsk = onType, onScan = photos.camera, onNote = { onPage("write") }) }
+        if (outstanding > 0) item {
+            Text("Organising $outstanding ${if (outstanding == 1) "note" else "notes"} on this phone…", style = MaterialTheme.typography.bodySmall,
+                color = t.muted, modifier = Modifier.padding(start = 4.dp, top = 10.dp))
         }
         // Nodel brings things to you: what's due, what a document says is coming, a meal not logged yet. One tap each.
         item { brief() }
-        // One list of what's ahead (to-dos and appointments), ticks work here; then health; then the places to go. Only
-        // the parts the user picked: what's due always shows when there is something.
+        // What's ahead (to-dos and appointments); ticks work here. What's due always shows when there is something.
         if (wants("todos") || summary.upcoming.isNotEmpty()) item { Spacer(Modifier.height(gap)); ComingUp(summary, onToggleTodo, onOpenNote) { onPage("actions") } }
-        if (wants("health")) item { Spacer(Modifier.height(gap)); HealthTile(summary.health, summary.healthHint) { onPage("health") } }
+        if (summary.recent.isNotEmpty()) item { Recent(summary.recent, onOpenNote) { onPage("notes") } }
+        if (wants("health")) item { Spacer(Modifier.height(gap + 6.dp)); HealthTile(summary.health, summary.healthHint) { onPage("health") } }
         val tiles = buildList<@Composable (Modifier) -> Unit> {
             add { m ->
                 Tile(m, { onPage("notes") }) {
                     TileHead(Icons.AutoMirrored.Outlined.Notes, t.link, "Notes")
                     Big("${summary.notes}")
-                    summary.recent.firstOrNull()?.let { (n, d) -> Small("Latest: ${listTitle(n, d).first}", 2) }
+                    Small("Written, said and snapped", 2)
                 }
             }
             if (wants("documents")) add { m ->
@@ -178,23 +185,183 @@ fun HomeScreen(summary: HomeSummary, factCount: Int, outstanding: Int, onTell: (
                 if (row.size == 2) BentoRow(gap, row[0], row[1]) else row[0](Modifier.fillMaxWidth())
             }
         }
-        if (summary.recent.isNotEmpty()) item {
-            Spacer(Modifier.height(gap))
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Recent notes", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text("All notes", style = MaterialTheme.typography.labelLarge, color = t.link,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onPage("notes") }.padding(horizontal = 10.dp, vertical = 14.dp))
+    }
+}
+
+// ---------------------------------------------------------------- the top of Home
+
+/** Nodel's head and name, and the user's initial, which opens You. */
+@Composable
+private fun HomeHeader(name: String?, onYou: () -> Unit) {
+    val t = LocalTokens.current
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        MascotHead(32.dp)
+        Spacer(Modifier.width(10.dp))
+        Text("Nodel", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Box(Modifier.size(44.dp).softShadow(CircleShape, 8.dp).clip(CircleShape).background(t.card)
+            .clickable(role = Role.Button, onClickLabel = "You", onClick = onYou), contentAlignment = Alignment.Center) {
+            if (name != null) Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleSmall)
+            else Icon(Icons.Outlined.Person, "You", tint = t.text, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/** "Hey Maya, / what's on your mind?": the one large line on Home, in two tones. */
+@Composable
+private fun Greeting(name: String?) {
+    val t = LocalTokens.current
+    Column(Modifier.padding(top = 22.dp, start = 2.dp).semantics(mergeDescendants = true) { heading() }) {
+        Text(if (name != null) "Hey $name," else "Hey there,", style = DisplayType, color = t.text)
+        Text("what's on your mind?", style = DisplayType, color = t.faint)
+    }
+}
+
+/**
+ * The hero: voice mode, with Nodel's mascot alive in a porthole of dots that runs off the card's edge. The mascot waves
+ * when Home opens and answers a tap, a long press or a swipe ([app.nodel.live.MascotStage]); "Start talking" opens voice
+ * mode.
+ */
+@Composable
+private fun VoiceHero(onListen: () -> Unit) {
+    val t = LocalTokens.current
+    Box(Modifier.fillMaxWidth().height(212.dp).softCard(t)) {
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = 58.dp).size(226.dp), contentAlignment = Alignment.Center) {
+            DotRing(Modifier.matchParentSize())
+            Box(Modifier.size(152.dp).clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Fur.sky.copy(alpha = 0.22f), t.card.copy(alpha = 0f))))
+                .border(1.dp, t.line, CircleShape))
+            app.nodel.live.MascotStage(app.nodel.live.MascotMood.IDLE, { 0f }, Modifier.offset(x = (-8).dp).size(120.dp, 146.dp), greet = true)
+        }
+        Column(Modifier.fillMaxHeight().padding(start = 20.dp, top = 20.dp, bottom = 18.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(t.ok))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Voice mode", style = MaterialTheme.typography.labelMedium, color = t.muted)
                 }
-                // In a card like every other list (and like the Notes page), not loose on the page.
-                Column(Modifier.fillMaxWidth().softCard(t).padding(vertical = 4.dp)) {
-                    summary.recent.forEachIndexed { i, (n, d) ->
-                        NoteListRow(n, d) { onOpenNote(n.id) }
-                        if (i < summary.recent.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 74.dp).height(1.dp).background(t.line))
-                    }
+                Spacer(Modifier.height(8.dp))
+                Text("Talk it out,\nNodel listens.", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(4.dp))
+                Text("Private, on this phone", style = MaterialTheme.typography.bodySmall, color = t.muted)
+            }
+            Row(Modifier.pressBounce().clip(RoundedCornerShape(50)).background(t.ink)
+                .clickable(role = Role.Button, onClickLabel = "Start talking", onClick = onListen)
+                .padding(start = 6.dp, end = 18.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(t.card), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Mic, null, tint = t.ink, modifier = Modifier.size(18.dp))
                 }
+                Spacer(Modifier.width(10.dp))
+                Text("Start talking", style = MaterialTheme.typography.labelLarge, color = t.inkLabel)
             }
         }
+    }
+}
+
+/** The porthole round the mascot: a thin circle, a ring of soft dots, and four in the mascot's colours. */
+@Composable
+private fun DotRing(modifier: Modifier) {
+    val t = LocalTokens.current
+    Canvas(modifier) {
+        val c = center
+        val outer = size.minDimension / 2f - 4.dp.toPx()
+        drawCircle(t.line, radius = outer - 20.dp.toPx(), center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+        val n = 44
+        for (i in 0 until n) {
+            val a = 2 * Math.PI * i / n
+            drawCircle(t.faint.copy(alpha = 0.35f), radius = 1.4.dp.toPx(),
+                center = androidx.compose.ui.geometry.Offset(c.x + outer * kotlin.math.cos(a).toFloat(), c.y + outer * kotlin.math.sin(a).toFloat()))
+        }
+        listOf(Fur.sky to -0.5, Fur.pink to 2.3, Fur.mint to 3.6, Fur.amber to 1.0).forEach { (col, a) ->
+            drawCircle(col.copy(alpha = 0.8f), radius = 3.2.dp.toPx(),
+                center = androidx.compose.ui.geometry.Offset(c.x + outer * kotlin.math.cos(a).toFloat(), c.y + outer * kotlin.math.sin(a).toFloat()))
+        }
+    }
+}
+
+/** Three things to do from Home, each saying what it does: ask in words, scan a page or a photo, write a note. */
+@Composable
+private fun QuickActions(onAsk: () -> Unit, onScan: () -> Unit, onNote: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickAction(Modifier.weight(1f).fillMaxHeight(), Icons.Outlined.ChatBubbleOutline, "Ask", "Type anything", onAsk)
+        QuickAction(Modifier.weight(1f).fillMaxHeight(), Icons.Outlined.DocumentScanner, "Scan", "A page or photo", onScan)
+        QuickAction(Modifier.weight(1f).fillMaxHeight(), Icons.Outlined.EditNote, "Note", "Write it down", onNote)
+    }
+}
+
+@Composable
+private fun QuickAction(modifier: Modifier, icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    val t = LocalTokens.current
+    Column(modifier.pressBounce().softCard(t).clickable(role = Role.Button, onClick = onClick).padding(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(t.fill), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = t.text, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Outlined.NorthEast, null, tint = t.faint, modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+// ---------------------------------------------------------------- recent
+
+/** The latest notes as rows, each on its own: what kind it is, when, and an arrow to open it. */
+@Composable
+private fun Recent(recent: List<Pair<NoteRow, DocTitle?>>, onOpenNote: (Long) -> Unit, onAll: () -> Unit) {
+    val t = LocalTokens.current
+    Column(Modifier.fillMaxWidth().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Recent", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Row(Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onAll).padding(horizontal = 10.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("See all", style = MaterialTheme.typography.labelLarge, color = t.muted)
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = t.muted, modifier = Modifier.size(16.dp))
+            }
+        }
+        recent.forEach { (n, d) -> RecentRow(n, d) { onOpenNote(n.id) } }
+    }
+}
+
+@Composable
+private fun RecentRow(n: NoteRow, doc: DocTitle?, onClick: () -> Unit) {
+    val t = LocalTokens.current
+    val title = listTitle(n, doc).first
+    val (icon, kind, dot) = when {
+        doc != null || n.kind == app.nodel.core.data.Note.Kind.DOCUMENT -> Triple(Icons.Outlined.Description, "Document", t.amber)
+        n.kind == app.nodel.core.data.Note.Kind.PHOTO -> Triple(Icons.Outlined.PhotoCamera, "Photo", t.amber)
+        n.kind == app.nodel.core.data.Note.Kind.VOICE -> Triple(Icons.Outlined.Mic, "Voice note", t.mint)
+        else -> Triple(Icons.AutoMirrored.Outlined.Notes, "Note", t.link)
+    }
+    Row(Modifier.fillMaxWidth().pressBounce().clip(CardRadius).background(t.card).clickable(role = Role.Button, onClick = onClick)
+        .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(t.fill), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = t.text, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+                Spacer(Modifier.width(6.dp))
+                Text("$kind · ${whenWritten(n)}", style = MaterialTheme.typography.bodySmall, color = t.muted, maxLines = 1)
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = t.text, modifier = Modifier.size(18.dp))
+    }
+}
+
+// When a note was written, as a person says it: "9:44 am" today, "Yesterday", else "Fri 11 Dec".
+private fun whenWritten(n: NoteRow): String {
+    val at = java.time.Instant.ofEpochMilli(n.createdAt).atZone(java.time.ZoneId.systemDefault())
+    val today = LocalDate.now()
+    return when (at.toLocalDate()) {
+        today -> timeOf(n)
+        today.minusDays(1) -> "Yesterday"
+        else -> at.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK))
     }
 }
 
@@ -245,28 +412,6 @@ private fun TickCircle(late: Boolean, onDone: () -> Unit) {
         Box(Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(t.mint), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(15.dp))
         }
-    }
-}
-
-/**
- * Home's way into Ask: a slim bar with Nodel's head, like a search field. Tapping it opens Ask ready to type; the
- * microphone starts listening. [status] is said under it while Nodel is still organising notes.
- */
-@Composable
-private fun AskBar(status: String?, onAsk: () -> Unit, onListen: () -> Unit) {
-    val t = LocalTokens.current
-    Column {
-        Row(Modifier.fillMaxWidth().pressBounce().shadow(12.dp, RoundedCornerShape(50), ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
-            .clip(RoundedCornerShape(50)).background(t.card).clickable(role = Role.Button, onClickLabel = "Ask Nodel", onClick = onAsk)
-            .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            MascotHead(40.dp)
-            Spacer(Modifier.width(10.dp))
-            Text("Ask or tell Nodel anything…", style = MaterialTheme.typography.bodyLarge, color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clip(CircleShape).background(t.ink).clickable(role = Role.Button, onClickLabel = "Speak to Nodel", onClick = onListen),
-                contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Mic, "Speak to Nodel", tint = t.inkLabel, modifier = Modifier.size(20.dp)) }
-        }
-        status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = t.muted, modifier = Modifier.padding(start = 12.dp, top = 8.dp)) }
     }
 }
 

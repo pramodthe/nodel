@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -157,17 +159,25 @@ fun NodelNavBar(current: String, onTab: (String) -> Unit, onAssistant: () -> Uni
     }
 }
 
-/** A tab: its icon over its name, so every tab is labelled; the current one sits on an ink pill. */
+/**
+ * A tab. The current one is an ink pill with its icon and name side by side; the others are their icon alone, a little
+ * narrower, with the name read out by TalkBack. (Every tab labelled under its icon read as a busier bar.)
+ */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
     val t = LocalTokens.current
     val bg by androidx.compose.animation.animateColorAsState(if (selected) t.ink else t.card, tween(220), label = "tab")
     val fg by androidx.compose.animation.animateColorAsState(if (selected) t.inkLabel else t.text, tween(220), label = "tabLabel")
-    Column(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(bg)
-        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick).padding(vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    val width by androidx.compose.animation.core.animateFloatAsState(if (selected) 1.9f else 1f, tween(220), label = "tabWidth")
+    Row(Modifier.weight(width).height(48.dp).clip(RoundedCornerShape(50)).background(bg)
+        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+        .semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = fg, modifier = Modifier.requiredSize(22.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1, softWrap = false)
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false)
+        }
     }
 }
 
