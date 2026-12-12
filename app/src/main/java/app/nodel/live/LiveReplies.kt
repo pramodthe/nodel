@@ -112,8 +112,8 @@ object LiveReplies {
      * sentences and [MAX_CHARS] characters, cut after a sentence (or, when the first is too long, after a clause), with a
      * pointer to the rest.
      */
-    fun forSpeech(text: String): String {
-        val clean = spokenList(text.replace(Regex("\\s*\\[\\d+(?:,\\s*\\d+)*]"), "").replace(Regex("https?://\\S+"), "")
+    fun forSpeech(text: String, today: java.time.LocalDate = java.time.LocalDate.now()): String {
+        val clean = spokenList(spokenTimes(text, today).replace(Regex("\\s*\\[\\d+(?:,\\s*\\d+)*]"), "").replace(Regex("https?://\\S+"), "")
             .replace(Regex("\\s*\\((?:from|in) (?:a |your |the )?(?:document|documents|notes?|calendar)\\)"), ""))
             .replace(Regex("[*_#`>|]"), "").replace(Regex("\\s+"), " ").trim()
         val all = sentences(clean)
@@ -123,6 +123,36 @@ object LiveReplies {
     }
 
     // A bulleted list said as a sentence: "Coming up: • a • b • c" → "Coming up: a; b; and c." (the bullets were read out).
+    /**
+     * [text] with its dates and times as they are said: a 24-hour time is said on the 12-hour clock ("19:30" is "7:30 pm",
+     * "09:15" is "9:15 am"; "10:30" stays, since it could be either), a date within six months of [today] is said without
+     * its year ("Thursday 17 December 2026" is "Thursday 17 December"), and an ISO date is said as a date ("2026-12-17"
+     * is "17 December"). Answers written by the model and by rules for the screen use the year and the 24-hour clock.
+     *
+     * @param text What Nodel would say, e.g. "Dinner with Priya on Thursday 17 December 2026 at 19:30."
+     * @param today The phone's date, e.g. 12 December 2026.
+     */
+    internal fun spokenTimes(text: String, today: java.time.LocalDate): String {
+        var t = Regex("\\b(\\d{4})-(\\d{2})-(\\d{2})(?:T\\d{2}:\\d{2}(?::\\d{2})?)?\\b").replace(text) { m ->
+            runCatching { java.time.LocalDate.of(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt()) }.getOrNull()
+                ?.let { d -> "${d.dayOfMonth} ${MONTHS[d.monthValue - 1]} ${d.year}" } ?: m.value
+        }
+        t = Regex("\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS.joinToString("|")}),? (\\d{4})\\b").replace(t) { m ->
+            val d = runCatching { java.time.LocalDate.of(m.groupValues[3].toInt(), MONTHS.indexOf(m.groupValues[2]) + 1, m.groupValues[1].toInt()) }.getOrNull()
+            if (d != null && kotlin.math.abs(java.time.temporal.ChronoUnit.DAYS.between(today, d)) <= 183) "${m.groupValues[1]} ${m.groupValues[2]}" else m.value
+        }
+        return Regex("\\b([01]?\\d|2[0-3]):([0-5]\\d)(?::[0-5]\\d)?\\b(?!\\s*(?:[ap]\\.?m\\b))", RegexOption.IGNORE_CASE).replace(t) { m ->
+            val (h, min) = m.groupValues[1] to m.groupValues[2]
+            val hour = h.toInt()
+            // Only a time that can't be read on the 12-hour clock: after midday, or written with a leading zero.
+            if (hour < 13 && !(h.length == 2 && h.startsWith("0"))) return@replace m.value
+            val twelve = when { hour == 0 -> 12; hour > 12 -> hour - 12; else -> hour }
+            twelve.toString() + (if (min == "00") "" else ":$min") + if (hour >= 12) " pm" else " am"
+        }
+    }
+
+    private val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
     private fun spokenList(text: String): String {
         val parts = text.replace(Regex("\\s+·\\s+"), ", ")   // "8:12am · Departure" is said "8:12am, Departure"
             .split(Regex("\\s*(?:^|\\n)\\s*[•▪-]\\s+|\\s+•\\s+")).map { it.trim().trimEnd(';', ',') }.filter { it.isNotEmpty() }

@@ -25,6 +25,16 @@ class LiveRepliesTest {
         assertEquals(listOf("No end mark"), LiveReplies.sentences("No end mark"))
     }
 
+    @Test fun datesAndTimesAreSaidAsPeopleSayThem() {
+        val today = java.time.LocalDate.of(2026, 12, 12)
+        assertEquals("Dinner with Priya on Thursday 17 December at 7:30 pm.",
+            LiveReplies.spokenTimes("Dinner with Priya on Thursday 17 December 2026 at 19:30.", today))
+        assertEquals("Your train is at 9:15 am on 15 December.", LiveReplies.spokenTimes("Your train is at 09:15 on 2026-12-15.", today))
+        assertEquals("The review is on 12 March 2028 at 10:30.", LiveReplies.spokenTimes("The review is on 12 March 2028 at 10:30.", today))
+        assertEquals("Meet at 7:30pm, then 12:30 am.", LiveReplies.spokenTimes("Meet at 7:30pm, then 00:30.", today))
+        assertEquals("From 5 pm to 9:30 pm", LiveReplies.spokenTimes("From 17:00 to 21:30", today))
+    }
+
     @Test fun noToDosAndWhatTheDocumentsHaveAreSaid() {
         assertEquals("You have no open to-dos. Coming up in your documents: Fri 4 Dec, 9:15am, Blood test.",
             LiveReplies.forSpeech("You have no open to-dos.\nComing up in your documents:\n• Fri 4 Dec, 9:15am · Blood test"))
@@ -51,9 +61,11 @@ class LiveRepliesTest {
     }
 
     @Test fun aLongAnswerIsSaidInTwoSentencesOrOneClause() {
-        assertEquals("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's. The rest is on the Ask screen.",
-            LiveReplies.forSpeech("You have two upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's, and moving into the " +
-                "Kemp Town flat on Saturday 9 January 2027 at 10:00 at Kemp Town flat."))
+        val today = java.time.LocalDate.of(2026, 12, 12)
+        val said = LiveReplies.forSpeech("You have three upcoming events with Priya: dinner on Thursday 17 December 2026 at 19:30 at Priya's, moving " +
+            "into the Kemp Town flat on Saturday 9 January 2027 at 10:00, and her birthday drinks on Friday 22 January 2027 at 20:00 at the Bee's Mouth.", today)
+        assertTrue(said, said.startsWith("You have three upcoming events with Priya: dinner on Thursday 17 December at 7:30 pm at Priya's"))
+        assertTrue(said, said.endsWith(" The rest is on the Ask screen.") && said.length < 240)
         assertEquals("One. Two. The rest is on the Ask screen.", LiveReplies.forSpeech("One. Two. Three."))
         assertEquals("It's at 10. Bring the forms.", LiveReplies.forSpeech("It's at 10. Bring the forms."))
     }
