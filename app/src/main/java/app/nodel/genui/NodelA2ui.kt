@@ -1,5 +1,6 @@
 package app.nodel.genui
 
+import app.nodel.core.ui.softCard
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -440,18 +441,18 @@ object NodelCatalog {
     private object WeekReviewC : RecordComponent("WeekReview", "Your week") {
         @Composable override fun A2uiComponentScope.Draw(d: Any?, title: String?, modifier: Modifier) {
             val m = obj(d); val t = app.nodel.core.ui.LocalTokens.current
-            // Closed, the card is its first two lines, two rows each; "Show more" opens the rest.
+            // Closed, the card is its first line, two rows at most; "Show more" opens the rest. (Two lines and two pills,
+            // one of them ink, made it the loudest thing on Home after the voice card.)
             val lines = list(m["lines"])
             var open by androidx.compose.runtime.remember(m["key"]) { androidx.compose.runtime.mutableStateOf(false) }
-            val long = lines.size > 2 || lines.any { (s(it, "text") ?: "").length > 90 }
+            val long = lines.size > 1 || lines.any { (s(it, "text") ?: "").length > 90 }
             Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title ?: "Your week", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     Text(s(m, "title")?.substringAfter(", ") ?: "", style = MaterialTheme.typography.bodySmall, color = t.muted)
                 }
-                Column(Modifier.fillMaxWidth().shadow(18.dp, K.radius, ambientColor = Color(0x14000000), spotColor = Color(0x1A16181D))
-                    .clip(K.radius).background(t.card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    (if (open || !long) lines else lines.take(2)).forEach { l ->
+                Column(Modifier.fillMaxWidth().softCard(t).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    (if (open || !long) lines else lines.take(1)).forEach { l ->
                         val (icon, tint) = when (s(l, "kind")) {
                             "kept" -> Icons.Outlined.Check to t.ok
                             "todo" -> Icons.Outlined.TaskAlt to t.amber
@@ -472,14 +473,15 @@ object NodelCatalog {
                                 maxLines = if (open || !long) Int.MAX_VALUE else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (long) Text(if (open) "Show less" else "Show more", style = MaterialTheme.typography.labelLarge, color = t.inkLabel,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(t.ink)
-                                .clickable(role = Role.Button) { open = !open }.padding(horizontal = 16.dp, vertical = 8.dp))
-                        Text("Got it", style = MaterialTheme.typography.labelLarge, color = t.text,
+                    // Quiet actions: the one ink button on Home is the voice card's.
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (long) Text(if (open) "Show less" else "Show more", style = MaterialTheme.typography.labelLarge, color = t.text,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(t.fill)
+                                .clickable(role = Role.Button) { open = !open }.padding(horizontal = 16.dp, vertical = 8.dp))
+                        Text("Got it", style = MaterialTheme.typography.labelLarge, color = t.muted,
+                            modifier = Modifier.clip(RoundedCornerShape(50))
                                 .clickable(role = Role.Button) { dispatchAction(event("brief", mapOf("key" to m["key"], "action" to "done"))) }
-                                .padding(horizontal = 16.dp, vertical = 8.dp))
+                                .padding(horizontal = 14.dp, vertical = 8.dp))
                     }
                 }
             }

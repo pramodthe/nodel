@@ -424,7 +424,7 @@ fun CaughtUp() {
             Icon(Icons.Outlined.Check, null, tint = t.ok, modifier = Modifier.size(16.dp))
         }
         Spacer(Modifier.width(10.dp))
-        Text("All caught up. Nodel will suggest things here when something's due.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
+        Text("You're all caught up.", style = MaterialTheme.typography.bodyMedium, color = t.muted)
     }
 }
 
@@ -468,17 +468,29 @@ private fun ComingUp(s: HomeSummary, onToggle: (Long) -> Unit, onOpenNote: (Long
 private fun HealthTile(d: HealthMath.Day?, hint: String?, onClick: () -> Unit) {
     val t = LocalTokens.current
     val day = d ?: HealthMath.Day(LocalDate.now(), 0, 0, 0, 0.0, 0.0, 0.0, 0.0, null, null, 0, 0, 8000)
+    // Nothing logged yet today: one slim row, not three empty rings and zeros.
+    if (day.eaten == 0 && day.steps == 0 && day.active == 0) {
+        Row(Modifier.fillMaxWidth().pressBounce().softCard(t).clickable(role = Role.Button, onClickLabel = "Open Health", onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            TileHead(Icons.Outlined.FavoriteBorder, t.danger, "Health today")
+            Spacer(Modifier.weight(1f))
+            Text("Nothing logged yet", style = MaterialTheme.typography.bodySmall, color = t.muted)
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = t.muted, modifier = Modifier.size(16.dp))
+        }
+        return
+    }
     val eat = Ring(t.mint, day.target?.let { day.eaten.toFloat() / it } ?: 0f)
     val steps = Ring(t.link, day.steps.toFloat() / day.stepGoal)
     val move = Ring(t.amber, day.active.toFloat() / MOVE_GOAL_KCAL)
     Row(Modifier.fillMaxWidth().pressBounce().softCard(t).clickable(role = Role.Button, onClickLabel = "Open Health", onClick = onClick).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Rings(listOf(eat, steps, move), 124.dp)
+        Rings(listOf(eat, steps, move), 104.dp)
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TileHead(Icons.Outlined.FavoriteBorder, t.danger, "Health today")
             Legend(t.mint, "Eaten", "%,d".format(day.eaten) + (day.target?.let { " / %,d kcal".format(it) } ?: " kcal"))
-            if (day.target == null && hint != null) Text(hint, style = MaterialTheme.typography.labelSmall, color = t.link, modifier = Modifier.padding(start = 18.dp))
+            if (day.target == null && hint != null) Text(hint, style = MaterialTheme.typography.labelSmall, color = t.muted, modifier = Modifier.padding(start = 18.dp))
             Legend(t.link, "Steps", "%,d / %,d".format(day.steps, day.stepGoal))
             Legend(t.amber, "Moving", "%,d / %,d kcal".format(day.active, MOVE_GOAL_KCAL))
         }
