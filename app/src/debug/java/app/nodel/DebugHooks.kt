@@ -20,6 +20,9 @@ import kotlinx.coroutines.launch
  * - `--ez tidy_now true [--ez dry_run true]`: run the memory tidy now, or say what it would do.
  * - `--es hub_link "ws://<computer>:8765/phone|<code>"`: link to the Nodel device's hub (link/LinkService); `off` unlinks.
  * - `--es shop_store "http://localhost:8000/shop.html?q={q}"`: the shopping agent searches this test shop (in Chrome) instead of the real one; `off` goes back.
+ * - `--es gui_task "<task>" [--es gui_url <page>] [--ei gui_steps 12] [--ei gui_side 1280] [--ei gui_delay 4] [--es gui_unit cpu|npu|auto]`: the on-device screen agent
+ *   (agent/screen/ScreenAgent, GUI-Owl 2B) does the task on the screen, after opening the page in Chrome or waiting; log tag NodelScreen.
+ *   `--ez gui_stop true` stops it. Only on test pages and system apps: its log names what is on the screen.
  * - `--ez health_demo true|false`: today's Health for Maya, steps as a stand-in (see [DemoHealth]).
  * - `--ez demo_fill true`: fills Nodel with Maya, the demo persona (see [DemoFill]); `--es notes_add <file>`: adds the
  *   notes in `<external files>/<file>` (one `{"date", "kind", "text"}` a line) that aren't in Nodel yet; `--es
@@ -65,6 +68,21 @@ object DebugHooks {
 
     /** Runs the hooks named in [intent], removing their extras so they run once. */
     fun handle(activity: Activity, intent: Intent, graph: AppGraph) {
+        intent.getStringExtra("gui_task")?.let { task ->
+            intent.removeExtra("gui_task")
+            val url = intent.getStringExtra("gui_url")
+            val steps = intent.getIntExtra("gui_steps", 12)
+            val side = intent.getIntExtra("gui_side", app.nodel.core.ai.LocalGuiAgent.SCREEN_SIDE)
+            val wait = intent.getIntExtra("gui_delay", 4)
+            val unit = intent.getStringExtra("gui_unit")
+            graph.scope.launch {
+                if (unit != null) app.nodel.agent.screen.ScreenAgent.useUnit(activity.applicationContext, unit.takeUnless { it == "auto" })
+                if (url != null) app.nodel.agent.screen.ScreenAgent.openPage(activity.applicationContext, url)
+                kotlinx.coroutines.delay(wait * 1000L)
+                app.nodel.agent.screen.ScreenAgent.run(activity.applicationContext, task, steps, side)
+            }
+        }
+        if (intent.getBooleanExtra("gui_stop", false)) { intent.removeExtra("gui_stop"); app.nodel.agent.screen.ScreenAgent.stop() }
         intent.getStringExtra("shop_store")?.let { v ->
             intent.removeExtra("shop_store")
             app.nodel.shop.Shopping.debugSearch = v.takeUnless { it == "off" }

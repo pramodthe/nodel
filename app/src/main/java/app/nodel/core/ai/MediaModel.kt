@@ -95,7 +95,7 @@ abstract class MediaModel(
      * @throws AiException MODEL_UNAVAILABLE if the model isn't on the phone or won't load; OTHER if the request fails.
      */
     protected suspend fun request(
-        media: JsonObject, prompt: String?, grammar: String?, maxTokens: Int, system: String? = AiClient.SYSTEM,
+        media: JsonObject, prompt: String?, grammar: String?, maxTokens: Int, system: String? = AiClient.SYSTEM, textFirst: Boolean = false,
     ): Pair<String, Long> = lock.withLock {
         withContext(Dispatchers.IO) {
             idle?.cancel()
@@ -107,8 +107,10 @@ abstract class MediaModel(
                     add(buildJsonObject {
                         put("role", "user")
                         put("content", buildJsonArray {
+                            // Most models take the media first; a model trained the other way round (GUI-Owl) asks for [textFirst].
+                            if (textFirst && prompt != null) add(buildJsonObject { put("type", "text"); put("text", prompt) })
                             add(media)
-                            if (prompt != null) add(buildJsonObject { put("type", "text"); put("text", prompt) })
+                            if (!textFirst && prompt != null) add(buildJsonObject { put("type", "text"); put("text", prompt) })
                         })
                     })
                 })
@@ -170,12 +172,15 @@ abstract class MediaModel(
         // (the Live screen) stalled them all, and 4.3 s of speech took 110 s to make, in chunks.
         val threads = speechThreads()
         engine.load(context, listOf("-m", modelFile.path, "--mmproj", mmprojFile.path, "--mmproj-device", "none",
-            "-c", "$contextSize", "-np", "1", "--reasoning", "off", "-t", "$threads", "-tb", "$threads"), LocalLlm.UNITS, LOAD_TIMEOUT_MS, tag)
+            "-c", "$contextSize", "-np", "1", "--reasoning", "off", "-t", "$threads", "-tb", "$threads"), units(), LOAD_TIMEOUT_MS, tag)
             ?: throw AiException(AiFailure.MODEL_UNAVAILABLE, IllegalStateException("${modelFile.name} failed to load"))
         ready = true
     }
 
-    private fun jpegBase64(photo: Bitmap, maxSide: Int): String {
+    /** Where the model may run, in order of preference: the NPU, then the CPU ([LocalLlm.UNITS]). */
+    protected open fun units(): List<Pair<String, List<String>>> = LocalLlm.UNITS
+
+    protected fun jpegBase64(photo: Bitmap, maxSide: Int): String {
         val scale = minOf(1f, maxSide.toFloat() / maxOf(photo.width, photo.height))
         val small = if (scale < 1f) Bitmap.createScaledBitmap(photo, (photo.width * scale).toInt(), (photo.height * scale).toInt(), true) else photo
         val out = ByteArrayOutputStream()

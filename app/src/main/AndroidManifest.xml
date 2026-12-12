@@ -239,6 +239,14 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
         </service>
         <!-- The meal-photo model's engine (LFM3-VL), likewise in a process of its own; stopped when idle. -->
+        <!-- The screen agent's engine (GUI-Owl 1.5 2B: operates a phone from screenshots), likewise; stopped when idle. -->
+        <service
+            android:name=".core.ai.engine.GuiEngineService"
+            android:process=":gui"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs an AI model on this phone" />
+        </service>
         <service
             android:name=".core.ai.engine.VlEngineService"
             android:process=":vl"

@@ -101,3 +101,6 @@ class OmniEngineService : EngineService() { override val engine = Engine.OMNI }
 
 /** The meal-photo model's engine (LFM3-VL), in process ":vl"; stopped when idle (see LocalVlm). */
 class VlEngineService : EngineService() { override val engine = Engine.VL }
+
+/** The screen agent's engine (GUI-Owl 1.5 2B, a model that operates a phone from screenshots), in process ":gui". */
+class GuiEngineService : EngineService() { override val engine = Engine.GUI }

@@ -175,6 +175,74 @@ class FormService : AccessibilityService() {
     /** The window on the screen now, unless it is Nodel's own; null when there is none. */
     internal fun screen(): AccessibilityNodeInfo? = rootInActiveWindow?.takeIf { it.packageName != packageName }
 
+    // ---- For the screen agent (agent/screen/ScreenAgent): seeing the screen and touching it like a finger.
+
+    /** A screenshot of the whole screen (Android 11+, the service's own capture); null if the phone refused. */
+    internal suspend fun screenshot(): android.graphics.Bitmap? = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+            override fun onSuccess(result: ScreenshotResult) {
+                val buffer = result.hardwareBuffer
+                val bitmap = android.graphics.Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                buffer.close()
+                if (cont.isActive) cont.resumeWith(Result.success(bitmap))
+            }
+            override fun onFailure(errorCode: Int) {
+                Log.w(TAG, "screenshot refused: $errorCode")
+                if (cont.isActive) cont.resumeWith(Result.success(null))
+            }
+        })
+    }
+
+    /** Touches the screen along [points] for [ms] (one point: a tap or a long press; two: a swipe). */
+    internal suspend fun touch(points: List<Pair<Float, Float>>, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        val path = android.graphics.Path().apply {
+            moveTo(points[0].first, points[0].second)
+            points.drop(1).forEach { (x, y) -> lineTo(x, y) }
+        }
+        val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, ms)
+        val ok = dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build(), object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(true)) }
+            override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(false)) }
+        }, null)
+        if (!ok && cont.isActive) cont.resumeWith(Result.success(false))
+    }
+
+    /** Presses Back, Home or another system button ([AccessibilityService.GLOBAL_ACTION_BACK]…). */
+    internal fun press(action: Int): Boolean = performGlobalAction(action)
+
+    /** The text field that has the keyboard now; null when none has. */
+    internal fun focusedField(): AccessibilityNodeInfo? = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+
+    /**
+     * What a touch at ([x], [y]) would land on: the smallest visible element there, with its tappable parent's words.
+     *
+     * @return Its words for the safety check (its own text and description, and its tappable parent's), e.g. "Buy Now";
+     *     empty when nothing readable is there.
+     */
+    internal fun labelAt(x: Int, y: Int): String {
+        val root = rootInActiveWindow ?: return ""
+        val r = android.graphics.Rect()
+        var best: AccessibilityNodeInfo? = null
+        fun visit(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 60) return
+            n.getBoundsInScreen(r)
+            if (!r.contains(x, y)) return
+            best = n
+            for (i in 0 until n.childCount) visit(n.getChild(i), depth + 1)
+        }
+        visit(root, 0)
+        val words = mutableListOf<String>()
+        var x0: AccessibilityNodeInfo? = best
+        var hops = 0
+        while (x0 != null && hops < 4) {
+            listOfNotNull(x0.text?.toString(), x0.contentDescription?.toString()).filter { it.isNotBlank() }.forEach { words += it }
+            if (x0.isClickable && words.isNotEmpty()) break
+            x0 = x0.parent
+            hops++
+        }
+        return words.distinct().joinToString(" · ").take(200)
+    }
+
     private fun fill(chosen: List<FieldPlan.Fill>, nodes: Map<String, AccessibilityNodeInfo>) {
         var done = 0
         for (f in chosen) {

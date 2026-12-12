@@ -31,7 +31,8 @@ enum class Engine(val process: String, val port: Int, private val service: Class
     D1("d1", 9952, D1EngineService::class.java),
     EMBED("embed", 9953, EmbedEngineService::class.java),
     OMNI("omni", 9954, OmniEngineService::class.java),
-    VL("vl", 9955, VlEngineService::class.java);
+    VL("vl", 9955, VlEngineService::class.java),
+    GUI("gui", 9956, GuiEngineService::class.java);
 
     @Volatile private var key: String = ""
 
