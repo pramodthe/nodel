@@ -165,6 +165,17 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
             launch(turn) { turn.pastReply = app.nodel.shop.Shopping.start(graph.context, req) }
             return true
         }
+        // "Search the web for …", "Google …", with web search on (web/WebSearch): the named words, searched in Chrome and
+        // read on this phone. Off, these go on as before (the phone agent opens the results).
+        if (force == null && app.nodel.web.WebSearch.enabled(graph.context)) app.nodel.web.WebRules.explicit(question)?.let { query ->
+            val turn = Turn(question).also { it.by = "web" }
+            turns += turn
+            launch(turn) {
+                turn.status = "Searching the web in Chrome"
+                turn.pastReply = app.nodel.web.WebSearch.answer(graph, question, query).text
+            }
+            return true
+        }
         // A short reply to the device agent's question finishes that request ("Set an alarm" → "What time?" → "6:30").
         val waiting = turns.lastOrNull()?.device?.takeIf { it.understanding is Understanding.Clarify && it.result == null }
         val answersDevice = force == null && waiting != null && question.split(Regex("\\s+")).size <= 8 && !question.endsWith("?") &&
@@ -886,6 +897,14 @@ class ChatViewModel(private val graph: AppGraph) : ViewModel() {
         turn.status = "Thinking on this phone"
         val g = GeneralTurn(turn.question)
         turn.general = g
+        // A live question ("Will it rain in Brighton today?") with web search on: the search opens in Chrome, the screen
+        // helper reads the results and LFM3 answers from them on this phone (web/WebSearch). Off, the model says it can't see
+        // live data, as before.
+        if (app.nodel.web.WebSearch.enabled(graph.context) && app.nodel.agent.RouterRules.needsWeb(turn.question)) {
+            turn.status = "Searching the web in Chrome"
+            g.reply = GeneralAgent.Reply.Text(app.nodel.web.WebSearch.answer(graph, turn.question).text, by = "web")
+            return
+        }
         g.reply = graph.general.answer(turn.question, history(turn), h24 = DateFormat.is24HourFormat(graph.context))
         // "I don't have that information. I can look it up in your notes": the question was about the user's life after
         // all ("When is the Leeds deck due?"), so the notes answer it. Their answer replaces the refusal; none, it stays.

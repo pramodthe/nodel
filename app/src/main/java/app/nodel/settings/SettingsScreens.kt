@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.ThumbsUpDown
 import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Payments
@@ -388,6 +389,11 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                             embedProgress = -1f
                         }
                     })
+                // Web search: Google in Chrome, read on this phone; only the search words leave it (web/WebSearch).
+                var webOn by remember { mutableStateOf(app.nodel.web.WebSearch.enabled(ctx)) }
+                YouSwitch(Icons.Outlined.Language, t.link, "Search the web",
+                    "For live questions (weather, prices, news), Nodel opens the search in Chrome and reads the results on this phone. Only the search words leave it, each listed in What left this phone. Needs the screen helper.",
+                    webOn) { on -> webOn = on; app.nodel.web.WebSearch.setEnabled(ctx, on) }
                 YouRow(Icons.Outlined.TaskAlt, t.amber, "Load Maya's demo memory", "40 synthetic notes from the demo persona, organised on this phone", onDemo,
                     last = !app.nodel.DebugHooks.HAS_LAB && !app.nodel.DebugHooks.HAS_DEMO_MODE)
                 // Debug builds: Maya's calendar, place and Health in place of the owner's, for a demo on an everyday phone.
