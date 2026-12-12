@@ -13,7 +13,7 @@
 No Snapdragon phone? The browser demo rebuilds the memory graph Nodel keeps for its synthetic demo persona, Maya, with Relate's WebAssembly build.
 
 <img src="docs/screens/live-camera.jpg" width="150" alt="Voice mode with the camera on: the ring shows a bottle of multivitamins with the mascot peeking from its edge, the user says &quot;I'm taking this for a week. Can you add this to my note?&quot; and Nodel answers &quot;Got it. I'll remember that.&quot;">
-<img src="docs/screens/home.jpg" width="150" alt="Home: a bar to ask or tell Nodel anything, one card about what you wrote a month ago, what's coming up, and health today">
+<img src="docs/screens/home.jpg" width="150" alt="Home: a greeting, Nodel's mascot in a voice-mode card with Start talking, then Ask, Scan and Note, and what you wrote a month ago">
 <img src="docs/screens/ask-near-me.jpg" width="150" alt="Ask: cafés near me, answered from the phone's own map with a small map, walking times, open or closed, and follow-up suggestions over the box">
 <img src="docs/screens/map.jpg" width="150" alt="Nodel's own map: category chips, numbered pins, the user's blue dot and a walk drawn, from OpenStreetMap data on the phone">
 <img src="docs/screens/memory-graph.jpg" width="150" alt="The memory graph: Maya's people, places and things, linked by the facts about them">
