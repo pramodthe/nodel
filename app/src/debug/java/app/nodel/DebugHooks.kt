@@ -40,6 +40,15 @@ object DebugHooks {
     /** This build has the model lab: benchmarks and model checks (Settings → Model lab, or adb `--es spike <name>`). */
     const val HAS_LAB = true
 
+    /** Debug builds have demo mode ([DemoMode]): You → Demo mode, `--ez demo_mode true|false`. */
+    const val HAS_DEMO_MODE = true
+
+    /** True while demo mode is on ([DemoMode.on]). */
+    fun demoMode(context: android.content.Context): Boolean = DemoMode.on(context)
+
+    /** Turns demo mode on or off ([DemoMode.set]); returns what changed. */
+    suspend fun setDemoMode(context: android.content.Context, graph: AppGraph, on: Boolean): String = DemoMode.set(context, graph, on)
+
     /**
      * The model lab screen.
      *
@@ -377,6 +386,12 @@ object DebugHooks {
                 }
                 android.util.Log.i("NodelDebug", "notes_remove: $removed note(s) removed from $name")
             }
+        }
+        // --ez demo_mode true | false: Maya's calendar, place and Health in place of the owner's, and learning from the
+        // phone's calendar and contacts paused; false puts back what was there (DemoMode).
+        if (intent.hasExtra("demo_mode")) {
+            val on = intent.getBooleanExtra("demo_mode", false); intent.removeExtra("demo_mode")
+            graph.scope.launch { runCatching { DemoMode.set(activity.applicationContext, graph, on) }.onFailure { android.util.Log.w("NodelDebug", "demo mode failed", it) } }
         }
         // --ez health_demo true | false: today's meals, weights, a week of steps and a profile for Maya, so Health isn't empty
         // in a demo; the steps are a stand-in, so Health Connect and the step counter aren't read while it's on (DemoHealth).

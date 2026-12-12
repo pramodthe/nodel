@@ -46,7 +46,10 @@ adb shell am start -n app.nodel/.MainActivity --ez memory_dump true        # mem
 adb shell am start -n app.nodel/.MainActivity --ez demo_fill true          # load Maya's synthetic demo data
 adb shell am start -n app.nodel/.MainActivity --ez health_demo true        # today's meals, weights, steps and profile for Maya (false removes them)
 adb shell am start -n app.nodel/.MainActivity --es calendar maya           # Maya's made-up calendar instead of the phone's (off goes back)
+adb shell am start -n app.nodel/.MainActivity --ez demo_mode true          # all of the above stand-ins at once, learning from the real calendar/contacts paused (false puts back)
 ```
+
+Demo mode (`app/src/debug/.../DemoMode.kt`; You → The AI on this phone → Demo mode, debug builds only) is for a demo on a phone used every day: it keeps whether Learn from my calendar and Learn from starred contacts were on and turns both off (memory then forgets what they taught), and sets Maya's calendar, her place in Brighton and `health_demo`; off removes the three and turns the learning switches back as they were, so memory learns the calendar and contacts again (a few minutes of model work while Nodel is open).
 
 `health_demo` (`app/src/debug/.../DemoHealth.kt`) marks everything it adds `demo` (`ActivitySource.DEMO`), and its steps are a stand-in (`ActivitySource.debugDays`): while it is on, Health Connect and the step counter aren't read, so a demo never shows the phone owner's own steps; Health says the steps are made up.
 

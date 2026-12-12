@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assistant
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Payments
@@ -383,7 +384,17 @@ fun SettingsScreen(graph: AppGraph, onBack: () -> Unit, onDeleted: () -> Unit, o
                         }
                     })
                 YouRow(Icons.Outlined.TaskAlt, t.amber, "Load Maya's demo memory", "40 synthetic notes from the demo persona, organised on this phone", onDemo,
-                    last = !app.nodel.DebugHooks.HAS_LAB)
+                    last = !app.nodel.DebugHooks.HAS_LAB && !app.nodel.DebugHooks.HAS_DEMO_MODE)
+                // Debug builds: Maya's calendar, place and Health in place of the owner's, for a demo on an everyday phone.
+                if (app.nodel.DebugHooks.HAS_DEMO_MODE) {
+                    var demoOn by remember { mutableStateOf(app.nodel.DebugHooks.demoMode(ctx)) }
+                    YouSwitch(Icons.Outlined.Slideshow, t.amber, "Demo mode",
+                        "Maya's calendar, place and Health instead of yours. Learning from your calendar and contacts pauses, and memory forgets them until it's off.",
+                        demoOn) { on ->
+                        demoOn = on
+                        scope.launch { android.widget.Toast.makeText(ctx, app.nodel.DebugHooks.setDemoMode(ctx, graph, on), android.widget.Toast.LENGTH_LONG).show() }
+                    }
+                }
                 // Only debug builds carry the benchmarks.
                 if (app.nodel.DebugHooks.HAS_LAB) YouRow(Icons.Outlined.Science, t.muted, "Model lab", "Benchmarks and model checks", onLab, last = true)
             }
