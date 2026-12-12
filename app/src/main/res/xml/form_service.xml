@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nodel form filling (form/FormService): reads the window on screen only when asked (the accessibility button, or
+     the Nodel device) and ignores every event. It still asks for all event types: Chrome builds a web page's fields
+     for accessibility only when a service asks for content events (with window changes alone it showed just its
+     address bar). -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/form_service_description"
+    android:summary="@string/form_service_summary"
+    android:accessibilityEventTypes="typeAllMask"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestAccessibilityButton|flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="1000" />

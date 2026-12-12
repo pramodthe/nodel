@@ -196,6 +196,17 @@
              still installs on phones without them (it then runs the model on the CPU). -->
         <uses-native-library android:name="libcdsprpc.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <!-- "Fill this form" (form/FormService): an accessibility service the user turns on; reads the screen only when asked. -->
+        <service
+            android:name=".form.FormService"
+            android:label="@string/form_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/form_service" />
+        </service>
         <!-- The link to the Nodel device's hub on the user's computer (link/LinkService): a websocket while linked. -->
         <service
             android:name=".link.LinkService"

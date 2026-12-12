@@ -139,6 +139,7 @@ class LinkService : Service() {
                     if (notifyTap(id, said, toolId, args, d.plan)) "tap" to LinkActions.tapText(d.plan)
                     else "failed" to "Nodel can't show notifications on the phone: open Nodel there to allow them."
                 is LinkActions.Decision.Say -> d.state to d.text
+                LinkActions.Decision.Form -> app.nodel.form.FormService.request()
             }
         } catch (e: Exception) {
             Log.w(TAG, "linked action failed", e)

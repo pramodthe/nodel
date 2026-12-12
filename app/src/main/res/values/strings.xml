@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">Nodel</string>
+    <string name="form_service_label">Nodel form filling</string>
+    <string name="form_service_summary">Fills a form on the screen with your details, after you check them</string>
+    <string name="form_service_description">When you ask (the accessibility button while a form is open, or your Nodel device), Nodel reads the text fields on the screen and shows which of your details from your notes it would type. Nothing is typed until you tap Fill. It never fills passwords, card or bank details, and never sends the form: you do. Your details stay on this phone.</string>
     <!-- Launcher shortcuts (long-press the icon), the home-screen widget and the Quick Settings tile: ways into Nodel from anywhere. -->
     <string name="sc_tell">Tell Nodel</string>
     <string name="sc_tell_long">Tell Nodel anything</string>

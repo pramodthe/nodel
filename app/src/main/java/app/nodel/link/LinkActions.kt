@@ -37,8 +37,13 @@ object LinkActions {
         DeviceTool.COPY_TEXT, DeviceTool.SHARE_TEXT, DeviceTool.MOVE_EVENT, DeviceTool.DELETE_EVENT,
     )
 
+    /** The Nodel device's "fill the form on my phone" ([app.nodel.form.FormService]): not one of the phone's tools. */
+    const val FILL_FORM = "fill_form"
+
     /** What to do with one asked action. */
     sealed interface Decision {
+        /** Offer to fill the form on the screen ([app.nodel.form.FormService.request]). */
+        data object Form : Decision
         /** Run [plan] now. */
         data class Run(val plan: DevicePlan) : Decision
         /** Put [plan] in a notification for the user to tap. */
@@ -52,10 +57,11 @@ object LinkActions {
      *
      * @param toolId Nodel's id for it, e.g. "ring_phone" or "set_alarm" ([DeviceTool.id]).
      * @param args Its details as the user said them, e.g. mapOf("time" to "6:30 tomorrow").
-     * @return [Decision.Run] for a valid hands-free action, [Decision.Tap] for any other valid one, else [Decision.Say]
+     * @return [Decision.Form] for [FILL_FORM], [Decision.Run] for a valid hands-free action, [Decision.Tap] for any other valid one, else [Decision.Say]
      *     with Nodel's question ("What time should the alarm ring?") or why not.
      */
     fun decide(toolId: String, args: Map<String, String>, now: LocalDateTime = LocalDateTime.now()): Decision {
+        if (toolId == FILL_FORM) return Decision.Form
         val tool = DeviceTool.entries.firstOrNull { it.id == toolId }
             ?: return Decision.Say("failed", "Nodel can't do that from the desk device.")
         if (tool in STAYS_ON_PHONE) return Decision.Say("failed", "That stays on the phone: ask Nodel there.")

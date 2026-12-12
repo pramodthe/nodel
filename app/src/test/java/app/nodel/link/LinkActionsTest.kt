@@ -42,6 +42,10 @@ class LinkActionsTest {
         assertEquals("failed", (LinkActions.decide("launch_rocket", emptyMap(), now) as LinkActions.Decision.Say).state)
     }
 
+    @Test fun fillingAFormIsTheFormServicesJob() {
+        assertEquals(LinkActions.Decision.Form, LinkActions.decide(LinkActions.FILL_FORM, emptyMap(), now))
+    }
+
     @Test fun whatHappenedIsSaidBack() {
         assertEquals("done" to "Ringing for 30 seconds", LinkActions.reply(DeviceResult.Done("Ringing for 30 seconds")))
         assertEquals("failed", LinkActions.reply(DeviceResult.Failed("No flashlight")).first)
